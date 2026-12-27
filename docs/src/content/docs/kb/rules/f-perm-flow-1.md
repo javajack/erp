@@ -1,5 +1,5 @@
 ---
-title: "F-PERM-FLOW: rules 001 to 120"
+title: "F-PERM-FLOW: rules 001 to 121"
 description: "Rule catalogue for Framework permissions, workflow, numeric helpers, trees and recurrence, part 1 of 5."
 sidebar:
   hidden: true
@@ -35,6 +35,8 @@ Each `Amended Document Naming Settings` row is a child table row that names a do
 An `Assignment Rule` is named by the user when it is created, records changes, and allows renaming. It targets one document type (`document_type`, mandatory), has an integer `priority`, a `disabled` check that is off by default, and a mandatory `description` that defaults to Automatic Assignment.
 
 **Evidence** [assignment_rule.json L3–4](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/assignment_rule/assignment_rule.json#L3-L4) `<module>`; [assignment_rule.json L36–67](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/assignment_rule/assignment_rule.json#L36-L67) `<module>`; [assignment_rule.json L205–205](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/assignment_rule/assignment_rule.json#L205-L205) `<module>`; [assignment_rule.py L16–16](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/assignment_rule/assignment_rule.py#L16-L16) `AssignmentRule`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -132,6 +134,8 @@ An `Auto Repeat` must name the source document type (`reference_doctype`) and so
 
 **Evidence** [auto_repeat.json L43–83](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/auto_repeat/auto_repeat.json#L43-L83) `<module>`; [auto_repeat.json L173–181](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/auto_repeat/auto_repeat.json#L173-L181) `<module>`; [auto_repeat.py L44–44](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/auto_repeat/auto_repeat.py#L44-L44) `AutoRepeat`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="f-perm-flow-011"></a>
@@ -167,6 +171,8 @@ Email notification is off by default (`notify_by_email`). When on, the form show
 Two checks, both off by default, control generation: submit the new document on creation (`submit_on_creation`) and generate a separate document for each assignee (`generate_separate_documents_for_each_assignee`). The assignees are a multi-select list of users (`assignee`).
 
 **Evidence** [auto_repeat.json L196–222](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/auto_repeat/auto_repeat.json#L196-L222) `<module>`; [auto_repeat.py L44–44](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/auto_repeat/auto_repeat.py#L44-L44) `AutoRepeat`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -215,6 +221,8 @@ An `Auto Repeat User` child row holds one mandatory user link (`user`) naming an
 A `Custom DocPerm` record has a random name, is titled by its `parent` document type, is marked read-only in the form, and allows data import. It names a mandatory role (`role`), an `if_owner` flag (off by default), a permission level `permlevel` (default 0), and the document type it applies to (`parent`, read-only).
 
 **Evidence** [custom_docperm.json L3–4](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/custom_docperm/custom_docperm.json#L3-L4) `<module>`; [custom_docperm.json L43–76](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/custom_docperm/custom_docperm.json#L43-L76) `<module>`; [custom_docperm.json L215–221](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/custom_docperm/custom_docperm.json#L215-L221) `<module>`; [custom_docperm.json L257–257](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/custom_docperm/custom_docperm.json#L257-L257) `<module>`; [custom_docperm.py L8–8](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/custom_docperm/custom_docperm.py#L8-L8) `CustomDocPerm`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -392,6 +400,8 @@ A `Document Naming Rule Condition` child row has three mandatory parts: the fiel
 
 **Evidence** [document_naming_settings.json L43–50](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/document_naming_settings/document_naming_settings.json#L43-L50) `<module>`; [document_naming_settings.json L64–113](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/document_naming_settings/document_naming_settings.json#L64-L113) `<module>`; [document_naming_settings.json L145–145](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/document_naming_settings/document_naming_settings.json#L145-L145) `<module>`; [document_naming_settings.py L13–13](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/document_naming_settings/document_naming_settings.py#L13-L13) `NamingSeriesNotSetError`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="f-perm-flow-032"></a>
@@ -499,6 +509,8 @@ A `User Permission` can be marked as the default value (`is_default`, off), appl
 Only System Manager is granted rights on `User Permission` records: read, write, create, delete, print, email, export, report and share.
 
 **Evidence** [user_permission.json L99–112](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/user_permission/user_permission.json#L99-L112) `<module>`; [user_permission.py L16–16](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/user_permission/user_permission.py#L16-L16) `UserPermission`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -768,9 +780,9 @@ On the `Assignment Rule` form, the `document_type` picker excludes the ToDo docu
 
 `defaulting` · trigger `client` · applies to Assignment Rule · confidence high
 
-When the form refreshes or `document_type` changes, the source field list (`field`) is filled with the target's Dynamic Link and Data fields, plus Link fields that point to User, plus an Owner entry. If a target is set, `due_date_based_on` is filled with its Date and Datetime fields plus a blank entry, and the field is hidden when no options result.
+When the form refreshes or `document_type` changes, the source field list (`field`) is filled with an Owner entry followed by the target's Dynamic Link and Data fields and its Link fields that point to User. If a target is set, `due_date_based_on` is also filled with a blank entry followed by the target's Date and Datetime fields; each entry is labelled with the field label, or the field name when there is no label. The code would hide `due_date_based_on` when the option list is empty, but the blank entry is always in that list, so the field is not hidden this way even when the target has no date field.
 
-**Evidence** [assignment_rule.js L59–79](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/assignment_rule/assignment_rule.js#L59-L79) `<module>`; [assignment_rule.js L6–10](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/assignment_rule/assignment_rule.js#L6-L10) `<module>`; [assignment_rule.js L22–24](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/assignment_rule/assignment_rule.js#L22-L24) `<module>`
+**Evidence** [assignment_rule.js L59–79](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/assignment_rule/assignment_rule.js#L59-L79) `<module>`; [assignment_rule.js L6–10](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/assignment_rule/assignment_rule.js#L6-L10) `<module>`; [assignment_rule.js L22–24](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/assignment_rule/assignment_rule.js#L22-L24) `<module>`; [form.js L2483–2509](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/form.js#L2483-L2509) `<module>`
 
 ---
 
@@ -985,6 +997,8 @@ The update button calls `update_series` with the screen frozen, then reloads the
 
 **Evidence** [document_naming_settings.js L54–79](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/document_naming_settings/document_naming_settings.js#L54-L79) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="f-perm-flow-080"></a>
@@ -1017,7 +1031,7 @@ On the `User Permission` form, `allow` offers only document types that are neith
 
 `defaulting` · trigger `client` · applies to User Permission · confidence high
 
-Changing `allow` clears any chosen `for_value`. `applicable_for` is required when `apply_to_all_doctypes` is off and is cleared when it is on. `hide_descendants` is displayed only when the allowed type is a tree type listed in `nested_set_doctypes`.
+On the `User Permission` form, changing `allow` to a non-empty value clears any chosen `for_value` and re-evaluates whether `hide_descendants` is displayed, which is only for a tree type listed in `nested_set_doctypes`. On refresh and whenever `apply_to_all_doctypes` changes, `applicable_for` is made required when apply to all is off, and an existing `applicable_for` value is cleared when it is on.
 
 **Evidence** [user_permission.js L35–59](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/user_permission/user_permission.js#L35-L59) `<module>`
 
@@ -1041,7 +1055,7 @@ The form adds a button that opens the Permitted Documents For User report for th
 
 `automation` · trigger `client` · applies to User Permission · confidence high
 
-The list offers an Add / Update dialog asking for a mandatory user and document type, then a document. Changing the user clears the document type and document and hides the default, apply-to-all, applicable types and hide-descendants controls.
+The list offers an Add / Update dialog that asks for a mandatory user and document type and then a document. Changing the user clears the chosen document type and document and hides the document field and the default, apply-to-all, applicable types and hide-descendants controls.
 
 **Evidence** [user_permission_list.js L4–39](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/user_permission/user_permission_list.js#L4-L39) `<module>`; [user_permission_list.js L63–111](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/user_permission/user_permission_list.js#L63-L111) `<module>`
 
@@ -1133,6 +1147,8 @@ A workflow's `document_type` picker excludes single and child table types. In th
 
 **Evidence** [workflow.js L4–11](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/workflow/doctype/workflow/workflow.js#L4-L11) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="f-perm-flow-092"></a>
@@ -1149,11 +1165,11 @@ The `Workflow` form shows a banner linking to the visual Workflow Builder, with 
 
 <a id="f-perm-flow-093"></a>
 
-### F-PERM-FLOW-093 · Workflow form: state table initialisation
+### F-PERM-FLOW-093 · Workflow form: state table initialisation and warning skip flag
 
 `state` · trigger `client` · applies to Workflow · confidence high
 
-On refresh the form refreshes field choices and, for new records only, turns off the docstatus warning. For saved workflows it remembers each state's current `doc_status` and loads the orphaned state table.
+On refresh the form reloads the field choices for the target type and sets `ignore_warning` to true for a new record and to false for a saved one. While `ignore_warning` is true, saving skips both the question about changed document statuses and the check for orphaned states. For a saved workflow the form also records each state's current `doc_status` in `state_status_mapping` and loads the table of orphaned states.
 
 **Evidence** [workflow.js L54–69](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/workflow/doctype/workflow/workflow.js#L54-L69) `<module>`
 
@@ -1181,7 +1197,11 @@ On save in the browser, a workflow marked `is_active` must have at least one row
 
 `state` · trigger `validate` · applies to Workflow · confidence high
 
-When saving an existing workflow, any state whose `doc_status` differs from the value at last refresh is collected. The user is asked whether existing documents in those states should have their document status updated; the yes or no answer is sent as `_update_state_docstatus`. The prompt notes that this does not undo effects of the earlier status.
+When an existing workflow is saved in the browser, each state row whose `doc_status` differs from the value recorded at the last refresh is collected; states that had no recorded value, such as newly added ones, are not. If any were collected, the user is asked whether the document status of existing documents in those states should be updated, and the yes or no answer is stored on the record as `_update_state_docstatus`. The question says that this does not undo effects of the earlier status. The whole check is skipped when `ignore_warning` is set.
+
+**Conditions**
+
+- The form flag `ignore_warning` is not set (it is set for new records and after Save Anyway).
 
 **Evidence** [workflow.js L81–99](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/workflow/doctype/workflow/workflow.js#L81-L99) `<module>`; [workflow.js L289–303](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/workflow/doctype/workflow/workflow.js#L289-L303) `<module>`
 
@@ -1198,6 +1218,7 @@ Before saving, the form counts documents whose workflow state is not among the w
 **Conditions**
 
 - The count is requested only for saved workflows and users with write permission.
+- The check does not run while the form flag `ignore_warning` is set, which is the case for new records and on the save that follows Save Anyway.
 
 **Refused when**
 
@@ -1269,17 +1290,7 @@ Opening a row in the `Workflow Action` list goes to the referenced document whil
 
 **Evidence** [workflow_action_list.js L1–15](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/workflow/doctype/workflow_action/workflow_action_list.js#L1-L15) `<module>`
 
----
-
-<a id="f-perm-flow-102"></a>
-
-### F-PERM-FLOW-102 · Transition tasks form: task choices from server
-
-`integration` · trigger `client` · applies to Workflow Transition Tasks · confidence high
-
-When a `Workflow Transition Tasks` form refreshes, the choices of the `task` column are loaded from the server method `get_workflow_methods`.
-
-**Evidence** [workflow_transition_tasks.js L5–18](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/workflow/doctype/workflow_transition_tasks/workflow_transition_tasks.js#L5-L18) `<module>`
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1301,7 +1312,7 @@ The workflow builder page loads the visual editor for the workflow named in the 
 
 `automation` · trigger `client` · applies to Workflow · confidence high
 
-Without a workflow in the route, a dialog asks for Create New or Edit Existing and a mandatory non child table document type. Create inserts a `Workflow` with the given `workflow_name` and `document_type` and opens it; edit opens a workflow filtered to that type.
+When the builder page is opened without a workflow in the route, a dialog offers Create New (preselected) or Edit Existing and requires a document type that is not a child table. Create also requires a new `workflow_name`, inserts a `Workflow` with that name and `document_type`, and opens it in the builder; the primary button is disabled while the insert runs. Edit requires choosing an existing `Workflow`, with the choices filtered to the selected document type, and opens that workflow in the builder.
 
 **Evidence** [workflow_builder.js L32–107](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/workflow/page/workflow_builder/workflow_builder.js#L32-L107) `<module>`
 
@@ -1427,6 +1438,10 @@ Role membership changes made from this form load the target record, replace its 
 
 From the Add User dialog a new user can be created with mandatory email and first name. The optional role profile choice is limited to profiles that contain this role. With a profile the new user gets `role_profiles`; without one they get the role directly in `roles`. A full form option opens a prefilled new user instead.
 
+**Edge cases**
+
+- When no role profile contains this role, the role profile picker offers nothing, because it is filtered to a single empty name.
+
 **Evidence** [role.js L294–357](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/role/role.js#L294-L357) `<module>`; [role.js L370–379](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/role/role.js#L370-L379) `<module>`
 
 ---
@@ -1465,9 +1480,9 @@ The documents tab fetches the role's permission rows with `get_permissions`, lab
 
 `state` · trigger `client` · applies to Role · confidence high
 
-Adding a permission calls the permission manager `add` method for the document type and permission level, then finds the newest matching `Custom DocPerm` row with `if_owner` 0 and writes all chosen flags to it as 1 or 0. If no row is found nothing more is written.
+Adding a permission from the Role form calls the permission manager `add` method with the chosen document type (`ref_doctype`), the role and the permission level converted to an integer. It then finds the newest `Custom DocPerm` row with that document type, role, level and `if_owner` 0, and writes `if_owner` and every flag offered by the dialog (`ALL_PERM_FLAGS`) to it as 1 or 0, so a flag that was not ticked is written as 0. If no row is found nothing more is written.
 
-**Evidence** [role.js L488–514](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/role/role.js#L488-L514) `<module>`; [role.js L571–575](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/role/role.js#L571-L575) `<module>`
+**Evidence** [role.js L492–514](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/role/role.js#L492-L514) `<module>`; [role.js L571–575](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/role/role.js#L571-L575) `<module>`
 
 ---
 
@@ -1524,5 +1539,21 @@ Adding access picks a record not already listed and appends this role to its `ro
 - A failed save shows the server message or a generic failed to add access notice.
 
 **Evidence** [role.js L603–664](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/role/role.js#L603-L664) `<module>`
+
+---
+
+<a id="f-perm-flow-121"></a>
+
+### F-PERM-FLOW-121 · Standard rights list
+
+`permission` · trigger `called-by:module constants used across the permission and workflow code` · applies to all documents · confidence high
+
+The standard permission rights, in order, are `select`, `read`, `write`, `create`, `delete`, `submit`, `cancel`, `amend`, `print`, `email`, `report`, `import`, `export` and `share`. The name `rights` is an alias of `std_rights`.
+
+**Edge cases**
+
+- The `mask` right that permission tables carry is not part of this list.
+
+**Evidence** [permissions.py L13–30](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L13-L30) `<module>`; [docperm.json L212–212](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/docperm/docperm.json#L212-L212) `<module>`
 
 ---

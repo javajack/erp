@@ -1,0 +1,1590 @@
+{
+ "package": "E-SETUP",
+ "round": 3,
+ "population": {
+  "rules": 499,
+  "money_rules": 31,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "E-SETUP-146",
+   "package": "E-SETUP",
+   "title": "Company: abbreviation proposal and lock",
+   "kind": "defaulting",
+   "applies_to": [
+    "Company"
+   ],
+   "trigger": "ui:Company form",
+   "statement": "While a company is new, the abbreviation is proposed from the first letter of each space-separated word of the company name. After saving, the abbreviation and the chart creation fields are read-only. Renaming a company from the form is placed on the long background queue.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/company/company.js",
+     "symbol": "<module>",
+     "start": 83,
+     "end": 92,
+     "anchors": [
+      "company_name",
+      "abbr",
+      "substr"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/company/company.js",
+     "symbol": "<module>",
+     "start": 115,
+     "end": 117,
+     "anchors": [
+      "abbr",
+      "read_only"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/company/company.js",
+     "symbol": "<module>",
+     "start": 36,
+     "end": 36,
+     "anchors": [
+      "__rename_queue"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SETUP-361",
+   "package": "E-SETUP",
+   "title": "Email address of an employee record",
+   "kind": "defaulting",
+   "applies_to": [
+    "Employee"
+   ],
+   "trigger": "called-by:no caller found in the sources",
+   "statement": "A helper returns the user id, else the personal email, else the company email.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/employee/employee.py",
+     "symbol": "get_employee_email",
+     "start": 421,
+     "end": 424,
+     "anchors": [
+      "user_id",
+      "personal_email",
+      "company_email"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SETUP-379",
+   "package": "E-SETUP",
+   "title": "Holidays are sorted by date",
+   "kind": "state",
+   "applies_to": [
+    "Holiday List"
+   ],
+   "trigger": "validate",
+   "statement": "Rows are ordered by date ascending and renumbered starting at 1.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/holiday_list/holiday_list.py",
+     "symbol": "HolidayList.sort_holidays",
+     "start": 118,
+     "end": 121,
+     "anchors": [
+      "holiday_date",
+      "idx"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SETUP-503",
+   "package": "E-SETUP",
+   "title": "Default manufacturing operation",
+   "kind": "defaulting",
+   "applies_to": [
+    "Operation"
+   ],
+   "trigger": "after_install",
+   "statement": "An operation named Assembly is created if missing, without mandatory checks.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/install.py",
+     "symbol": "make_default_operations",
+     "start": 49,
+     "end": 54,
+     "anchors": [
+      "Assembly",
+      "ignore_mandatory"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SETUP-118",
+   "package": "E-SETUP",
+   "title": "Company: chart of accounts creation",
+   "kind": "data-model",
+   "applies_to": [
+    "Company"
+   ],
+   "trigger": "on-definition:Company",
+   "statement": "These control how the chart of accounts of a new company is built. Fields: `create_chart_of_accounts_based_on` (Select; choices Standard Template, Existing Company or blank); `chart_of_accounts` (Select; shown only when the chart is created from a Standard Template; not carried to copies); `existing_company` (Link to Company; shown only when the chart is created from an Existing Company; not carried to copies; not filtered by user permissions).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/company/company.json",
+     "symbol": "<module>",
+     "start": 290,
+     "end": 311,
+     "anchors": [
+      "create_chart_of_accounts_based_on",
+      "chart_of_accounts",
+      "existing_company"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/company/company.py",
+     "symbol": "Company",
+     "start": 35,
+     "end": 42,
+     "anchors": [
+      "Company"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SETUP-158",
+   "package": "E-SETUP",
+   "title": "Department tree view",
+   "kind": "report",
+   "applies_to": [
+    "Department"
+   ],
+   "trigger": "ui:Department tree",
+   "statement": "The department tree is filtered by company, shows All Departments as root, and adds nodes through a server method.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/department/department_tree.js",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 27,
+     "anchors": [
+      "get_children",
+      "All Departments",
+      "add_node"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SETUP-159",
+   "package": "E-SETUP",
+   "title": "Driver: transporter and address behaviour",
+   "kind": "defaulting",
+   "applies_to": [
+    "Driver"
+   ],
+   "trigger": "ui:Driver form",
+   "statement": "The transporter picker lists suppliers flagged as transporters. Without a transporter the address picker offers own company addresses, otherwise other addresses; choosing a transporter fills its default supplier address.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/driver/driver.js",
+     "symbol": "<module>",
+     "start": 5,
+     "end": 43,
+     "anchors": [
+      "is_transporter",
+      "is_your_company_address",
+      "get_default_address"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SETUP-269",
+   "package": "E-SETUP",
+   "title": "Daily refresh of company sales figures",
+   "kind": "automation",
+   "applies_to": [
+    "Company"
+   ],
+   "trigger": "scheduler:daily_maintenance",
+   "statement": "The daily maintenance job lists the companies and, for each, refreshes the monthly sales history and the annual transaction history, and also the current month total when the refresh condition on the sales update frequency holds. All changes are committed at the end of the run.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/company/company.py",
+     "symbol": "cache_companies_monthly_sales_history",
+     "start": 1039,
+     "end": 1050,
+     "anchors": [
+      "refresh_total_monthly_sales",
+      "update_company_monthly_sales",
+      "update_transactions_annual_history"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/hooks.py",
+     "symbol": "<module>",
+     "start": 569,
+     "end": 577,
+     "anchors": [
+      "daily_maintenance",
+      "cache_companies_monthly_sales_history"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SETUP-073",
+   "package": "E-SETUP",
+   "title": "Quotation Lost Reason Detail: record type and naming",
+   "kind": "naming",
+   "applies_to": [
+    "Quotation Lost Reason Detail"
+   ],
+   "trigger": "on-definition:Quotation Lost Reason Detail",
+   "statement": "A row linking a quotation to one lost reason. Quotation Lost Reason Detail is a child table, stored only as rows of a parent record, not submittable, no naming rule of its own, changes are tracked, quick entry form is offered.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/quotation_lost_reason_detail/quotation_lost_reason_detail.json",
+     "symbol": "<module>",
+     "start": 19,
+     "end": 19,
+     "anchors": [
+      "istable"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/quotation_lost_reason_detail/quotation_lost_reason_detail.json",
+     "symbol": "<module>",
+     "start": 24,
+     "end": 24,
+     "anchors": [
+      "name"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/quotation_lost_reason_detail/quotation_lost_reason_detail.json",
+     "symbol": "<module>",
+     "start": 27,
+     "end": 27,
+     "anchors": [
+      "quick_entry"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/quotation_lost_reason_detail/quotation_lost_reason_detail.json",
+     "symbol": "<module>",
+     "start": 31,
+     "end": 31,
+     "anchors": [
+      "track_changes"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/quotation_lost_reason_detail/quotation_lost_reason_detail.py",
+     "symbol": "QuotationLostReasonDetail",
+     "start": 9,
+     "end": 16,
+     "anchors": [
+      "QuotationLostReasonDetail"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SETUP-099",
+   "package": "E-SETUP",
+   "title": "Transaction Deletion Record Item: row fields",
+   "kind": "data-model",
+   "applies_to": [
+    "Transaction Deletion Record Item"
+   ],
+   "trigger": "on-definition:Transaction Deletion Record Item",
+   "statement": "Each row names one document type. Fields: `doctype_name` (Link to DocType; mandatory).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/transaction_deletion_record_item/transaction_deletion_record_item.json",
+     "symbol": "<module>",
+     "start": 11,
+     "end": 18,
+     "anchors": [
+      "doctype_name"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/transaction_deletion_record_item/transaction_deletion_record_item.py",
+     "symbol": "TransactionDeletionRecordItem",
+     "start": 9,
+     "end": 16,
+     "anchors": [
+      "TransactionDeletionRecordItem"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SETUP-193",
+   "package": "E-SETUP",
+   "title": "Company tree listing",
+   "kind": "report",
+   "applies_to": [
+    "Company"
+   ],
+   "trigger": "api:erpnext.setup.doctype.company.company.get_children",
+   "statement": "The tree view lists companies whose `parent_company` equals the requested parent; with no parent or All Companies it lists companies without a parent. The caller's permissions apply. Each entry gives the company name and whether it is a group.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/company/company.py",
+     "symbol": "get_children",
+     "start": 1062,
+     "end": 1075,
+     "anchors": [
+      "All Companies",
+      "parent_company",
+      "get_list"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/company/company_tree.js",
+     "symbol": "<module>",
+     "start": 2,
+     "end": 4,
+     "anchors": [
+      "get_tree_nodes",
+      "add_tree_node"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SETUP-014",
+   "package": "E-SETUP",
+   "title": "Currency Exchange: rate fields",
+   "kind": "data-model",
+   "applies_to": [
+    "Currency Exchange"
+   ],
+   "trigger": "on-definition:Currency Exchange",
+   "statement": "A rate applies to buying, selling or both according to two flags. Fields: `date` (Date; mandatory; cannot be changed after first save); `from_currency` (Link to Currency; mandatory; cannot be changed after first save); `to_currency` (Link to Currency; mandatory; cannot be changed after first save); `exchange_rate` (Float; mandatory; precision 9); `for_buying` (Check; default 1; cannot be changed after first save); `for_selling` (Check; default 1; cannot be changed after first save).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/currency_exchange/currency_exchange.json",
+     "symbol": "<module>",
+     "start": 17,
+     "end": 144,
+     "anchors": [
+      "date",
+      "from_currency",
+      "to_currency"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/currency_exchange/currency_exchange.json",
+     "symbol": "<module>",
+     "start": 175,
+     "end": 238,
+     "anchors": [
+      "for_buying",
+      "for_selling"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/currency_exchange/currency_exchange.py",
+     "symbol": "CurrencyExchange",
+     "start": 12,
+     "end": 19,
+     "anchors": [
+      "CurrencyExchange"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SETUP-444",
+   "package": "E-SETUP",
+   "title": "Territory save checks",
+   "kind": "validation",
+   "applies_to": [
+    "Territory"
+   ],
+   "trigger": "validate",
+   "statement": "Target rows pass the shared target checks, an empty parent territory is set to the root, and each target row needs a non-zero quantity or amount.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A target row has neither quantity nor amount."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/territory/territory.py",
+     "symbol": "Territory.validate",
+     "start": 37,
+     "end": 43,
+     "anchors": [
+      "validate_targets",
+      "set_root_as_default_parent",
+      "target_qty"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SETUP-445",
+   "package": "E-SETUP",
+   "title": "Territory tree upkeep",
+   "kind": "state",
+   "applies_to": [
+    "Territory"
+   ],
+   "trigger": "on_update, schema update",
+   "statement": "After a save of a territory the tree positions are updated, a territory not marked as a group that has child territories is refused, and a second root is refused. The table is indexed on `lft` and `rgt`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A non-group territory has children.",
+    "The save would create a second root."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/territory/territory.py",
+     "symbol": "Territory.on_update",
+     "start": 45,
+     "end": 47,
+     "anchors": [
+      "validate_one_root"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/territory/territory.py",
+     "symbol": "on_doctype_update",
+     "start": 50,
+     "end": 51,
+     "anchors": [
+      "add_index",
+      "Territory"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/nestedset.py",
+     "symbol": "NestedSet.on_update",
+     "start": 300,
+     "end": 302,
+     "anchors": [
+      "update_nsm",
+      "validate_ledger"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/nestedset.py",
+     "symbol": "NestedSet.validate_ledger",
+     "start": 404,
+     "end": 409,
+     "anchors": [
+      "is_group",
+      "nsm_parent_field"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/nestedset.py",
+     "symbol": "NestedSet.validate_one_root",
+     "start": 396,
+     "end": 399,
+     "anchors": [
+      "get_root_node_count"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SETUP-097",
+   "package": "E-SETUP",
+   "title": "Transaction Deletion Record: progress fields",
+   "kind": "data-model",
+   "applies_to": [
+    "Transaction Deletion Record"
+   ],
+   "trigger": "on-definition:Transaction Deletion Record",
+   "statement": "These fields report the overall status and the state of each deletion step. Fields: `status` (Select; choices Queued, Running, Failed, Completed, Cancelled; read-only; not carried to copies); `delete_bin_data_status` (Select; choices Pending, Completed, Skipped; default Pending; read-only; not carried to copies); `delete_leads_and_addresses_status` (Select; choices Pending, Completed, Skipped; default Pending; read-only; not carried to copies); `reset_company_default_values_status` (Select; choices Pending, Completed, Skipped; default Pending; read-only; not carried to copies); `clear_notifications_status` (Select; choices Pending, Completed, Skipped; default Pending; read-only; not carried to copies); `initialize_doctypes_table_status` (Select; choices Pending, Completed, Skipped; default Pending; read-only; not carried to copies); `delete_transactions_status` (Select; choices Pending, Completed, Skipped; default Pending; read-only; not carried to copies); `error_log` (Long Text; shown only when error_log has content); `tasks_section` (Section Break; shown only when the record is submitted).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.json",
+     "symbol": "<module>",
+     "start": 71,
+     "end": 78,
+     "anchors": [
+      "status"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.json",
+     "symbol": "<module>",
+     "start": 83,
+     "end": 106,
+     "anchors": [
+      "tasks_section",
+      "delete_bin_data_status",
+      "delete_leads_and_addresses_status"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.json",
+     "symbol": "<module>",
+     "start": 111,
+     "end": 128,
+     "anchors": [
+      "reset_company_default_values_status",
+      "clear_notifications_status"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.json",
+     "symbol": "<module>",
+     "start": 133,
+     "end": 156,
+     "anchors": [
+      "initialize_doctypes_table_status",
+      "delete_transactions_status",
+      "error_log"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.py",
+     "symbol": "TransactionDeletionRecord",
+     "start": 111,
+     "end": 118,
+     "anchors": [
+      "TransactionDeletionRecord"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SETUP-340",
+   "package": "E-SETUP",
+   "title": "Employee status values and disabled department",
+   "kind": "validation",
+   "applies_to": [
+    "Employee",
+    "Department"
+   ],
+   "trigger": "validate",
+   "statement": "The status must be Active, Inactive, Suspended or Left. Assigning a department that is disabled is refused when the department changed in this save, unless it equals the department that the caller flagged for restoring (`department_to_restore`).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The status is not one of the four allowed values.",
+    "A disabled department is newly assigned."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/employee/employee.py",
+     "symbol": "Employee.validate",
+     "start": 120,
+     "end": 139,
+     "anchors": [
+      "validate_status",
+      "department_to_restore",
+      "disabled"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/status_updater.py",
+     "symbol": "validate_status",
+     "start": 19,
+     "end": 21,
+     "anchors": [
+      "status",
+      "options"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/employee/test_employee.py",
+     "symbol": "TestEmployee.test_disabled_department_cannot_be_assigned"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SETUP-160",
+   "package": "E-SETUP",
+   "title": "Email Digest: recipients and manual actions",
+   "kind": "automation",
+   "applies_to": [
+    "Email Digest"
+   ],
+   "trigger": "ui:Email Digest form",
+   "statement": "Recipients are limited to enabled System Users. A saved digest can be previewed in a dialog or sent immediately.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/email_digest/email_digest.js",
+     "symbol": "<module>",
+     "start": 5,
+     "end": 35,
+     "anchors": [
+      "user_type",
+      "get_digest_msg",
+      "recipients"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SETUP-452",
+   "package": "E-SETUP",
+   "title": "Protected, excluded, child and virtual types are refused",
+   "kind": "validation",
+   "applies_to": [
+    "Transaction Deletion Record",
+    "Company"
+   ],
+   "trigger": "validate, retry",
+   "statement": "A listed type may not be protected, may not be on the excluded list of the record, may not be a child table (those go with their parent) and may not be virtual.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The type is protected.",
+    "The type is excluded.",
+    "The type is a child table.",
+    "The type is virtual."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.py",
+     "symbol": "TransactionDeletionRecord.validate_to_delete_list",
+     "start": 193,
+     "end": 222,
+     "anchors": [
+      "protected",
+      "excluded",
+      "is_child_table",
+      "is_virtual"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/transaction_deletion_record/test_transaction_deletion_record.py",
+     "symbol": "TestTransactionDeletionRecord.test_validation_prevents_child_tables"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/transaction_deletion_record/test_transaction_deletion_record.py",
+     "symbol": "TestTransactionDeletionRecord.test_validation_prevents_protected_doctypes"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SETUP-263",
+   "package": "E-SETUP",
+   "title": "Final cleanup on company deletion",
+   "kind": "state",
+   "applies_to": [
+    "Company",
+    "Process Deferred Accounting",
+    "Purchase Receipt"
+   ],
+   "trigger": "on_trash",
+   "statement": "If the company has no GL Entry, its Process Deferred Accounting records are deleted. If the deleted company had provisional accounting for non-stock items enabled, the provisional expense field visibility is recalculated as if it were disabled.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/company/company.py",
+     "symbol": "Company.on_trash",
+     "start": 939,
+     "end": 944,
+     "anchors": [
+      "Process Deferred Accounting",
+      "enable_provisional_accounting_for_non_stock_items"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SETUP-169",
+   "package": "E-SETUP",
+   "title": "Holiday List calendar view",
+   "kind": "report",
+   "applies_to": [
+    "Holiday List"
+   ],
+   "trigger": "ui:Holiday List calendar",
+   "statement": "Holidays can be shown on a calendar, filtered by holiday list, each as an entry on its holiday date titled with its description.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/holiday_list/holiday_list_calendar.js",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 21,
+     "anchors": [
+      "holiday_date",
+      "get_events",
+      "description"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SETUP-107",
+   "package": "E-SETUP",
+   "title": "UOM Conversion Factor: fields",
+   "kind": "data-model",
+   "applies_to": [
+    "UOM Conversion Factor"
+   ],
+   "trigger": "on-definition:UOM Conversion Factor",
+   "statement": "The value says how many target units make one source unit, as described in the record description. Fields: `category` (Link to UOM Category; mandatory); `from_uom` (Link to UOM; mandatory); `to_uom` (Link to UOM; mandatory); `value` (Float; mandatory; precision 9).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/uom_conversion_factor/uom_conversion_factor.json",
+     "symbol": "<module>",
+     "start": 17,
+     "end": 25,
+     "anchors": [
+      "category"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/uom_conversion_factor/uom_conversion_factor.json",
+     "symbol": "<module>",
+     "start": 30,
+     "end": 55,
+     "anchors": [
+      "from_uom",
+      "to_uom",
+      "value"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/uom_conversion_factor/uom_conversion_factor.py",
+     "symbol": "UOMConversionFactor",
+     "start": 11,
+     "end": 18,
+     "anchors": [
+      "UOMConversionFactor"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SETUP-081",
+   "package": "E-SETUP",
+   "title": "Sales Person: role permissions",
+   "kind": "permission",
+   "applies_to": [
+    "Sales Person"
+   ],
+   "trigger": "on-access:Sales Person",
+   "statement": "Permissions on Sales Person by role (anything not listed is refused to that role). Sales Manager: read, report, print, email. Sales User: read, report, print, email. Sales Master Manager: read, write, create, delete, share, report, print, email. Accounts Manager: select. Accounts User: select. Delivery Manager: select. Delivery User: select. Maintenance Manager: select. Maintenance User: select. Stock Manager: select.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/sales_person/sales_person.json",
+     "symbol": "<module>",
+     "start": 160,
+     "end": 212,
+     "anchors": [
+      "Sales Manager",
+      "Sales User",
+      "Sales Master Manager",
+      "role"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/sales_person/sales_person.py",
+     "symbol": "SalesPerson",
+     "start": 22,
+     "end": 29,
+     "anchors": [
+      "SalesPerson"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SETUP-221",
+   "package": "E-SETUP",
+   "title": "Employee-based authorisation rule lookup",
+   "kind": "permission",
+   "applies_to": [
+    "Authorization Rule",
+    "Employee"
+   ],
+   "trigger": "called-by:no caller found in the sources (controller method of Authorization Control)",
+   "statement": "The lookup takes a transaction type, an employee, a claimed amount and a company. It considers non-cancelled rules whose `to_emp` is the employee or whose `to_designation` is the employee's designation and whose threshold, empty counting as zero, is strictly below the amount, first for the company and then with no company. The largest such threshold, or zero when none exists, selects the rules with exactly that value, again company first and then company-less. It returns each rule's name, `to_emp`, `to_designation`, `approving_role` and `approving_user`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "An amount equal to a threshold does not reach it, unlike the inclusive comparison of the document approval check."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/authorization_control/authorization_control.py",
+     "symbol": "AuthorizationControl.get_value_based_rule",
+     "start": 244,
+     "end": 267,
+     "anchors": [
+      "to_emp",
+      "to_designation",
+      "total_claimed_amount"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/authorization_control/authorization_control.py",
+     "symbol": "AuthorizationControl.get_value_based_rule",
+     "start": 268,
+     "end": 290,
+     "anchors": [
+      "max_val",
+      "approving_role",
+      "approving_user"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [
+    "No caller was found in the sources; whether another application uses this method is unknown."
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SETUP-122",
+   "package": "E-SETUP",
+   "title": "Company: advance payment settings",
+   "kind": "data-model",
+   "applies_to": [
+    "Company"
+   ],
+   "trigger": "on-definition:Company",
+   "statement": "Whether advances are held in separate accounts and when reconciliation takes effect. Fields: `book_advance_payments_in_separate_party_account` (Check; default 0); `reconcile_on_advance_payment_date` (Check; default 0; hidden; shown only when advances are booked in a separate party account); `reconciliation_takes_effect_on` (Select; choices Advance Payment Date, Oldest Of Invoice Or Advance, Reconciliation Date; default Oldest Of Invoice Or Advance); `default_advance_received_account` (Link to Account; shown only when advances are booked in a separate party account; mandatory when a field named book_advance_payments_as_liability is set (no field of that name exists among the Company fields); not carried to copies; not filtered by user permissions); `default_advance_paid_account` (Link to Account; shown only when advances are booked in a separate party account; mandatory when a field named book_advance_payments_as_liability is set (no field of that name exists among the Company fields); not carried to copies; not filtered by user permissions).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/company/company.json",
+     "symbol": "<module>",
+     "start": 814,
+     "end": 837,
+     "anchors": [
+      "default_advance_received_account",
+      "default_advance_paid_account"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/company/company.json",
+     "symbol": "<module>",
+     "start": 842,
+     "end": 848,
+     "anchors": [
+      "book_advance_payments_in_separate_party_account"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/company/company.json",
+     "symbol": "<module>",
+     "start": 915,
+     "end": 923,
+     "anchors": [
+      "reconcile_on_advance_payment_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/company/company.json",
+     "symbol": "<module>",
+     "start": 971,
+     "end": 977,
+     "anchors": [
+      "reconciliation_takes_effect_on"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/company/company.py",
+     "symbol": "Company",
+     "start": 35,
+     "end": 42,
+     "anchors": [
+      "Company"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SETUP-232",
+   "package": "E-SETUP",
+   "title": "Item-wise inventory account switch is locked by stock history",
+   "kind": "validation",
+   "applies_to": [
+    "Company"
+   ],
+   "trigger": "validate",
+   "statement": "For a saved company, changing `enable_item_wise_inventory_account` in either direction is refused when a non-cancelled Stock Ledger Entry exists for the company and perpetual inventory was enabled before this save. New companies are not checked.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The item-wise inventory account setting is changed while stock ledger entries exist under perpetual inventory."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/company/company.py",
+     "symbol": "Company.validate_inventory_account_settings",
+     "start": 227,
+     "end": 242,
+     "anchors": [
+      "enable_item_wise_inventory_account",
+      "enable_perpetual_inventory",
+      "is_cancelled"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SETUP-045",
+   "package": "E-SETUP",
+   "title": "Employee Group: fields",
+   "kind": "data-model",
+   "applies_to": [
+    "Employee Group"
+   ],
+   "trigger": "on-definition:Employee Group",
+   "statement": "A group has a unique name and member rows. Fields: `employee_group_name` (Data; mandatory; unique); `employee_list` (Table to Employee Group Table).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/employee_group/employee_group.json",
+     "symbol": "<module>",
+     "start": 15,
+     "end": 22,
+     "anchors": [
+      "employee_group_name"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/employee_group/employee_group.json",
+     "symbol": "<module>",
+     "start": 28,
+     "end": 33,
+     "anchors": [
+      "employee_list"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/employee_group/employee_group.py",
+     "symbol": "EmployeeGroup",
+     "start": 10,
+     "end": 17,
+     "anchors": [
+      "EmployeeGroup"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SETUP-300",
+   "package": "E-SETUP",
+   "title": "Digest titles and presentation",
+   "kind": "report",
+   "applies_to": [
+    "Email Digest"
+   ],
+   "trigger": "called-by:EmailDigest._get_msg_html",
+   "statement": "Daily digests are titled as daily reminders, Weekly as a summary of the week and Monthly as a summary of the month, each with a matching subtitle. Fixed colour and spacing styles are placed in the rendering context; they carry no business meaning.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/email_digest/email_digest.py",
+     "symbol": "EmailDigest.set_title",
+     "start": 239,
+     "end": 249,
+     "anchors": [
+      "frequency",
+      "Weekly",
+      "Monthly"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/email_digest/email_digest.py",
+     "symbol": "EmailDigest.set_style",
+     "start": 251,
+     "end": 261,
+     "anchors": [
+      "text_muted",
+      "section_head"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SETUP-212",
+   "package": "E-SETUP",
+   "title": "Employee form: related bank account and naming series display",
+   "kind": "defaulting",
+   "applies_to": [
+    "Employee",
+    "Bank Account"
+   ],
+   "trigger": "client",
+   "statement": "The Employee form lets a user create a Bank Account for the employee being viewed, passing the record type and record name of the employee to the shared bank account maker. On each refresh of the form the shared naming series visibility routine is run.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/employee/employee.js",
+     "symbol": "<module>",
+     "start": 24,
+     "end": 26,
+     "anchors": [
+      "toggle_naming_series"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/employee/employee.js",
+     "symbol": "<module>",
+     "start": 31,
+     "end": 33,
+     "anchors": [
+      "make_methods",
+      "make_bank_account"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [
+    "What the two shared routines do is defined outside this package."
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SETUP-264",
+   "package": "E-SETUP",
+   "title": "Names suffixed with the company abbreviation",
+   "kind": "naming",
+   "applies_to": [
+    "Cost Center",
+    "Company"
+   ],
+   "trigger": "called-by:CostCenter.before_rename",
+   "statement": "The name is split at every occurrence of a space, hyphen, space. If the last part does not equal the company abbreviation, ignoring letter case, the abbreviation is appended with the same separator; otherwise the name is unchanged.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/company/company.py",
+     "symbol": "get_name_with_abbr",
+     "start": 955,
+     "end": 962,
+     "anchors": [
+      "company_abbr",
+      "parts"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/cost_center/cost_center.py",
+     "symbol": "CostCenter.before_rename",
+     "start": 125,
+     "end": 129,
+     "anchors": [
+      "get_name_with_abbr",
+      "company"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SETUP-040",
+   "package": "E-SETUP",
+   "title": "Employee Education: row fields",
+   "kind": "data-model",
+   "applies_to": [
+    "Employee Education"
+   ],
+   "trigger": "on-definition:Employee Education",
+   "statement": "Qualification details are free entries. Fields: `school_univ` (Small Text); `qualification` (Data); `level` (Select; choices Graduate, Post Graduate, Under Graduate); `year_of_passing` (Int); `class_per` (Data); `maj_opt_subj` (Text).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/employee_education/employee_education.json",
+     "symbol": "<module>",
+     "start": 16,
+     "end": 66,
+     "anchors": [
+      "school_univ",
+      "qualification",
+      "level"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/employee_education/employee_education.py",
+     "symbol": "EmployeeEducation",
+     "start": 8,
+     "end": 15,
+     "anchors": [
+      "EmployeeEducation"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "erpnext/setup/doctype/employee/employee.py",
+   "symbol": "is_holiday",
+   "start": 449,
+   "end": 474,
+   "rule_ids": [
+    "E-SETUP-363"
+   ]
+  },
+  {
+   "path": "erpnext/setup/doctype/employee/employee.py",
+   "symbol": "_get_contact_details",
+   "start": 635,
+   "end": 669,
+   "rule_ids": [
+    "E-SETUP-369"
+   ]
+  },
+  {
+   "path": "erpnext/setup/doctype/email_digest/email_digest.py",
+   "symbol": "EmailDigest._set_accounting_cards",
+   "start": 393,
+   "end": 461,
+   "rule_ids": [
+    "E-SETUP-307",
+    "E-SETUP-308",
+    "E-SETUP-309"
+   ]
+  },
+  {
+   "path": "erpnext/setup/doctype/authorization_control/authorization_control.py",
+   "symbol": "AuthorizationControl.get_value_based_rule",
+   "start": 244,
+   "end": 290,
+   "rule_ids": [
+    "E-SETUP-221"
+   ]
+  }
+ ]
+}

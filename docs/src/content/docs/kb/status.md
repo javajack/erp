@@ -7,7 +7,7 @@ pagefind: true
 ---
 
 
-Generated from the verification and audit files. Rules in total: **25,738**. Audit after the line-by-line re-read (36 core packages, a fresh random sample of 30 rules each): **971 of 1080** sampled rules fully faithful, 3 high-severity findings; in whole-function checks **24 of 1076** behaviours had no rule. Earlier audits of the first-pass rules: **544 of 898** fully faithful, then **21 of 60** after corrections on rules not sampled before.
+Generated from the verification and audit files. Rules in total: **25,772**. Audit after the line-by-line re-read (43 core packages, a fresh random sample of 30 rules each): **1157 of 1290** sampled rules fully faithful, 3 high-severity findings; in whole-function checks **35 of 1302** behaviours had no rule. Earlier audits of the first-pass rules: **544 of 898** fully faithful, then **21 of 60** after corrections on rules not sampled before.
 
 Packages marked **done** under line-by-line re-read were re-read in full against the code and revised after audits 1 and 2, so those two columns describe their rules before that revision. Audit 3 describes them after it; its findings were then checked against the code and corrected, and the count of rules changed is shown. **single pass** means the rules were written once, chunk by chunk, with no separate re-read. **not planned** means first-pass rules with a refreshed chapter only. The audits used different auditing models (see the method page), so compare the columns with care.
 
@@ -47,10 +47,10 @@ Packages marked **done** under line-by-line re-read were re-read in full against
 | [E-SELL-REST](/kb/trade/e-sell-rest/) | Remaining selling documents and reports | 5830 | 248 | pass | done | not run | not run | 28 of 30, 6 rules then corrected | 0 of 28 (after re-read) |
 | [E-ASSETS](/kb/assets-projects/e-assets/) | Fixed assets | 8737 | 429 | pass | done | not run | not run | 30 of 30, 146 rules then corrected | 1 of 23 (after re-read) |
 | [E-PROJECTS](/kb/assets-projects/e-projects/) | Projects and timesheets | 6479 | 344 | pass | done | not run | not run | 28 of 30, 10 rules then corrected | 0 of 23 (after re-read) |
-| [E-SETUP](/kb/setup-crm/e-setup/) | Company, masters, authorisation and setup | 8175 | 499 | pass | done | not run | not run | not run | not run |
-| [E-CRM](/kb/setup-crm/e-crm/) | CRM | 5744 | 441 | pass | single pass | not run | not run | not run | not run |
-| [E-SUPPORT-ETC](/kb/setup-crm/e-support-etc/) | Support, maintenance, quality and telephony | 5545 | 365 | pass | single pass | not run | not run | not run | not run |
-| [E-MISC](/kb/setup-crm/e-misc/) | Regional, utilities, integrations, portal and root modules | 10625 | 579 | pass | single pass | not run | not run | not run | not run |
+| [E-SETUP](/kb/setup-crm/e-setup/) | Company, masters, authorisation and setup | 8175 | 499 | pass | done | not run | not run | 29 of 30, 2 rules then corrected | 0 of 25 (after re-read) |
+| [E-CRM](/kb/setup-crm/e-crm/) | CRM | 5744 | 450 | pass | done | not run | not run | 25 of 30, 43 rules then corrected | 0 of 24 (after re-read) |
+| [E-SUPPORT-ETC](/kb/setup-crm/e-support-etc/) | Support, maintenance, quality and telephony | 5545 | 364 | pass | done | not run | not run | 28 of 30, 13 rules then corrected | 3 of 34 (after re-read) |
+| [E-MISC](/kb/setup-crm/e-misc/) | Regional, utilities, integrations, portal and root modules | 10625 | 615 | pass | done | not run | not run | 25 of 30, 21 rules then corrected | 2 of 31 (after re-read) |
 | [H-LEAVE](/kb/hr/h-leave/) | Leave management and holidays | 5860 | 404 | pass | done | not run | not run | not run | not run |
 | [H-ATTEND](/kb/hr/h-attend/) | Attendance, shifts, check-ins and overtime | 4584 | 359 | pass | done | not run | not run | not run | not run |
 | [H-CLAIMS-LIFECYCLE](/kb/hr/h-claims-lifecycle/) | Expense claims, advances, full and final settlement and employee lifecycle | 5803 | 630 | pass | done | not run | not run | not run | not run |
@@ -67,11 +67,11 @@ Packages marked **done** under line-by-line re-read were re-read in full against
 | [I-RPT](/kb/india-gst/i-rpt/) | GST reports | 4120 | 180 | pass | done | not run | not run | 28 of 30, 6 rules then corrected | 0 of 27 (after re-read) |
 | [I-CONST-SETUP](/kb/india-gst/i-const-setup/) | GST constants, custom fields, setup and shared utilities | 7028 | 555 | pass | done | not run | not run | 29 of 30, 1 rules then corrected | 0 of 21 (after re-read) |
 | [I-REST](/kb/india-gst/i-rest/) | Income tax, audit trail, VAT and remaining India compliance modules | 4412 | 261 | pass | done | not run | not run | 28 of 30, 7 rules then corrected | 0 of 37 (after re-read) |
-| [F-MODEL](/kb/framework/f-model/) | Framework document model: lifecycle, naming, mapping, rename and delete | 11398 | 502 | pass | single pass | not run | not run | not run | not run |
-| [F-PERM-FLOW](/kb/framework/f-perm-flow/) | Framework permissions, workflow, numeric helpers, trees and recurrence | 9591 | 554 | pass | single pass | not run | not run | not run | not run |
+| [F-MODEL](/kb/framework/f-model/) | Framework document model: lifecycle, naming, mapping, rename and delete | 11398 | 468 | pass | done | not run | not run | 25 of 30, 15 rules then corrected | 1 of 51 (after re-read) |
+| [F-PERM-FLOW](/kb/framework/f-perm-flow/) | Framework permissions, workflow, numeric helpers, trees and recurrence | 9591 | 571 | pass | done | not run | not run | 27 of 30, 23 rules then corrected | 3 of 31 (after re-read) |
 | [L-REPAY](/kb/lending/l-repay/) | Loan repayment, schedules and repayment reposting | 7077 | 315 | pass | single pass | not run | not run | not run | not run |
 | [L-LOAN](/kb/lending/l-loan/) | Loans, products, applications, disbursement and partners | 6709 | 348 | pass | single pass | not run | not run | not run | not run |
 | [L-ACCRUAL](/kb/lending/l-accrual/) | Interest accrual, demands, restructuring, write-off and classification | 6481 | 396 | pass | single pass | not run | not run | not run | not run |
 | [L-REST-1](/kb/lending/l-rest-1/) | Loan security, collateral, origination, integrations and reports (part 1) | 7363 | 413 | pass | single pass | not run | not run | not run | not run |
 | [L-REST-2](/kb/lending/l-rest-2/) | Loan security, collateral, origination, integrations and reports (part 2) | 5451 | 236 | pass | single pass | not run | not run | not run | not run |
-| [P-GATEWAYS](/kb/payments/p-gateways/) | Payment gateway integrations | 4754 | 260 | pass | single pass | not run | not run | not run | not run |
+| [P-GATEWAYS](/kb/payments/p-gateways/) | Payment gateway integrations | 4754 | 267 | pass | done | not run | not run | 27 of 30, 6 rules then corrected | 2 of 30 (after re-read) |

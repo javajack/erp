@@ -1,5 +1,5 @@
 ---
-title: "F-PERM-FLOW: rules 121 to 240"
+title: "F-PERM-FLOW: rules 122 to 243"
 description: "Rule catalogue for Framework permissions, workflow, numeric helpers, trees and recurrence, part 2 of 5."
 sidebar:
   hidden: true
@@ -9,18 +9,6 @@ pagefind: true
 
 
 Part 2 of 5 for [Framework permissions, workflow, numeric helpers, trees and recurrence](/kb/framework/f-perm-flow/). Source: `frappe/frappe` at `1e59ebb81219`.
-
-<a id="f-perm-flow-121"></a>
-
-### F-PERM-FLOW-121 · Standard rights list
-
-`permission` · trigger `called-by:module constants used across the permission and workflow code` · applies to all documents · confidence high
-
-The standard permission rights, in order, are `select`, `read`, `write`, `create`, `delete`, `submit`, `cancel`, `amend`, `print`, `email`, `report`, `import`, `export` and `share`. The name `rights` is an alias of `std_rights`.
-
-**Evidence** [permissions.py L13–30](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L13-L30) `<module>`
-
----
 
 <a id="f-perm-flow-122"></a>
 
@@ -70,7 +58,11 @@ The roles Administrator, System Manager, Script Manager, All and Guest form the 
 
 Failed authentication and expired sessions answer 401, a permission refusal (`PermissionError`) answers 403, and a missing document or page answers 404. `AuthenticationError` is not written to the error log. `DoesNotExistError` remembers the document type.
 
-**Evidence** [exceptions.py L32–54](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/exceptions.py#L32-L54) `<module>`
+**Edge cases**
+
+- `DoesNotExistError` and `PageDoesNotExistError` are subclasses of `ValidationError` but answer 404 instead of the status of the parent class.
+
+**Evidence** [exceptions.py L32–54](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/exceptions.py#L32-L54) `<module>`; [exceptions.py L45–54](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/exceptions.py#L45-L54) `<module>`
 
 ---
 
@@ -82,7 +74,11 @@ Failed authentication and expired sessions answer 401, a permission refusal (`Pe
 
 A name conflict (`NameError`, and `DuplicateEntryError` derived from it) answers 409, rate limiting answers 429, a stopped session, unavailable service, overloaded queue or read-only mode answer 503, an expired link 410, a CSRF or authorization header problem 400, unsupported media 415, an outgoing email failure 501 and a failed session boot 500.
 
-**Evidence** [exceptions.py L57–92](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/exceptions.py#L57-L92) `<module>`; [exceptions.py L108–109](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/exceptions.py#L108-L109) `<module>`; [exceptions.py L140–141](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/exceptions.py#L140-L141) `<module>`; [exceptions.py L264–321](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/exceptions.py#L264-L321) `<module>`
+**Edge cases**
+
+- The `RequestToken` exception carries status 200.
+
+**Evidence** [exceptions.py L57–92](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/exceptions.py#L57-L92) `<module>`; [exceptions.py L108–109](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/exceptions.py#L108-L109) `<module>`; [exceptions.py L140–141](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/exceptions.py#L140-L141) `<module>`; [exceptions.py L264–321](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/exceptions.py#L264-L321) `<module>`; [exceptions.py L73–74](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/exceptions.py#L73-L74) `<module>`
 
 ---
 
@@ -175,18 +171,6 @@ The weekday enumeration numbers the days from Sunday as 0 through Saturday as 6.
 Relative date filters accept: last week, last month, last quarter, last 6 months, last year, yesterday, today, tomorrow, this week, this month, this quarter, this year, next week, next month, next quarter, next 6 months and next year.
 
 **Evidence** [data.py L37–55](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L37-L55) `<module>`
-
----
-
-<a id="f-perm-flow-134"></a>
-
-### F-PERM-FLOW-134 · Filter operators for in-memory matching
-
-`validation` · trigger `called-by:module constants used across the permission and workflow code` · applies to all documents · confidence high
-
-In-memory filter evaluation supports a starts with operator (`^`, treating a missing value as empty), `in` and `not in`, the comparisons =, !=, &gt;, &lt;, &gt;= and &lt;=, `not None` and `None` tests, `like` and `not like`, `is`, `Timespan` and `between` (also accepted capitalised).
-
-**Evidence** [data.py L2288–2309](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L2288-L2309) `<module>`
 
 ---
 
@@ -308,6 +292,8 @@ The `Auto Repeat User` definition describes a child table that is not submittabl
 
 **Evidence** [auto_repeat_user.json L3–23](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/auto_repeat_user/auto_repeat_user.json#L3-L23) `<module>`; [auto_repeat_user.py L8–8](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/auto_repeat_user/auto_repeat_user.py#L8-L8) `AutoRepeatUser`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="f-perm-flow-145"></a>
@@ -352,7 +338,7 @@ The `DocPerm` definition describes a child table that is not submittable and not
 
 `data-model` · trigger `called-by:document type definition loading` · applies to DocShare · confidence high
 
-The `DocShare` definition describes a standalone document type that is not submittable and not a tree, so no submit, cancel or amend cycle applies to its own records. For naming, names are random. Change tracking is on. Relations: `user` links to User; `share_doctype` links to DocType; `share_name` is a dynamic link whose type comes from `share_doctype`. Indexed fields: `user`, `share_doctype`, `share_name`, `everyone`.
+The `DocShare` definition describes a standalone document type that is not submittable and not a tree, so no submit, cancel or amend cycle applies to its own records. For naming, names are random. Change tracking is on. Relations: `user` links to User; `share_doctype` links to DocType; `share_name` is a dynamic link whose type comes from `share_doctype`. Indexed fields: `user`, `share_doctype`, `share_name`, `everyone`. Composite indexes added outside the definition are described in [F-PERM-FLOW-241](/kb/rules/f-perm-flow-2/#f-perm-flow-241).
 
 **Evidence** [docshare.json L4–9](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/docshare/docshare.json#L4-L9) `<module>`; [docshare.json L22–47](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/docshare/docshare.json#L22-L47) `<module>`; [docshare.json L66–72](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/docshare/docshare.json#L66-L72) `<module>`; [docshare.json L93–93](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/docshare/docshare.json#L93-L93) `<module>`; [docshare.json L112–112](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/docshare/docshare.json#L112-L112) `<module>`; [docshare.py L12–12](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/docshare/docshare.py#L12-L12) `DocShare`
 
@@ -436,7 +422,7 @@ The `User Permission` definition describes a standalone document type that is no
 
 `data-model` · trigger `called-by:document type definition loading` · applies to Version · confidence high
 
-The `Version` definition describes a standalone document type that is not submittable and not a tree, so no submit, cancel or amend cycle applies to its own records. For naming, names are random. Change tracking is on. Relations: `ref_doctype` links to DocType.
+The `Version` definition describes a standalone document type that is not submittable and not a tree, so no submit, cancel or amend cycle applies to its own records. For naming, names are random. Change tracking is on. Relations: `ref_doctype` links to DocType. Composite indexes added outside the definition are described in [F-PERM-FLOW-324](/kb/rules/f-perm-flow-3/#f-perm-flow-324).
 
 **Evidence** [version.json L4–25](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/version/version.json#L4-L25) `<module>`; [version.json L61–61](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/version/version.json#L61-L61) `<module>`; [version.json L82–82](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/version/version.json#L82-L82) `<module>`; [version.py L15–15](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/version/version.py#L15-L15) `Version`
 
@@ -452,6 +438,8 @@ The `Workflow` definition describes a standalone document type that is not submi
 
 **Evidence** [workflow.json L4–11](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/workflow/doctype/workflow/workflow.json#L4-L11) `<module>`; [workflow.json L35–44](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/workflow/doctype/workflow/workflow.json#L35-L44) `<module>`; [workflow.json L79–98](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/workflow/doctype/workflow/workflow.json#L79-L98) `<module>`; [workflow.json L121–121](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/workflow/doctype/workflow/workflow.json#L121-L121) `<module>`; [workflow.json L140–140](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/workflow/doctype/workflow/workflow.json#L140-L140) `<module>`; [workflow.py L11–11](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/workflow/doctype/workflow/workflow.py#L11-L11) `Workflow`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="f-perm-flow-157"></a>
@@ -460,9 +448,11 @@ The `Workflow` definition describes a standalone document type that is not submi
 
 `data-model` · trigger `called-by:document type definition loading` · applies to Workflow Action · confidence high
 
-The `Workflow Action` definition describes a standalone document type that is not submittable and not a tree, so no submit, cancel or amend cycle applies to its own records. For naming, no naming rule is set in the definition. Change tracking is on. Relations: `reference_name` is a dynamic link whose type comes from `reference_doctype`; `reference_doctype` links to DocType; `user` links to User; `completed_by` links to User; `completed_by_role` links to Role; `permitted_roles` is a table of Workflow Action Permitted Role. Indexed fields: `user`.
+The `Workflow Action` definition describes a standalone document type that is not submittable and not a tree, so no submit, cancel or amend cycle applies to its own records. For naming, no naming rule is set in the definition. Change tracking is on. Relations: `reference_name` is a dynamic link whose type comes from `reference_doctype`; `reference_doctype` links to DocType; `user` links to User; `completed_by` links to User; `completed_by_role` links to Role; `permitted_roles` is a table of Workflow Action Permitted Role. Fields marked as indexed in the definition: `user`. A composite index is added separately ([F-PERM-FLOW-550](/kb/rules/f-perm-flow-5/#f-perm-flow-550)).
 
 **Evidence** [workflow_action.json L7–7](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/workflow/doctype/workflow_action/workflow_action.json#L7-L7) `<module>`; [workflow_action.json L27–80](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/workflow/doctype/workflow_action/workflow_action.json#L27-L80) `<module>`; [workflow_action.json L99–99](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/workflow/doctype/workflow_action/workflow_action.json#L99-L99) `<module>`; [workflow_action.py L27–27](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/workflow/doctype/workflow_action/workflow_action.py#L27-L27) `WorkflowAction`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -524,6 +514,8 @@ The `Workflow Transition` definition describes a child table that is not submitt
 
 **Evidence** [workflow_transition.json L7–7](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/workflow/doctype/workflow_transition/workflow_transition.json#L7-L7) `<module>`; [workflow_transition.json L23–62](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/workflow/doctype/workflow_transition/workflow_transition.json#L23-L62) `<module>`; [workflow_transition.json L104–112](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/workflow/doctype/workflow_transition/workflow_transition.json#L104-L112) `<module>`; [workflow_transition.py L8–8](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/workflow/doctype/workflow_transition/workflow_transition.py#L8-L8) `WorkflowTransition`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="f-perm-flow-163"></a>
@@ -562,9 +554,69 @@ The `Submission Queue` definition colours its statuses in the user interface: Qu
 
 ---
 
-<a id="f-perm-flow-166"></a>
+<a id="f-perm-flow-167"></a>
 
-### F-PERM-FLOW-166 · Assignment rule may not target ToDo
+### F-PERM-FLOW-167 · Declared result types of date addition
+
+`calculation` · trigger `called-by:type checkers only` · applies to all documents · confidence high
+
+Three declarations only state that the result is a date, a date and time or text depending on the flags; they carry no behaviour.
+
+**Evidence** [data.py L238–250](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L238-L250) `add_to_date`; [data.py L253–265](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L253-L265) `add_to_date`; [data.py L268–280](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L268-L280) `add_to_date`
+
+---
+
+<a id="f-perm-flow-168"></a>
+
+### F-PERM-FLOW-168 · Declared result types of number conversion
+
+`calculation` · trigger `called-by:utility callers and server scripts` · applies to all documents · confidence high
+
+Three declarations only describe result types (whole number when the precision is 0, otherwise a decimal, and zero for nothing); they carry no behaviour.
+
+**Evidence** [data.py L1111–1112](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1111-L1112) `flt`; [data.py L1115–1116](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1115-L1116) `flt`; [data.py L1119–1120](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1119-L1120) `flt`
+
+---
+
+<a id="f-perm-flow-169"></a>
+
+### F-PERM-FLOW-169 · Role permission dialog: fields, defaults and save
+
+`defaulting` · trigger `client` · applies to Role, Custom DocPerm · confidence high
+
+The add and edit permission dialog used by the Role form is titled for adding or editing and offers one check for each of `read`, `write`, `create`, `delete`, `submit`, `cancel`, `amend`, `select`, `mask`, `report`, `export`, `import`, `share`, `print` and `email`, plus Only if Creator (`if_owner`). A new permission starts with only `read` ticked, asks for a mandatory document type (`ref_doctype`) and offers permission levels 0 to 9 with 0 preselected. Editing an existing row starts from the row's values and shows the document type and permission level read-only; it also offers a Remove Permission action that asks for confirmation before calling the remove routine.
+
+**Refused when**
+
+- A failed save or removal shows the server message or a generic failure notice, and the dialog stays open.
+
+**Evidence** [permission_dialog.js L12–89](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/ui/permission_dialog.js#L12-L89) `<module>`; [permission_dialog.js L176–192](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/ui/permission_dialog.js#L176-L192) `<module>`; [permission_dialog.js L233–275](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/ui/permission_dialog.js#L233-L275) `<module>`; [permission_dialog.js L355–396](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/ui/permission_dialog.js#L355-L396) `<module>`; [role.js L484–490](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/role/role.js#L484-L490) `<module>`
+
+---
+
+<a id="f-perm-flow-170"></a>
+
+### F-PERM-FLOW-170 · Role permission dialog: which rights are offered
+
+`permission` · trigger `client` · applies to Role, Custom DocPerm · confidence high
+
+The permission dialog hides `submit`, `cancel` and `amend` unless the chosen document type is submittable. When the permission level is above 0 it offers only `read`, `write` and `mask`, and hides Only if Creator (`if_owner`). A section with no visible right is hidden. In add mode on the Role form the submittable flag is looked up each time the document type changes; in edit mode it is taken from the row's `is_submittable`.
+
+**Edge cases**
+
+- Hiding a check is only a display property; the dialog code shown does not reset the value of a hidden check.
+
+**Open questions**
+
+- Whether the form framework returns the value of a hidden check on save was not traced.
+
+**Evidence** [permission_dialog.js L86–89](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/ui/permission_dialog.js#L86-L89) `<module>`; [permission_dialog.js L316–353](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/ui/permission_dialog.js#L316-L353) `<module>`; [permission_dialog.js L118–122](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/ui/permission_dialog.js#L118-L122) `<module>`; [role.js L484–490](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/role/role.js#L484-L490) `<module>`
+
+---
+
+<a id="f-perm-flow-171"></a>
+
+### F-PERM-FLOW-171 · Assignment rule may not target ToDo
 
 `validation` · trigger `validate` · applies to Assignment Rule · confidence high
 
@@ -578,9 +630,9 @@ Saving an Assignment Rule is refused when its target document type (`document_ty
 
 ---
 
-<a id="f-perm-flow-167"></a>
+<a id="f-perm-flow-172"></a>
 
-### F-PERM-FLOW-167 · Assignment days must be unique
+### F-PERM-FLOW-172 · Assignment days must be unique
 
 `validation` · trigger `validate` · applies to Assignment Rule · confidence high
 
@@ -598,13 +650,17 @@ Saving an Assignment Rule is refused when the same weekday appears on more than 
 
 ---
 
-<a id="f-perm-flow-168"></a>
+<a id="f-perm-flow-173"></a>
 
-### F-PERM-FLOW-168 · Changing a rule drops the cached rule lists
+### F-PERM-FLOW-173 · Changing a rule drops the cached rule lists
 
 `automation` · trigger `on change of an Assignment Rule (cache clearing)` · applies to Assignment Rule · confidence high
 
 When an Assignment Rule clears its cache, the normal document cache is cleared and then two cached lists for its `document_type` are dropped: the list of rules that assign, and the list of rules that set due dates (keyed with the prefix `due_date_rules_for_`). The next assignment run therefore reads the rules afresh.
+
+**Edge cases**
+
+- Only the lists of the current `document_type` are dropped here, so when the target type of a rule is changed this method leaves the lists of the previous type cached.
 
 **Porting notes**
 
@@ -614,25 +670,25 @@ When an Assignment Rule clears its cache, the normal document cache is cleared a
 
 ---
 
-<a id="f-perm-flow-169"></a>
+<a id="f-perm-flow-174"></a>
 
-### F-PERM-FLOW-169 · Assignment processing is wired to document events
+### F-PERM-FLOW-174 · Assignment processing is wired to document events
 
 `automation` · trigger `called-by:on_update, on_cancel and on_update_after_submit of every document` · applies to all documents · confidence high
 
-The assignment engine `apply` runs for every document type after a document is updated, cancelled or updated after submission. The due date follower `update_due_date` runs after update and after update on submitted documents, but not on cancellation.
+The assignment engine `apply` runs for every document type after a document is updated, cancelled or updated after submission. The due date follower `update_due_date` runs after update and after update on submitted documents, but not on cancellation. The engine is also called directly when an incoming communication sets the status of its parent document back to Open.
 
 **Porting notes**
 
 - Both run synchronously inside the transaction of the document event.
 
-**Evidence** [hooks.py L226–258](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/hooks.py#L226-L258) `<module>`; [assignment_rule.py L278–281](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/assignment_rule/assignment_rule.py#L278-L281) `apply`
+**Evidence** [hooks.py L226–258](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/hooks.py#L226-L258) `<module>`; [assignment_rule.py L278–281](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/assignment_rule/assignment_rule.py#L278-L281) `apply`; [communication.py L692–700](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/communication/communication.py#L692-L700) `update_parent_document_on_communication`
 
 ---
 
-<a id="f-perm-flow-170"></a>
+<a id="f-perm-flow-175"></a>
 
-### F-PERM-FLOW-170 · Assignment processing skip conditions and rule selection
+### F-PERM-FLOW-175 · Assignment processing skip conditions and rule selection
 
 `automation` · trigger `called-by:assignment events and bulk_apply` · applies to Assignment Rule, ToDo · confidence high
 
@@ -645,14 +701,17 @@ Assignment processing does nothing during patches, installation or the setup wiz
 **Edge cases**
 
 - A document passed by the caller is not permission checked.
+- Data import is not one of the skip conditions of `apply`, so imported documents are assigned, unlike the due date follower which skips imports.
 
-**Evidence** [assignment_rule.py L278–308](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/assignment_rule/assignment_rule.py#L278-L308) `apply`; [__init__.py L127–142](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/__init__.py#L127-L142) `<module>`; [cache_manager.py L247–251](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/cache_manager.py#L247-L251) `get_doctype_map`
+**Evidence** [assignment_rule.py L278–308](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/assignment_rule/assignment_rule.py#L278-L308) `apply`; [__init__.py L127–142](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/__init__.py#L127-L142) `<module>`; [cache_manager.py L247–251](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/cache_manager.py#L247-L251) `get_doctype_map`; [assignment_rule.py L380–389](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/assignment_rule/assignment_rule.py#L380-L389) `update_due_date`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
-<a id="f-perm-flow-171"></a>
+<a id="f-perm-flow-176"></a>
 
-### F-PERM-FLOW-171 · Existing assignments: unassign before reassigning
+### F-PERM-FLOW-176 · Existing assignments: unassign before reassigning
 
 `state` · trigger `called-by:apply` · applies to Assignment Rule, ToDo · confidence high
 
@@ -668,33 +727,33 @@ The engine reads the ToDos of the document that are not Cancelled, at most 5 of 
 
 ---
 
-<a id="f-perm-flow-172"></a>
+<a id="f-perm-flow-177"></a>
 
-### F-PERM-FLOW-172 · A rule unassigns only what it assigned, when its unassign condition holds
+### F-PERM-FLOW-177 · A rule unassigns only what it assigned, when its unassign condition holds
 
 `state` · trigger `called-by:apply` · applies to Assignment Rule, ToDo · confidence high
 
-A rule unassigns only if it has an `unassign_condition`, one of the document ToDos carries this rule name, and the condition evaluates to true. It then cancels every ToDo of the document, including ones created by other rules or by hand, without permission checks. It reports failure when there was nothing to cancel.
+A rule unassigns only if it has an `unassign_condition`, one of the ToDos read for the document ([F-PERM-FLOW-176](/kb/rules/f-perm-flow-2/#f-perm-flow-176)) carries this rule name, and the condition evaluates to true. It then cancels every ToDo of the document, including ones created by other rules or by hand, without permission checks. It reports failure when there was nothing to cancel.
 
 **Evidence** [assignment_rule.py L68–72](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/assignment_rule/assignment_rule.py#L68-L72) `AssignmentRule.apply_unassign`; [assignment_rule.py L104–107](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/assignment_rule/assignment_rule.py#L104-L107) `AssignmentRule.clear_assignment`; [assign_to.py L282–304](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/desk/form/assign_to.py#L282-L304) `clear`; [assignment_rule.py L209–218](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/assignment_rule/assignment_rule.py#L209-L218) `AssignmentRule.safe_eval`
 
 ---
 
-<a id="f-perm-flow-173"></a>
+<a id="f-perm-flow-178"></a>
 
-### F-PERM-FLOW-173 · Assignment by the first matching rule
+### F-PERM-FLOW-178 · Assignment by the first matching rule
 
 `automation` · trigger `called-by:apply` · applies to Assignment Rule, ToDo · confidence high
 
-When assigning is allowed, the applicable rules are tried in descending priority. A rule assigns only when its `assign_condition` evaluates to true, and the loop stops at the first rule that reports success.
+When assigning is allowed, the applicable rules are tried in descending priority. A rule assigns only when its `assign_condition` evaluates to true, and the loop stops at the first rule that reports success. A rule that is not applicable today, because it lists assignment days and the current weekday is not one of them, is skipped.
 
-**Evidence** [assignment_rule.py L329–337](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/assignment_rule/assignment_rule.py#L329-L337) `apply`; [assignment_rule.py L74–76](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/assignment_rule/assignment_rule.py#L74-L76) `AssignmentRule.apply_assign`; [assignment_rule.py L209–218](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/assignment_rule/assignment_rule.py#L209-L218) `AssignmentRule.safe_eval`
+**Evidence** [assignment_rule.py L329–337](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/assignment_rule/assignment_rule.py#L329-L337) `apply`; [assignment_rule.py L74–76](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/assignment_rule/assignment_rule.py#L74-L76) `AssignmentRule.apply_assign`; [assignment_rule.py L209–218](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/assignment_rule/assignment_rule.py#L209-L218) `AssignmentRule.safe_eval`; [assignment_rule.py L223–226](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/assignment_rule/assignment_rule.py#L223-L226) `AssignmentRule.is_rule_not_applicable_today`
 
 ---
 
-<a id="f-perm-flow-174"></a>
+<a id="f-perm-flow-179"></a>
 
-### F-PERM-FLOW-174 · Creating the assignment
+### F-PERM-FLOW-179 · Creating the assignment
 
 `automation` · trigger `called-by:AssignmentRule.apply_assign` · applies to Assignment Rule, ToDo · confidence high
 
@@ -704,9 +763,9 @@ The rule first cancels all existing ToDos of the document, then picks a user. If
 
 ---
 
-<a id="f-perm-flow-175"></a>
+<a id="f-perm-flow-180"></a>
 
-### F-PERM-FLOW-175 · Effects of creating a ToDo assignment
+### F-PERM-FLOW-180 · Effects of creating a ToDo assignment
 
 `automation` · trigger `called-by:assignment creation` · applies to Assignment Rule, ToDo · confidence high
 
@@ -724,9 +783,9 @@ For each assignee an existing Open ToDo of the same document and user prevents a
 
 ---
 
-<a id="f-perm-flow-176"></a>
+<a id="f-perm-flow-181"></a>
 
-### F-PERM-FLOW-176 · Choice of assignment method
+### F-PERM-FLOW-181 · Choice of assignment method
 
 `calculation` · trigger `called-by:AssignmentRule.do_assignment` · applies to Assignment Rule · confidence high
 
@@ -736,9 +795,9 @@ The assignee is chosen according to the field `rule`: Round Robin, Load Balancin
 
 ---
 
-<a id="f-perm-flow-177"></a>
+<a id="f-perm-flow-182"></a>
 
-### F-PERM-FLOW-177 · Round robin choice
+### F-PERM-FLOW-182 · Round robin choice
 
 `calculation` · trigger `called-by:AssignmentRule.get_user` · applies to Assignment Rule · confidence high
 
@@ -756,9 +815,9 @@ The last assigned user is read from the database with a row lock, not from the c
 
 ---
 
-<a id="f-perm-flow-178"></a>
+<a id="f-perm-flow-183"></a>
 
-### F-PERM-FLOW-178 · Load balancing choice
+### F-PERM-FLOW-183 · Load balancing choice
 
 `calculation` · trigger `called-by:AssignmentRule.get_user` · applies to Assignment Rule, ToDo · confidence high
 
@@ -768,9 +827,9 @@ For each user of the rule, the engine counts ToDos with status Open, allocated t
 
 ---
 
-<a id="f-perm-flow-179"></a>
+<a id="f-perm-flow-184"></a>
 
-### F-PERM-FLOW-179 · Assignee taken from a document field
+### F-PERM-FLOW-184 · Assignee taken from a document field
 
 `calculation` · trigger `called-by:AssignmentRule.get_user` · applies to Assignment Rule · confidence high
 
@@ -780,9 +839,9 @@ For the method Based on Field, the value of the configured `field` of the docume
 
 ---
 
-<a id="f-perm-flow-180"></a>
+<a id="f-perm-flow-185"></a>
 
-### F-PERM-FLOW-180 · Weighted distribution choice
+### F-PERM-FLOW-185 · Weighted distribution choice
 
 `calculation` · trigger `called-by:AssignmentRule.get_user` · applies to Assignment Rule · confidence high
 
@@ -804,9 +863,9 @@ slot = current_index mod total_weight; chosen = first user whose running weight 
 
 ---
 
-<a id="f-perm-flow-181"></a>
+<a id="f-perm-flow-186"></a>
 
-### F-PERM-FLOW-181 · Condition evaluation never blocks the document
+### F-PERM-FLOW-186 · Condition evaluation never blocks the document
 
 `validation` · trigger `called-by:assignment conditions` · applies to Assignment Rule · confidence high
 
@@ -816,9 +875,9 @@ A condition field of a rule is evaluated only when it is filled, using the restr
 
 ---
 
-<a id="f-perm-flow-182"></a>
+<a id="f-perm-flow-187"></a>
 
-### F-PERM-FLOW-182 · Weekday restriction of a rule
+### F-PERM-FLOW-187 · Weekday restriction of a rule
 
 `validation` · trigger `called-by:apply` · applies to Assignment Rule · confidence high
 
@@ -826,27 +885,29 @@ A rule with assignment days applies only when the current weekday name is among 
 
 **Evidence** [assignment_rule.py L223–226](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/assignment_rule/assignment_rule.py#L223-L226) `AssignmentRule.is_rule_not_applicable_today`; [assignment_rule.py L220–221](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/assignment_rule/assignment_rule.py#L220-L221) `AssignmentRule.get_assignment_days`; [data.py L881–893](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L881-L893) `get_weekday`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
-<a id="f-perm-flow-183"></a>
+<a id="f-perm-flow-188"></a>
 
-### F-PERM-FLOW-183 · Closing by close condition after a run that assigned nothing
+### F-PERM-FLOW-188 · Closing by close condition after a run that assigned nothing
 
 `state` · trigger `called-by:apply` · applies to Assignment Rule, ToDo · confidence high
 
-After assigning, the ToDos are read again, and only if some exist are the applicable rules walked again. When nothing new was assigned in this run and a rule close condition is true, every ToDo of the document, whatever its status, is set to Closed ignoring permissions and the walk stops.
+After assigning, the ToDos are read again with the same limited query that excludes Cancelled ones ([F-PERM-FLOW-176](/kb/rules/f-perm-flow-2/#f-perm-flow-176)), and only if some exist are the applicable rules walked again. When nothing new was assigned in this run and a rule close condition is true, every ToDo of the document, whatever its status, is set to Closed ignoring permissions and the walk stops. Rules not applicable on the current weekday are skipped ([F-PERM-FLOW-178](/kb/rules/f-perm-flow-2/#f-perm-flow-178)).
 
 **Edge cases**
 
 - Cancelled ToDos are also set to Closed by this step because the query filters only on the document.
 
-**Evidence** [assignment_rule.py L339–367](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/assignment_rule/assignment_rule.py#L339-L367) `apply`
+**Evidence** [assignment_rule.py L339–367](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/assignment_rule/assignment_rule.py#L339-L367) `apply`; [assignment_rule.py L229–237](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/assignment_rule/assignment_rule.py#L229-L237) `get_assignments`
 
 ---
 
-<a id="f-perm-flow-184"></a>
+<a id="f-perm-flow-189"></a>
 
-### F-PERM-FLOW-184 · Reopening closed assignments
+### F-PERM-FLOW-189 · Reopening closed assignments
 
 `state` · trigger `called-by:apply` · applies to Assignment Rule, ToDo · confidence high
 
@@ -856,9 +917,9 @@ When nothing new was assigned and the first applicable rule reached has a false 
 
 ---
 
-<a id="f-perm-flow-185"></a>
+<a id="f-perm-flow-190"></a>
 
-### F-PERM-FLOW-185 · Per rule closing of open assignments
+### F-PERM-FLOW-190 · Per rule closing of open assignments
 
 `state` · trigger `called-by:apply` · applies to Assignment Rule, ToDo · confidence high
 
@@ -868,9 +929,9 @@ For each applicable rule that the second walk reaches without stopping, includin
 
 ---
 
-<a id="f-perm-flow-186"></a>
+<a id="f-perm-flow-191"></a>
 
-### F-PERM-FLOW-186 · Due date of assignments follows a document field
+### F-PERM-FLOW-191 · Due date of assignments follows a document field
 
 `automation` · trigger `called-by:on_update and on_update_after_submit of every document` · applies to Assignment Rule, ToDo · confidence high
 
@@ -885,9 +946,9 @@ Nothing happens during migration, patches, data import, the setup wizard or inst
 
 ---
 
-<a id="f-perm-flow-187"></a>
+<a id="f-perm-flow-192"></a>
 
-### F-PERM-FLOW-187 · Applying rules to many documents at once
+### F-PERM-FLOW-192 · Applying rules to many documents at once
 
 `automation` · trigger `api:frappe.automation.doctype.assignment_rule.assignment_rule.bulk_apply` · applies to Assignment Rule, ToDo · confidence high
 
@@ -897,9 +958,9 @@ The list view action applies the assignment rules to a list of document names, g
 
 ---
 
-<a id="f-perm-flow-188"></a>
+<a id="f-perm-flow-193"></a>
 
-### F-PERM-FLOW-188 · List of document types that have enabled rules
+### F-PERM-FLOW-193 · List of document types that have enabled rules
 
 `report` · trigger `called-by:server code` · applies to Assignment Rule · confidence high
 
@@ -913,21 +974,25 @@ This helper returns the `document_type` of every enabled Assignment Rule, one en
 
 ---
 
-<a id="f-perm-flow-189"></a>
+<a id="f-perm-flow-194"></a>
 
-### F-PERM-FLOW-189 · Order of auto repeat validation
+### F-PERM-FLOW-194 · Order of auto repeat validation
 
 `validation` · trigger `validate` · applies to Auto Repeat · confidence high
 
 Saving an Auto Repeat derives its status, then checks the reference document type, permission on the reference document, submit on creation, dates, recipients and repeat days, computes the next schedule date, links the reference document, clears the link when completed or disabled, and finally checks that the `subject` and `message` templates are valid.
 
-**Evidence** [auto_repeat.py L79–92](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/auto_repeat/auto_repeat.py#L79-L92) `AutoRepeat.validate`
+**Refused when**
+
+- The `subject` or `message` template has a syntax error; the user is told the line and the syntax problem.
+
+**Evidence** [auto_repeat.py L79–92](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/auto_repeat/auto_repeat.py#L79-L92) `AutoRepeat.validate`; [jinja.py L96–108](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/jinja.py#L96-L108) `validate_template`
 
 ---
 
-<a id="f-perm-flow-190"></a>
+<a id="f-perm-flow-195"></a>
 
-### F-PERM-FLOW-190 · A past start date is moved to today
+### F-PERM-FLOW-195 · A past start date is moved to today
 
 `defaulting` · trigger `before_insert` · applies to Auto Repeat · confidence high
 
@@ -937,9 +1002,9 @@ When a new Auto Repeat is inserted outside test runs and its `start_date` is ear
 
 ---
 
-<a id="f-perm-flow-191"></a>
+<a id="f-perm-flow-196"></a>
 
-### F-PERM-FLOW-191 · Reference document is notified and unlinked
+### F-PERM-FLOW-196 · Reference document is notified and unlinked
 
 `automation` · trigger `on_update, on_trash` · applies to Auto Repeat · confidence high
 
@@ -949,9 +1014,9 @@ After an Auto Repeat is saved, the reference document is told to refresh in open
 
 ---
 
-<a id="f-perm-flow-192"></a>
+<a id="f-perm-flow-197"></a>
 
-### F-PERM-FLOW-192 · Next schedule date on save
+### F-PERM-FLOW-197 · Next schedule date on save
 
 `calculation` · trigger `validate` · applies to Auto Repeat · confidence high
 
@@ -969,9 +1034,9 @@ A disabled auto repeat has no `next_schedule_date`. Otherwise it is recalculated
 
 ---
 
-<a id="f-perm-flow-193"></a>
+<a id="f-perm-flow-198"></a>
 
-### F-PERM-FLOW-193 · Completed or disabled rules release the reference document
+### F-PERM-FLOW-198 · Completed or disabled rules release the reference document
 
 `state` · trigger `validate` · applies to Auto Repeat · confidence high
 
@@ -981,9 +1046,9 @@ If the status is Completed or the rule is disabled, the `auto_repeat` field of t
 
 ---
 
-<a id="f-perm-flow-194"></a>
+<a id="f-perm-flow-199"></a>
 
-### F-PERM-FLOW-194 · Reference type must allow auto repeat
+### F-PERM-FLOW-199 · Reference type must allow auto repeat
 
 `validation` · trigger `validate` · applies to Auto Repeat · confidence high
 
@@ -997,9 +1062,9 @@ Outside tests and patches, the reference document type must have `allow_auto_rep
 
 ---
 
-<a id="f-perm-flow-195"></a>
+<a id="f-perm-flow-200"></a>
 
-### F-PERM-FLOW-195 · Write access on the reference document is required
+### F-PERM-FLOW-200 · Write access on the reference document is required
 
 `permission` · trigger `validate` · applies to Auto Repeat · confidence high
 
@@ -1013,9 +1078,9 @@ When the Auto Repeat is new or its `reference_doctype` or `reference_document` c
 
 ---
 
-<a id="f-perm-flow-196"></a>
+<a id="f-perm-flow-201"></a>
 
-### F-PERM-FLOW-196 · Submit on creation needs a submittable type
+### F-PERM-FLOW-201 · Submit on creation needs a submittable type
 
 `validation` · trigger `validate` · applies to Auto Repeat · confidence high
 
@@ -1029,9 +1094,9 @@ The option `submit_on_creation` is refused for a reference type that is not subm
 
 ---
 
-<a id="f-perm-flow-197"></a>
+<a id="f-perm-flow-202"></a>
 
-### F-PERM-FLOW-197 · End date checks
+### F-PERM-FLOW-202 · End date checks
 
 `validation` · trigger `validate` · applies to Auto Repeat · confidence high
 
@@ -1051,9 +1116,9 @@ Outside patches, when an end date is given it must not be earlier than the start
 
 ---
 
-<a id="f-perm-flow-198"></a>
+<a id="f-perm-flow-203"></a>
 
-### F-PERM-FLOW-198 · Recipients required for email notification
+### F-PERM-FLOW-203 · Recipients required for email notification
 
 `validation` · trigger `validate` · applies to Auto Repeat · confidence high
 
@@ -1072,9 +1137,9 @@ With `notify_by_email` set, `recipients` must be filled. Line breaks are removed
 
 ---
 
-<a id="f-perm-flow-199"></a>
+<a id="f-perm-flow-204"></a>
 
-### F-PERM-FLOW-199 · Repeat weekdays must be unique
+### F-PERM-FLOW-204 · Repeat weekdays must be unique
 
 `validation` · trigger `validate` · applies to Auto Repeat · confidence high
 
@@ -1088,9 +1153,9 @@ The weekday rows in `repeat_on_days` may not contain the same day twice.
 
 ---
 
-<a id="f-perm-flow-200"></a>
+<a id="f-perm-flow-205"></a>
 
-### F-PERM-FLOW-200 · One auto repeat per document
+### F-PERM-FLOW-205 · One auto repeat per document
 
 `state` · trigger `validate` · applies to Auto Repeat · confidence high
 
@@ -1104,9 +1169,9 @@ If the reference document already names a different Auto Repeat in `auto_repeat`
 
 ---
 
-<a id="f-perm-flow-201"></a>
+<a id="f-perm-flow-206"></a>
 
-### F-PERM-FLOW-201 · Auto repeat status
+### F-PERM-FLOW-206 · Auto repeat status
 
 `state` · trigger `validate` · applies to Auto Repeat · confidence high
 
@@ -1116,9 +1181,9 @@ The status is Disabled when the rule is disabled; otherwise Completed when it ha
 
 ---
 
-<a id="f-perm-flow-202"></a>
+<a id="f-perm-flow-207"></a>
 
-### F-PERM-FLOW-202 · Schedule preview
+### F-PERM-FLOW-207 · Schedule preview
 
 `report` · trigger `api:AutoRepeat.get_auto_repeat_schedule` · applies to Auto Repeat · confidence high
 
@@ -1126,11 +1191,13 @@ Without an end date the preview holds one row with the next date from today onwa
 
 **Evidence** [auto_repeat.py L211–237](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/auto_repeat/auto_repeat.py#L211-L237) `AutoRepeat.get_auto_repeat_schedule`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
-<a id="f-perm-flow-203"></a>
+<a id="f-perm-flow-208"></a>
 
-### F-PERM-FLOW-203 · Next date for monthly based frequencies
+### F-PERM-FLOW-208 · Next date for monthly based frequencies
 
 `calculation` · trigger `called-by:schedule calculation` · applies to Auto Repeat · confidence high
 
@@ -1144,9 +1211,9 @@ month_count = step + (calendar months between start_date and schedule_date); nex
 
 ---
 
-<a id="f-perm-flow-204"></a>
+<a id="f-perm-flow-209"></a>
 
-### F-PERM-FLOW-204 · Next date for day based frequencies
+### F-PERM-FLOW-209 · Next date for day based frequencies
 
 `calculation` · trigger `called-by:schedule calculation` · applies to Auto Repeat · confidence high
 
@@ -1156,9 +1223,9 @@ Daily adds 1 day and Fortnightly adds 14 days to the given date; Weekly adds the
 
 ---
 
-<a id="f-perm-flow-205"></a>
+<a id="f-perm-flow-210"></a>
 
-### F-PERM-FLOW-205 · Rolling forward past dates and the end date limit
+### F-PERM-FLOW-210 · Rolling forward past dates and the end date limit
 
 `calculation` · trigger `called-by:schedule calculation` · applies to Auto Repeat · confidence high
 
@@ -1168,9 +1235,9 @@ Unless the full schedule is being listed, a result earlier than today is advance
 
 ---
 
-<a id="f-perm-flow-206"></a>
+<a id="f-perm-flow-211"></a>
 
-### F-PERM-FLOW-206 · Weekly offset with chosen weekdays
+### F-PERM-FLOW-211 · Weekly offset with chosen weekdays
 
 `calculation` · trigger `called-by:AutoRepeat.get_days` · applies to Auto Repeat · confidence high
 
@@ -1184,38 +1251,42 @@ offset = (7 + next_weekday_number - current_schedule_day) mod 7
 
 ---
 
-<a id="f-perm-flow-207"></a>
+<a id="f-perm-flow-212"></a>
 
-### F-PERM-FLOW-207 · Creating the recurring documents
+### F-PERM-FLOW-212 · Creating the recurring documents
 
 `automation` · trigger `called-by:create_repeated_entries` · applies to Auto Repeat · confidence high
 
 The owner of the Auto Repeat must be able to read the reference document, otherwise the run is logged and skipped. When `generate_separate_documents_for_each_assignee` is set and there are assignees, one new document per assignee is made; otherwise one document is made and all assignees are assigned to it. With `notify_by_email` and recipients, a notification is sent for every new document.
 
-**Evidence** [auto_repeat.py L239–265](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/auto_repeat/auto_repeat.py#L239-L265) `AutoRepeat.create_documents`; [auto_repeat.py L267–272](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/auto_repeat/auto_repeat.py#L267-L272) `AutoRepeat.make_new_documents`
+**Edge cases**
+
+- A run skipped because the owner cannot read the reference document ends normally: the rule is not disabled, and the daily job still moves `next_schedule_date` forward, so that occurrence is lost.
+
+**Evidence** [auto_repeat.py L239–265](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/auto_repeat/auto_repeat.py#L239-L265) `AutoRepeat.create_documents`; [auto_repeat.py L267–272](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/auto_repeat/auto_repeat.py#L267-L272) `AutoRepeat.make_new_documents`; [auto_repeat.py L559–570](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/auto_repeat/auto_repeat.py#L559-L570) `create_repeated_entries`
 
 ---
 
-<a id="f-perm-flow-208"></a>
+<a id="f-perm-flow-213"></a>
 
-### F-PERM-FLOW-208 · Failure disables the auto repeat
+### F-PERM-FLOW-213 · Failure disables the auto repeat
 
 `automation` · trigger `called-by:AutoRepeat.create_documents` · applies to Auto Repeat · confidence high
 
-Any error while creating or notifying is logged and the rule is set to disabled directly in the database, without changing its status. If a reference document is set and this is not a test, an email with the error log link goes to the system managers and to the owner unless the owner is Administrator.
+Any error while creating or notifying is logged and the rule is set to disabled directly in the database, without changing its status. If a reference document is set and this is not a test, an email with the error log link goes to the system managers and to the owner unless the owner is Administrator. The system managers are the enabled holders of the System Manager role whose user record is not cancelled and is not one of the standard accounts. The owner is added only when the owner account is enabled, is not Guest and has an email address.
 
 **Edge cases**
 
 - No rollback is made here, so documents already inserted before the error remain.
 - The status stays as it was although the rule is disabled.
 
-**Evidence** [auto_repeat.py L239–265](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/auto_repeat/auto_repeat.py#L239-L265) `AutoRepeat.create_documents`; [auto_repeat.py L493–494](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/auto_repeat/auto_repeat.py#L493-L494) `AutoRepeat.disable_auto_repeat`; [auto_repeat.py L496–514](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/auto_repeat/auto_repeat.py#L496-L514) `AutoRepeat.notify_error_to_user`
+**Evidence** [auto_repeat.py L239–265](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/auto_repeat/auto_repeat.py#L239-L265) `AutoRepeat.create_documents`; [auto_repeat.py L493–494](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/auto_repeat/auto_repeat.py#L493-L494) `AutoRepeat.disable_auto_repeat`; [auto_repeat.py L496–514](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/auto_repeat/auto_repeat.py#L496-L514) `AutoRepeat.notify_error_to_user`; [user.py L351–365](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/user.py#L351-L365) `get_system_managers`; [__init__.py L114–122](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/__init__.py#L114-L122) `get_email_addresses`
 
 ---
 
-<a id="f-perm-flow-209"></a>
+<a id="f-perm-flow-214"></a>
 
-### F-PERM-FLOW-209 · Building one new document
+### F-PERM-FLOW-214 · Building one new document
 
 `automation` · trigger `called-by:AutoRepeat.make_new_documents and create_documents` · applies to Auto Repeat · confidence high
 
@@ -1229,9 +1300,9 @@ The reference document is loaded, the owner must have read permission on it, and
 
 ---
 
-<a id="f-perm-flow-210"></a>
+<a id="f-perm-flow-215"></a>
 
-### F-PERM-FLOW-210 · Field values of a repeated document
+### F-PERM-FLOW-215 · Field values of a repeated document
 
 `defaulting` · trigger `called-by:AutoRepeat.make_new_document` · applies to Auto Repeat · confidence high
 
@@ -1239,11 +1310,13 @@ The copy is made a draft. When the fields exist, `set_posting_time` is set to 1 
 
 **Evidence** [auto_repeat.py L298–328](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/auto_repeat/auto_repeat.py#L298-L328) `AutoRepeat.update_doc`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
-<a id="f-perm-flow-211"></a>
+<a id="f-perm-flow-216"></a>
 
-### F-PERM-FLOW-211 · Service period of the repeated document
+### F-PERM-FLOW-216 · Service period of the repeated document
 
 `calculation` · trigger `called-by:AutoRepeat.update_doc` · applies to Auto Repeat · confidence high
 
@@ -1257,9 +1330,9 @@ month based: n = (month_diff(schedule, start) - 1) // step; otherwise n = date_d
 
 ---
 
-<a id="f-perm-flow-212"></a>
+<a id="f-perm-flow-217"></a>
 
-### F-PERM-FLOW-212 · Bounds of period n
+### F-PERM-FLOW-217 · Bounds of period n
 
 `calculation` · trigger `called-by:AutoRepeat.set_auto_repeat_period` · applies to Auto Repeat · confidence high
 
@@ -1269,9 +1342,9 @@ Period n starts n steps after the reference start date and ends one day before t
 
 ---
 
-<a id="f-perm-flow-213"></a>
+<a id="f-perm-flow-218"></a>
 
-### F-PERM-FLOW-213 · Notification of a repeated document
+### F-PERM-FLOW-218 · Notification of a repeated document
 
 `integration` · trigger `called-by:AutoRepeat.create_documents` · applies to Auto Repeat · confidence high
 
@@ -1281,41 +1354,53 @@ The subject defaults to "New" plus type and name, and is rendered as a restricte
 
 - Print Settings Allow Print for Draft: the explanatory text says enabling it lets the draft be attached.
 
+**Edge cases**
+
+- Only a permission error while attaching is handled here; any other error leaves this method, and the caller that generates documents treats it as a failed run and disables the rule.
+
 **Porting notes**
 
 - The session user is switched to the owner and restored afterwards.
 
-**Evidence** [auto_repeat.py L417–476](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/auto_repeat/auto_repeat.py#L417-L476) `AutoRepeat.send_notification`
+**Evidence** [auto_repeat.py L417–476](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/auto_repeat/auto_repeat.py#L417-L476) `AutoRepeat.send_notification`; [auto_repeat.py L247–262](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/auto_repeat/auto_repeat.py#L247-L262) `AutoRepeat.create_documents`
 
 ---
 
-<a id="f-perm-flow-214"></a>
+<a id="f-perm-flow-219"></a>
 
-### F-PERM-FLOW-214 · Fetching recipient addresses from contacts
+### F-PERM-FLOW-219 · Fetching recipient addresses from contacts
 
 `integration` · trigger `api:AutoRepeat.fetch_linked_contacts` · applies to Auto Repeat · confidence high
 
-Email addresses of the contacts linked to or from the reference document are collected without duplicates and placed in `recipients`, joined by commas; if none are found a notice is shown and the field is left unchanged. The method does not save the document.
+When both `reference_doctype` and `reference_document` are set, the email addresses (`email_id`) of the contacts that link to the reference document, and of the contacts that the document links to through its Link fields of type Contact, are collected without duplicates and placed in `recipients`, joined by commas. Both lookups use the permission-checked list query, so only contacts the current user may see are included. If none are found a notice is shown and the field is left unchanged. The method does not save the document.
 
-**Evidence** [auto_repeat.py L479–491](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/auto_repeat/auto_repeat.py#L479-L491) `AutoRepeat.fetch_linked_contacts`
+**Conditions**
+
+- `reference_doctype` and `reference_document` are both set; otherwise nothing happens.
+
+**Edge cases**
+
+- The order of the addresses is not defined, and contacts with an empty email address are not filtered out before joining.
+
+**Evidence** [auto_repeat.py L479–491](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/auto_repeat/auto_repeat.py#L479-L491) `AutoRepeat.fetch_linked_contacts`; [contact.py L518–540](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/contacts/doctype/contact/contact.py#L518-L540) `get_contacts_linking_to`
 
 ---
 
-<a id="f-perm-flow-215"></a>
+<a id="f-perm-flow-220"></a>
 
-### F-PERM-FLOW-215 · Daily scheduling of auto repeats
+### F-PERM-FLOW-220 · Daily scheduling of auto repeats
 
 `automation` · trigger `scheduler:daily_maintenance` · applies to Auto Repeat · confidence high
 
-The daily maintenance job, unless a job for the same work is already queued for the site, collects the due rules for today and queues their processing on the long queue.
+The daily maintenance job, unless a job for the same work is already queued for the site, collects the due rules for today and queues their processing on the long queue. Which rules are due is decided by [F-PERM-FLOW-221](/kb/rules/f-perm-flow-2/#f-perm-flow-221).
 
 **Evidence** [auto_repeat.py L549–556](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/auto_repeat/auto_repeat.py#L549-L556) `make_auto_repeat_entry`; [hooks.py L346–352](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/hooks.py#L346-L352) `<module>`
 
 ---
 
-<a id="f-perm-flow-216"></a>
+<a id="f-perm-flow-221"></a>
 
-### F-PERM-FLOW-216 · Which rules are due
+### F-PERM-FLOW-221 · Which rules are due
 
 `report` · trigger `called-by:make_auto_repeat_entry` · applies to Auto Repeat · confidence high
 
@@ -1325,9 +1410,9 @@ Due rules are those with status Active, a `next_schedule_date` on or before the 
 
 ---
 
-<a id="f-perm-flow-217"></a>
+<a id="f-perm-flow-222"></a>
 
-### F-PERM-FLOW-217 · Processing due auto repeats
+### F-PERM-FLOW-222 · Processing due auto repeats
 
 `automation` · trigger `called-by:background job from make_auto_repeat_entry` · applies to Auto Repeat · confidence high
 
@@ -1337,26 +1422,31 @@ A document is generated only for an enabled rule whose `next_schedule_date` equa
 
 - A rule whose next date is already in the past, for example after a missed run, is selected but generates nothing and its date is not advanced.
 - A failure inside generation disables the stored rule but the loaded copy still looks enabled, so the next date is advanced anyway.
+- Saving a rule marked Completed runs the normal validation again, so it can be refused by any of the save checks.
 
 **Evidence** [auto_repeat.py L559–574](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/auto_repeat/auto_repeat.py#L559-L574) `create_repeated_entries`
 
 ---
 
-<a id="f-perm-flow-218"></a>
+<a id="f-perm-flow-223"></a>
 
-### F-PERM-FLOW-218 · Creating an auto repeat from a document
+### F-PERM-FLOW-223 · Creating an auto repeat from a document
 
 `integration` · trigger `api:frappe.automation.doctype.auto_repeat.auto_repeat.make_auto_repeat` · applies to Auto Repeat · confidence high
 
 The method creates an Auto Repeat for the given document with frequency Daily unless given, start date today unless given, and the optional end date, and saves it with normal permission checks.
 
-**Evidence** [auto_repeat.py L593–610](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/auto_repeat/auto_repeat.py#L593-L610) `make_auto_repeat`
+**Edge cases**
+
+- The desk repeat dialog calls this method with the frequency, start date and end date that the user entered.
+
+**Evidence** [auto_repeat.py L593–610](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/auto_repeat/auto_repeat.py#L593-L610) `make_auto_repeat`; [common.js L390–398](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/utils/common.js#L390-L398) `<module>`
 
 ---
 
-<a id="f-perm-flow-219"></a>
+<a id="f-perm-flow-224"></a>
 
-### F-PERM-FLOW-219 · Types selectable for auto repeat
+### F-PERM-FLOW-224 · Types selectable for auto repeat
 
 `report` · trigger `api:frappe.automation.doctype.auto_repeat.auto_repeat.get_auto_repeat_doctypes` · applies to Auto Repeat · confidence high
 
@@ -1366,21 +1456,25 @@ The picker offers the union of types enabled for auto repeat through a Property 
 
 ---
 
-<a id="f-perm-flow-220"></a>
+<a id="f-perm-flow-225"></a>
 
-### F-PERM-FLOW-220 · Repointing an auto repeat
+### F-PERM-FLOW-225 · Repointing an auto repeat
 
 `integration` · trigger `api:frappe.automation.doctype.auto_repeat.auto_repeat.update_reference` · applies to Auto Repeat · confidence high
 
 The caller needs write permission on the Auto Repeat and on the new reference document. The `reference_document` is then written directly, so no validation runs, the old document keeps its link and the new one is not linked.
 
-**Evidence** [auto_repeat.py L643–648](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/auto_repeat/auto_repeat.py#L643-L648) `update_reference`
+**Edge cases**
+
+- ERPNext sales and buying forms call this method with the current document name as the new reference when the document carries an `auto_repeat` value.
+
+**Evidence** [auto_repeat.py L643–648](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/auto_repeat/auto_repeat.py#L643-L648) `update_reference`; [sales_common.js L522–529](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/sales_common.js#L522-L529) `<module>`
 
 ---
 
-<a id="f-perm-flow-221"></a>
+<a id="f-perm-flow-226"></a>
 
-### F-PERM-FLOW-221 · Preview of the notification text
+### F-PERM-FLOW-226 · Preview of the notification text
 
 `integration` · trigger `api:frappe.automation.doctype.auto_repeat.auto_repeat.generate_message_preview` · applies to Auto Repeat · confidence high
 
@@ -1390,9 +1484,9 @@ A POST request by a user with write permission on Auto Repeat renders the rule `
 
 ---
 
-<a id="f-perm-flow-222"></a>
+<a id="f-perm-flow-227"></a>
 
-### F-PERM-FLOW-222 · Custom permission changes clear the type cache
+### F-PERM-FLOW-227 · Custom permission changes clear the type cache
 
 `automation` · trigger `on_update, on_trash` · applies to Custom DocPerm · confidence high
 
@@ -1402,9 +1496,9 @@ Saving or deleting a Custom DocPerm clears all cached data of the document type 
 
 ---
 
-<a id="f-perm-flow-223"></a>
+<a id="f-perm-flow-228"></a>
 
-### F-PERM-FLOW-223 · Permission log entries are filed under the type
+### F-PERM-FLOW-228 · Permission log entries are filed under the type
 
 `data-model` · trigger `called-by:permission logging` · applies to Custom DocPerm · confidence high
 
@@ -1414,9 +1508,9 @@ Permission log entries for a Custom DocPerm change are recorded against the DocT
 
 ---
 
-<a id="f-perm-flow-224"></a>
+<a id="f-perm-flow-229"></a>
 
-### F-PERM-FLOW-224 · Updating one custom permission row
+### F-PERM-FLOW-229 · Updating one custom permission row
 
 `integration` · trigger `called-by:update_permission_property and User Type permission setup` · applies to Custom DocPerm · confidence high
 
@@ -1426,9 +1520,9 @@ The named Custom DocPerm is loaded, the given values are applied and it is saved
 
 ---
 
-<a id="f-perm-flow-225"></a>
+<a id="f-perm-flow-230"></a>
 
-### F-PERM-FLOW-225 · Purging old deleted documents
+### F-PERM-FLOW-230 · Purging old deleted documents
 
 `automation` · trigger `scheduler:log clean up when registered in Log Settings` · applies to Deleted Document · confidence high
 
@@ -1446,43 +1540,32 @@ Entries created more than a number of days ago (180 unless another value is pass
 
 ---
 
-<a id="f-perm-flow-226"></a>
+<a id="f-perm-flow-231"></a>
 
-### F-PERM-FLOW-226 · Who may restore a deleted document
+### F-PERM-FLOW-231 · Restoring a deleted document: who may do it and what happens
 
-`permission` · trigger `api:frappe.core.doctype.deleted_document.deleted_document.restore` · applies to Deleted Document · confidence high
+`state` · trigger `api:frappe.core.doctype.deleted_document.deleted_document.restore` · applies to Deleted Document · confidence high
 
-Restoring needs the System Manager role. An entry already restored is refused. The user must also have create permission on the document type and read permission on the rebuilt document.
+Restoring is first subject to these refusals: the caller needs the System Manager role, an entry already marked `restored` is refused, and the user needs create permission on the document type and read permission on the rebuilt document. The document is rebuilt from the stored `data`, flagged as coming from a restore, and inserted as new. If the insert is rejected because of the document status (a cancelled document), it is restored as a draft: the status is set to 0, the workflow state field of an active workflow is emptied if filled, and it is inserted again. Any other insert error is passed on to the caller.
 
 **Refused when**
 
-- The entry was already restored.
-- The user may not create documents of that type.
-- The user may not read this document.
-
-**Evidence** [deleted_document.py L40–57](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/deleted_document/deleted_document.py#L40-L57) `restore`
-
----
-
-<a id="f-perm-flow-227"></a>
-
-### F-PERM-FLOW-227 · How a document is restored
-
-`state` · trigger `called-by:restore` · applies to Deleted Document · confidence high
-
-The document is rebuilt from the stored data, flagged as coming from a restore, and inserted as new. If the insert is rejected because of the document status (a cancelled document), it is restored as a draft: the status is set to 0, the workflow state field of an active workflow is emptied if filled, and it is inserted again.
+- The caller does not have the System Manager role; the request is refused.
+- The entry was already restored; the user is told so.
+- The user has no create permission on the document type; the user is told they may not create or restore it.
+- The user has no read permission on the rebuilt document; the user is told they may not restore it.
 
 **Edge cases**
 
 - Cancelled documents come back as drafts with a notice.
 
-**Evidence** [deleted_document.py L48–74](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/deleted_document/deleted_document.py#L48-L74) `restore`
+**Evidence** [deleted_document.py L42–57](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/deleted_document/deleted_document.py#L42-L57) `restore`; [deleted_document.py L48–74](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/deleted_document/deleted_document.py#L48-L74) `restore`; [deleted_document.py L40–57](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/deleted_document/deleted_document.py#L40-L57) `restore`
 
 ---
 
-<a id="f-perm-flow-228"></a>
+<a id="f-perm-flow-232"></a>
 
-### F-PERM-FLOW-228 · Original metadata and bookkeeping after restore
+### F-PERM-FLOW-232 · Original metadata and bookkeeping after restore
 
 `data-model` · trigger `called-by:restore` · applies to Deleted Document · confidence high
 
@@ -1492,9 +1575,9 @@ The original owner, creation time, modification time and modifier are written ba
 
 ---
 
-<a id="f-perm-flow-229"></a>
+<a id="f-perm-flow-233"></a>
 
-### F-PERM-FLOW-229 · Restoring several documents
+### F-PERM-FLOW-233 · Restoring several documents
 
 `automation` · trigger `api:frappe.core.doctype.deleted_document.deleted_document.bulk_restore` · applies to Deleted Document · confidence high
 
@@ -1508,9 +1591,9 @@ A System Manager can restore a list of entries. Each is restored and committed o
 
 ---
 
-<a id="f-perm-flow-230"></a>
+<a id="f-perm-flow-234"></a>
 
-### F-PERM-FLOW-230 · Share validation order and target hook
+### F-PERM-FLOW-234 · Share validation order and target hook
 
 `validation` · trigger `validate` · applies to DocShare · confidence high
 
@@ -1520,9 +1603,9 @@ Saving a share checks the user, the right to share and submit suitability, then 
 
 ---
 
-<a id="f-perm-flow-231"></a>
+<a id="f-perm-flow-235"></a>
 
-### F-PERM-FLOW-231 · A share names a user or everyone
+### F-PERM-FLOW-235 · A share names a user or everyone
 
 `validation` · trigger `validate` · applies to DocShare · confidence high
 
@@ -1536,9 +1619,9 @@ A share for `everyone` has its `user` cleared; otherwise a user is mandatory.
 
 ---
 
-<a id="f-perm-flow-232"></a>
+<a id="f-perm-flow-236"></a>
 
-### F-PERM-FLOW-232 · Right to share
+### F-PERM-FLOW-236 · Right to share
 
 `permission` · trigger `validate, on_trash` · applies to DocShare · confidence high
 
@@ -1552,9 +1635,9 @@ Creating or changing a share requires the current user to hold the share right o
 
 ---
 
-<a id="f-perm-flow-233"></a>
+<a id="f-perm-flow-237"></a>
 
-### F-PERM-FLOW-233 · Submit right only on submittable types
+### F-PERM-FLOW-237 · Submit right only on submittable types
 
 `validation` · trigger `validate` · applies to DocShare · confidence high
 
@@ -1566,11 +1649,13 @@ A share granting `submit` is refused when the shared document type is not submit
 
 **Evidence** [docshare.py L64–70](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/docshare/docshare.py#L64-L70) `DocShare.check_is_submittable`
 
+**Tests cited** `TestDocShare.test_share_with_submit_perm`
+
 ---
 
-<a id="f-perm-flow-234"></a>
+<a id="f-perm-flow-238"></a>
 
-### F-PERM-FLOW-234 · Implied rights of a share
+### F-PERM-FLOW-238 · Implied rights of a share
 
 `defaulting` · trigger `validate` · applies to DocShare · confidence high
 
@@ -1578,11 +1663,13 @@ Granting share, write or submit also grants read, and granting submit also grant
 
 **Evidence** [docshare.py L41–45](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/docshare/docshare.py#L41-L45) `DocShare.cascade_permissions_downwards`
 
+**Tests cited** `TestDocShare.test_share_with_submit_perm`
+
 ---
 
-<a id="f-perm-flow-235"></a>
+<a id="f-perm-flow-239"></a>
 
-### F-PERM-FLOW-235 · Comment when a document is shared
+### F-PERM-FLOW-239 · Comment when a document is shared
 
 `automation` · trigger `after_insert` · applies to DocShare · confidence high
 
@@ -1592,9 +1679,9 @@ A new share adds a Shared comment to the document naming who shared it and eithe
 
 ---
 
-<a id="f-perm-flow-236"></a>
+<a id="f-perm-flow-240"></a>
 
-### F-PERM-FLOW-236 · Removing a share
+### F-PERM-FLOW-240 · Removing a share
 
 `automation` · trigger `on_trash` · applies to DocShare · confidence high
 
@@ -1604,13 +1691,17 @@ Deleting a share checks the share right again unless that check is ignored, and 
 
 - The user lacks share permission when removing the share (raised by the permission check it calls).
 
-**Evidence** [docshare.py L83–92](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/docshare/docshare.py#L83-L92) `DocShare.on_trash`
+**Edge cases**
+
+- For a share with everyone the `user` is empty, and the name helper then takes the current user, so the comment names the current user instead of everyone.
+
+**Evidence** [docshare.py L83–92](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/docshare/docshare.py#L83-L92) `DocShare.on_trash`; [__init__.py L62–65](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/__init__.py#L62-L65) `get_fullname`
 
 ---
 
-<a id="f-perm-flow-237"></a>
+<a id="f-perm-flow-241"></a>
 
-### F-PERM-FLOW-237 · Indexes on shares
+### F-PERM-FLOW-241 · Indexes on shares
 
 `data-model` · trigger `called-by:on_doctype_update` · applies to DocShare · confidence high
 
@@ -1620,9 +1711,9 @@ Shares are indexed on user with shared type, and on shared type with shared name
 
 ---
 
-<a id="f-perm-flow-238"></a>
+<a id="f-perm-flow-242"></a>
 
-### F-PERM-FLOW-238 · Order of naming rule validation
+### F-PERM-FLOW-242 · Order of naming rule validation
 
 `validation` · trigger `validate` · applies to Document Naming Rule · confidence high
 
@@ -1630,36 +1721,18 @@ Saving a naming rule checks the condition fields and then looks for a duplicate 
 
 **Evidence** [document_naming_rule.py L32–34](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/document_naming_rule/document_naming_rule.py#L32-L34) `DocumentNamingRule.validate`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
-<a id="f-perm-flow-239"></a>
+<a id="f-perm-flow-243"></a>
 
-### F-PERM-FLOW-239 · Naming rule cache is cleared
+### F-PERM-FLOW-243 · Naming rule cache is cleared
 
 `automation` · trigger `on_update, on_trash` · applies to Document Naming Rule · confidence high
 
 Saving or deleting a naming rule drops the cached list of rules of its `document_type`.
 
 **Evidence** [document_naming_rule.py L36–37](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/document_naming_rule/document_naming_rule.py#L36-L37) `DocumentNamingRule.clear_doctype_map`; [document_naming_rule.py L39–40](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/document_naming_rule/document_naming_rule.py#L39-L40) `DocumentNamingRule.on_update`; [document_naming_rule.py L42–43](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/document_naming_rule/document_naming_rule.py#L42-L43) `DocumentNamingRule.on_trash`
-
----
-
-<a id="f-perm-flow-240"></a>
-
-### F-PERM-FLOW-240 · Condition fields must exist
-
-`validation` · trigger `validate` · applies to Document Naming Rule · confidence high
-
-Only when `document_type` changed, every condition field must be one of the fields in the definition of that type.
-
-**Refused when**
-
-- A condition names a field that the type does not have.
-
-**Edge cases**
-
-- Editing conditions without changing the type is not checked, and standard columns that are not defined fields are rejected.
-
-**Evidence** [document_naming_rule.py L45–54](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/document_naming_rule/document_naming_rule.py#L45-L54) `DocumentNamingRule.validate_fields_in_conditions`
 
 ---

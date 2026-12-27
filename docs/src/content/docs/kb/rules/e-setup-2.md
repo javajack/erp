@@ -32,6 +32,8 @@ Whether advances are held in separate accounts and when reconciliation takes eff
 
 **Evidence** [company.json L814–837](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.json#L814-L837) `<module>`; [company.json L842–848](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.json#L842-L848) `<module>`; [company.json L915–923](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.json#L915-L923) `<module>`; [company.json L971–977](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.json#L971-L977) `<module>`; [company.py L35–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L35-L42) `Company`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-setup-123"></a>
@@ -324,6 +326,8 @@ While a company is new, the abbreviation is proposed from the first letter of ea
 
 **Evidence** [company.js L83–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.js#L83-L92) `<module>`; [company.js L115–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.js#L115-L117) `<module>`; [company.js L36–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.js#L36-L36) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-setup-147"></a>
@@ -485,6 +489,8 @@ The department tree is filtered by company, shows All Departments as root, and a
 
 **Evidence** [department_tree.js L1–27](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/department/department_tree.js#L1-L27) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-setup-159"></a>
@@ -497,6 +503,8 @@ The transporter picker lists suppliers flagged as transporters. Without a transp
 
 **Evidence** [driver.js L5–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/driver/driver.js#L5-L43) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-setup-160"></a>
@@ -508,6 +516,8 @@ The transporter picker lists suppliers flagged as transporters. Without a transp
 Recipients are limited to enabled System Users. A saved digest can be previewed in a dialog or sent immediately.
 
 **Evidence** [email_digest.js L5–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.js#L5-L35) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -572,6 +582,8 @@ The list shows active employees by default with a coloured status and offers dat
 Holidays can be shown on a calendar, filtered by holiday list, each as an entry on its holiday date titled with its description.
 
 **Evidence** [holiday_list_calendar.js L4–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/holiday_list/holiday_list_calendar.js#L4-L21) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -725,6 +737,8 @@ Only users with the System Manager or Accounts Manager role may call this method
 The tree view lists companies whose `parent_company` equals the requested parent; with no parent or All Companies it lists companies without a parent. The caller's permissions apply. Each entry gives the company name and whether it is a group.
 
 **Evidence** [company.py L1062–1075](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L1062-L1075) `get_children`; [company_tree.js L2–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company_tree.js#L2-L4) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -957,6 +971,8 @@ The Employee form lets a user create a Bank Account for the employee being viewe
 
 **Evidence** [employee.js L24–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.js#L24-L26) `<module>`; [employee.js L31–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.js#L31-L33) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-setup-213"></a>
@@ -1126,13 +1142,16 @@ The lookup takes a transaction type, an employee, a claimed amount and a company
 
 **Edge cases**
 
-- An amount equal to a threshold does not reach it, unlike the inclusive comparison of the document approval check.
+- An amount above zero that equals a rule threshold does not reach that threshold, unlike the inclusive comparison of the document approval check.
+- When no threshold is strictly below the claimed amount, the fallback value zero is used, so rules whose threshold is zero or empty are returned. With a claimed amount of zero this returns rules whose threshold equals the amount.
 
 **Open questions**
 
 - No caller was found in the sources; whether another application uses this method is unknown.
 
 **Evidence** [authorization_control.py L244–267](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/authorization_control/authorization_control.py#L244-L267) `AuthorizationControl.get_value_based_rule`; [authorization_control.py L268–290](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/authorization_control/authorization_control.py#L268-L290) `AuthorizationControl.get_value_based_rule`
+
+**Audit** round 3 (after the re-read): faithful, then corrected
 
 ---
 
@@ -1333,6 +1352,8 @@ For a saved company, changing `enable_item_wise_inventory_account` in either dir
 - The item-wise inventory account setting is changed while stock ledger entries exist under perpetual inventory.
 
 **Evidence** [company.py L227–242](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L227-L242) `Company.validate_inventory_account_settings`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1832,5 +1853,7 @@ Deleting a company also clears it as a user default, deletes its Mode of Payment
 If the company has no GL Entry, its Process Deferred Accounting records are deleted. If the deleted company had provisional accounting for non-stock items enabled, the provisional expense field visibility is recalculated as if it were disabled.
 
 **Evidence** [company.py L939–944](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L939-L944) `Company.on_trash`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---

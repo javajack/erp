@@ -1,23 +1,23 @@
 {
  "package": "E-CRM",
  "source": "erpnext",
- "rules": 441,
+ "rules": 450,
  "by_kind": {
   "data-model": 56,
   "naming": 4,
   "validation": 64,
   "automation": 54,
-  "defaulting": 41,
-  "report": 49,
-  "integration": 37,
-  "permission": 27,
-  "state": 25,
-  "calculation": 84
+  "defaulting": 44,
+  "report": 50,
+  "integration": 39,
+  "permission": 28,
+  "state": 26,
+  "calculation": 85
  },
  "india_specific": 0,
  "confidence": {
-  "high": 437,
-  "medium": 4
+  "high": 447,
+  "medium": 3
  },
  "dispositions": 0,
  "by_disposition": {},
@@ -29,7 +29,7 @@
  "doctypes": 28,
  "doctypes_unmentioned": [],
  "disposition_share_pct": 0.0,
- "citations": 729,
+ "citations": 909,
  "verifier_version": 2,
  "errors": 0,
  "warnings": [],

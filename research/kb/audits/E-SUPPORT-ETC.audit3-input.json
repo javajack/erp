@@ -1,0 +1,1557 @@
+{
+ "package": "E-SUPPORT-ETC",
+ "round": 3,
+ "population": {
+  "rules": 364,
+  "money_rules": 39,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "E-SUPPORT-ETC-044",
+   "package": "E-SUPPORT-ETC",
+   "title": "Maintenance Visit: fields 4 of 4 (maintenance_schedule_detail)",
+   "kind": "data-model",
+   "applies_to": [
+    "Maintenance Visit"
+   ],
+   "trigger": "validate and form (document type definition)",
+   "statement": "Maintenance Visit has these fields: `maintenance_schedule_detail` (link to Maintenance Schedule Detail; hidden).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/maintenance/doctype/maintenance_visit/maintenance_visit.json",
+     "symbol": "<module>",
+     "start": 288,
+     "end": 294,
+     "anchors": [
+      "maintenance_schedule_detail"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/maintenance/doctype/maintenance_visit/maintenance_visit.py",
+     "symbol": "MaintenanceVisit",
+     "start": 19,
+     "end": 19,
+     "anchors": [
+      "MaintenanceVisit"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUPPORT-ETC-059",
+   "package": "E-SUPPORT-ETC",
+   "title": "Quality Action: role permissions",
+   "kind": "permission",
+   "applies_to": [
+    "Quality Action"
+   ],
+   "trigger": "every access (document type definition)",
+   "statement": "Access to Quality Action is granted by role: System Manager may read, write, create, delete, report, export, share, print, email; Quality Manager may read, write, create, delete, report, export, share, print, email; Desk User may read, report, print. A role that is not listed gets no access from this table.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/quality_management/doctype/quality_action/quality_action.json",
+     "symbol": "<module>",
+     "start": 104,
+     "end": 135,
+     "anchors": [
+      "permissions"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/quality_management/doctype/quality_action/quality_action.py",
+     "symbol": "QualityAction",
+     "start": 8,
+     "end": 8,
+     "anchors": [
+      "QualityAction"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUPPORT-ETC-012",
+   "package": "E-SUPPORT-ETC",
+   "title": "Incoming Call Handling Schedule: fields (day_of_week, from_time, to_time, more)",
+   "kind": "data-model",
+   "applies_to": [
+    "Incoming Call Handling Schedule"
+   ],
+   "trigger": "validate and form (document type definition)",
+   "statement": "Incoming Call Handling Schedule has these fields: `day_of_week` (choice of Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday; mandatory), `from_time` (Time; mandatory; default 9:00:00), `to_time` (Time; mandatory; default 17:00:00), `agent_group` (link to Employee Group; mandatory).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/telephony/doctype/incoming_call_handling_schedule/incoming_call_handling_schedule.json",
+     "symbol": "<module>",
+     "start": 14,
+     "end": 45,
+     "anchors": [
+      "day_of_week"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/telephony/doctype/incoming_call_handling_schedule/incoming_call_handling_schedule.py",
+     "symbol": "IncomingCallHandlingSchedule",
+     "start": 9,
+     "end": 9,
+     "anchors": [
+      "IncomingCallHandlingSchedule"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUPPORT-ETC-037",
+   "package": "E-SUPPORT-ETC",
+   "title": "Maintenance Schedule Item: record kind and naming",
+   "kind": "naming",
+   "applies_to": [
+    "Maintenance Schedule Item"
+   ],
+   "trigger": "record creation and lists (document type definition)",
+   "statement": "Maintenance Schedule Item: It is a child table kept inside a parent document and its rows are named by the rule hash. In addition, lists sort by `creation` DESC.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/maintenance/doctype/maintenance_schedule_item/maintenance_schedule_item.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 27,
+     "anchors": [
+      "actions"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/maintenance/doctype/maintenance_schedule_item/maintenance_schedule_item.json",
+     "symbol": "<module>",
+     "start": 163,
+     "end": 177,
+     "anchors": [
+      "istable"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/maintenance/doctype/maintenance_schedule_item/maintenance_schedule_item.py",
+     "symbol": "MaintenanceScheduleItem",
+     "start": 8,
+     "end": 8,
+     "anchors": [
+      "MaintenanceScheduleItem"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUPPORT-ETC-226",
+   "package": "E-SUPPORT-ETC",
+   "title": "Children shown in the procedure tree",
+   "kind": "integration",
+   "applies_to": [
+    "Quality Procedure"
+   ],
+   "trigger": "api: get_children (tree view)",
+   "statement": "For a named node the caller must have read permission on that procedure, and the linked child procedures are returned in the order of its process rows, each expandable when it is a group. For the root (no parent, or the root label All Quality Procedures) the procedures without a parent that the user may list are returned in name order.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The user may not read the parent procedure."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/quality_management/doctype/quality_procedure/quality_procedure.py",
+     "symbol": "get_children",
+     "start": 133,
+     "end": 156,
+     "anchors": [
+      "check_permission",
+      "expandable",
+      "order_by"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUPPORT-ETC-169",
+   "package": "E-SUPPORT-ETC",
+   "title": "Issues web form client script",
+   "kind": "integration",
+   "applies_to": [
+    "Issue"
+   ],
+   "trigger": "form or list events (client script)",
+   "statement": "The customer portal web form for issues has a ready handler with no behaviour of its own.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/support/web_form/issues/issues.js",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 3,
+     "anchors": [
+      "frappe.ready"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUPPORT-ETC-264",
+   "package": "E-SUPPORT-ETC",
+   "title": "Date range check of an agreement receives values instead of field names",
+   "kind": "validation",
+   "applies_to": [
+    "Service Level Agreement"
+   ],
+   "trigger": "validate",
+   "statement": "The agreement passes the values of `start_date` and `end_date` to the framework helper `validate_from_to_dates`, whereas other callers in the code base pass field names. If the helper reads its arguments as field names, the order of the two dates is not actually checked.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "Enforce start date not after end date explicitly."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/support/doctype/service_level_agreement/service_level_agreement.py",
+     "symbol": "ServiceLevelAgreement.validate_doc",
+     "start": 164,
+     "end": 165,
+     "anchors": [
+      "start_date",
+      "validate_from_to_dates"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/supplier_scorecard_period/supplier_scorecard_period.py",
+     "symbol": "<module>",
+     "start": 46,
+     "end": 46,
+     "anchors": [
+      "validate_from_to_dates",
+      "start_date"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "medium",
+   "open_questions": [
+    "The body of the framework helper is outside the repository."
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUPPORT-ETC-311",
+   "package": "E-SUPPORT-ETC",
+   "title": "Issue analytics: counting and columns",
+   "kind": "calculation",
+   "applies_to": [
+    "Issue Analytics"
+   ],
+   "trigger": "report: Issue Analytics",
+   "statement": "Issue Analytics counts each issue once in the first period whose end date is on or after its opening date, under its value of the grouping field, an empty value becoming Not Specified. Grouped by Assigned To, the assignment list `_assign` is parsed and the issue counts once for every assignee, or under Not Assigned when the list is empty. Rows appear in the order in which their group was first met, hold one count per period (0 when none) and a total of those counts. Columns are the grouping entity (Customer, User, Issue Type or Issue Priority), one integer column per period and Total. A Not Assigned row carries no `user_doctype`, so it shows as plain text instead of a user link.",
+   "conditions": [],
+   "steps": [],
+   "formula": "row total = sum over the period columns of the count stored under each period label",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "With assignee grouping the column totals can exceed the number of issues.",
+    "Periods with the same label share one count, one column name and are added to the total once per period end.",
+    "A `based_on` value other than the four gets no entity column, and the report fails when it has issues to show."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/support/report/issue_analytics/issue_analytics.py",
+     "symbol": "IssueAnalytics.get_periodic_data",
+     "start": 211,
+     "end": 229,
+     "anchors": [
+      "_assign",
+      "Not",
+      "period"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/support/report/issue_analytics/issue_analytics.py",
+     "symbol": "IssueAnalytics.get_period_of",
+     "start": 231,
+     "end": 234,
+     "anchors": [
+      "bisect_left",
+      "periodic_daterange"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/support/report/issue_analytics/issue_analytics.py",
+     "symbol": "IssueAnalytics.get_rows",
+     "start": 185,
+     "end": 209,
+     "anchors": [
+      "total",
+      "user_doctype",
+      "period_data"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/support/report/issue_analytics/issue_analytics.py",
+     "symbol": "IssueAnalytics.get_columns",
+     "start": 35,
+     "end": 88,
+     "anchors": [
+      "based_on",
+      "periodic_daterange",
+      "Total"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/support/report/issue_analytics/test_issue_analytics.py",
+     "symbol": "TestIssueAnalytics.test_assigned_to_matches_whole_user_and_lists_unassigned"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/support/report/issue_analytics/test_issue_analytics.py",
+     "symbol": "TestIssueAnalytics.test_issue_count_over_a_long_weekly_range"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUPPORT-ETC-131",
+   "package": "E-SUPPORT-ETC",
+   "title": "Maintenance schedule form pickers",
+   "kind": "defaulting",
+   "applies_to": [
+    "Maintenance Schedule"
+   ],
+   "trigger": "form or list events (client script)",
+   "statement": "The contact, address and customer pickers use the standard party queries. On item rows the `serial_and_batch_bundle` picker offers only bundles of the row item with voucher type Maintenance Schedule, transaction type Maintenance and the company of the document.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.js",
+     "symbol": "<module>",
+     "start": 6,
+     "end": 23,
+     "anchors": [
+      "serial_and_batch_bundle",
+      "type_of_transaction",
+      "voucher_type"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUPPORT-ETC-343",
+   "package": "E-SUPPORT-ETC",
+   "title": "Notification when a call ends",
+   "kind": "automation",
+   "applies_to": [
+    "Call Log"
+   ],
+   "trigger": "on_update",
+   "statement": "When the status before the save was not one of No Answer, Completed, Busy or Failed and the new status is one of them, the agents of the previous version of the call are sent the ended event. The test is independent of the missed-call test, and a later update of an already ended call sends nothing.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/telephony/doctype/call_log/call_log.py",
+     "symbol": "CallLog.on_update",
+     "start": 86,
+     "end": 95,
+     "anchors": [
+      "_is_call_ended",
+      "ended"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/telephony/doctype/call_log/call_log.py",
+     "symbol": "CallLog.on_update._is_call_ended",
+     "start": 83,
+     "end": 84,
+     "anchors": [
+      "END_CALL_STATUSES",
+      "status"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/telephony/doctype/call_log/call_log.py",
+     "symbol": "<module>",
+     "start": 21,
+     "end": 21,
+     "anchors": [
+      "END_CALL_STATUSES",
+      "Completed"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/telephony/doctype/call_log/test_call_log.py",
+     "symbol": "TestCallLog.test_call_status_events_go_only_to_agents_of_the_call"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUPPORT-ETC-124",
+   "package": "E-SUPPORT-ETC",
+   "title": "Warranty Claim: fields 1 of 5 (naming_series, status, complaint_date, more)",
+   "kind": "data-model",
+   "applies_to": [
+    "Warranty Claim"
+   ],
+   "trigger": "validate and form (document type definition)",
+   "statement": "Warranty Claim has these fields: `naming_series` (choice of SER-WRN-.YYYY.-; mandatory; can be set only once; not copied to duplicates), `status` (choice of blank, Open, Closed, Work In Progress, Cancelled; mandatory; default Open; not copied to duplicates), `complaint_date` (Date; mandatory; default Today), `serial_no` (link to Serial No), `customer` (link to Customer; mandatory), `complaint` (Text Editor; mandatory; not copied to duplicates), `item_code` (link to Item; copied from `serial_no.item_code` only when empty).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/support/doctype/warranty_claim/warranty_claim.json",
+     "symbol": "<module>",
+     "start": 52,
+     "end": 145,
+     "anchors": [
+      "naming_series"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/support/doctype/warranty_claim/warranty_claim.py",
+     "symbol": "WarrantyClaim",
+     "start": 12,
+     "end": 12,
+     "anchors": [
+      "WarrantyClaim"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUPPORT-ETC-020",
+   "package": "E-SUPPORT-ETC",
+   "title": "Issue: fields 4 of 5 (attachment, via_customer_portal, service_level_agreement_creation, more)",
+   "kind": "data-model",
+   "applies_to": [
+    "Issue"
+   ],
+   "trigger": "validate and form (document type definition)",
+   "statement": "Issue has these fields: `attachment` (Attach; hidden), `via_customer_portal` (Check; default 0), `service_level_agreement_creation` (Datetime; read only; hidden), `issue_split_from` (link to Issue; read only), `avg_response_time` (Duration; read only), `resolution_time` (Duration; read only), `user_resolution_time` (Duration; read only).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/support/doctype/issue/issue.json",
+     "symbol": "<module>",
+     "start": 298,
+     "end": 352,
+     "anchors": [
+      "attachment"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/support/doctype/issue/issue.py",
+     "symbol": "Issue",
+     "start": 32,
+     "end": 32,
+     "anchors": [
+      "Issue"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUPPORT-ETC-054",
+   "package": "E-SUPPORT-ETC",
+   "title": "Pause SLA On Status: record kind and naming",
+   "kind": "naming",
+   "applies_to": [
+    "Pause SLA On Status"
+   ],
+   "trigger": "record creation and lists (document type definition)",
+   "statement": "Pause SLA On Status: It is a child table kept inside a parent document. In addition, changes are tracked; quick entry is allowed; lists sort by `creation` DESC.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/support/doctype/pause_sla_on_status/pause_sla_on_status.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 10,
+     "anchors": [
+      "actions"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/support/doctype/pause_sla_on_status/pause_sla_on_status.json",
+     "symbol": "<module>",
+     "start": 18,
+     "end": 32,
+     "anchors": [
+      "istable"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/support/doctype/pause_sla_on_status/pause_sla_on_status.py",
+     "symbol": "PauseSLAOnStatus",
+     "start": 9,
+     "end": 9,
+     "anchors": [
+      "PauseSLAOnStatus"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUPPORT-ETC-118",
+   "package": "E-SUPPORT-ETC",
+   "title": "Telephony Call Type: fields (call_type, amended_from)",
+   "kind": "data-model",
+   "applies_to": [
+    "Telephony Call Type"
+   ],
+   "trigger": "validate and form (document type definition)",
+   "statement": "Telephony Call Type has these fields: `call_type` (Data; mandatory; unique), `amended_from` (link to Telephony Call Type; read only; not copied to duplicates).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/telephony/doctype/telephony_call_type/telephony_call_type.json",
+     "symbol": "<module>",
+     "start": 15,
+     "end": 31,
+     "anchors": [
+      "call_type"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/telephony/doctype/telephony_call_type/telephony_call_type.py",
+     "symbol": "TelephonyCallType",
+     "start": 8,
+     "end": 8,
+     "anchors": [
+      "TelephonyCallType"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUPPORT-ETC-019",
+   "package": "E-SUPPORT-ETC",
+   "title": "Issue: fields 3 of 5 (customer_name, project, company, more)",
+   "kind": "data-model",
+   "applies_to": [
+    "Issue"
+   ],
+   "trigger": "validate and form (document type definition)",
+   "statement": "Issue has these fields: `customer_name` (Data; read only), `project` (link to Project), `company` (link to Company; copied from `email_account.company` only when empty), `resolution_details` (Text Editor; not copied to duplicates; shown only when !__islocal), `opening_date` (Date; read only; default Today; not copied to duplicates), `opening_time` (Time; read only; not copied to duplicates), `content_type` (Data; hidden). The layout column that follows, `column_break1`, which holds the read-only opening date and time, is also shown only when !__islocal.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/support/doctype/issue/issue.json",
+     "symbol": "<module>",
+     "start": 227,
+     "end": 297,
+     "anchors": [
+      "customer_name"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/support/doctype/issue/issue.py",
+     "symbol": "Issue",
+     "start": 32,
+     "end": 32,
+     "anchors": [
+      "Issue"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUPPORT-ETC-064",
+   "package": "E-SUPPORT-ETC",
+   "title": "Quality Feedback: role permissions",
+   "kind": "permission",
+   "applies_to": [
+    "Quality Feedback"
+   ],
+   "trigger": "every access (document type definition)",
+   "statement": "Access to Quality Feedback is granted by role: System Manager may read, write, create, delete, report, export, share, print, email; Quality Manager may read, write, create, delete, report, export, share, print, email; Desk User may read, report, print. A role that is not listed gets no access from this table.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/quality_management/doctype/quality_feedback/quality_feedback.json",
+     "symbol": "<module>",
+     "start": 72,
+     "end": 103,
+     "anchors": [
+      "permissions"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/quality_management/doctype/quality_feedback/quality_feedback.py",
+     "symbol": "QualityFeedback",
+     "start": 10,
+     "end": 10,
+     "anchors": [
+      "QualityFeedback"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUPPORT-ETC-227",
+   "package": "E-SUPPORT-ETC",
+   "title": "Adding a procedure from the tree",
+   "kind": "integration",
+   "applies_to": [
+    "Quality Procedure"
+   ],
+   "trigger": "api: add_node (POST only)",
+   "statement": "The tree form arguments are converted to document values; the root label All Quality Procedures means no parent; the new record is inserted with the normal permission checks.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/quality_management/doctype/quality_procedure/quality_procedure.py",
+     "symbol": "add_node",
+     "start": 159,
+     "end": 169,
+     "anchors": [
+      "make_tree_args",
+      "parent_quality_procedure",
+      "insert"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUPPORT-ETC-218",
+   "package": "E-SUPPORT-ETC",
+   "title": "Feedback parameters copied from the template",
+   "kind": "defaulting",
+   "applies_to": [
+    "Quality Feedback",
+    "Quality Feedback Template"
+   ],
+   "trigger": "api: set_parameters (template change); called-by: validate",
+   "statement": "When a template is set, the parameter rows of a Quality Feedback are replaced by one row per parameter of the template, carrying only the parameter name. Without a template nothing happens. On save this runs only when the feedback has no parameter rows.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/quality_management/doctype/quality_feedback/quality_feedback.py",
+     "symbol": "QualityFeedback.set_parameters",
+     "start": 29,
+     "end": 36,
+     "anchors": [
+      "set_parameters",
+      "parameters",
+      "Template"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/quality_management/doctype/quality_feedback/quality_feedback.py",
+     "symbol": "QualityFeedback.validate",
+     "start": 43,
+     "end": 44,
+     "anchors": [
+      "set_parameters"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUPPORT-ETC-023",
+   "package": "E-SUPPORT-ETC",
+   "title": "Issue Priority: record kind and naming",
+   "kind": "naming",
+   "applies_to": [
+    "Issue Priority"
+   ],
+   "trigger": "record creation and lists (document type definition)",
+   "statement": "Issue Priority: The user types the record name when creating it. In addition, it cannot be submitted; changes are tracked; quick entry is allowed; names are translatable; lists sort by `creation` ASC.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/support/doctype/issue_priority/issue_priority.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 11,
+     "anchors": [
+      "actions"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/support/doctype/issue_priority/issue_priority.json",
+     "symbol": "<module>",
+     "start": 17,
+     "end": 49,
+     "anchors": [
+      "icon"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/support/doctype/issue_priority/issue_priority.py",
+     "symbol": "IssuePriority",
+     "start": 8,
+     "end": 8,
+     "anchors": [
+      "IssuePriority"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUPPORT-ETC-031",
+   "package": "E-SUPPORT-ETC",
+   "title": "Maintenance Schedule: fields 2 of 3 (contact_person, contact_mobile, contact_email, more)",
+   "kind": "data-model",
+   "applies_to": [
+    "Maintenance Schedule"
+   ],
+   "trigger": "validate and form (document type definition)",
+   "statement": "Maintenance Schedule has these fields: `contact_person` (link to Contact; shown only when customer), `contact_mobile` (Data; read only; hidden; shown only when customer), `contact_email` (Data; read only; hidden; shown only when customer), `contact_display` (Small Text; read only; hidden), `customer_address` (link to Address; shown only when customer), `address_display` (Text Editor; read only; hidden), `territory` (link to Territory; shown only when customer).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.json",
+     "symbol": "<module>",
+     "start": 143,
+     "end": 205,
+     "anchors": [
+      "contact_person"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py",
+     "symbol": "MaintenanceSchedule",
+     "start": 15,
+     "end": 15,
+     "anchors": [
+      "MaintenanceSchedule"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUPPORT-ETC-203",
+   "package": "E-SUPPORT-ETC",
+   "title": "A visit needs purpose rows",
+   "kind": "validation",
+   "applies_to": [
+    "Maintenance Visit"
+   ],
+   "trigger": "validate",
+   "statement": "A Maintenance Visit with an empty `purposes` table cannot be saved.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The purpose table is empty."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/maintenance/doctype/maintenance_visit/maintenance_visit.py",
+     "symbol": "MaintenanceVisit.validate_purpose_table",
+     "start": 69,
+     "end": 71,
+     "anchors": [
+      "purposes"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUPPORT-ETC-084",
+   "package": "E-SUPPORT-ETC",
+   "title": "Quality Procedure: record kind and naming",
+   "kind": "naming",
+   "applies_to": [
+    "Quality Procedure"
+   ],
+   "trigger": "record creation and lists (document type definition)",
+   "statement": "Quality Procedure: Records are named by the value of `quality_procedure_name`. In addition, it cannot be submitted; it is a tree whose parent is held in `parent_quality_procedure`; changes are tracked; records may be renamed; lists sort by `creation` DESC. The form lists related records of Quality Review (through `procedure`), Quality Goal (through `procedure`), Quality Action (through `procedure`), Non Conformance (through `procedure`).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/quality_management/doctype/quality_procedure/quality_procedure.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 24,
+     "anchors": [
+      "actions"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/quality_management/doctype/quality_procedure/quality_procedure.json",
+     "symbol": "<module>",
+     "start": 97,
+     "end": 164,
+     "anchors": [
+      "icon"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/quality_management/doctype/quality_procedure/quality_procedure.py",
+     "symbol": "QualityProcedure",
+     "start": 10,
+     "end": 10,
+     "anchors": [
+      "QualityProcedure"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUPPORT-ETC-036",
+   "package": "E-SUPPORT-ETC",
+   "title": "Maintenance Schedule Detail: fields 2 of 2 (item_reference)",
+   "kind": "data-model",
+   "applies_to": [
+    "Maintenance Schedule Detail"
+   ],
+   "trigger": "validate and form (document type definition)",
+   "statement": "Maintenance Schedule Detail has these fields: `item_reference` (link to Maintenance Schedule Item; read only; hidden).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/maintenance/doctype/maintenance_schedule_detail/maintenance_schedule_detail.json",
+     "symbol": "<module>",
+     "start": 117,
+     "end": 124,
+     "anchors": [
+      "item_reference"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/maintenance/doctype/maintenance_schedule_detail/maintenance_schedule_detail.py",
+     "symbol": "MaintenanceScheduleDetail",
+     "start": 8,
+     "end": 8,
+     "anchors": [
+      "MaintenanceScheduleDetail"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUPPORT-ETC-082",
+   "package": "E-SUPPORT-ETC",
+   "title": "Quality Meeting Minutes: record kind and naming",
+   "kind": "naming",
+   "applies_to": [
+    "Quality Meeting Minutes"
+   ],
+   "trigger": "record creation and lists (document type definition)",
+   "statement": "Quality Meeting Minutes: It is a child table kept inside a parent document. In addition, changes are tracked; quick entry is allowed; lists sort by `creation` DESC.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/quality_management/doctype/quality_meeting_minutes/quality_meeting_minutes.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 14,
+     "anchors": [
+      "actions"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/quality_management/doctype/quality_meeting_minutes/quality_meeting_minutes.json",
+     "symbol": "<module>",
+     "start": 44,
+     "end": 58,
+     "anchors": [
+      "istable"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/quality_management/doctype/quality_meeting_minutes/quality_meeting_minutes.py",
+     "symbol": "QualityMeetingMinutes",
+     "start": 9,
+     "end": 9,
+     "anchors": [
+      "QualityMeetingMinutes"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUPPORT-ETC-087",
+   "package": "E-SUPPORT-ETC",
+   "title": "Quality Procedure: role permissions",
+   "kind": "permission",
+   "applies_to": [
+    "Quality Procedure"
+   ],
+   "trigger": "every access (document type definition)",
+   "statement": "Access to Quality Procedure is granted by role: System Manager may read, write, create, delete, report, export, share, print, email; Quality Manager may read, write, create, delete, report, export, share, print, email; Desk User may read, report, print. A role that is not listed gets no access from this table.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/quality_management/doctype/quality_procedure/quality_procedure.json",
+     "symbol": "<module>",
+     "start": 128,
+     "end": 159,
+     "anchors": [
+      "permissions"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/quality_management/doctype/quality_procedure/quality_procedure.py",
+     "symbol": "QualityProcedure",
+     "start": 10,
+     "end": 10,
+     "anchors": [
+      "QualityProcedure"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUPPORT-ETC-156",
+   "package": "E-SUPPORT-ETC",
+   "title": "Statuses offered for pausing and fulfilment",
+   "kind": "defaulting",
+   "applies_to": [
+    "Service Level Agreement"
+   ],
+   "trigger": "form or list events (client script)",
+   "statement": "The status options come from the status field of the chosen document type. Pause statuses exclude Open and Closed; fulfilment statuses exclude only Open. Both lists start with a blank entry.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A document type without a `status` field is not guarded against: the script reads the options of the missing field and fails."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/support/doctype/service_level_agreement/service_level_agreement.js",
+     "symbol": "<module>",
+     "start": 64,
+     "end": 97,
+     "anchors": [
+      "pause_sla_on",
+      "sla_fulfilled_on"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUPPORT-ETC-172",
+   "package": "E-SUPPORT-ETC",
+   "title": "Hour bands of the support distribution",
+   "kind": "data-model",
+   "applies_to": [
+    "Support Hour Distribution"
+   ],
+   "trigger": "module load and use by the functions of the module",
+   "statement": "The Support Hour Distribution report divides a day into eight fixed three hour bands, held in the module table `time_slots` with the start time of each: 00:00, 03:00, 06:00, 09:00, 12:00, 15:00, 18:00 and 21:00.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/support/report/support_hour_distribution/support_hour_distribution.py",
+     "symbol": "<module>",
+     "start": 12,
+     "end": 21,
+     "anchors": [
+      "time_slots"
+     ]
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUPPORT-ETC-367",
+   "package": "E-SUPPORT-ETC",
+   "title": "Visit header mapped from a warranty claim",
+   "kind": "integration",
+   "applies_to": [
+    "Warranty Claim",
+    "Maintenance Visit"
+   ],
+   "trigger": "api:erpnext.support.doctype.warranty_claim.warranty_claim.make_maintenance_visit",
+   "statement": "When creating the visit is not blocked, the claim is mapped into the Maintenance Visit passed by the caller (`target_doc`), or into a new one when none is passed. The user needs permission to create the target and to read the claim. Every visit field with the same name as a claim field receives the claim value when that value is neither null nor empty text, overwriting what the target already held. Table fields, standard system fields and fields marked not to be copied (`no_copy`, for example the claim `status` and `naming_series`) are skipped.",
+   "conditions": [
+    "No submitted, Fully Completed visit refers to the claim."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Refused by the framework when the user may not create the Maintenance Visit.",
+    "Refused by the framework when the user may not read the Warranty Claim."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The claim document status and its `status` value are not tested.",
+    "After the values are set, fields that are declared as fetched from a linked record are filled from that record when they are still empty or are of the read-only field type."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/support/doctype/warranty_claim/warranty_claim.py",
+     "symbol": "make_maintenance_visit",
+     "start": 144,
+     "end": 157,
+     "anchors": [
+      "get_mapped_doc",
+      "target_doc",
+      "field_map"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/mapper.py",
+     "symbol": "get_mapped_doc",
+     "start": 70,
+     "end": 101,
+     "anchors": [
+      "target_doc",
+      "check_permission"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/mapper.py",
+     "symbol": "map_fields",
+     "start": 193,
+     "end": 210,
+     "anchors": [
+      "no_copy_fields",
+      "default_fields",
+      "table_fields"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/support/doctype/warranty_claim/warranty_claim.json",
+     "symbol": "<module>",
+     "start": 50,
+     "end": 71,
+     "anchors": [
+      "naming_series",
+      "status",
+      "no_copy"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/mapper.py",
+     "symbol": "map_fetch_fields",
+     "start": 240,
+     "end": 265,
+     "anchors": [
+      "fetch_from",
+      "linked_doc",
+      "source_fieldname"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUPPORT-ETC-332",
+   "package": "E-SUPPORT-ETC",
+   "title": "Support Hour Distribution: one row per day with eight three-hour counts",
+   "kind": "calculation",
+   "applies_to": [
+    "Issue"
+   ],
+   "trigger": "report:Support Hour Distribution",
+   "statement": "For every calendar date from `from_date` to `to_date`, both included, the report counts issues created in each of eight slots starting at 00:00, 03:00, 06:00, 09:00, 12:00, 15:00, 18:00 and 21:00. Each slot ends 3 hours after it starts, so the last one ends at midnight. A date with no issues still gets a row of zeros. Each slot count is also added to a running total for that slot over the whole period.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "The report runs eight count queries for every date in the range, so long ranges are expensive."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/support/report/support_hour_distribution/support_hour_distribution.py",
+     "symbol": "<module>",
+     "start": 12,
+     "end": 21,
+     "anchors": [
+      "time_slots",
+      "21:00:00"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/support/report/support_hour_distribution/support_hour_distribution.py",
+     "symbol": "get_data",
+     "start": 37,
+     "end": 54,
+     "anchors": [
+      "add_to_date",
+      "hours=3",
+      "time_slot_wise_total_count"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/support/report/support_hour_distribution/test_support_hour_distribution.py",
+     "symbol": "TestSupportHourDistribution.test_late_evening_issues_count_in_the_last_slot"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUPPORT-ETC-024",
+   "package": "E-SUPPORT-ETC",
+   "title": "Issue Priority: fields (description)",
+   "kind": "data-model",
+   "applies_to": [
+    "Issue Priority"
+   ],
+   "trigger": "validate and form (document type definition)",
+   "statement": "Issue Priority has these fields: `description` (Small Text).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/support/doctype/issue_priority/issue_priority.json",
+     "symbol": "<module>",
+     "start": 12,
+     "end": 16,
+     "anchors": [
+      "description"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/support/doctype/issue_priority/issue_priority.py",
+     "symbol": "IssuePriority",
+     "start": 8,
+     "end": 8,
+     "anchors": [
+      "IssuePriority"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py",
+   "symbol": "MaintenanceSchedule.on_submit",
+   "start": 97,
+   "end": 161,
+   "rule_ids": [
+    "E-SUPPORT-ETC-187",
+    "E-SUPPORT-ETC-188",
+    "E-SUPPORT-ETC-191",
+    "E-SUPPORT-ETC-192"
+   ]
+  },
+  {
+   "path": "erpnext/support/doctype/issue/issue.py",
+   "symbol": "Issue.split_issue",
+   "start": 215,
+   "end": 289,
+   "rule_ids": [
+    "E-SUPPORT-ETC-243",
+    "E-SUPPORT-ETC-244",
+    "E-SUPPORT-ETC-245"
+   ]
+  },
+  {
+   "path": "erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py",
+   "symbol": "make_maintenance_visit",
+   "start": 543,
+   "end": 591,
+   "rule_ids": [
+    "E-SUPPORT-ETC-198",
+    "E-SUPPORT-ETC-199"
+   ]
+  },
+  {
+   "path": "erpnext/support/doctype/service_level_agreement/service_level_agreement.py",
+   "symbol": "ServiceLevelAgreement.check_priorities",
+   "start": 77,
+   "end": 117,
+   "rule_ids": [
+    "E-SUPPORT-ETC-265"
+   ]
+  }
+ ]
+}

@@ -16,7 +16,7 @@ Part 1 of 4 for [CRM](/kb/setup-crm/e-crm/). Source: `frappe/erpnext` at `3eb2a9
 
 `data-model` · trigger `document definition` · applies to Appointment · confidence high
 
-An Appointment requires `customer_name`, `scheduled_time`, `customer_email` (an email value) and a `status` of Open, Unverified or Closed. Phone number, Skype and free text details (`customer_details`) are optional.
+An Appointment requires `customer_name`, `scheduled_time`, `customer_email` (an email value) and a `status` of Open, Unverified or Closed. Phone number, Skype and free text details (`customer_details`) are optional. The definition gives `status` no default. None of the other listed fields is mandatory.
 
 **Evidence** [appointment.json L36–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.json#L36-L72) `<module>`; [appointment.json L85–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.json#L85-L91) `<module>`; [appointment.py L25–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.py#L25-L47) `<module>`
 
@@ -64,13 +64,17 @@ This single settings record holds `appointment_duration` (required, default 60),
 
 `data-model` · trigger `document definition` · applies to Appointment Booking Settings · confidence high
 
-The portal switch `enable_appointment_portal` is off by default. The verification link lifetime (`verification_link_expiry_duration`) is non-negative, default 30, shown when scheduling is on and required when the portal is on. The redirect address is free text, and the action for expired unverified appointments is Mark as Closed (default) or Delete Permanently. These four are at permission level 1.
+The portal switch `enable_appointment_portal` is off by default. The verification link lifetime (`verification_link_expiry_duration`) is non-negative, default 30, shown when scheduling is on and required when the portal is on. The redirect address is free text, and the action for expired unverified appointments is Mark as Closed (default) or Delete Permanently. These four are at permission level 1. The definition declares a lowest value of 15 and a highest value of 60 minutes for `verification_link_expiry_duration`.
 
 **Settings**
 
 - Appointment Booking Settings `enable_appointment_portal`.
 
-**Evidence** [appointment_booking_settings.json L108–127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.json#L108-L127) `<module>`; [appointment_booking_settings.json L132–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.json#L132-L138) `<module>`; [appointment_booking_settings.json L143–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.json#L143-L150) `<module>`; [appointment_booking_settings.py L14–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.py#L14-L40) `<module>`
+**Open questions**
+
+- No framework code enforcing the declared minimum and maximum was found; see the controller rules for any server check.
+
+**Evidence** [appointment_booking_settings.json L108–127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.json#L108-L127) `<module>`; [appointment_booking_settings.json L132–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.json#L132-L138) `<module>`; [appointment_booking_settings.json L143–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.json#L143-L150) `<module>`; [appointment_booking_settings.py L14–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.py#L14-L40) `<module>`; [appointment_booking_settings.json L115–127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.json#L115-L127) `<module>`
 
 ---
 
@@ -240,9 +244,9 @@ Competitor Detail is a child table used to list competitors on another record. E
 
 `data-model` · trigger `document definition` · applies to Contract · confidence high
 
-A Contract requires `party_type` (Customer by default, Supplier or Employee) and `party_name`. `status` (Unsigned, Active, Inactive, Cancelled) and `fulfilment_status` (N/A, Unfulfilled, Partially Fulfilled, Fulfilled, Lapsed) are hidden, not copied and changeable after submit, as is `is_signed` (off by default). The full party name is read-only.
+A Contract requires `party_type` (Customer by default, Supplier or Employee) and `party_name`. `status` (Unsigned, Active, Inactive, Cancelled) and `fulfilment_status` (N/A, Unfulfilled, Partially Fulfilled, Fulfilled, Lapsed) are hidden, not copied and changeable after submit, as is `is_signed` (off by default). The full party name is read-only. It also holds `party_user` (a link to a User) and the optional dates `start_date` and `end_date`.
 
-**Evidence** [contract.json L47–62](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract/contract.json#L47-L62) `<module>`; [contract.json L67–102](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract/contract.json#L67-L102) `<module>`; [contract.json L108–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract/contract.json#L108-L112) `<module>`; [contract.json L117–121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract/contract.json#L117-L121) `<module>`; [contract.json L252–257](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract/contract.json#L252-L257) `<module>`; [contract.py L20–56](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract/contract.py#L20-L56) `<module>`
+**Evidence** [contract.json L47–62](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract/contract.json#L47-L62) `<module>`; [contract.json L67–102](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract/contract.json#L67-L102) `<module>`; [contract.json L108–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract/contract.json#L108-L112) `<module>`; [contract.json L117–121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract/contract.json#L117-L121) `<module>`; [contract.json L252–257](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract/contract.json#L252-L257) `<module>`; [contract.py L20–56](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract/contract.py#L20-L56) `<module>`; [contract.json L75–80](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract/contract.json#L75-L80) `<module>`; [contract.json L108–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract/contract.json#L108-L112) `<module>`; [contract.json L117–121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract/contract.json#L117-L121) `<module>`; [contract.json L252–257](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract/contract.json#L252-L257) `<module>`
 
 ---
 
@@ -264,9 +268,9 @@ The signee block is shown only when the contract is signed. `signee`, `signed_on
 
 `data-model` · trigger `document definition` · applies to Contract · confidence high
 
-Contract terms are required; a template is optional. With `requires_fulfilment` on (off by default) a deadline and a checklist of terms are shown, the checklist being editable after submit. A contract may point to a Quotation, Project, Sales Order, Purchase Order, Sales Invoice or Purchase Invoice.
+Contract terms are required; a template is optional. With `requires_fulfilment` on (off by default) a deadline and a checklist of terms are shown, the checklist being editable after submit. A contract may point to a Quotation, Project, Sales Order, Purchase Order, Sales Invoice or Purchase Invoice. An amended contract records its source in the read-only, not copied `amended_from`.
 
-**Evidence** [contract.json L163–175](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract/contract.json#L163-L175) `<module>`; [contract.json L181–200](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract/contract.json#L181-L200) `<module>`; [contract.json L207–212](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract/contract.json#L207-L212) `<module>`; [contract.json L217–234](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract/contract.json#L217-L234) `<module>`; [contract.py L20–56](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract/contract.py#L20-L56) `<module>`
+**Evidence** [contract.json L163–175](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract/contract.json#L163-L175) `<module>`; [contract.json L181–200](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract/contract.json#L181-L200) `<module>`; [contract.json L207–212](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract/contract.json#L207-L212) `<module>`; [contract.json L217–234](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract/contract.json#L217-L234) `<module>`; [contract.py L20–56](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract/contract.py#L20-L56) `<module>`; [contract.json L226–234](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract/contract.json#L226-L234) `<module>`
 
 ---
 
@@ -290,7 +294,13 @@ Contracts are numbered CON-.YYYY.-.##### , can be submitted, track changes and v
 
 Choosing a template fetches its rendered terms and fulfilment flag into the contract. When fulfilment is required, each template term is appended to the checklist; rows already there are not removed.
 
+**Porting notes**
+
+- The form script reads `requires_fulfilment` right after asking for it to be set, without awaiting that write; an implementation must make sure the template value is in place before the check.
+
 **Evidence** [contract.js L5–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract/contract.js#L5-L32) `<module>`
+
+**Audit** round 3 (after the re-read): faithful, then corrected
 
 ---
 
@@ -324,9 +334,9 @@ The list shows Unsigned in red, Active in green and Inactive in gray; other stat
 
 `data-model` · trigger `document definition` · applies to Contract Fulfilment Checklist · confidence high
 
-A checklist row holds the requirement text, notes and a `fulfilled` tick (off by default). Tick and notes may be changed after submit. The child type is itself marked submittable.
+A checklist row holds the requirement text, notes and a `fulfilled` tick (off by default). Tick and notes may be changed after submit. The child type is itself marked submittable. It also has the read-only, not copied `amended_from`. The requirement text is not mandatory.
 
-**Evidence** [contract_fulfilment_checklist.json L16–23](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract_fulfilment_checklist/contract_fulfilment_checklist.json#L16-L23) `<module>`; [contract_fulfilment_checklist.json L28–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract_fulfilment_checklist/contract_fulfilment_checklist.json#L28-L33) `<module>`; [contract_fulfilment_checklist.json L38–56](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract_fulfilment_checklist/contract_fulfilment_checklist.json#L38-L56) `<module>`; [contract_fulfilment_checklist.py L8–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract_fulfilment_checklist/contract_fulfilment_checklist.py#L8-L24) `<module>`
+**Evidence** [contract_fulfilment_checklist.json L16–23](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract_fulfilment_checklist/contract_fulfilment_checklist.json#L16-L23) `<module>`; [contract_fulfilment_checklist.json L28–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract_fulfilment_checklist/contract_fulfilment_checklist.json#L28-L33) `<module>`; [contract_fulfilment_checklist.json L38–56](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract_fulfilment_checklist/contract_fulfilment_checklist.json#L38-L56) `<module>`; [contract_fulfilment_checklist.py L8–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract_fulfilment_checklist/contract_fulfilment_checklist.py#L8-L24) `<module>`; [contract_fulfilment_checklist.json L45–53](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract_fulfilment_checklist/contract_fulfilment_checklist.json#L45-L53) `<module>`
 
 ---
 
@@ -408,9 +418,9 @@ Each row names one required User allowed to drive the remote CRM integration.
 
 `data-model` · trigger `document definition` · applies to Lead · confidence high
 
-A Lead uses the series CRM-LEAD-.YYYY.-, set only once and not copied. `company_name` is required when there is no first name, and `first_name` when there is no company name. `lead_name` is read-only and shown only on saved records; `title` is hidden and read-only.
+A Lead uses the series CRM-LEAD-.YYYY.-, set only once and not copied. `company_name` is required when there is no first name, and `first_name` when there is no company name. `lead_name` is read-only and shown only on saved records; `title` is hidden and read-only. The lead also has `salutation` (a link), `middle_name`, `last_name`, `job_title`, `gender` (a link), a hidden attached `image` and a `company` link whose last chosen value is remembered.
 
-**Evidence** [lead.json L6–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L6-L6) `<module>`; [lead.json L88–120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L88-L120) `<module>`; [lead.json L161–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L161-L172) `<module>`; [lead.json L183–189](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L183-L189) `<module>`; [lead.json L308–315](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L308-L315) `<module>`; [lead.json L322–339](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L322-L339) `<module>`; [lead.json L422–428](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L422-L428) `<module>`; [lead.json L622–622](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L622-L622) `<module>`; [lead.json L630–630](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L630-L630) `<module>`; [lead.py L22–87](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L22-L87) `<module>`
+**Evidence** [lead.json L6–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L6-L6) `<module>`; [lead.json L88–120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L88-L120) `<module>`; [lead.json L161–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L161-L172) `<module>`; [lead.json L183–189](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L183-L189) `<module>`; [lead.json L308–315](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L308-L315) `<module>`; [lead.json L322–339](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L322-L339) `<module>`; [lead.json L422–428](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L422-L428) `<module>`; [lead.json L622–622](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L622-L622) `<module>`; [lead.json L630–630](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L630-L630) `<module>`; [lead.py L22–87](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L22-L87) `<module>`; [lead.json L161–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L161-L166) `<module>`; [lead.json L329–333](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L329-L333) `<module>`; [lead.json L334–339](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L334-L339) `<module>`; [lead.json L422–428](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L422-L428) `<module>`; [lead.json L167–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L167-L172) `<module>`; [lead.json L183–189](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L183-L189) `<module>`; [lead.json L268–276](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L268-L276) `<module>`
 
 ---
 
@@ -420,9 +430,11 @@ A Lead uses the series CRM-LEAD-.YYYY.-, set only once and not copied. `company_
 
 `data-model` · trigger `document definition` · applies to Lead · confidence high
 
-A Lead holds an email (`email_id`), mobile, phone with extension, WhatsApp number, fax, website, city, state, country and language. Address and contact panels are display areas.
+A Lead holds an email (`email_id`), mobile, phone with extension, WhatsApp number, fax, website, city, state, country and language. Address and contact panels are display areas. It also holds `territory`, a link to Territory. The two panels are read-only.
 
-**Evidence** [lead.json L121–131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L121-L131) `<module>`; [lead.json L195–200](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L195-L200) `<module>`; [lead.json L205–235](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L205-L235) `<module>`; [lead.json L277–283](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L277-L283) `<module>`; [lead.json L316–321](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L316-L321) `<module>`; [lead.json L350–355](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L350-L355) `<module>`; [lead.json L364–368](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L364-L368) `<module>`; [lead.json L491–506](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L491-L506) `<module>`; [lead.py L22–87](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L22-L87) `<module>`
+**Evidence** [lead.json L121–131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L121-L131) `<module>`; [lead.json L195–200](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L195-L200) `<module>`; [lead.json L205–235](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L205-L235) `<module>`; [lead.json L277–283](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L277-L283) `<module>`; [lead.json L316–321](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L316-L321) `<module>`; [lead.json L350–355](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L350-L355) `<module>`; [lead.json L364–368](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L364-L368) `<module>`; [lead.json L491–506](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L491-L506) `<module>`; [lead.py L22–87](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L22-L87) `<module>`; [lead.json L284–295](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L284-L295) `<module>`; [lead.json L195–200](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L195-L200) `<module>`; [lead.json L205–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L205-L210) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -444,9 +456,9 @@ A Lead holds an email (`email_id`), mobile, phone with extension, WhatsApp numbe
 
 `data-model` · trigger `document definition` · applies to Lead · confidence high
 
-A Lead can be classed by type (Client, Channel Partner, Consultant), market segment, industry, request type, employee band from 1-10 to 1000+ and annual revenue, and carries the marketing fields `utm_source`, `utm_medium`, `utm_campaign` and `utm_content`. The notes table is hidden and not copied.
+A Lead can be classed by type (Client, Channel Partner, Consultant), market segment, industry, request type, employee band from 1-10 to 1000+ and annual revenue, and carries the marketing fields `utm_source`, `utm_medium`, `utm_campaign` and `utm_content`. The notes table is hidden and not copied. The activities and notes tabs are shown only once the lead has been saved.
 
-**Evidence** [lead.json L236–267](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L236-L267) `<module>`; [lead.json L340–345](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L340-L345) `<module>`; [lead.json L429–433](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L429-L433) `<module>`; [lead.json L473–480](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L473-L480) `<module>`; [lead.json L517–545](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L517-L545) `<module>`; [lead.py L22–87](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L22-L87) `<module>`
+**Evidence** [lead.json L236–267](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L236-L267) `<module>`; [lead.json L340–345](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L340-L345) `<module>`; [lead.json L429–433](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L429-L433) `<module>`; [lead.json L473–480](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L473-L480) `<module>`; [lead.json L517–545](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L517-L545) `<module>`; [lead.py L22–87](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L22-L87) `<module>`; [lead.json L434–439](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L434-L439) `<module>`; [lead.json L375–380](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L375-L380) `<module>`
 
 ---
 
@@ -456,9 +468,9 @@ A Lead can be classed by type (Client, Channel Partner, Consultant), market segm
 
 `integration` · trigger `document definition` · applies to Lead · confidence high
 
-Leads can receive email: the sender field is `email_id` and the subject field `title`. Events show in the timeline, and records may be renamed and imported.
+Leads can receive email: the sender field is `email_id` and the subject field `title`. Events show in the timeline, and records may be renamed and imported. The sender name field is `lead_name`, searches also use `lead_name`, `lead_owner` and `status`, and leads appear in global search.
 
-**Evidence** [lead.json L3–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L3-L5) `<module>`; [lead.json L12–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L12-L12) `<module>`; [lead.json L121–131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L121-L131) `<module>`; [lead.json L556–556](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L556-L556) `<module>`; [lead.json L623–623](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L623-L623) `<module>`; [lead.json L629–629](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L629-L629) `<module>`; [lead.py L22–87](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L22-L87) `<module>`
+**Evidence** [lead.json L3–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L3-L5) `<module>`; [lead.json L12–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L12-L12) `<module>`; [lead.json L121–131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L121-L131) `<module>`; [lead.json L556–556](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L556-L556) `<module>`; [lead.json L623–623](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L623-L623) `<module>`; [lead.json L629–629](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L629-L629) `<module>`; [lead.py L22–87](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L22-L87) `<module>`; [lead.json L624–624](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L624-L624) `<module>`; [lead.json L622–622](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L622-L622) `<module>`; [lead.json L625–625](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L625-L625) `<module>`
 
 ---
 
@@ -480,9 +492,9 @@ Lost Reason Detail is a child table. Each row links one Opportunity Lost Reason 
 
 `data-model` · trigger `document definition` · applies to Market Segment · confidence high
 
-A Market Segment is named by its unique `market_segment` text and can be renamed.
+A Market Segment is named by its unique `market_segment` text and can be renamed. Its name is shown translated.
 
-**Evidence** [market_segment.json L3–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/market_segment/market_segment.json#L3-L4) `<module>`; [market_segment.json L13–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/market_segment/market_segment.json#L13-L18) `<module>`; [market_segment.py L8–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/market_segment/market_segment.py#L8-L18) `<module>`
+**Evidence** [market_segment.json L3–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/market_segment/market_segment.json#L3-L4) `<module>`; [market_segment.json L13–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/market_segment/market_segment.json#L13-L18) `<module>`; [market_segment.py L8–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/market_segment/market_segment.py#L8-L18) `<module>`; [market_segment.json L66–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/market_segment/market_segment.json#L66-L66) `<module>`
 
 ---
 
@@ -492,9 +504,9 @@ A Market Segment is named by its unique `market_segment` text and can be renamed
 
 `data-model` · trigger `document definition` · applies to Opportunity · confidence high
 
-An Opportunity requires a series (CRM-OPP-.YYYY.-, set once), the party type `opportunity_from`, the party `party_name`, a `company` and a `transaction_date` (default today). `status` is required, not copied, default Open, with values Open, Quotation, Converted, Lost, Replied and Closed. Customer name and title are hidden.
+An Opportunity requires a series (CRM-OPP-.YYYY.-, set once), the party type `opportunity_from`, the party `party_name`, a `company` and a `transaction_date` (default today). `status` is required, not copied, default Open, with values Open, Quotation, Converted, Lost, Replied and Closed. Customer name and title are hidden. An `amended_from` field (read-only, not copied) is also defined, although the type is not marked submittable.
 
-**Evidence** [opportunity.json L6–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L6-L6) `<module>`; [opportunity.json L102–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L102-L146) `<module>`; [opportunity.json L153–183](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L153-L183) `<module>`; [opportunity.json L345–380](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L345-L380) `<module>`; [opportunity.json L502–507](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L502-L507) `<module>`; [opportunity.json L704–704](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L704-L704) `<module>`; [opportunity.json L712–712](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L712-L712) `<module>`; [opportunity.py L35–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L35-L103) `<module>`
+**Evidence** [opportunity.json L6–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L6-L6) `<module>`; [opportunity.json L102–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L102-L146) `<module>`; [opportunity.json L153–183](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L153-L183) `<module>`; [opportunity.json L345–380](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L345-L380) `<module>`; [opportunity.json L502–507](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L502-L507) `<module>`; [opportunity.json L704–704](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L704-L704) `<module>`; [opportunity.json L712–712](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L712-L712) `<module>`; [opportunity.py L35–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L35-L103) `<module>`; [opportunity.json L368–380](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L368-L380) `<module>`
 
 ---
 
@@ -504,9 +516,9 @@ An Opportunity requires a series (CRM-OPP-.YYYY.-, set once), the party type `op
 
 `data-model` · trigger `document definition` · applies to Opportunity · confidence high
 
-`sales_stage` defaults to Prospecting and `probability` to 100. The amount is in the document currency; `base_opportunity_amount`, `base_total` (company currency) and `total` are read-only. Expected closing date is not copied.
+`sales_stage` defaults to Prospecting and `probability` to 100. The amount is in the document currency; `base_opportunity_amount`, `base_total` (company currency) and `total` are read-only. Expected closing date is not copied. The record also has the links `opportunity_type`, `opportunity_owner` (a User), `sales_stage` and `currency`, and the number `conversion_rate`; none of these is mandatory or read-only in the definition.
 
-**Evidence** [opportunity.json L199–205](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L199-L205) `<module>`; [opportunity.json L211–223](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L211-L223) `<module>`; [opportunity.json L228–241](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L228-L241) `<module>`; [opportunity.json L248–253](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L248-L253) `<module>`; [opportunity.json L403–410](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L403-L410) `<module>`; [opportunity.json L416–435](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L416-L435) `<module>`; [opportunity.py L35–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L35-L103) `<module>`
+**Evidence** [opportunity.json L199–205](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L199-L205) `<module>`; [opportunity.json L211–223](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L211-L223) `<module>`; [opportunity.json L228–241](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L228-L241) `<module>`; [opportunity.json L248–253](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L248-L253) `<module>`; [opportunity.json L403–410](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L403-L410) `<module>`; [opportunity.json L416–435](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L416-L435) `<module>`; [opportunity.py L35–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L35-L103) `<module>`; [opportunity.json L160–169](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L160-L169) `<module>`; [opportunity.json L502–507](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L502-L507) `<module>`; [opportunity.json L211–216](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L211-L216) `<module>`; [opportunity.json L431–435](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L431-L435) `<module>`
 
 ---
 
@@ -540,9 +552,9 @@ Address and contact links are shown once a party is chosen; customer group and c
 
 `data-model` · trigger `document definition` · applies to Opportunity · confidence high
 
-Phone, extension, WhatsApp, language and the marketing fields `utm_source`, `utm_medium`, `utm_campaign`, `utm_content` are optional; the notes table is hidden. The record can be renamed and imported, receives email through `contact_email` and `title`, tracks views and timelines on `party_name`.
+Phone, extension, WhatsApp, language and the marketing fields `utm_source`, `utm_medium`, `utm_campaign`, `utm_content` are optional; the notes table is hidden. The record can be renamed and imported, receives email through `contact_email` and `title`, tracks views and timelines on `party_name`. The activities, notes and dashboard tabs are shown only once the record has been saved.
 
-**Evidence** [opportunity.json L4–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L4-L5) `<module>`; [opportunity.json L13–13](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L13-L13) `<module>`; [opportunity.json L397–402](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L397-L402) `<module>`; [opportunity.json L517–533](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L517-L533) `<module>`; [opportunity.json L601–608](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L601-L608) `<module>`; [opportunity.json L629–659](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L629-L659) `<module>`; [opportunity.json L705–705](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L705-L705) `<module>`; [opportunity.json L710–713](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L710-L713) `<module>`; [opportunity.py L35–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L35-L103) `<module>`
+**Evidence** [opportunity.json L4–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L4-L5) `<module>`; [opportunity.json L13–13](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L13-L13) `<module>`; [opportunity.json L397–402](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L397-L402) `<module>`; [opportunity.json L517–533](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L517-L533) `<module>`; [opportunity.json L601–608](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L601-L608) `<module>`; [opportunity.json L629–659](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L629-L659) `<module>`; [opportunity.json L705–705](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L705-L705) `<module>`; [opportunity.json L710–713](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L710-L713) `<module>`; [opportunity.py L35–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L35-L103) `<module>`; [opportunity.json L565–570](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L565-L570) `<module>`; [opportunity.json L554–559](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L554-L559) `<module>`; [opportunity.json L547–553](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L547-L553) `<module>`
 
 ---
 
@@ -552,9 +564,9 @@ Phone, extension, WhatsApp, language and the marketing fields `utm_source`, `utm
 
 `data-model` · trigger `document definition` · applies to Opportunity Item · confidence high
 
-An item row holds item, quantity (default 1), unit, name and description. `rate` is required; `amount`, `base_rate` and `base_amount` are required and read-only, the base ones in company currency. Group, brand and image are hidden, the image fetched from the item.
+An item row holds item, quantity (default 1), unit, name and description. `rate` is required; `amount`, `base_rate` and `base_amount` are required and read-only, the base ones in company currency. Group, brand and image are hidden, the image fetched from the item. The item code and quantity are not mandatory in the definition.
 
-**Evidence** [opportunity_item.json L28–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity_item/opportunity_item.json#L28-L36) `<module>`; [opportunity_item.json L41–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity_item/opportunity_item.json#L41-L69) `<module>`; [opportunity_item.json L76–99](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity_item/opportunity_item.json#L76-L99) `<module>`; [opportunity_item.json L104–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity_item/opportunity_item.json#L104-L125) `<module>`; [opportunity_item.json L131–139](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity_item/opportunity_item.json#L131-L139) `<module>`; [opportunity_item.json L144–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity_item/opportunity_item.json#L144-L166) `<module>`; [opportunity_item.py L8–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity_item/opportunity_item.py#L8-L32) `<module>`
+**Evidence** [opportunity_item.json L28–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity_item/opportunity_item.json#L28-L36) `<module>`; [opportunity_item.json L41–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity_item/opportunity_item.json#L41-L69) `<module>`; [opportunity_item.json L76–99](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity_item/opportunity_item.json#L76-L99) `<module>`; [opportunity_item.json L104–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity_item/opportunity_item.json#L104-L125) `<module>`; [opportunity_item.json L131–139](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity_item/opportunity_item.json#L131-L139) `<module>`; [opportunity_item.json L144–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity_item/opportunity_item.json#L144-L166) `<module>`; [opportunity_item.py L8–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity_item/opportunity_item.py#L8-L32) `<module>`; [opportunity_item.json L28–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity_item/opportunity_item.json#L28-L36) `<module>`; [opportunity_item.json L41–49](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity_item/opportunity_item.json#L41-L49) `<module>`
 
 ---
 
@@ -588,9 +600,9 @@ A child row linking one Opportunity Lost Reason, used on lost opportunities.
 
 `data-model` · trigger `document definition` · applies to Opportunity Type · confidence high
 
-The name of an Opportunity Type is typed by the user; it has an optional description and can be imported.
+The name of an Opportunity Type is typed by the user; it has an optional description and can be imported. Its name is shown translated.
 
-**Evidence** [opportunity_type.json L3–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity_type/opportunity_type.json#L3-L4) `<module>`; [opportunity_type.json L15–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity_type/opportunity_type.json#L15-L20) `<module>`; [opportunity_type.py L8–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity_type/opportunity_type.py#L8-L18) `<module>`
+**Evidence** [opportunity_type.json L3–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity_type/opportunity_type.json#L3-L4) `<module>`; [opportunity_type.json L15–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity_type/opportunity_type.json#L15-L20) `<module>`; [opportunity_type.py L8–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity_type/opportunity_type.py#L8-L18) `<module>`; [opportunity_type.json L70–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity_type/opportunity_type.json#L70-L70) `<module>`
 
 ---
 
@@ -600,9 +612,9 @@ The name of an Opportunity Type is typed by the user; it has an optional descrip
 
 `data-model` · trigger `document definition` · applies to Prospect · confidence high
 
-A Prospect is named by its unique `company_name` and requires a `company`. It holds industry, segment, customer group, territory, employee band from 1-10 to 1000+, annual revenue, fax, website and owner. It can be renamed and shows events in its timeline.
+A Prospect is named by its unique `company_name` and requires a `company`. It holds industry, segment, customer group, territory, employee band from 1-10 to 1000+, annual revenue, fax, website and owner. It can be renamed and shows events in its timeline. The definition does not flag `company_name` as mandatory, although it names the record. `annual_revenue` takes its currency from a field called currency, which the Prospect definition does not have.
 
-**Evidence** [prospect.json L3–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.json#L3-L5) `<module>`; [prospect.json L45–78](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.json#L45-L78) `<module>`; [prospect.json L83–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.json#L83-L112) `<module>`; [prospect.json L141–147](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.json#L141-L147) `<module>`; [prospect.json L269–269](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.json#L269-L269) `<module>`; [prospect.py L15–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.py#L15-L42) `<module>`
+**Evidence** [prospect.json L3–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.json#L3-L5) `<module>`; [prospect.json L45–78](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.json#L45-L78) `<module>`; [prospect.json L83–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.json#L83-L112) `<module>`; [prospect.json L141–147](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.json#L141-L147) `<module>`; [prospect.json L269–269](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.json#L269-L269) `<module>`; [prospect.py L15–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.py#L15-L42) `<module>`; [prospect.json L45–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.json#L45-L50) `<module>`; [prospect.json L89–95](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.json#L89-L95) `<module>`
 
 ---
 
@@ -612,9 +624,9 @@ A Prospect is named by its unique `company_name` and requires a `company`. It ho
 
 `data-model` · trigger `document definition` · applies to Prospect · confidence high
 
-A Prospect carries a table of leads, a table of opportunities and a hidden notes table that is not copied.
+A Prospect carries a table of leads, a table of opportunities and a hidden notes table that is not copied. The address and contact section and the activities and notes tabs are shown only once the record has been saved.
 
-**Evidence** [prospect.json L168–173](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.json#L168-L173) `<module>`; [prospect.json L183–187](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.json#L183-L187) `<module>`; [prospect.json L212–219](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.json#L212-L219) `<module>`; [prospect.py L15–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.py#L15-L42) `<module>`
+**Evidence** [prospect.json L168–173](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.json#L168-L173) `<module>`; [prospect.json L183–187](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.json#L183-L187) `<module>`; [prospect.json L212–219](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.json#L212-L219) `<module>`; [prospect.py L15–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.py#L15-L42) `<module>`; [prospect.json L135–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.json#L135-L140) `<module>`; [prospect.json L157–162](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.json#L157-L162) `<module>`; [prospect.json L128–134](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.json#L128-L134) `<module>`
 
 ---
 
@@ -636,7 +648,7 @@ Each row requires a Lead and shows its name, status, email and mobile number rea
 
 `data-model` · trigger `document definition` · applies to Prospect Opportunity · confidence high
 
-Each row links an Opportunity and fetches from it the amount, sales stage, probability, expected closing date, currency, owner (`deal_owner`) and contact person.
+Each row links an Opportunity and fetches from it the amount, sales stage, probability, expected closing date, currency, owner (`deal_owner`) and contact person. The opportunity link is not mandatory, and the fetched values are not flagged read-only.
 
 **Evidence** [prospect_opportunity.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect_opportunity/prospect_opportunity.json#L3-L3) `<module>`; [prospect_opportunity.json L20–67](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect_opportunity/prospect_opportunity.json#L20-L67) `<module>`; [prospect_opportunity.json L72–89](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect_opportunity/prospect_opportunity.json#L72-L89) `<module>`; [prospect_opportunity.py L8–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect_opportunity/prospect_opportunity.py#L8-L29) `<module>`
 
@@ -648,9 +660,9 @@ Each row links an Opportunity and fetches from it the amount, sales stage, proba
 
 `data-model` · trigger `document definition` · applies to Sales Stage · confidence high
 
-A Sales Stage is named by its unique `stage_name` and can be renamed.
+A Sales Stage is named by its unique `stage_name` and can be renamed. Its name is shown translated.
 
-**Evidence** [sales_stage.json L3–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/sales_stage/sales_stage.json#L3-L4) `<module>`; [sales_stage.json L15–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/sales_stage/sales_stage.json#L15-L20) `<module>`; [sales_stage.py L8–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/sales_stage/sales_stage.py#L8-L18) `<module>`
+**Evidence** [sales_stage.json L3–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/sales_stage/sales_stage.json#L3-L4) `<module>`; [sales_stage.json L15–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/sales_stage/sales_stage.json#L15-L20) `<module>`; [sales_stage.py L8–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/sales_stage/sales_stage.py#L8-L18) `<module>`; [sales_stage.json L67–67](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/sales_stage/sales_stage.json#L67-L67) `<module>`
 
 ---
 
@@ -660,7 +672,7 @@ A Sales Stage is named by its unique `stage_name` and can be renamed.
 
 `permission` · trigger `document definition` · applies to Appointment · confidence high
 
-The role permissions of Appointment are as follows. System Manager: read, write, create, delete; Sales Manager: read, write, create, delete; Sales User: read, write, create; Employee: read, write, create, delete (only own records).
+The role permissions of Appointment are as follows. System Manager: read, write, create, delete, report, export, print, email, share; Sales Manager: read, write, create, delete, report, export, print, email, share; Sales User: read, write, create, report, export, print, email, share; Employee: read, write, create, delete, report, export, print, email, share (only records the user owns). A right not listed for a role is not granted by this definition.
 
 **Evidence** [appointment.json L151–200](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.json#L151-L200) `<module>`; [appointment.py L25–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.py#L25-L47) `<module>`
 
@@ -672,7 +684,7 @@ The role permissions of Appointment are as follows. System Manager: read, write,
 
 `permission` · trigger `document definition` · applies to Appointment Booking Settings · confidence high
 
-The role permissions of Appointment Booking Settings are as follows. System Manager: read, write, create, delete; HR Manager: read, write, create; Sales Manager: read, write, create, delete; System Manager (level 1 fields): read, write.
+The role permissions of Appointment Booking Settings are as follows. System Manager: read, write, create, delete, print, email, share; HR Manager: read, write, create, print, email, share; Sales Manager: read, write, create, delete, print, email, share; System Manager (fields at level 1): read, write, print, email, share. A right not listed for a role is not granted by this definition.
 
 **Evidence** [appointment_booking_settings.json L173–212](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.json#L173-L212) `<module>`; [appointment_booking_settings.py L14–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.py#L14-L40) `<module>`
 
@@ -684,9 +696,11 @@ The role permissions of Appointment Booking Settings are as follows. System Mana
 
 `permission` · trigger `document definition` · applies to CRM Settings · confidence high
 
-The role permissions of CRM Settings are as follows. System Manager: read, write, create; Sales Manager: read, write, create, delete; Sales Master Manager: read, write, create, delete; System Manager (level 1 fields): read, write, delete.
+The role permissions of CRM Settings are as follows. System Manager: read, write, create, print, email, share; Sales Manager: read, write, create, delete, print, email, share; Sales Master Manager: read, write, create, delete, print, email, share; System Manager (fields at level 1): read, write, delete, print, email, share. A right not listed for a role is not granted by this definition.
 
 **Evidence** [crm_settings.json L149–189](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/crm_settings/crm_settings.json#L149-L189) `<module>`; [crm_settings.py L12–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/crm_settings/crm_settings.py#L12-L33) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -696,7 +710,7 @@ The role permissions of CRM Settings are as follows. System Manager: read, write
 
 `permission` · trigger `document definition` · applies to Campaign · confidence high
 
-The role permissions of Campaign are as follows. Sales Manager: read, write, create, delete; Sales User: read; Sales Master Manager: read, write, create, delete.
+The role permissions of Campaign are as follows. Sales Manager: read, write, create, delete, report, export, import, print, email; Sales User: read, report, print, email; Sales Master Manager: read, write, create, delete, report, print, email, share. A right not listed for a role is not granted by this definition.
 
 **Evidence** [campaign.json L76–107](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/campaign/campaign.json#L76-L107) `<module>`; [campaign.py L9–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/campaign/campaign.py#L9-L26) `<module>`
 
@@ -708,7 +722,7 @@ The role permissions of Campaign are as follows. Sales Manager: read, write, cre
 
 `permission` · trigger `document definition` · applies to Competitor · confidence high
 
-The role permissions of Competitor are as follows. Sales Master Manager: read, write, create, delete; Sales User: read; Sales Manager: read; Maintenance Manager: read; Maintenance User: read.
+The role permissions of Competitor are as follows. Sales Master Manager: read, write, create, delete, report, export, print, email, share; Sales User: read; Sales Manager: read; Maintenance Manager: read; Maintenance User: read. A right not listed for a role is not granted by this definition.
 
 **Evidence** [competitor.json L48–77](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/competitor/competitor.json#L48-L77) `<module>`; [competitor.py L8–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/competitor/competitor.py#L8-L19) `<module>`
 
@@ -720,7 +734,7 @@ The role permissions of Competitor are as follows. Sales Master Manager: read, w
 
 `permission` · trigger `document definition` · applies to Contract · confidence high
 
-The role permissions of Contract are as follows. Sales Manager: read, write, create, delete, submit, cancel, amend; Purchase Manager: read, write, create, delete, submit, cancel, amend; HR Manager: read, write, create, delete, submit, cancel, amend; System Manager: read, write, create, delete, submit, cancel, amend.
+The role permissions of Contract are as follows. Sales Manager: read, write, create, delete, submit, cancel, amend, report, export, print, email, share; Purchase Manager: read, write, create, delete, submit, cancel, amend, report, export, print, email, share; HR Manager: read, write, create, delete, submit, cancel, amend, report, export, print, email, share; System Manager: read, write, create, delete, submit, cancel, amend, report, export, print, email, share. A right not listed for a role is not granted by this definition.
 
 **Evidence** [contract.json L269–330](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract/contract.json#L269-L330) `<module>`; [contract.py L20–56](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract/contract.py#L20-L56) `<module>`
 
@@ -732,7 +746,7 @@ The role permissions of Contract are as follows. Sales Manager: read, write, cre
 
 `permission` · trigger `document definition` · applies to Contract Template · confidence high
 
-The role permissions of Contract Template are as follows. System Manager: read, write, create, delete; Sales Manager: read; Purchase Manager: read; HR Manager: read.
+The role permissions of Contract Template are as follows. System Manager: read, write, create, delete, report, export, print, email, share; Sales Manager: read, report, export, print, email, share; Purchase Manager: read, report, export, print, email, share; HR Manager: read, report, export, print, email, share. A right not listed for a role is not granted by this definition.
 
 **Evidence** [contract_template.json L65–105](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract_template/contract_template.json#L65-L105) `<module>`; [contract_template.py L12–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract_template/contract_template.py#L12-L29) `<module>`
 
@@ -744,7 +758,7 @@ The role permissions of Contract Template are as follows. System Manager: read, 
 
 `permission` · trigger `document definition` · applies to Email Campaign · confidence high
 
-The role permissions of Email Campaign are as follows. System Manager: read, write, create, delete.
+The role permissions of Email Campaign are as follows. System Manager: read, write, create, delete, report, export, print, email, share. A right not listed for a role is not granted by this definition.
 
 **Evidence** [email_campaign.json L83–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/email_campaign/email_campaign.json#L83-L96) `<module>`; [email_campaign.py L13–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/email_campaign/email_campaign.py#L13-L29) `<module>`
 
@@ -756,7 +770,7 @@ The role permissions of Email Campaign are as follows. System Manager: read, wri
 
 `permission` · trigger `document definition` · applies to Lead · confidence high
 
-The role permissions of Lead are as follows. Desk User (level 1 fields): read; Sales User: read, write, create; Sales Manager: read, write, create, delete; System Manager: read, write, create; Sales Manager (level 1 fields): read; Sales User (level 1 fields): read; Support Team: no rights listed.
+The role permissions of Lead are as follows. Desk User (fields at level 1): read, report; Sales User: read, write, create, report, print, email, share; Sales Manager: read, write, create, delete, report, export, import, print, email, share; System Manager: read, write, create, report, print, email, share; Sales Manager (fields at level 1): read, report; Sales User (fields at level 1): read, report; Support Team: select. A right not listed for a role is not granted by this definition.
 
 **Evidence** [lead.json L564–620](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.json#L564-L620) `<module>`; [lead.py L22–87](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L22-L87) `<module>`
 
@@ -768,7 +782,7 @@ The role permissions of Lead are as follows. Desk User (level 1 fields): read; S
 
 `permission` · trigger `document definition` · applies to Market Segment · confidence high
 
-The role permissions of Market Segment are as follows. Sales Manager: read, write, create, delete; Sales User: read; Sales Master Manager: read, write, create.
+The role permissions of Market Segment are as follows. Sales Manager: read, write, create, delete, report, export, print, email, share; Sales User: read, report, print, email; Sales Master Manager: select, read, write, create, report, print, email, share. A right not listed for a role is not granted by this definition.
 
 **Evidence** [market_segment.json L28–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/market_segment/market_segment.json#L28-L59) `<module>`; [market_segment.py L8–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/market_segment/market_segment.py#L8-L18) `<module>`
 
@@ -780,7 +794,7 @@ The role permissions of Market Segment are as follows. Sales Manager: read, writ
 
 `permission` · trigger `document definition` · applies to Opportunity · confidence high
 
-The role permissions of Opportunity are as follows. Sales User: read, write, create, delete; Sales Manager: read, write, create, delete.
+The role permissions of Opportunity are as follows. Sales User: read, write, create, delete, report, print, email, share; Sales Manager: read, write, create, delete, report, export, import, print, email, share. A right not listed for a role is not granted by this definition.
 
 **Evidence** [opportunity.json L677–702](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.json#L677-L702) `<module>`; [opportunity.py L35–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L35-L103) `<module>`
 
@@ -792,7 +806,7 @@ The role permissions of Opportunity are as follows. Sales User: read, write, cre
 
 `permission` · trigger `document definition` · applies to Opportunity Lost Reason · confidence high
 
-The role permissions of Opportunity Lost Reason are as follows. System Manager: read, write, create, delete; Sales User: read, write, create, delete; Sales Manager: read, write, create, delete; Sales Master Manager: read, write, create, delete.
+The role permissions of Opportunity Lost Reason are as follows. System Manager: read, write, create, delete, report, export, print, email, share; Sales User: read, write, create, delete, report, export, print, email, share; Sales Manager: read, write, create, delete, report, export, print, email, share; Sales Master Manager: read, write, create, delete, report, export, print, email, share. A right not listed for a role is not granted by this definition.
 
 **Evidence** [opportunity_lost_reason.json L27–76](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity_lost_reason/opportunity_lost_reason.json#L27-L76) `<module>`; [opportunity_lost_reason.py L8–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity_lost_reason/opportunity_lost_reason.py#L8-L18) `<module>`
 
@@ -804,7 +818,7 @@ The role permissions of Opportunity Lost Reason are as follows. System Manager: 
 
 `permission` · trigger `document definition` · applies to Opportunity Type · confidence high
 
-The role permissions of Opportunity Type are as follows. System Manager: read, write, create, delete; Sales Manager: read, write, create, delete; Sales User: read.
+The role permissions of Opportunity Type are as follows. System Manager: read, write, create, delete, report, export, print, email, share; Sales Manager: read, write, create, delete, report, export, print, email, share; Sales User: read, report, export, print, email, share. A right not listed for a role is not granted by this definition.
 
 **Evidence** [opportunity_type.json L30–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity_type/opportunity_type.json#L30-L64) `<module>`; [opportunity_type.py L8–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity_type/opportunity_type.py#L8-L18) `<module>`
 
@@ -816,7 +830,7 @@ The role permissions of Opportunity Type are as follows. System Manager: read, w
 
 `permission` · trigger `document definition` · applies to Prospect · confidence high
 
-The role permissions of Prospect are as follows. System Manager: read, write, create; Sales Manager: read, write, create, delete; Sales User: read.
+The role permissions of Prospect are as follows. System Manager: read, write, create, report, export, print, email, share; Sales Manager: read, write, create, delete, report, export, print, email, share; Sales User: read, report, export, print, email, share. A right not listed for a role is not granted by this definition.
 
 **Evidence** [prospect.json L231–264](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.json#L231-L264) `<module>`; [prospect.py L15–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.py#L15-L42) `<module>`
 
@@ -828,9 +842,11 @@ The role permissions of Prospect are as follows. System Manager: read, write, cr
 
 `permission` · trigger `document definition` · applies to Sales Stage · confidence high
 
-The role permissions of Sales Stage are as follows. Sales Manager: read, write, create, delete; Sales User: read; Sales Master Manager: read.
+The role permissions of Sales Stage are as follows. Sales Manager: read, write, create, delete, report, export, print, email, share; Sales User: read, report, export, print, email, share; Sales Master Manager: read, report, export, print, email, share. A right not listed for a role is not granted by this definition.
 
 **Evidence** [sales_stage.json L30–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/sales_stage/sales_stage.json#L30-L61) `<module>`; [sales_stage.py L8–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/sales_stage/sales_stage.py#L8-L18) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -852,9 +868,9 @@ The form makes `first_name` mandatory in all cases, stricter than the definition
 
 `automation` · trigger `client` · applies to Lead · confidence high
 
-A saved lead that is not already a customer offers creating a Customer, Opportunity or Quotation. When it belongs to no prospect it also offers creating a Prospect or adding the lead to an existing one.
+A saved lead that is not already a customer offers creating a Customer, Opportunity or Quotation. When it belongs to no prospect it also offers creating a Prospect or adding the lead to an existing one. These actions need the server-supplied load data; the same three targets (Customer, Quotation, Opportunity) are also registered as the form's document creation methods, and Customer and Quotation are opened as mapped documents built on the server.
 
-**Evidence** [lead.js L26–56](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.js#L26-L56) `<module>`
+**Evidence** [lead.js L26–56](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.js#L26-L56) `<module>`; [lead.js L9–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.js#L9-L15) `<module>`; [lead.js L89–101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.js#L89-L101) `<module>`
 
 ---
 
@@ -876,7 +892,7 @@ The user picks a Prospect, the server method adds the lead to it and the form re
 
 `automation` · trigger `client` · applies to Lead, Opportunity · confidence high
 
-If the lead is in no prospect the dialog offers creating one, ticked by default and named from the company. If no Contact has the same first and last name it offers creating a contact, ticked by default. The chosen records are created first and then the opportunity is mapped; with nothing to ask the opportunity is mapped directly.
+If the lead is in no prospect the dialog offers creating one, ticked by default and named from the company. If no Contact has the same first and last name it offers creating a contact, ticked by default. The chosen records are created first and then the opportunity is mapped; with nothing to ask the opportunity is mapped directly. The prospect name is shown and required only while creating a prospect is ticked. The form is reloaded before the contact search, which matches the first name, or the lead name when there is none, and the last name.
 
 **Evidence** [lead.js L103–191](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.js#L103-L191) `<module>`
 
@@ -900,9 +916,9 @@ Creating a prospect prefills company name, employee band, industry, segment, ter
 
 `report` · trigger `client` · applies to Lead · confidence high
 
-Notes and activities panels are drawn except on a submitted document.
+Notes and activities panels are drawn except on a submitted document. A saved lead also shows its addresses and contacts; on a new one that display is cleared.
 
-**Evidence** [lead.js L220–240](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.js#L220-L240) `<module>`
+**Evidence** [lead.js L220–240](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.js#L220-L240) `<module>`; [lead.js L47–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.js#L47-L51) `<module>`
 
 ---
 
@@ -912,7 +928,7 @@ Notes and activities panels are drawn except on a submitted document.
 
 `automation` · trigger `client` · applies to Lead, Prospect · confidence high
 
-Users who may create prospects get a list action that prefills a new Prospect from the first selected lead and adds every selected lead to it.
+Users who may create prospects get a list action that prefills a new Prospect from the first selected lead and adds every selected lead to it. The prefilled values are company name, employee band, industry, market segment, territory, fax, website and, as prospect owner, the lead owner.
 
 **Evidence** [lead_list.js L10–49](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead_list.js#L10-L49) `<module>`
 
@@ -952,9 +968,9 @@ Choosing status Lost opens the lost dialog, and saving a Lost opportunity withou
 
 `defaulting` · trigger `client` · applies to Opportunity · confidence high
 
-The party type may be Customer, Lead or Prospect, and changing it clears the party. Choosing a Customer loads the party details; choosing a Lead maps the lead into the opportunity.
+The party type may be Customer, Lead or Prospect, and changing it clears the party. Choosing a Customer loads the party details; choosing a Lead maps the lead into the opportunity. Choosing a Prospect loads nothing. Choosing a customer address fills the address display, and choosing a contact person loads the contact details.
 
-**Evidence** [opportunity.js L14–23](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.js#L14-L23) `<module>`; [opportunity.js L36–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.js#L36-L71) `<module>`
+**Evidence** [opportunity.js L14–23](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.js#L14-L23) `<module>`; [opportunity.js L36–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.js#L36-L71) `<module>`; [opportunity.js L56–60](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.js#L56-L60) `<module>`
 
 ---
 
@@ -964,7 +980,7 @@ The party type may be Customer, Lead or Prospect, and changing it clears the par
 
 `automation` · trigger `client` · applies to Opportunity · confidence high
 
-A saved opportunity that is not Lost offers a Supplier Quotation, a Request For Quotation, a Quotation and, unless the party is already a Customer, a Customer. A button to fetch the latest exchange rate appears when the currency differs from the company currency.
+A saved opportunity whose status is not Lost offers a Supplier Quotation and a Request For Quotation (when the document has an item list), a Quotation and, unless `opportunity_from` is Customer, a Customer. Under the same condition a button to fetch the latest exchange rate appears when the currency differs from the company currency. A Lost or unsaved opportunity offers none of these.
 
 **Evidence** [opportunity.js L78–121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.js#L78-L121) `<module>`
 
@@ -988,13 +1004,19 @@ On a saved draft the user can write, an Open opportunity has a Close button that
 
 `calculation` · trigger `client` · applies to Opportunity · confidence high
 
-When the currency differs from the company currency the exchange rate is fetched into `conversion_rate`; otherwise it is set to 1 and hidden. The base opportunity amount is then the amount times the rate.
+When the currency changes, or the exchange rate button is used, and the currency differs from the company currency, the form asks the server for the exchange rate without waiting for the reply. It recomputes the base opportunity amount immediately, using the rate then held in `conversion_rate`. When the reply arrives, a non-empty value is converted to a number and written to `conversion_rate`; an empty one leaves the previous rate. Writing the fetched rate does not by itself recompute the base amount in this script, so the form can show a base amount computed with the previous rate until the amount handler runs again or the server recalculates on save ([E-CRM-290](/kb/rules/e-crm-3/#e-crm-290)). When the two currencies are the same, the rate is set to 1 and hidden before the base amount is recomputed. Changing the opportunity amount recomputes the base amount with no rounding step in the form.
+
+**Edge cases**
+
+- After a currency change the displayed base amount can lag behind the fetched rate until it is recomputed.
 
 **Formula**
 
 base_opportunity_amount = opportunity_amount x conversion_rate
 
 **Evidence** [opportunity.js L160–196](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.js#L160-L196) `<module>`
+
+**Audit** round 3 (after the re-read): inaccurate, then corrected
 
 ---
 
@@ -1004,9 +1026,9 @@ base_opportunity_amount = opportunity_amount x conversion_rate
 
 `report` · trigger `client` · applies to Opportunity · confidence high
 
-Amount columns are labelled with company or document currency, and base fields and the rate are hidden when both currencies are the same.
+Amount columns are labelled with company or document currency, and base fields and the rate are hidden when both currencies are the same. The base amount, base total and rate fields are shown only when the two currencies differ, and the party field is labelled with the chosen party type.
 
-**Evidence** [opportunity.js L198–243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.js#L198-L243) `<module>`
+**Evidence** [opportunity.js L198–243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.js#L198-L243) `<module>`; [opportunity.js L198–204](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.js#L198-L204) `<module>`
 
 ---
 
@@ -1016,11 +1038,15 @@ Amount columns are labelled with company or document currency, and base fields a
 
 `calculation` · trigger `client` · applies to Opportunity, Opportunity Item · confidence high
 
-Changing quantity or rate sets the row amount to quantity times rate, the base rate and base amount by the conversion rate, and then sums amounts into `total` and `base_total`. The recalculation is triggered only by those two fields.
+Changing quantity or rate sets the row amount to quantity times rate, the base rate and base amount by the conversion rate, and then sums amounts into `total` and `base_total`. The recalculation is triggered only by those two fields. Missing numbers count as 0 and no rounding is applied by the script. Changing the currency or exchange rate does not recalculate existing rows.
+
+**Porting notes**
+
+- The row script reads the row `amount` and the totals right after asking for row values to be set, without awaiting the writes; an implementation must compute in this order: amount, company-currency values, totals.
 
 **Formula**
 
-amount = qty x rate; base_rate = conversion_rate x rate; base_amount = conversion_rate x amount; total = sum(amount)
+amount = qty x rate; base_rate = conversion_rate x rate; base_amount = conversion_rate x amount; total = sum(amount); base_total = sum(base_amount)
 
 **Evidence** [opportunity.js L245–273](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.js#L245-L273) `<module>`
 
@@ -1092,7 +1118,7 @@ The list shows Quotation in green, offers Set as Open and Set as Closed for sele
 
 `automation` · trigger `client` · applies to Prospect · confidence high
 
-A saved prospect offers creating a Customer or an Opportunity to users allowed to create them, and shows addresses, contacts, notes and activities.
+A saved prospect offers creating a Customer or an Opportunity to users allowed to create them, and shows addresses, contacts, notes and activities. The notes and activities panels are drawn on every refresh, including for a new record; addresses and contacts are cleared on a new one.
 
 **Evidence** [prospect.js L4–56](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.js#L4-L56) `<module>`
 
@@ -1216,7 +1242,7 @@ Filters are an optional lead, the number of interactions (default 1) and the min
 
 `report` · trigger `report:Sales Pipeline Analytics` · applies to Sales Pipeline Analytics · confidence high
 
-The pipeline is shown by Owner (default) or Sales Stage, Monthly (default) or Quarterly, as Number (default) or Amount. Dates, assignee, status, company, source and type are optional.
+The pipeline is shown by Owner (default) or Sales Stage, Monthly (default) or Quarterly, as Number (default) or Amount. Dates, assignee, status, company, source and type are optional. The status choice is a single value out of Open, Quotation, Converted, Replied, Lost and Closed.
 
 **Evidence** [sales_pipeline_analytics.js L4–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/report/sales_pipeline_analytics/sales_pipeline_analytics.js#L4-L69) `<module>`
 
@@ -1238,15 +1264,15 @@ Field changes are tracked (version history) for these document types: Appointmen
 
 ### E-CRM-101 · Saving an appointment takes the capacity lock first
 
-`automation` · trigger `called-by: every save of an existing Appointment (framework latest-version check)` · applies to Appointment · confidence high
+`automation` · trigger `called-by: every insert and every save of an Appointment (framework latest-version check)` · applies to Appointment · confidence high
 
-Before the framework compares an appointment with its stored version (which locks the appointment row), the system first locks the agent capacity setting with `lock_booking_capacity`. Concurrent saves therefore acquire the two locks in the same order and cannot deadlock on overlapping rows.
+Both when an appointment is inserted and when an existing one is saved, the framework runs its latest-version check, and the system first locks the agent capacity setting with `lock_booking_capacity` before that check loads and locks the stored appointment. Concurrent saves therefore take the two locks in the same order and cannot deadlock on overlapping rows.
 
 **Porting notes**
 
 - Relies on row locks held until the database transaction commits.
 
-**Evidence** [appointment.py L49–53](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.py#L49-L53) `Appointment.check_if_latest`
+**Evidence** [appointment.py L49–53](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.py#L49-L53) `Appointment.check_if_latest`; [document.py L725–733](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L725-L733) `Document.insert`
 
 ---
 
@@ -1268,13 +1294,13 @@ Before the framework compares an appointment with its stored version (which lock
 
 `validation` · trigger `validate` · applies to Appointment · confidence high
 
-On every save of an appointment the system checks, in order, the party type (`validate_appointment_with`), the calendar event link (`validate_calendar_event`) and the status change (`validate_status_update`). The schedule checks run only when `scheduled_time` has changed (which includes a new record). The capacity check `validate_available_time_slot` runs when `scheduled_time` changed, or when the status is Open and `status` changed; unverified and closed appointments hold no capacity, so capacity is checked again when one opens.
+On every save of an appointment the system checks, in order, the party type (`validate_appointment_with`), the calendar event link (`validate_calendar_event`) and the status change (`validate_status_update`). The schedule checks run only when `scheduled_time` has changed (which includes a new record). The capacity check `validate_available_time_slot` runs when `scheduled_time` changed, or when the status is Open and `status` changed; unverified and closed appointments hold no capacity, so capacity is checked again when one opens. A new appointment counts as changed, so it is checked for capacity even when it is still Unverified.
 
 **Edge cases**
 
 - Editing other fields of an appointment whose time is now in the past does not re-run the backdating check.
 
-**Evidence** [appointment.py L55–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.py#L55-L66) `Appointment.validate`
+**Evidence** [appointment.py L55–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.py#L55-L66) `Appointment.validate`; [document.py L958–961](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L958-L961) `Document.has_value_changed`
 
 ---
 
@@ -1316,7 +1342,7 @@ If `appointment_with` has a value it must be Customer or Lead; any other documen
 
 `validation` · trigger `validate` · applies to Appointment · confidence high
 
-The `calendar_event` of an appointment may be empty, may keep its previously stored value, or may be set to the event that the appointment itself created during this operation (flag `created_calendar_event`). Setting any other event is refused. Clearing the link is allowed by this check.
+The `calendar_event` of an appointment may be empty, may keep its previously stored value, or may be set to the event that the appointment itself created during this operation (flag `created_calendar_event`). Setting any other event is refused. Clearing the link is allowed by this check. On a new record there is no stored value, so any event supplied with it is refused.
 
 **Refused when**
 
@@ -1339,6 +1365,8 @@ Status checks run only when `status` changes. An appointment not created through
 - A manually created appointment is given status Unverified: refused.
 
 **Evidence** [appointment.py L94–101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.py#L94-L101) `Appointment.validate_status_update`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1391,6 +1419,10 @@ Let N be `advance_booking_days` from Appointment Booking Settings, coerced to an
 
 - The date is more than N days ahead: the user is told appointments can be scheduled only up to N days in advance.
 
+**Edge cases**
+
+- A negative number of days is not zero, so it limits bookings to dates that far in the past, which the past-time check already refuses; in effect nothing can be booked.
+
 **Evidence** [appointment.py L115–123](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.py#L115-L123) `Appointment.validate_advanced_booking`
 
 ---
@@ -1401,18 +1433,16 @@ Let N be `advance_booking_days` from Appointment Booking Settings, coerced to an
 
 `validation` · trigger `validate (scheduling enabled, scheduled_time changed)` · applies to Appointment · confidence high
 
-With scheduling enabled the settings must name a `holiday_list`, and the calendar date of `scheduled_time` must not be a holiday in that list according to the `is_holiday` helper. The settings are read from the cached settings record.
+With scheduling enabled the settings must name a `holiday_list`, and the calendar date of `scheduled_time` must not be a holiday in that list. The `is_holiday` helper counts only Holiday rows of that list on that date with `is_half_day` 0, so a half-day holiday is bookable, as on the portal page. The settings are read from the cached settings record.
 
 **Refused when**
 
 - No holiday list is configured: the user is asked to add one in the booking settings.
 - The appointment date is a holiday: refused.
 
-**Open questions**
+**Evidence** [appointment.py L125–132](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.py#L125-L132) `Appointment.validate_holiday`; [appointment.py L447–448](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.py#L447-L448) `get_booking_settings`; [holiday_list.py L207–218](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/holiday_list/holiday_list.py#L207-L218) `is_holiday`
 
-- Half-day holidays are treated as bookable by the portal page (see the portal slot rule); the behaviour of the `is_holiday` helper itself for half days is defined outside this package.
-
-**Evidence** [appointment.py L125–132](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.py#L125-L132) `Appointment.validate_holiday`; [appointment.py L447–448](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.py#L447-L448) `get_booking_settings`
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1422,18 +1452,21 @@ With scheduling enabled the settings must name a `holiday_list`, and the calenda
 
 `validation` · trigger `validate (scheduling enabled, scheduled_time changed)` · applies to Appointment · confidence high
 
-The settings must have at least one `availability_of_slots` row. The system takes the weekday name and time of day of `scheduled_time`, and the end time is that start plus `appointment_duration` minutes (integer). At least one row for the same `day_of_week` must satisfy `from_time` &lt;= start and end &lt;= `to_time`; otherwise the appointment is refused.
+The settings must have at least one `availability_of_slots` row. The system takes the weekday name and time of day of `scheduled_time`, and the end time is that start plus `appointment_duration` minutes (integer). At least one row for the same `day_of_week` must satisfy `from_time` &lt;= start and end &lt;= `to_time`; otherwise the appointment is refused. A portal booking must additionally pass the slot grid check of [E-CRM-113](/kb/rules/e-crm-1/#e-crm-113), so containment alone is not enough for it.
 
 **Refused when**
 
 - No availability slots are configured: the user is asked to add them.
 - The appointment does not lie wholly inside a slot of that weekday: refused.
+- A portal booking lies inside a slot but does not start on a slot grid point: refused as described in [E-CRM-113](/kb/rules/e-crm-1/#e-crm-113).
 
 **Edge cases**
 
 - An appointment that would run past midnight cannot fit a same-day slot.
 
-**Evidence** [appointment.py L134–156](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.py#L134-L156) `Appointment.validate_slot_timing`
+**Evidence** [appointment.py L134–156](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.py#L134-L156) `Appointment.validate_slot_timing`; [appointment.py L158–161](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.py#L158-L161) `Appointment.validate_on_slot_grid`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -1503,7 +1536,7 @@ count of rows with T - D &lt; scheduled_time &lt; T + D
 
 `defaulting` · trigger `before_insert` · applies to Appointment · confidence high
 
-A new appointment created through the portal is set to status Unverified and is not linked to any customer or lead yet. Any other new appointment is linked to a party immediately (`link_customer_lead`).
+A new appointment created through the portal is set to status Unverified and is not linked to any customer or lead yet. Any other new appointment is linked to a party immediately (`link_customer_lead`). The linking behaviour is in [E-CRM-129](/kb/rules/e-crm-2/#e-crm-129).
 
 **Evidence** [appointment.py L180–186](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.py#L180-L186) `Appointment.before_insert`
 
@@ -1515,9 +1548,9 @@ A new appointment created through the portal is set to status Unverified and is 
 
 `automation` · trigger `after_insert` · applies to Appointment · confidence high
 
-After a new appointment is stored, if it was not created through the portal and has a party, an agent is auto assigned and a calendar event is created. In every other case the confirmation e-mail with the verification link is sent. A staff-created appointment always has a party at this point because one is found or created before insert.
+After a new appointment is stored, if it was not created through the portal and has a party, an agent is auto assigned and a calendar event is created. In every other case the confirmation e-mail with the verification link is sent. A staff-created appointment always has a party at this point because one is found or created before insert. The event creation saves the appointment again from inside this step, so the update hooks run once for that nested save and once more for the insert.
 
-**Evidence** [appointment.py L188–195](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.py#L188-L195) `Appointment.after_insert`
+**Evidence** [appointment.py L188–195](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.py#L188-L195) `Appointment.after_insert`; [appointment.py L424–425](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.py#L424-L425) `Appointment.create_calendar_event`; [document.py L757–765](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L757-L765) `Document.insert`
 
 ---
 
@@ -1527,7 +1560,7 @@ After a new appointment is stored, if it was not created through the portal and 
 
 `automation` · trigger `on_update` · applies to Appointment · confidence high
 
-On update the system first remembers whether `status` changed and whether a portal booking has just had `email_verified` set. It then links, assigns and creates or synchronises the calendar event. If the e-mail was just verified it sends the appointment confirmed e-mail, and if the status changed it closes or reopens the event and to-dos.
+On update the system first remembers whether `status` changed and whether a portal booking has just had `email_verified` set. It then links, assigns and creates or synchronises the calendar event. If the e-mail was just verified it sends the appointment confirmed e-mail, and if the status changed it closes or reopens the event and to-dos. The linking and event step has its own guards: it is skipped for a portal booking whose e-mail is not verified ([E-CRM-125](/kb/rules/e-crm-2/#e-crm-125)).
 
 **Porting notes**
 

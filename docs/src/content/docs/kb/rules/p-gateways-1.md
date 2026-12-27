@@ -1,5 +1,5 @@
 ---
-title: "P-GATEWAYS: rules 001 to 120"
+title: "P-GATEWAYS: rules 001 to 134"
 description: "Rule catalogue for Payment gateway integrations, part 1 of 3."
 sidebar:
   hidden: true
@@ -16,9 +16,9 @@ Part 1 of 3 for [Payment gateway integrations](/kb/payments/p-gateways/). Source
 
 `data-model` · trigger `validate` · applies to Braintree Settings · confidence high
 
-A Braintree Settings record is named from its mandatory `gateway_name`, allows quick entry (`quick_entry`) and is neither submittable nor a single record, so several gateway accounts can exist. `merchant_id` and `public_key` are mandatory text, `private_key` is a mandatory password, `use_sandbox` is a check with no declared default and `header_img` is an image.
+A Braintree Settings record is named from its mandatory `gateway_name`, allows quick entry (`quick_entry`) and is neither submittable nor a single record, so several gateway accounts can exist. `merchant_id` and `public_key` are mandatory text, `private_key` is a mandatory password, `use_sandbox` is a check with no declared default and `header_img` is an image. Changes are not tracked, and `gateway_name` carries an options value of Company that names no link because the field is plain data.
 
-**Evidence** [braintree_settings.json L16–46](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/braintree_settings/braintree_settings.json#L16-L46) `<module>`; [braintree_settings.json L76–225](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/braintree_settings/braintree_settings.json#L76-L225) `<module>`; [braintree_settings.json L6–6](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/braintree_settings/braintree_settings.json#L6-L6) `<module>`; [braintree_settings.json L265–265](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/braintree_settings/braintree_settings.json#L265-L265) `<module>`; [braintree_settings.json L233–233](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/braintree_settings/braintree_settings.json#L233-L233) `<module>`; [braintree_settings.json L234–234](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/braintree_settings/braintree_settings.json#L234-L234) `<module>`; [braintree_settings.py L16–16](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/braintree_settings/braintree_settings.py#L16-L16) `<module>`
+**Evidence** [braintree_settings.json L16–46](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/braintree_settings/braintree_settings.json#L16-L46) `<module>`; [braintree_settings.json L76–225](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/braintree_settings/braintree_settings.json#L76-L225) `<module>`; [braintree_settings.json L6–6](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/braintree_settings/braintree_settings.json#L6-L6) `<module>`; [braintree_settings.json L265–265](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/braintree_settings/braintree_settings.json#L265-L265) `<module>`; [braintree_settings.json L233–233](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/braintree_settings/braintree_settings.json#L233-L233) `<module>`; [braintree_settings.json L234–234](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/braintree_settings/braintree_settings.json#L234-L234) `<module>`; [braintree_settings.py L16–16](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/braintree_settings/braintree_settings.py#L16-L16) `<module>`; [braintree_settings.json L22–52](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/braintree_settings/braintree_settings.json#L22-L52) `<module>`
 
 ---
 
@@ -40,9 +40,9 @@ Only System Manager is listed for Braintree Settings, with create, read, write, 
 
 `data-model` · trigger `validate` · applies to GoCardless Mandate · confidence high
 
-A GoCardless Mandate is named from its `mandate` identifier, which is mandatory, unique and read-only. `gocardless_customer` is mandatory and read-only. `disabled` defaults to 0 and is editable. Changes are tracked (`track_changes`).
+A GoCardless Mandate is named from its `mandate` identifier, which is mandatory, unique and read-only. `gocardless_customer` is mandatory and read-only. `disabled` defaults to 0 and is editable. Changes are tracked (`track_changes`). The record type also allows quick entry (`quick_entry`). The `customer` link that the mandate lookup uses is not part of this definition; it is added as a custom field, described by [P-GATEWAYS-271](/kb/rules/p-gateways-3/#p-gateways-271).
 
-**Evidence** [gocardless_mandate.json L14–35](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/gocardless_mandate/gocardless_mandate.json#L14-L35) `<module>`; [gocardless_mandate.json L3–3](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/gocardless_mandate/gocardless_mandate.json#L3-L3) `<module>`; [gocardless_mandate.json L62–62](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/gocardless_mandate/gocardless_mandate.json#L62-L62) `<module>`; [gocardless_mandate.py L8–8](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/gocardless_mandate/gocardless_mandate.py#L8-L8) `<module>`
+**Evidence** [gocardless_mandate.json L14–35](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/gocardless_mandate/gocardless_mandate.json#L14-L35) `<module>`; [gocardless_mandate.json L3–3](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/gocardless_mandate/gocardless_mandate.json#L3-L3) `<module>`; [gocardless_mandate.json L62–62](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/gocardless_mandate/gocardless_mandate.json#L62-L62) `<module>`; [gocardless_mandate.py L8–8](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/gocardless_mandate/gocardless_mandate.py#L8-L8) `<module>`; [gocardless_mandate.json L1–63](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/gocardless_mandate/gocardless_mandate.json#L1-L63) `<module>`
 
 ---
 
@@ -128,9 +128,11 @@ System Manager, Accounts Manager and Accounts User may each create, read, write,
 
 `data-model` · trigger `validate` · applies to PayPal Settings · confidence high
 
-PayPal Settings is a single settings record with changes tracked, flagged `in_create` and `read_only` at document type level. `api_username` (data), `api_password` (password) and `signature` (data) are mandatory. `paypal_sandbox` marks use of the sandbox API and `redirect_to` is the optional page to open after a completed transaction.
+PayPal Settings is a single settings record with changes tracked, flagged `in_create` and `read_only` at document type level. `api_username` (data), `api_password` (password) and `signature` (data) are mandatory. `paypal_sandbox` marks use of the sandbox API. An optional `redirect_to` field is declared, described as a transaction completion page, but the code never reads it from the settings record: the redirect address comes from the request data or from what the reference document method returns.
 
-**Evidence** [paypal_settings.json L13–154](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/paypal_settings/paypal_settings.json#L13-L154) `<module>`; [paypal_settings.json L163–163](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/paypal_settings/paypal_settings.json#L163-L163) `<module>`; [paypal_settings.json L160–160](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/paypal_settings/paypal_settings.json#L160-L160) `<module>`; [paypal_settings.json L196–196](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/paypal_settings/paypal_settings.json#L196-L196) `<module>`; [paypal_settings.json L200–200](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/paypal_settings/paypal_settings.json#L200-L200) `<module>`; [paypal_settings.py L81–81](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/paypal_settings/paypal_settings.py#L81-L81) `<module>`
+**Evidence** [paypal_settings.json L13–154](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/paypal_settings/paypal_settings.json#L13-L154) `<module>`; [paypal_settings.json L163–163](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/paypal_settings/paypal_settings.json#L163-L163) `<module>`; [paypal_settings.json L160–160](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/paypal_settings/paypal_settings.json#L160-L160) `<module>`; [paypal_settings.json L196–196](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/paypal_settings/paypal_settings.json#L196-L196) `<module>`; [paypal_settings.json L200–200](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/paypal_settings/paypal_settings.json#L200-L200) `<module>`; [paypal_settings.py L81–81](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/paypal_settings/paypal_settings.py#L81-L81) `<module>`; [paypal_settings.py L248–256](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/paypal_settings/paypal_settings.py#L248-L256) `setup_redirect`; [paypal_settings.py L333–337](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/paypal_settings/paypal_settings.py#L333-L337) `confirm_payment`
+
+**Audit** round 3 (after the re-read): inaccurate, then corrected
 
 ---
 
@@ -152,7 +154,7 @@ Only System Manager is listed for PayPal Settings, with create, read, write, del
 
 `data-model` · trigger `validate` · applies to Payment Gateway · confidence high
 
-A Payment Gateway record is named from its mandatory, unique `gateway` value and allows quick entry. `gateway_settings` is a link to a document type and `gateway_controller` a dynamic link to a record of that type; together they say which settings record drives the gateway, and both are optional.
+A Payment Gateway record is named from its mandatory, unique `gateway` value and allows quick entry. `gateway_settings` is a link to a document type and `gateway_controller` a dynamic link to a record of that type; together they say which settings record drives the gateway, and both are optional. Changes are not tracked.
 
 **Evidence** [payment_gateway.json L14–33](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payments/doctype/payment_gateway/payment_gateway.json#L14-L33) `<module>`; [payment_gateway.json L3–3](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payments/doctype/payment_gateway/payment_gateway.json#L3-L3) `<module>`; [payment_gateway.json L51–51](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payments/doctype/payment_gateway/payment_gateway.json#L51-L51) `<module>`; [payment_gateway.py L7–7](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payments/doctype/payment_gateway/payment_gateway.py#L7-L7) `<module>`
 
@@ -188,9 +190,9 @@ Paymob Settings is a single settings record that may be renamed (`allow_rename`)
 
 `data-model` · trigger `validate` · applies to Paymob Settings · confidence high
 
-`iframe` (data) and `payment_integration` (whole number) are mandatory. `expires_in` is an optional date-time and `redirect_to` is the optional page shown after the transaction completes.
+`iframe` (data) and `payment_integration` (whole number) are mandatory. `expires_in` is an optional date-time and An optional `redirect_to` field is declared as a completion page, but the code never reads it from the settings record: the success redirect uses the `redirect_to` in the Integration Request data, or what the reference document method returns.
 
-**Evidence** [paymob_settings.json L70–97](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/paymob_settings/paymob_settings.json#L70-L97) `<module>`; [paymob_settings.py L19–19](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/paymob_settings/paymob_settings.py#L19-L19) `<module>`
+**Evidence** [paymob_settings.json L70–97](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/paymob_settings/paymob_settings.json#L70-L97) `<module>`; [paymob_settings.py L19–19](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/paymob_settings/paymob_settings.py#L19-L19) `<module>`; [paymob_settings.py L249–266](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/paymob_settings/paymob_settings.py#L249-L266) `handle_payment_success`
 
 ---
 
@@ -236,9 +238,9 @@ Only System Manager is listed for Paytm Settings, with create, read, write, dele
 
 `data-model` · trigger `validate` · applies to Razorpay Settings · confidence high
 
-Razorpay Settings is a single settings record with changes tracked, flagged `in_create` and `read_only` at document type level. `api_key` (data) and `api_secret` (password) are mandatory, and `redirect_to` is the optional page to open after a completed transaction.
+Razorpay Settings is a single settings record with changes tracked, flagged `in_create` and `read_only` at document type level. `api_key` (data) and `api_secret` (password) are mandatory, and an optional `redirect_to` field is declared as a completion page. The code never reads that field from the settings record: the redirect uses the `redirect_to` in the request data, or what the reference document method returns.
 
-**Evidence** [razorpay_settings.json L13–97](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.json#L13-L97) `<module>`; [razorpay_settings.json L106–106](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.json#L106-L106) `<module>`; [razorpay_settings.json L103–103](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.json#L103-L103) `<module>`; [razorpay_settings.json L139–139](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.json#L139-L139) `<module>`; [razorpay_settings.json L143–143](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.json#L143-L143) `<module>`; [razorpay_settings.py L81–81](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.py#L81-L81) `<module>`
+**Evidence** [razorpay_settings.json L13–97](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.json#L13-L97) `<module>`; [razorpay_settings.json L106–106](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.json#L106-L106) `<module>`; [razorpay_settings.json L103–103](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.json#L103-L103) `<module>`; [razorpay_settings.json L139–139](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.json#L139-L139) `<module>`; [razorpay_settings.json L143–143](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.json#L143-L143) `<module>`; [razorpay_settings.py L81–81](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.py#L81-L81) `<module>`; [razorpay_settings.py L429–444](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.py#L429-L444) `RazorpaySettings.authorize_payment`
 
 ---
 
@@ -260,7 +262,7 @@ Only System Manager is listed for Razorpay Settings, with create, read, write, d
 
 `data-model` · trigger `validate` · applies to Stripe Settings · confidence high
 
-A Stripe Settings record is named from its mandatory `gateway_name` and allows quick entry; it is not a single record, so several accounts can exist. `publishable_key` (data) and `secret_key` (password) are mandatory. `header_img` is an image and `redirect_url` an optional address.
+A Stripe Settings record is named from its mandatory `gateway_name` and allows quick entry; it is not a single record, so several accounts can exist. `publishable_key` (data) and `secret_key` (password) are mandatory. `header_img` is an image and `redirect_url` an optional address. Changes are not tracked.
 
 **Evidence** [stripe_settings.json L16–79](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/stripe_settings/stripe_settings.json#L16-L79) `<module>`; [stripe_settings.json L111–142](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/stripe_settings/stripe_settings.json#L111-L142) `<module>`; [stripe_settings.json L174–205](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/stripe_settings/stripe_settings.json#L174-L205) `<module>`; [stripe_settings.json L237–268](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/stripe_settings/stripe_settings.json#L237-L268) `<module>`; [stripe_settings.json L6–6](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/stripe_settings/stripe_settings.json#L6-L6) `<module>`; [stripe_settings.json L307–307](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/stripe_settings/stripe_settings.json#L307-L307) `<module>`; [stripe_settings.json L277–277](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/stripe_settings/stripe_settings.json#L277-L277) `<module>`; [stripe_settings.py L34–34](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/stripe_settings/stripe_settings.py#L34-L34) `<module>`
 
@@ -308,6 +310,8 @@ The fixed list of transaction currencies (`supported_currencies`) for PayPal con
 
 **Evidence** [paypal_settings.py L82–108](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/paypal_settings/paypal_settings.py#L82-L108) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="p-gateways-025"></a>
@@ -351,6 +355,8 @@ The fixed list of transaction currencies (`supported_currencies`) for Stripe con
 The only transaction currencies (`supported_currencies`) for GoCardless are EUR, DKK, GBP, SEK, AUD, NZD, CAD, USD. The list is held in code and is not configurable.
 
 **Evidence** [gocardless_settings.py L16–16](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/gocardless_settings/gocardless_settings.py#L16-L16) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -412,17 +418,7 @@ The application extends the Web Form document type with the payment behaviour of
 
 **Evidence** [hooks.py L97–97](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/hooks.py#L97-L97) `<module>`; [hooks.py L126–128](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/hooks.py#L126-L128) `<module>`
 
----
-
-<a id="p-gateways-033"></a>
-
-### P-GATEWAYS-033 · Razorpay capture job
-
-`automation` · trigger `scheduler:all` · applies to Razorpay Settings · confidence medium
-
-The Razorpay payment capture routine `capture_payment` is scheduled on the all queue, which runs at every scheduler tick. No other scheduled job or document event of this application points at the gateways in these hooks.
-
-**Evidence** [hooks.py L114–118](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/hooks.py#L114-L118) `<module>`
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -435,6 +431,8 @@ The Razorpay payment capture routine `capture_payment` is scheduled on the all q
 PayPal callback methods are addressed under a fixed API path (`api_path`) that points at the PayPal settings module under `/api/method/`.
 
 **Evidence** [paypal_settings.py L78–78](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/paypal_settings/paypal_settings.py#L78-L78) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -462,6 +460,10 @@ The reference document implements `on_payment_authorized`, which receives the pa
 
 The reference document implements `on_payment_authorized`; the documented Razorpay status is Authorized. Subscription details use a billing period of Day, Week, Month or Year with a billing frequency, customer notification flag and upfront amount.
 
+**Edge cases**
+
+- The documented status is only Authorized; the statuses the code actually passes are stated by the Razorpay authorization rule.
+
 **Evidence** [razorpay_settings.py L18–58](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.py#L18-L58) `<module>`
 
 ---
@@ -475,18 +477,6 @@ The reference document implements `on_payment_authorized`; the documented Razorp
 The Paymob base address is https://accept.paymob.com/. Relative paths are defined for authentication, order creation and inquiry, delivery tracking and airway bill, payment key, payment, capture, refund, void, transaction retrieval (single and paged), loyalty checkout, the iframe page (with `iframe_id` and `payment_token`) and the intention endpoint v1/intention/.
 
 **Evidence** [paymob_urls.py L6–31](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/paymob/paymob_urls.py#L6-L31) `<module>`
-
----
-
-<a id="p-gateways-038"></a>
-
-### P-GATEWAYS-038 · Paymob callback types
-
-`integration` · trigger `called-by:callback handling` · applies to Paymob Settings · confidence high
-
-Paymob callbacks are classified as `TRANSACTION`, card `TOKEN` or `DELIVERY_STATUS`.
-
-**Evidence** [constants.py L1–4](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/paymob/constants.py#L1-L4) `<module>`
 
 ---
 
@@ -514,30 +504,6 @@ A Paymob call result carries a message, optional data, a status code and an erro
 
 ---
 
-<a id="p-gateways-041"></a>
-
-### P-GATEWAYS-041 · Braintree Checkout page required parameters
-
-`validation` · trigger `called-by:page context` · applies to Payment page · confidence high
-
-The Braintree Checkout page lists the query parameters it expects (`expected_keys`): `amount`, `title`, `description`, `reference_doctype`, `reference_docname`, `payer_name`, `payer_email`, `order_id`, `currency`. The page is marked not to be cached (`no_cache`); how a missing parameter is handled is described by the page context rule.
-
-**Evidence** [braintree_checkout.py L15–15](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/templates/pages/braintree_checkout.py#L15-L15) `<module>`; [braintree_checkout.py L17–27](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/templates/pages/braintree_checkout.py#L17-L27) `<module>`
-
----
-
-<a id="p-gateways-042"></a>
-
-### P-GATEWAYS-042 · Gocardless Checkout page required parameters
-
-`validation` · trigger `called-by:page context` · applies to Payment page · confidence high
-
-The Gocardless Checkout page lists the query parameters it expects (`expected_keys`): `amount`, `title`, `description`, `reference_doctype`, `reference_docname`, `payer_name`, `payer_email`, `order_id`, `currency`. The page is marked not to be cached (`no_cache`); how a missing parameter is handled is described by the page context rule.
-
-**Evidence** [gocardless_checkout.py L15–15](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/templates/pages/gocardless_checkout.py#L15-L15) `<module>`; [gocardless_checkout.py L17–27](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/templates/pages/gocardless_checkout.py#L17-L27) `<module>`
-
----
-
 <a id="p-gateways-043"></a>
 
 ### P-GATEWAYS-043 · Gocardless Confirmation page required parameters
@@ -547,30 +513,6 @@ The Gocardless Checkout page lists the query parameters it expects (`expected_ke
 The Gocardless Confirmation page lists the query parameters it expects (`expected_keys`): `redirect_flow_id`, `reference_doctype`, `reference_docname`. The page is marked not to be cached (`no_cache`); how a missing parameter is handled is described by the page context rule.
 
 **Evidence** [gocardless_confirmation.py L12–12](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/templates/pages/gocardless_confirmation.py#L12-L12) `<module>`; [gocardless_confirmation.py L14–14](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/templates/pages/gocardless_confirmation.py#L14-L14) `<module>`
-
----
-
-<a id="p-gateways-044"></a>
-
-### P-GATEWAYS-044 · Razorpay Checkout page required parameters
-
-`validation` · trigger `called-by:page context` · applies to Payment page · confidence high
-
-The Razorpay Checkout page lists the query parameters it expects (`expected_keys`): `amount`, `title`, `description`, `reference_doctype`, `reference_docname`, `payer_name`, `payer_email`, `order_id`, `currency`. The page is marked not to be cached (`no_cache`); how a missing parameter is handled is described by the page context rule.
-
-**Evidence** [razorpay_checkout.py L11–11](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/templates/pages/razorpay_checkout.py#L11-L11) `<module>`; [razorpay_checkout.py L13–23](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/templates/pages/razorpay_checkout.py#L13-L23) `<module>`
-
----
-
-<a id="p-gateways-045"></a>
-
-### P-GATEWAYS-045 · Stripe Checkout page required parameters
-
-`validation` · trigger `called-by:page context` · applies to Payment page · confidence high
-
-The Stripe Checkout page lists the query parameters it expects (`expected_keys`): `amount`, `title`, `description`, `reference_doctype`, `reference_docname`, `payer_name`, `payer_email`, `currency`, `payment_gateway`. The page is marked not to be cached (`no_cache`); how a missing parameter is handled is described by the page context rule.
-
-**Evidence** [stripe_checkout.py L13–13](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/templates/pages/stripe_checkout.py#L13-L13) `<module>`; [stripe_checkout.py L15–25](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/templates/pages/stripe_checkout.py#L15-L25) `<module>`
 
 ---
 
@@ -617,8 +559,9 @@ After the form renders and whenever the realtime event `refresh_mpesa_dashboard`
 **Edge cases**
 
 - The realtime listener is registered again on every form refresh.
+- The form refresh only registers the listener; the first display comes from the after-render event (`onload_post_render`).
 
-**Evidence** [mpesa_settings.js L4–14](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.js#L4-L14) `<module>`; [mpesa_settings.js L28–37](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.js#L28-L37) `<module>`
+**Evidence** [mpesa_settings.js L4–14](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.js#L4-L14) `<module>`; [mpesa_settings.js L28–37](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.js#L28-L37) `<module>`; [mpesa_settings.js L4–14](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.js#L4-L14) `<module>`
 
 ---
 
@@ -666,7 +609,12 @@ The Razorpay Settings form has a Clear button that calls the document method `cl
 
 After loading the Razorpay checkout script, the browser class `frappe.checkout.razorpay` takes the caller options and on `init` runs in order: fetch the key (`get_api_key`), create the order (`get_order` with the reference `doctype` and `docname`), prepare options, set the handler and open the modal. The caller `on_open` hook runs when the modal is ready.
 
-**Evidence** [razorpay.js L57–110](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/public/js/razorpay.js#L57-L110) `<module>`; [razorpay.js L73–80](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/public/js/razorpay.js#L73-L80) `<module>`
+**Edge cases**
+
+- The class is defined only after the external checkout script has loaded.
+- When the key call or the order call fails, its step is never resolved, so the later steps do not run and the modal does not open.
+
+**Evidence** [razorpay.js L57–110](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/public/js/razorpay.js#L57-L110) `<module>`; [razorpay.js L73–80](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/public/js/razorpay.js#L73-L80) `<module>`; [razorpay.js L82–110](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/public/js/razorpay.js#L82-L110) `<module>`
 
 ---
 
@@ -704,7 +652,7 @@ If the checkout response carries an error, `order_payment_failure` is called wit
 
 `integration` · trigger `client` · applies to Payment page · confidence high
 
-The Razorpay checkout page opens the modal as soon as it loads. The amount sent is the page amount times 100 (smallest currency unit) truncated to a whole number with `cint`, together with key, currency, title, description, `subscription_id`, `order_id`, payer name and email, and all page query parameters as `notes`.
+The Razorpay checkout page opens the modal as soon as it loads. The amount sent is the page amount times 100 (smallest currency unit) truncated to a whole number with `cint`, together with key, currency, title, description, `subscription_id`, `order_id`, payer name and email, and all page query parameters as `notes`. The handler passes the checkout response, these options, the reference document and the `token` to the confirmation step.
 
 **Porting notes**
 
@@ -739,7 +687,11 @@ After the modal succeeds the page shows a confirming state and calls `make_payme
 
 The Braintree page builds the drop-in form with the server `client_token` and offers PayPal in vault flow. The submit button is enabled when a payment method can be requested and disabled when none can.
 
-**Evidence** [braintree_checkout.js L9–14](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/templates/includes/braintree_checkout.js#L9-L14) `<module>`; [braintree_checkout.js L46–51](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/templates/includes/braintree_checkout.js#L46-L51) `<module>`
+**Edge cases**
+
+- An error from creating the drop-in form (`createErr`) is not checked.
+
+**Evidence** [braintree_checkout.js L9–14](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/templates/includes/braintree_checkout.js#L9-L14) `<module>`; [braintree_checkout.js L46–51](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/templates/includes/braintree_checkout.js#L46-L51) `<module>`; [braintree_checkout.js L15–16](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/templates/includes/braintree_checkout.js#L15-L16) `<module>`
 
 ---
 
@@ -752,6 +704,8 @@ The Braintree page builds the drop-in form with the server `client_token` and of
 On submit the page requests the payment method; on error it only logs it. Otherwise it calls `make_payment` with the `payload_nonce`, the page parameters and the reference document. When the reply status is Completed or Error the browser goes to `redirect_to`; other replies do nothing.
 
 **Evidence** [braintree_checkout.js L16–41](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/templates/includes/braintree_checkout.js#L16-L41) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -799,13 +753,291 @@ The Stripe page creates a card element with the `publishable_key` and with the p
 
 When a token is obtained the submit button is disabled and `make_payment` is called with `stripe_token_id`, the page parameters, the reference document and `payment_gateway`. A Completed reply shows success, any other reply shows the error block; in both cases the browser goes to `redirect_to` after 2000 milliseconds. A tokenisation error is only displayed.
 
-**Evidence** [stripe_checkout.js L29–66](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/templates/includes/stripe_checkout.js#L29-L66) `<module>`
+**Edge cases**
+
+- The reply handler reads the status without checking that a reply message exists.
+- The page data sent is the whole set of page query parameters, so amount and currency are those in the address.
+
+**Evidence** [stripe_checkout.js L29–66](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/templates/includes/stripe_checkout.js#L29-L66) `<module>`; [stripe_checkout.js L38–60](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/templates/includes/stripe_checkout.js#L38-L60) `<module>`
 
 ---
 
 <a id="p-gateways-063"></a>
 
-### P-GATEWAYS-063 · Payment amount configuration is checked when a payment web form is saved
+### P-GATEWAYS-063 · Manual account balance enquiry
+
+`integration` · trigger `api:MpesaSettings.get_account_balance_info (document method, from the settings form)` · applies to Mpesa Settings · confidence high
+
+The settings record requests its account balance. A random callback token is generated; the logged payload names the Mpesa Settings record, holds its attributes as `doc_details` and the token hash. The answer is recorded under its `ConversationID`. The callback token travels in the callback address and only its hash is stored.
+
+**Refused when**
+
+- The provider answers with a `requestId`, meaning an error; the request is logged under that identifier and the user is shown the provider error message.
+
+**Open questions**
+
+- Which record attributes end up in the logged `doc_details` depends on the framework object.
+
+**Evidence** [mpesa_settings.py L84–95](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py#L84-L95) `MpesaSettings.get_account_balance_info`; [mpesa_settings.py L97–112](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py#L97-L112) `MpesaSettings.handle_api_response`; [mpesa_settings.py L266–281](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py#L266-L281) `get_account_balance`
+
+---
+
+<a id="p-gateways-064"></a>
+
+### P-GATEWAYS-064 · Balance result callback checks
+
+`permission` · trigger `api:payments.payment_gateways.doctype.mpesa_settings.mpesa_settings.process_balance_info (guests allowed)` · applies to Integration Request · confidence high
+
+The body `Result` must carry a `ConversationID` that is text. The Integration Request of that name is loaded and its callback token checked. A request already Completed is ignored; one that is Failed can be processed again. The token check runs before the status check, so a repeated callback without a valid token is refused rather than ignored.
+
+**Refused when**
+
+- The conversation identifier is not text; the callback is refused.
+- The `token` in the callback address is missing, the stored hash is missing, or the two do not match; the callback is refused as an authentication failure.
+
+**Evidence** [mpesa_settings.py L297–311](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py#L297-L311) `process_balance_info`; [mpesa_settings.py L231–238](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py#L231-L238) `validate_callback_token`
+
+---
+
+<a id="p-gateways-065"></a>
+
+### P-GATEWAYS-065 · Paymob access token refresh
+
+`integration` · trigger `api:PaymobSettings.refresh_access_token (settings form button); called-by:PaymobSettings.get_valid_token` · applies to Paymob Settings · confidence high
+
+A new authentication token is obtained from Paymob, stored in `token`, `expires_in` is set to now plus 50 minutes, the record is saved ignoring permissions and the token is returned to the caller.
+
+**Porting notes**
+
+- As a whitelisted document method it returns the raw token to the client.
+
+**Evidence** [paymob_settings.py L37–49](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/paymob_settings/paymob_settings.py#L37-L49) `PaymobSettings.refresh_access_token`
+
+---
+
+<a id="p-gateways-067"></a>
+
+### P-GATEWAYS-067 · Paymob credentials update method
+
+`integration` · trigger `api:payments.payment_gateways.doctype.paymob_settings.paymob_settings.update_paymob_settings` · applies to Paymob Settings · confidence high
+
+A signed-in caller can set `api_key`, `secret_key`, `public_key`, `hmac`, `iframe` and `payment_integration` on Paymob Settings in one call. All six are overwritten with what was supplied, a missing argument clearing the field. The record is saved with the normal permission checks; a success text or, on any exception, a failure text is returned.
+
+**Evidence** [paymob_settings.py L271–289](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/paymob_settings/paymob_settings.py#L271-L289) `update_paymob_settings`
+
+---
+
+<a id="p-gateways-068"></a>
+
+### P-GATEWAYS-068 · Paymob HMAC computation
+
+`calculation` · trigger `called-by:HMACValidator._generate_processed_hmac` · applies to Paymob Settings · confidence high
+
+The expected HMAC is the lower case hex HMAC SHA-512 of the message, keyed with the decrypted `hmac` secret of Paymob Settings.
+
+**Evidence** [hmac_validator.py L25–44](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/paymob/hmac_validator.py#L25-L44) `HMACValidator._calculate_hmac`
+
+---
+
+<a id="p-gateways-069"></a>
+
+### P-GATEWAYS-069 · Paymob HMAC message concatenation
+
+`calculation` · trigger `called-by:HMAC field generators` · applies to Paymob Settings · confidence high
+
+The message is the chosen field values joined in their listed order without separators. Booleans are written as lower case true or false, missing values as empty text and everything else as its text form. A field set that is not a dictionary gives an empty string.
+
+**Evidence** [hmac_validator.py L46–67](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/paymob/hmac_validator.py#L46-L67) `HMACValidator._generate_processed_hmac`
+
+---
+
+<a id="p-gateways-070"></a>
+
+### P-GATEWAYS-070 · Paymob HMAC decision by callback type
+
+`permission` · trigger `called-by:callback` · applies to Paymob Settings · confidence high
+
+A body that is not a dictionary is invalid. The `type` of the body selects the transaction (TRANSACTION), card token (TOKEN) or delivery status (DELIVERY_STATUS) computation; any other type is invalid. The result is valid only when the computed text equals the received HMAC exactly.
+
+**Edge cases**
+
+- When `obj` is missing or not a dictionary the computed text is empty, so a non-empty received value never matches.
+- The comparison is an ordinary inequality test, not a constant-time comparison.
+
+**Porting notes**
+
+- The comparison is a plain string comparison, not a constant time one.
+
+**Evidence** [hmac_validator.py L145–168](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/paymob/hmac_validator.py#L145-L168) `HMACValidator.is_valid`; [constants.py L1–4](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/paymob/constants.py#L1-L4) `AcceptCallbackTypes`; [hmac_validator.py L75–76](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/paymob/hmac_validator.py#L75-L76) `HMACValidator._generate_transaction_processed_hmac`
+
+---
+
+<a id="p-gateways-071"></a>
+
+### P-GATEWAYS-071 · PayPal approval return authorizes the request
+
+`state` · trigger `api:payments.payment_gateways.doctype.paypal_settings.paypal_settings.get_express_checkout_details (guests allowed)` · applies to Integration Request · confidence high
+
+The checkout details are fetched for the token. If unsuccessful, an error page quoting the correlation identifier is shown. Otherwise the request becomes Authorized with `payerid` and `payer_email` stored, and the browser is redirected to the next step. Errors are only logged. The next step is the recurring profile method when the stored data has `subscription_details`, and the one-time capture method otherwise. The recurring profile step receives the token and the payer identifier; the capture step receives the token only.
+
+**Edge cases**
+
+- The current request status is not checked.
+- After an exception the payer gets no explicit response.
+
+**Evidence** [paypal_settings.py L266–301](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/paypal_settings/paypal_settings.py#L266-L301) `get_express_checkout_details`; [paypal_settings.py L427–433](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/paypal_settings/paypal_settings.py#L427-L433) `get_redirect_uri`
+
+---
+
+<a id="p-gateways-072"></a>
+
+### P-GATEWAYS-072 · PayPal one-time payment capture
+
+`state` · trigger `api:payments.payment_gateways.doctype.paypal_settings.paypal_settings.confirm_payment (guests allowed)` · applies to Integration Request, reference document · confidence high
+
+DoExpressCheckoutPayment is sent with the stored `payerid`, amount, upper-cased currency and action SALE. On success the request becomes Completed with `transaction_id` and `correlation_id`, the reference document `on_payment_authorized` runs with Completed and the transaction is committed; the page is payment-success. Otherwise the page is payment-failed and the request is not changed. All exceptions are only logged. The reference method runs only when both `reference_doctype` and `reference_docname` are present. The browser is redirected with the stored or returned redirect address and the stored redirect message appended.
+
+**Edge cases**
+
+- An error in the reference method happens after the request was already saved as Completed.
+
+**Porting notes**
+
+- No guard prevents the same token from being confirmed again; the provider answer decides.
+
+**Evidence** [paypal_settings.py L304–348](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/paypal_settings/paypal_settings.py#L304-L348) `confirm_payment`; [paypal_settings.py L248–263](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/paypal_settings/paypal_settings.py#L248-L263) `setup_redirect`
+
+---
+
+<a id="p-gateways-073"></a>
+
+### P-GATEWAYS-073 · Changing a PayPal subscription cancels the old profile
+
+`state` · trigger `api:payments.payment_gateways.doctype.paypal_settings.paypal_settings.create_recurring_profile (guests allowed)` · applies to Integration Request · confidence high
+
+When the stored data already has a `subscription_id`, the old recurring profile is cancelled before a new one is created. The change counts as an update when `addons` is also present.
+
+**Refused when**
+
+- PayPal does not report success for the cancellation and the first error code is not 11556, which means the old profile was already inactive; the change is stopped, and the refusal is only logged by the caller.
+
+**Evidence** [paypal_settings.py L351–364](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/paypal_settings/paypal_settings.py#L351-L364) `create_recurring_profile`; [paypal_settings.py L436–452](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/paypal_settings/paypal_settings.py#L436-L452) `manage_recurring_payment_profile_status`; [paypal_settings.py L416–417](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/paypal_settings/paypal_settings.py#L416-L417) `create_recurring_profile`
+
+---
+
+<a id="p-gateways-074"></a>
+
+### P-GATEWAYS-074 · PayPal notification intake
+
+`integration` · trigger `api:payments.payment_gateways.doctype.paypal_settings.paypal_settings.ipn_handler (guests allowed)` · applies to Integration Request · confidence high
+
+A valid notification is stored, with `payment_gateway` PayPal, as a Queued remote Integration Request described as Subscription Notification, committed, and processed in a long queue job with timeout 600 seconds. Invalid ones are ignored silently; other errors are logged.
+
+**Evidence** [paypal_settings.py L455–486](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/paypal_settings/paypal_settings.py#L455-L486) `ipn_handler`
+
+---
+
+<a id="p-gateways-075"></a>
+
+### P-GATEWAYS-075 · Paytm return checksum verification
+
+`permission` · trigger `api:payments.payment_gateways.doctype.paytm_settings.paytm_settings.verify_transaction (guests allowed)` · applies to Integration Request · India-specific · confidence high
+
+The returned values are checked against `CHECKSUMHASH` with the merchant key. Only a valid checksum with `RESPCODE` 01 leads to a status enquiry for the `ORDERID`. Otherwise a failure page with HTTP status 401 is shown and the response logged; the Integration Request is not changed.
+
+**Evidence** [paytm_settings.py L107–129](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/paytm_settings/paytm_settings.py#L107-L129) `verify_transaction`
+
+---
+
+<a id="p-gateways-076"></a>
+
+### P-GATEWAYS-076 · Clearing Razorpay keys
+
+`state` · trigger `api:RazorpaySettings.clear (document method, settings form button); signed-in callers only` · applies to Razorpay Settings · confidence high
+
+The clear action empties `api_key` and `api_secret`, sets an attribute named `redirect_url` to empty, and saves the record with the mandatory and credential checks skipped. The settings definition has no `redirect_url` field, so the stored `redirect_to` value is not cleared.
+
+**Evidence** [razorpay_settings.py L502–507](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.py#L502-L507) `RazorpaySettings.clear`; [razorpay_settings.json L75–97](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.json#L75-L97) `<module>`
+
+---
+
+<a id="p-gateways-078"></a>
+
+### P-GATEWAYS-078 · Razorpay order from a reference document
+
+`integration` · trigger `api:payments.payment_gateways.doctype.razorpay_settings.razorpay_settings.get_order (guests allowed)` · applies to reference document · confidence high
+
+The named document of any type is loaded and its `get_razorpay_order` method result returned. A document without that method is logged and refused.
+
+**Refused when**
+
+- The document type has no order method; the user is told the Razorpay order could not be created.
+
+**Edge cases**
+
+- The document is loaded before the guarded call, so a missing document fails with the framework error instead. Any attribute error raised inside the order method is reported with the same message. No permission check on the document is made here.
+
+**Porting notes**
+
+- No read permission check is made before loading the document.
+- A guest can name any document type and record; the server side gives no allow-list.
+
+**Evidence** [razorpay_settings.py L564–573](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.py#L564-L573) `get_order`
+
+---
+
+<a id="p-gateways-079"></a>
+
+### P-GATEWAYS-079 · Razorpay client-side success report
+
+`state` · trigger `api:payments.payment_gateways.doctype.razorpay_settings.razorpay_settings.order_payment_success (guests allowed)` · applies to Integration Request · confidence high
+
+The submitted `params` are merged into the data of the named Integration Request without changing its status, and authorization then runs for it. The payment outcome is taken from Razorpay by the authorization step. The `params` value must be JSON text. The merge is written with the request current status, and the record is reloaded before authorization.
+
+**Edge cases**
+
+- No signature is verified here and the response of authorization is not returned.
+- Errors are not caught here, so an unreadable `params` value or an unknown request name fails the call.
+
+**Porting notes**
+
+- A guest can write values into any Integration Request whose name is known.
+
+**Evidence** [razorpay_settings.py L576–601](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.py#L576-L601) `order_payment_success`
+
+---
+
+<a id="p-gateways-080"></a>
+
+### P-GATEWAYS-080 · Razorpay client-side failure report
+
+`integration` · trigger `api:payments.payment_gateways.doctype.razorpay_settings.razorpay_settings.order_payment_failure (guests allowed)` · applies to Integration Request · confidence high
+
+The failure parameters are logged and merged into the data of the named Integration Request; its status is unchanged.
+
+**Edge cases**
+
+- The raw parameters are logged before they are parsed, and the request name is not checked against the caller.
+
+**Evidence** [razorpay_settings.py L604–615](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.py#L604-L615) `order_payment_failure`
+
+---
+
+<a id="p-gateways-081"></a>
+
+### P-GATEWAYS-081 · Razorpay subscription notification intake
+
+`integration` · trigger `api:payments.payment_gateways.doctype.razorpay_settings.razorpay_settings.razorpay_subscription_callback (guests allowed)` · applies to Integration Request · confidence high
+
+A validated notification is stored, with `payment_gateway` Razorpay, as a Queued remote Integration Request, committed, and processed in a long queue job with timeout 600 seconds. Invalid ones are ignored silently; other errors are logged.
+
+**Evidence** [razorpay_settings.py L625–656](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.py#L625-L656) `razorpay_subscription_callback`
+
+---
+
+<a id="p-gateways-087"></a>
+
+### P-GATEWAYS-087 · Payment amount configuration is checked when a payment web form is saved
 
 `validation` · trigger `validate` · applies to Web Form · confidence high
 
@@ -819,9 +1051,9 @@ When a Web Form is validated, the standard web form validation runs first. If th
 
 ---
 
-<a id="p-gateways-064"></a>
+<a id="p-gateways-088"></a>
 
-### P-GATEWAYS-064 · A payment web form needs an amount source
+### P-GATEWAYS-088 · A payment web form needs an amount source
 
 `validation` · trigger `called-by:PaymentWebForm.validate` · applies to Web Form · confidence high
 
@@ -834,36 +1066,36 @@ For a payment web form, if `amount_based_on_field` is set then `amount_field` mu
 
 **Edge cases**
 
-- A negative fixed amount is refused the same way as zero.
+- This check does not require a payment gateway or a currency to be chosen.
 
 **Evidence** [payment_webform.py L24–28](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/overrides/payment_webform.py#L24-L28) `PaymentWebForm.validate_payment_amount`
 
 ---
 
-<a id="p-gateways-065"></a>
+<a id="p-gateways-089"></a>
 
-### P-GATEWAYS-065 · Submission of an unpaid payment web form runs the document payment check
+### P-GATEWAYS-089 · Submission of an unpaid payment web form runs the document payment check
 
 `validation` · trigger `api:payments.overrides.payment_webform.accept (inside the standard web form accept)` · applies to Web Form · confidence high
 
-After the standard web form submission checks, if the form has `accept_payment` set and the document being submitted has no truthy `paid` value, the document method or event named `validate_payment` is run on it through `run_method`. What that check refuses is decided by the target document type. For forms without payment, or documents already marked paid, nothing extra happens.
+After the standard web form submission checks, if the form has `accept_payment` set and the document being submitted has no truthy `paid` value, the document method or event named `validate_payment` is run on it through `run_method`. What that check refuses is decided by the target document type. For forms without payment, or documents already marked paid, nothing extra happens. The standard accept handler runs this submission check before it saves the document, so a refusal by the target check stops the save.
 
 **Conditions**
 
 - `accept_payment` is set.
 - The document `paid` value is falsy.
 
-**Evidence** [payment_webform.py L18–22](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/overrides/payment_webform.py#L18-L22) `PaymentWebForm.validate_submission`
+**Evidence** [payment_webform.py L18–22](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/overrides/payment_webform.py#L18-L22) `PaymentWebForm.validate_submission`; [web_form.py L991–993](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/website/doctype/web_form/web_form.py#L991-L993) `accept`
 
 ---
 
-<a id="p-gateways-066"></a>
+<a id="p-gateways-090"></a>
 
-### P-GATEWAYS-066 · Payment redirect is built from the saved web form document
+### P-GATEWAYS-090 · Payment redirect is built from the saved web form document
 
 `integration` · trigger `called-by:accept` · applies to Web Form · confidence high
 
-For a web form that accepts payment, the gateway controller is resolved from the form `payment_gateway`. The title and the description are both the words Payment for followed by the document type and name. The amount is the form `amount`, or, when `amount_based_on_field` is set, the value of the document field named by `amount_field`; it is passed on without rounding. The controller receives amount, title, description, `reference_doctype`, `reference_docname`, the session user as `payer_email`, the session user full name as `payer_name`, the document name as `order_id`, the form `currency` and a `redirect_to` address, and its `get_payment_url` result is returned.
+For a web form that accepts payment, the gateway controller is resolved from the form `payment_gateway`. The title and the description are both the words Payment for followed by the document type and name. The amount is the form `amount`, or, when `amount_based_on_field` is set, the value of the document field named by `amount_field`; it is passed on without rounding. The controller receives amount, title, description, `reference_doctype`, `reference_docname`, the session user as `payer_email`, the session user full name as `payer_name`, the document name as `order_id`, the form `currency` and a `redirect_to` address that is the absolute URL of the form `success_url`, or of its `route` when `success_url` is empty; its `get_payment_url` result, the value returned by that call is what the function returns.
 
 **Conditions**
 
@@ -873,18 +1105,19 @@ For a web form that accepts payment, the gateway controller is resolved from the
 
 - This function itself does not check the currency against the gateway or any minimum charge.
 - For a guest the payer e-mail is the guest session user.
+- No `payment_gateway` value is put in these details. The Stripe checkout page lists `payment_gateway` among the values that must be in the address, so a web form that uses a Stripe gateway reaches the incomplete address message instead of the card page.
 
 **Porting notes**
 
 - The redirect address is the absolute URL of `success_url`, or of the form `route` when `success_url` is empty.
 
-**Evidence** [payment_webform.py L30–56](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/overrides/payment_webform.py#L30-L56) `PaymentWebForm.get_payment_gateway_url`
+**Evidence** [payment_webform.py L30–56](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/overrides/payment_webform.py#L30-L56) `PaymentWebForm.get_payment_gateway_url`; [stripe_checkout.py L15–32](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/templates/pages/stripe_checkout.py#L15-L32) `<module>`; [stripe_settings.py L193–194](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/stripe_settings/stripe_settings.py#L193-L194) `StripeSettings.get_payment_url`
 
 ---
 
-<a id="p-gateways-067"></a>
+<a id="p-gateways-091"></a>
 
-### P-GATEWAYS-067 · A missing or non-positive amount skips payment
+### P-GATEWAYS-091 · A missing or non-positive amount skips payment
 
 `validation` · trigger `called-by:PaymentWebForm.get_payment_gateway_url` · applies to Web Form · confidence high
 
@@ -898,9 +1131,9 @@ If the payment amount of a payment web form submission is missing (None) or, rea
 
 ---
 
-<a id="p-gateways-068"></a>
+<a id="p-gateways-092"></a>
 
-### P-GATEWAYS-068 · Web form accept saves first and then redirects to payment
+### P-GATEWAYS-092 · Web form accept saves first and then redirects to payment
 
 `integration` · trigger `api:payments.overrides.payment_webform.accept (POST or PUT, guests allowed; replaces the standard web form accept)` · applies to Web Form · confidence high
 
@@ -919,9 +1152,9 @@ The standard web form accept method is replaced by this one. It first saves the 
 
 ---
 
-<a id="p-gateways-069"></a>
+<a id="p-gateways-093"></a>
 
-### P-GATEWAYS-069 · Braintree settings are applied to the client library on validation
+### P-GATEWAYS-093 · Braintree settings are applied to the client library on validation
 
 `validation` · trigger `validate` · applies to Braintree Settings · confidence high
 
@@ -935,9 +1168,9 @@ Validating a Braintree Settings record configures the Braintree client library w
 
 ---
 
-<a id="p-gateways-070"></a>
+<a id="p-gateways-094"></a>
 
-### P-GATEWAYS-070 · Saving Braintree settings registers a payment gateway
+### P-GATEWAYS-094 · Saving Braintree settings registers a payment gateway
 
 `automation` · trigger `on_update` · applies to Braintree Settings · confidence high
 
@@ -947,9 +1180,9 @@ Each time a Braintree Settings record is saved, a Payment Gateway named Braintre
 
 ---
 
-<a id="p-gateways-071"></a>
+<a id="p-gateways-095"></a>
 
-### P-GATEWAYS-071 · Braintree client configuration
+### P-GATEWAYS-095 · Braintree client configuration
 
 `integration` · trigger `called-by:BraintreeSettings.validate, BraintreeSettings.create_charge_on_braintree, get_client_token` · applies to Braintree Settings · confidence high
 
@@ -967,9 +1200,9 @@ The Braintree client library is configured with environment sandbox when `use_sa
 
 ---
 
-<a id="p-gateways-072"></a>
+<a id="p-gateways-096"></a>
 
-### P-GATEWAYS-072 · Braintree refuses unsupported currencies
+### P-GATEWAYS-096 · Braintree refuses unsupported currencies
 
 `validation` · trigger `called-by:erpnext Payment Request get_payment_url` · applies to Braintree Settings, Payment Request · confidence high
 
@@ -981,13 +1214,15 @@ A currency that is not in the Braintree `supported_currencies` list is refused. 
 
 **Evidence** [braintree_settings.py L180–186](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/braintree_settings/braintree_settings.py#L180-L186) `BraintreeSettings.validate_transaction_currency`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
-<a id="p-gateways-073"></a>
+<a id="p-gateways-097"></a>
 
-### P-GATEWAYS-073 · Braintree payment address
+### P-GATEWAYS-097 · Braintree payment address
 
-`integration` · trigger `called-by:reference documents (get_payment_url)` · applies to Braintree Settings · confidence high
+`integration` · trigger `called-by:ERPNext PaymentRequest.get_payment_url, PaymentWebForm.get_payment_gateway_url and other reference documents` · applies to Braintree Settings · confidence high
 
 The Braintree payment address is the relative page braintree_checkout under the site URL, with all the supplied keyword values URL encoded as its query string.
 
@@ -995,9 +1230,9 @@ The Braintree payment address is the relative page braintree_checkout under the 
 
 ---
 
-<a id="p-gateways-074"></a>
+<a id="p-gateways-098"></a>
 
-### P-GATEWAYS-074 · Braintree charge request is logged and failures are masked
+### P-GATEWAYS-098 · Braintree charge request is logged and failures are masked
 
 `integration` · trigger `called-by:braintree_checkout.make_payment` · applies to Braintree Settings, Integration Request · confidence high
 
@@ -1011,9 +1246,9 @@ A Braintree payment request is turned into an attribute dictionary, recorded as 
 
 ---
 
-<a id="p-gateways-075"></a>
+<a id="p-gateways-099"></a>
 
-### P-GATEWAYS-075 · Braintree sale is submitted for settlement
+### P-GATEWAYS-099 · Braintree sale is submitted for settlement
 
 `integration` · trigger `called-by:BraintreeSettings.create_payment_request` · applies to Integration Request · confidence high
 
@@ -1022,18 +1257,19 @@ The charge configures the library and sends one sale with the `amount` exactly a
 **Edge cases**
 
 - The currency is not passed; the merchant account currency applies at the provider.
+- The data is the JSON posted by the guest checkout page, so the amount charged is the one the browser sends; it is not compared with the Payment Request total.
 
 **Porting notes**
 
 - No idempotency key is used, so a repeated call charges again.
 
-**Evidence** [braintree_settings.py L210–222](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/braintree_settings/braintree_settings.py#L210-L222) `BraintreeSettings.create_charge_on_braintree`
+**Evidence** [braintree_settings.py L210–222](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/braintree_settings/braintree_settings.py#L210-L222) `BraintreeSettings.create_charge_on_braintree`; [braintree_checkout.py L55–62](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/templates/pages/braintree_checkout.py#L55-L62) `make_payment`
 
 ---
 
-<a id="p-gateways-076"></a>
+<a id="p-gateways-100"></a>
 
-### P-GATEWAYS-076 · Braintree sale result sets the request status
+### P-GATEWAYS-100 · Braintree sale result sets the request status
 
 `state` · trigger `called-by:BraintreeSettings.create_payment_request` · applies to Integration Request · confidence high
 
@@ -1043,9 +1279,9 @@ If the sale succeeds, the Integration Request becomes Completed and its `output`
 
 ---
 
-<a id="p-gateways-077"></a>
+<a id="p-gateways-101"></a>
 
-### P-GATEWAYS-077 · Braintree completion notifies the reference document
+### P-GATEWAYS-101 · Braintree completion notifies the reference document
 
 `integration` · trigger `called-by:BraintreeSettings.create_charge_on_braintree` · applies to Integration Request, reference document · confidence high
 
@@ -1056,25 +1292,31 @@ After a successful sale, when the data has both `reference_doctype` and `referen
 - The sale succeeded.
 - Both reference values are present.
 
+**Edge cases**
+
+- When the document method raises, the `braintree_success_page` hook is not called, because both calls share one guarded block.
+
 **Evidence** [braintree_settings.py L248–263](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/braintree_settings/braintree_settings.py#L248-L263) `BraintreeSettings.create_charge_on_braintree`
 
 ---
 
-<a id="p-gateways-078"></a>
+<a id="p-gateways-102"></a>
 
-### P-GATEWAYS-078 · Braintree result address and returned status
+### P-GATEWAYS-102 · Braintree result address and returned status
 
 `integration` · trigger `called-by:BraintreeSettings.create_charge_on_braintree` · applies to Integration Request · confidence high
 
-The returned status is Completed with page payment-success for a successful sale, and Error with page payment-failed otherwise. The page address carries `doctype` and `docname` from the data, then `redirect_to` and `redirect_message` when they are non-empty, all URL encoded after a question mark. The result is returned as `redirect_to` and `status`.
+The returned status is Completed with page payment-success for a successful sale, and Error with page payment-failed otherwise. The page address carries `doctype` and `docname` from the data, then `redirect_to` and `redirect_message` when they are non-empty, all URL encoded after a question mark. On a successful sale the `redirect_to` from the data may first have been replaced by a custom address, as described in [P-GATEWAYS-101](/kb/rules/p-gateways-1/#p-gateways-101). The result is returned as `redirect_to` and `status`.
 
 **Evidence** [braintree_settings.py L262–277](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/braintree_settings/braintree_settings.py#L262-L277) `BraintreeSettings.create_charge_on_braintree`
 
+**Audit** round 3 (after the re-read): incomplete, then corrected
+
 ---
 
-<a id="p-gateways-079"></a>
+<a id="p-gateways-103"></a>
 
-### P-GATEWAYS-079 · Gateway account of a Payment Request (Braintree)
+### P-GATEWAYS-103 · Gateway account of a Payment Request (Braintree)
 
 `integration` · trigger `called-by:get_client_token, braintree_checkout.get_context, braintree_checkout.make_payment` · applies to Payment Request · confidence high
 
@@ -1084,21 +1326,9 @@ The Braintree account used for a Payment Request is the `gateway_controller` of 
 
 ---
 
-<a id="p-gateways-080"></a>
+<a id="p-gateways-105"></a>
 
-### P-GATEWAYS-080 · Braintree client token for the checkout page
-
-`integration` · trigger `called-by:braintree_checkout.get_context` · applies to Braintree Settings, Payment Request · confidence high
-
-For a Payment Request name, the matching Braintree Settings record is loaded, the client library is configured with it and a new client token is generated at Braintree and returned.
-
-**Evidence** [braintree_settings.py L285–290](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/braintree_settings/braintree_settings.py#L285-L290) `get_client_token`
-
----
-
-<a id="p-gateways-081"></a>
-
-### P-GATEWAYS-081 · GoCardless webhook endpoint authenticates and processes events
+### P-GATEWAYS-105 · GoCardless webhook endpoint authenticates and processes events
 
 `integration` · trigger `api:payments.payment_gateways.doctype.gocardless_settings.webhooks (guests allowed)` · applies to GoCardless Mandate · confidence high
 
@@ -1115,11 +1345,13 @@ The GoCardless webhook does nothing when there is no HTTP request. A request who
 
 **Evidence** [__init__.py L13–25](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/gocardless_settings/__init__.py#L13-L25) `webhooks`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
-<a id="p-gateways-082"></a>
+<a id="p-gateways-106"></a>
 
-### P-GATEWAYS-082 · Only mandate events are acted on
+### P-GATEWAYS-106 · Only mandate events are acted on
 
 `state` · trigger `called-by:webhooks` · applies to GoCardless Mandate · confidence high
 
@@ -1129,9 +1361,9 @@ An event whose `resource_type` is mandates updates mandate status. Events of eve
 
 ---
 
-<a id="p-gateways-083"></a>
+<a id="p-gateways-107"></a>
 
-### P-GATEWAYS-083 · Mandate webhook enables or disables the mandate
+### P-GATEWAYS-107 · Mandate webhook enables or disables the mandate
 
 `state` · trigger `called-by:set_status` · applies to GoCardless Mandate · confidence high
 
@@ -1145,9 +1377,9 @@ The mandate identifiers are taken from the event `links`, which may be a list of
 
 ---
 
-<a id="p-gateways-084"></a>
+<a id="p-gateways-108"></a>
 
-### P-GATEWAYS-084 · GoCardless webhook signature check
+### P-GATEWAYS-108 · GoCardless webhook signature check
 
 `permission` · trigger `called-by:webhooks` · applies to GoCardless Settings · confidence high
 
@@ -1157,29 +1389,37 @@ The request must carry a `Webhook-Signature` header. An HMAC SHA-256 hex digest 
 
 ---
 
-<a id="p-gateways-085"></a>
+<a id="p-gateways-109"></a>
 
-### P-GATEWAYS-085 · Webhook secrets are gathered from all accounts and cached
+### P-GATEWAYS-109 · Webhook secrets are gathered from all accounts and cached
 
 `integration` · trigger `called-by:authenticate_signature` · applies to GoCardless Settings · confidence high
 
 The accepted webhook secrets are the non-empty `webhooks_secret` values of all GoCardless Settings records, cached under the key `gocardless_webhooks_secret` and loaded only when the cache is empty.
 
+**Edge cases**
+
+- Saving GoCardless Settings does not clear this cache, so a new or changed secret is not used until the cache entry is removed by other means.
+
 **Open questions**
 
 - No automatic caller of the cache clearing function was found in the package, so a changed secret may not take effect until the cache is cleared.
 
-**Evidence** [__init__.py L72–85](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/gocardless_settings/__init__.py#L72-L85) `get_webhook_keys`
+**Evidence** [__init__.py L72–85](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/gocardless_settings/__init__.py#L72-L85) `get_webhook_keys`; [gocardless_settings.py L29–35](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/gocardless_settings/gocardless_settings.py#L29-L35) `GoCardlessSettings.on_update`
 
 ---
 
-<a id="p-gateways-086"></a>
+<a id="p-gateways-110"></a>
 
-### P-GATEWAYS-086 · Webhook secret cache clearing
+### P-GATEWAYS-110 · Webhook secret cache clearing
 
 `automation` · trigger `called-by:no caller found` · applies to GoCardless Settings · confidence high
 
 A module function deletes the cached webhook secrets (`gocardless_webhooks_secret`) so that they are read again on the next webhook.
+
+**Porting notes**
+
+- A search of the application sources found no caller and no hook that runs this function.
 
 **Open questions**
 
@@ -1189,9 +1429,9 @@ A module function deletes the cached webhook secrets (`gocardless_webhooks_secre
 
 ---
 
-<a id="p-gateways-087"></a>
+<a id="p-gateways-111"></a>
 
-### P-GATEWAYS-087 · GoCardless settings validation creates an API client
+### P-GATEWAYS-111 · GoCardless settings validation creates an API client
 
 `validation` · trigger `validate` · applies to GoCardless Settings · confidence high
 
@@ -1201,9 +1441,9 @@ Validating GoCardless Settings builds an API client from the record. No request 
 
 ---
 
-<a id="p-gateways-088"></a>
+<a id="p-gateways-112"></a>
 
-### P-GATEWAYS-088 · GoCardless client construction
+### P-GATEWAYS-112 · GoCardless client construction
 
 `integration` · trigger `called-by:GoCardlessSettings.validate, check_mandate_validity, create_charge_on_gocardless, gocardless_initialization` · applies to GoCardless Settings · confidence high
 
@@ -1217,9 +1457,9 @@ The client is built with the record `access_token` and the environment of the re
 
 ---
 
-<a id="p-gateways-089"></a>
+<a id="p-gateways-113"></a>
 
-### P-GATEWAYS-089 · GoCardless environment selection
+### P-GATEWAYS-113 · GoCardless environment selection
 
 `defaulting` · trigger `called-by:GoCardlessSettings.initialize_client` · applies to GoCardless Settings · confidence high
 
@@ -1233,9 +1473,9 @@ The GoCardless environment is sandbox when `use_sandbox` is set and live otherwi
 
 ---
 
-<a id="p-gateways-090"></a>
+<a id="p-gateways-114"></a>
 
-### P-GATEWAYS-090 · Saving GoCardless settings registers a payment gateway
+### P-GATEWAYS-114 · Saving GoCardless settings registers a payment gateway
 
 `automation` · trigger `on_update` · applies to GoCardless Settings · confidence high
 
@@ -1245,9 +1485,9 @@ Each save creates, if missing, a Payment Gateway named GoCardless- followed by `
 
 ---
 
-<a id="p-gateways-091"></a>
+<a id="p-gateways-115"></a>
 
-### P-GATEWAYS-091 · GoCardless refuses unsupported currencies
+### P-GATEWAYS-115 · GoCardless refuses unsupported currencies
 
 `validation` · trigger `called-by:erpnext Payment Request get_payment_url` · applies to GoCardless Settings, Payment Request · confidence high
 
@@ -1259,15 +1499,17 @@ A currency outside the GoCardless `supported_currencies` list is refused by exac
 
 **Evidence** [gocardless_settings.py L91–97](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/gocardless_settings/gocardless_settings.py#L91-L97) `GoCardlessSettings.validate_transaction_currency`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
-<a id="p-gateways-092"></a>
+<a id="p-gateways-116"></a>
 
-### P-GATEWAYS-092 · GoCardless payment data for a submitted Payment Request
+### P-GATEWAYS-116 · GoCardless payment data for a submitted Payment Request
 
 `integration` · trigger `called-by:erpnext Payment Request.payment_gateway_validation` · applies to Payment Request · confidence high
 
-When a Payment Request is prepared for GoCardless, the company and customer name are read from its referenced document unless that document type is Fees. The payment data is: `grand_total` rounded to the field precision as amount, the company as title, the request `subject` as description, the Payment Request as reference, `email_to` or else the session user as payer e-mail, the customer name as payer name, the request name as `order_id`, its currency, and `transaction_date` or else today as `charge_date`.
+When a Payment Request is prepared for GoCardless, the company and customer name are read from its referenced document unless that document type is Fees. The payment data is: `grand_total` rounded to the field precision as amount, the company as title, the request `subject` as description, the Payment Request as reference, `email_to` or else the session user as payer e-mail, the customer name as payer name, the request name as `order_id`, its currency, and `transaction_date` or else today as `charge_date`. The title and the description are passed as UTF-8 encoded bytes.
 
 **Edge cases**
 
@@ -1281,9 +1523,9 @@ When a Payment Request is prepared for GoCardless, the company and customer name
 
 ---
 
-<a id="p-gateways-093"></a>
+<a id="p-gateways-117"></a>
 
-### P-GATEWAYS-093 · A valid existing mandate is charged instead of sending a payment link
+### P-GATEWAYS-117 · A valid existing mandate is charged instead of sending a payment link
 
 `automation` · trigger `called-by:erpnext Payment Request.payment_gateway_validation` · applies to Payment Request, GoCardless Mandate · confidence high
 
@@ -1292,18 +1534,20 @@ If the customer already has a usable mandate, the mandate identifier is added to
 **Edge cases**
 
 - False is returned whether the immediate charge succeeds or fails.
+- This path runs before the payment address is built, so the currency check and the minimum amount check that the address step performs are not applied to a direct mandate charge.
+- The two charge dates are compared without conversion; the request transaction date and the provider date are not brought to one type first. If they differ in type the comparison raises, and the ERPNext caller then treats the gateway check as failed, so neither a charge nor a payment address results.
 
 **Open questions**
 
-- The two dates come from different sources (a document date and a provider value); whether their types always compare was not established.
+- The stored type of the transaction date at the moment of submission decides whether the date comparison succeeds.
 
-**Evidence** [gocardless_settings.py L56–63](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/gocardless_settings/gocardless_settings.py#L56-L63) `GoCardlessSettings.on_payment_request_submission`
+**Evidence** [gocardless_settings.py L56–63](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/gocardless_settings/gocardless_settings.py#L56-L63) `GoCardlessSettings.on_payment_request_submission`; [payment_request.py L414–416](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L414-L416) `PaymentRequest.set_payment_request_url`; [payment_request.py L428–433](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L428-L433) `PaymentRequest.get_payment_url`; [payment_request.py L404–412](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L404-L412) `PaymentRequest.payment_gateway_validation`
 
 ---
 
-<a id="p-gateways-094"></a>
+<a id="p-gateways-118"></a>
 
-### P-GATEWAYS-094 · Test for a usable GoCardless mandate
+### P-GATEWAYS-118 · Test for a usable GoCardless mandate
 
 `validation` · trigger `called-by:on_payment_request_submission` · applies to GoCardless Mandate · confidence high
 
@@ -1316,13 +1560,15 @@ A mandate is looked for among GoCardless Mandate records with `customer` equal t
 
 **Evidence** [gocardless_settings.py L65–83](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/gocardless_settings/gocardless_settings.py#L65-L83) `GoCardlessSettings.check_mandate_validity`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
-<a id="p-gateways-095"></a>
+<a id="p-gateways-119"></a>
 
-### P-GATEWAYS-095 · GoCardless payment address
+### P-GATEWAYS-119 · GoCardless payment address
 
-`integration` · trigger `called-by:reference documents (get_payment_url)` · applies to GoCardless Settings · confidence high
+`integration` · trigger `called-by:ERPNext PaymentRequest.get_payment_url, PaymentWebForm.get_payment_gateway_url and other reference documents` · applies to GoCardless Settings · confidence high
 
 The GoCardless payment address is the gocardless_checkout page under the site URL with all supplied values URL encoded in the query string.
 
@@ -1330,9 +1576,9 @@ The GoCardless payment address is the gocardless_checkout page under the site UR
 
 ---
 
-<a id="p-gateways-096"></a>
+<a id="p-gateways-120"></a>
 
-### P-GATEWAYS-096 · GoCardless payment request is logged and failures are masked
+### P-GATEWAYS-120 · GoCardless payment request is logged and failures are masked
 
 `integration` · trigger `called-by:on_payment_request_submission, gocardless_confirmation.confirm_payment` · applies to Integration Request · confidence high
 
@@ -1342,9 +1588,9 @@ The payment data is recorded as an Integration Request of type Host for service 
 
 ---
 
-<a id="p-gateways-097"></a>
+<a id="p-gateways-121"></a>
 
-### P-GATEWAYS-097 · GoCardless payment creation
+### P-GATEWAYS-121 · GoCardless payment creation
 
 `integration` · trigger `called-by:GoCardlessSettings.create_payment_request` · applies to Integration Request, reference document · confidence high
 
@@ -1368,9 +1614,9 @@ amount sent = integer part of (grand_total x 100)
 
 ---
 
-<a id="p-gateways-098"></a>
+<a id="p-gateways-122"></a>
 
-### P-GATEWAYS-098 · GoCardless payment status is mapped to the request status
+### P-GATEWAYS-122 · GoCardless payment status is mapped to the request status
 
 `state` · trigger `called-by:GoCardlessSettings.create_payment_request` · applies to Integration Request · confidence high
 
@@ -1380,21 +1626,21 @@ Provider status pending_submission, pending_customer_approval or submitted sets 
 
 ---
 
-<a id="p-gateways-099"></a>
+<a id="p-gateways-123"></a>
 
-### P-GATEWAYS-099 · GoCardless success notifies the reference document
+### P-GATEWAYS-123 · GoCardless success notifies the reference document
 
 `integration` · trigger `called-by:GoCardlessSettings.create_charge_on_gocardless` · applies to reference document · confidence high
 
-For a successful payment, including one only Authorized, the reference document `on_payment_authorized` method is run with Completed when the data holds `reference_doctype` and `reference_docname`. A non-empty return value replaces `redirect_to`; an exception is only logged. The returned status is Completed and the returned address is `redirect_to`, which may be empty.
+For a successful payment, including one only Authorized, the reference document `on_payment_authorized` method is run with Completed when the data holds `reference_doctype` and `reference_docname`. A non-empty return value replaces `redirect_to`; an exception is only logged. The returned status is Completed and the returned address is `redirect_to`, which may be empty. The `redirect_message` in the data is not added to the success address, and the address is not turned into a site URL.
 
-**Evidence** [gocardless_settings.py L175–189](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/gocardless_settings/gocardless_settings.py#L175-L189) `GoCardlessSettings.create_charge_on_gocardless`
+**Evidence** [gocardless_settings.py L175–189](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/gocardless_settings/gocardless_settings.py#L175-L189) `GoCardlessSettings.create_charge_on_gocardless`; [gocardless_settings.py L189–199](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/gocardless_settings/gocardless_settings.py#L189-L199) `GoCardlessSettings.create_charge_on_gocardless`
 
 ---
 
-<a id="p-gateways-100"></a>
+<a id="p-gateways-124"></a>
 
-### P-GATEWAYS-100 · GoCardless failure address
+### P-GATEWAYS-124 · GoCardless failure address
 
 `integration` · trigger `called-by:GoCardlessSettings.create_charge_on_gocardless` · applies to Integration Request · confidence high
 
@@ -1404,9 +1650,9 @@ For an unsuccessful payment the returned status is Error and the address is the 
 
 ---
 
-<a id="p-gateways-101"></a>
+<a id="p-gateways-125"></a>
 
-### P-GATEWAYS-101 · Gateway account of a Payment Request (GoCardless)
+### P-GATEWAYS-125 · Gateway account of a Payment Request (GoCardless)
 
 `integration` · trigger `called-by:gocardless_initialization, GoCardless checkout and confirmation pages` · applies to Payment Request · confidence high
 
@@ -1416,9 +1662,9 @@ The GoCardless account of a Payment Request is the `gateway_controller` of the P
 
 ---
 
-<a id="p-gateways-102"></a>
+<a id="p-gateways-126"></a>
 
-### P-GATEWAYS-102 · GoCardless client for a Payment Request
+### P-GATEWAYS-126 · GoCardless client for a Payment Request
 
 `integration` · trigger `called-by:gocardless_checkout.check_mandate, gocardless_confirmation.confirm_payment` · applies to Payment Request · confidence high
 
@@ -1428,9 +1674,9 @@ For a Payment Request name, the matching GoCardless Settings record is loaded an
 
 ---
 
-<a id="p-gateways-103"></a>
+<a id="p-gateways-127"></a>
 
-### P-GATEWAYS-103 · Mpesa connector selects the server and authenticates at once
+### P-GATEWAYS-127 · Mpesa connector selects the server and authenticates at once
 
 `integration` · trigger `called-by:generate_stk_push, get_account_balance` · applies to Mpesa Settings · confidence high
 
@@ -1440,9 +1686,9 @@ A connector is created with environment (default sandbox), consumer key and secr
 
 ---
 
-<a id="p-gateways-104"></a>
+<a id="p-gateways-128"></a>
 
-### P-GATEWAYS-104 · Mpesa access token request
+### P-GATEWAYS-128 · Mpesa access token request
 
 `integration` · trigger `called-by:MpesaConnector.__init__` · applies to Mpesa Settings · confidence high
 
@@ -1456,9 +1702,9 @@ The token is obtained by a GET to the path /oauth/v1/generate with client creden
 
 ---
 
-<a id="p-gateways-105"></a>
+<a id="p-gateways-129"></a>
 
-### P-GATEWAYS-105 · Mpesa account balance query
+### P-GATEWAYS-129 · Mpesa account balance query
 
 `integration` · trigger `called-by:get_account_balance` · applies to Mpesa Settings · confidence high
 
@@ -1472,9 +1718,9 @@ The balance query posts to /mpesa/accountbalance/v1/query with bearer token auth
 
 ---
 
-<a id="p-gateways-106"></a>
+<a id="p-gateways-130"></a>
 
-### P-GATEWAYS-106 · Mpesa express payment password and timestamp
+### P-GATEWAYS-130 · Mpesa express payment password and timestamp
 
 `calculation` · trigger `called-by:MpesaConnector.stk_push` · applies to Mpesa Settings · confidence high
 
@@ -1486,11 +1732,13 @@ password = base64(shortcode + passkey + timestamp)
 
 **Evidence** [mpesa_connector.py L122–124](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/mpesa_settings/mpesa_connector.py#L122-L124) `MpesaConnector.stk_push`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
-<a id="p-gateways-107"></a>
+<a id="p-gateways-131"></a>
 
-### P-GATEWAYS-107 · Mpesa express payment request content
+### P-GATEWAYS-131 · Mpesa express payment request content
 
 `integration` · trigger `called-by:generate_stk_push` · applies to Mpesa Settings · confidence high
 
@@ -1504,13 +1752,13 @@ The express payment posts to /mpesa/stkpush/v1/processrequest with bearer authen
 
 ---
 
-<a id="p-gateways-108"></a>
+<a id="p-gateways-132"></a>
 
-### P-GATEWAYS-108 · Mpesa custom fields for point of sale
+### P-GATEWAYS-132 · Mpesa custom fields for point of sale
 
 `automation` · trigger `called-by:MpesaSettings.on_update` · applies to POS Invoice, POS Settings · confidence high
 
-When the POS Invoice has no `request_for_payment` field, two custom fields are added to it: a hidden button `request_for_payment` and a read-only text field `mpesa_receipt_number`. In every call, POS Settings invoice field rows for `contact_mobile` and `request_for_payment` are then ensured.
+When the POS Invoice has no `request_for_payment` field, two custom fields are added to it: a hidden button `request_for_payment` and a read-only text field `mpesa_receipt_number`. In every call, POS Settings invoice field rows for `contact_mobile` and `request_for_payment` are then ensured. The button is placed after `contact_email` and the receipt field after `company`.
 
 **Conditions**
 
@@ -1520,9 +1768,9 @@ When the POS Invoice has no `request_for_payment` field, two custom fields are a
 
 ---
 
-<a id="p-gateways-109"></a>
+<a id="p-gateways-133"></a>
 
-### P-GATEWAYS-109 · POS field rows are inserted only once
+### P-GATEWAYS-133 · POS field rows are inserted only once
 
 `automation` · trigger `called-by:create_custom_pos_fields` · applies to POS Field · confidence high
 
@@ -1532,9 +1780,9 @@ Each POS Field row is inserted unless any POS Field with the same `fieldname` al
 
 ---
 
-<a id="p-gateways-110"></a>
+<a id="p-gateways-134"></a>
 
-### P-GATEWAYS-110 · Mpesa accepts only Kenyan shillings
+### P-GATEWAYS-134 · Mpesa accepts only Kenyan shillings
 
 `validation` · trigger `called-by:erpnext Payment Request.request_phone_payment` · applies to Mpesa Settings, Payment Request · confidence high
 
@@ -1545,207 +1793,5 @@ A payment currency is accepted for Mpesa only when it is KES; any other currency
 - The currency is not KES; the user is asked to choose another payment method.
 
 **Evidence** [mpesa_settings.py L23–23](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py#L23-L23) `<module>`; [mpesa_settings.py L25–31](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py#L25-L31) `MpesaSettings.validate_transaction_currency`
-
----
-
-<a id="p-gateways-111"></a>
-
-### P-GATEWAYS-111 · Saving Mpesa settings sets up gateway and mode of payment
-
-`automation` · trigger `on_update` · applies to Mpesa Settings, Payment Gateway, Mode of Payment · confidence high
-
-On save, the point of sale custom fields are created when ERPNext is installed. A Payment Gateway named Mpesa- followed by `payment_gateway_name` is created if missing, the `payment_gateway_enabled` hook is called with payment channel Phone, a mode of payment of type Phone is ensured for that gateway, and the database transaction is committed explicitly.
-
-**Porting notes**
-
-- The commit inside a save means later failures in the same request cannot undo it.
-
-**Evidence** [mpesa_settings.py L33–50](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py#L33-L50) `MpesaSettings.on_update`
-
----
-
-<a id="p-gateways-112"></a>
-
-### P-GATEWAYS-112 · One express request is sent per split amount
-
-`integration` · trigger `called-by:erpnext Payment Request.request_phone_payment` · applies to Mpesa Settings, Payment Request, Integration Request · confidence high
-
-A phone payment request is split into amounts and, for each amount in order, a new random callback token is generated, its hash is stored with the request values as `callback_token_hash`, an express push is sent with that `request_amount` and the answer is recorded under its `CheckoutRequestID`.
-
-**Edge cases**
-
-- A refusal for one part stops the loop; earlier parts have already been sent to the payer phone.
-
-**Evidence** [mpesa_settings.py L52–62](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py#L52-L62) `MpesaSettings.request_for_payment`
-
----
-
-<a id="p-gateways-113"></a>
-
-### P-GATEWAYS-113 · Amounts above the transaction limit are split
-
-`calculation` · trigger `called-by:MpesaSettings.request_for_payment` · applies to Mpesa Settings · confidence high
-
-If the requested amount is greater than `transaction_limit`, it is split into as many requests as the ceiling of amount divided by limit; each is the limit except the last, which is the remainder. An amount equal to or below the limit is sent as one request.
-
-**Settings**
-
-- `transaction_limit` is the largest amount of one request.
-
-**Edge cases**
-
-- A zero limit with a positive amount fails with a division error.
-
-**Formula**
-
-n = ceil(amount / limit); each part i &lt; n equals limit; the last part equals amount - limit x (n - 1)
-
-**Evidence** [mpesa_settings.py L64–82](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py#L64-L82) `MpesaSettings.split_request_amount_according_to_transaction_limit`
-
----
-
-<a id="p-gateways-114"></a>
-
-### P-GATEWAYS-114 · Manual account balance enquiry
-
-`integration` · trigger `api:MpesaSettings.get_account_balance_info (document method, from the settings form)` · applies to Mpesa Settings · confidence high
-
-The settings record requests its account balance. A random callback token is generated; the logged payload names the Mpesa Settings record, holds its attributes as `doc_details` and the token hash. The answer is recorded under its `ConversationID`.
-
-**Open questions**
-
-- Which record attributes end up in the logged `doc_details` depends on the framework object.
-
-**Evidence** [mpesa_settings.py L84–95](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py#L84-L95) `MpesaSettings.get_account_balance_info`
-
----
-
-<a id="p-gateways-115"></a>
-
-### P-GATEWAYS-115 · Mpesa acknowledgements are logged and errors refused
-
-`integration` · trigger `called-by:request_for_payment, get_account_balance_info` · applies to Integration Request · confidence high
-
-An answer containing `requestId` is an error: it is logged under that identifier together with the error and then refused with the provider `errorMessage`. Otherwise the answer identifier (checkout or conversation identifier) names the log. An Integration Request of type Host for service Mpesa is created only if none with that name exists.
-
-**Refused when**
-
-- The provider answer carries an error; the provider error message is shown under the title Transaction Error.
-
-**Porting notes**
-
-- The error log record is written before the refusal and can be lost if the request transaction rolls back.
-
-**Evidence** [mpesa_settings.py L97–112](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py#L97-L112) `MpesaSettings.handle_api_response`
-
----
-
-<a id="p-gateways-116"></a>
-
-### P-GATEWAYS-116 · Express push uses the account named by the gateway
-
-`integration` · trigger `called-by:MpesaSettings.request_for_payment` · applies to Mpesa Settings · confidence high
-
-The Mpesa Settings record is the gateway name without its first six characters (the Mpesa- prefix). Environment is production when `sandbox` is unset. The business shortcode is `business_shortcode` in production and `till_number` in the sandbox. The till number is also the reference code, the description is POS Payment, the pass key is the decrypted `online_passkey` and the amount is `request_amount`.
-
-**Settings**
-
-- `sandbox` selects the environment.
-
-**Edge cases**
-
-- The number charged is taken from the `sender` value (the Payment Request recipient field), not from `phone_number`.
-
-**Porting notes**
-
-- The callback address is the site address followed by the verify_transaction method path and the callback token as a query value.
-
-**Evidence** [mpesa_settings.py L115–148](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py#L115-L148) `generate_stk_push`
-
----
-
-<a id="p-gateways-117"></a>
-
-### P-GATEWAYS-117 · Express push failures are reported generically
-
-`validation` · trigger `called-by:MpesaSettings.request_for_payment` · applies to Mpesa Settings · confidence high
-
-Any exception while preparing or sending the express push is logged and replaced by one refusal that asks the user to check the Mpesa configuration in the error logs.
-
-**Refused when**
-
-- Any failure while building or sending the request; the user is told there is a problem with the Mpesa configuration.
-
-**Evidence** [mpesa_settings.py L149–154](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py#L149-L154) `generate_stk_push`
-
----
-
-<a id="p-gateways-118"></a>
-
-### P-GATEWAYS-118 · Phone numbers get the Kenyan country code
-
-`defaulting` · trigger `called-by:generate_stk_push` · applies to Mpesa Settings · confidence high
-
-The payer number is turned into text, all leading zeros are removed and 254 is put in front.
-
-**Edge cases**
-
-- A number that already starts with the country code or a plus sign is not recognised and gets a second prefix or keeps the sign.
-
-**Formula**
-
-msisdn = "254" + number without leading zeros
-
-**Evidence** [mpesa_settings.py L157–159](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py#L157-L159) `sanitize_mobile_number`
-
----
-
-<a id="p-gateways-119"></a>
-
-### P-GATEWAYS-119 · Express callback is authenticated and replay safe
-
-`permission` · trigger `api:payments.payment_gateways.doctype.mpesa_settings.mpesa_settings.verify_transaction (guests allowed)` · applies to Integration Request · confidence high
-
-The callback body `Body.stkCallback` must carry a `CheckoutRequestID` that is text. The Integration Request of that name is loaded and the callback token is checked against the hash stored in its data. If its status is no longer Queued the callback is ignored silently.
-
-**Refused when**
-
-- The checkout identifier is not a text value; the callback is refused as an invalid identifier.
-
-**Edge cases**
-
-- No request with that name raises a not found error.
-
-**Porting notes**
-
-- The status test has no row lock, so two simultaneous callbacks could both pass.
-
-**Evidence** [mpesa_settings.py L163–177](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py#L163-L177) `verify_transaction`
-
----
-
-<a id="p-gateways-120"></a>
-
-### P-GATEWAYS-120 · Successful phone payment totals the parts and authorizes the request
-
-`state` · trigger `api:payments.payment_gateways.doctype.mpesa_settings.mpesa_settings.verify_transaction` · applies to Integration Request, Payment Request, POS Invoice · confidence high
-
-For result code 0 with a reference document, the paid amount and receipt number are read from the callback items. They are added to the amounts and receipts of the other Completed requests for the same reference. When the total is greater than or equal to the reference `grand_total`, the reference `on_payment_authorized` method is run with Completed and the outcome counts as success. In every case the joined receipt numbers (separated by comma and space) are written to `mpesa_receipt_number` of the POS Invoice named by `reference_name`, and the request is marked Completed with the callback stored.
-
-**Conditions**
-
-- `ResultCode` equals 0.
-- The request has a reference document type and name.
-
-**Edge cases**
-
-- A part payment is marked Completed and its receipt saved without authorizing the document.
-- Without a reference document nothing changes and the request stays Queued.
-
-**Formula**
-
-total_paid = amount + sum(amounts of other completed requests)
-
-**Evidence** [mpesa_settings.py L179–204](https://github.com/frappe/payments/blob/ab836837e5dd2ed41ddf09d9eb9d2155648f0798/payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py#L179-L204) `verify_transaction`; [integration_request.py L55–60](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/integrations/doctype/integration_request/integration_request.py#L55-L60) `IntegrationRequest.handle_success`
 
 ---

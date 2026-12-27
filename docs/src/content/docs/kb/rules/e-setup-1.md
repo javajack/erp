@@ -176,6 +176,8 @@ A rate applies to buying, selling or both according to two flags. Fields: `date`
 
 **Evidence** [currency_exchange.json L17–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/currency_exchange/currency_exchange.json#L17-L144) `<module>`; [currency_exchange.json L175–238](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/currency_exchange/currency_exchange.json#L175-L238) `<module>`; [currency_exchange.py L12–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/currency_exchange/currency_exchange.py#L12-L19) `CurrencyExchange`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-setup-015"></a>
@@ -492,6 +494,8 @@ Qualification details are free entries. Fields: `school_univ` (Small Text); `qua
 
 **Evidence** [employee_education.json L16–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee_education/employee_education.json#L16-L66) `<module>`; [employee_education.py L8–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee_education/employee_education.py#L8-L15) `EmployeeEducation`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-setup-041"></a>
@@ -551,6 +555,8 @@ Permissions on Employee Group by role (anything not listed is refused to that ro
 A group has a unique name and member rows. Fields: `employee_group_name` (Data; mandatory; unique); `employee_list` (Table to Employee Group Table).
 
 **Evidence** [employee_group.json L15–22](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee_group/employee_group.json#L15-L22) `<module>`; [employee_group.json L28–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee_group/employee_group.json#L28-L33) `<module>`; [employee_group.py L10–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee_group/employee_group.py#L10-L17) `EmployeeGroup`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -888,6 +894,8 @@ A row linking a quotation to one lost reason. Quotation Lost Reason Detail is a 
 
 **Evidence** [quotation_lost_reason_detail.json L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/quotation_lost_reason_detail/quotation_lost_reason_detail.json#L19-L19) `<module>`; [quotation_lost_reason_detail.json L24–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/quotation_lost_reason_detail/quotation_lost_reason_detail.json#L24-L24) `<module>`; [quotation_lost_reason_detail.json L27–27](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/quotation_lost_reason_detail/quotation_lost_reason_detail.json#L27-L27) `<module>`; [quotation_lost_reason_detail.json L31–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/quotation_lost_reason_detail/quotation_lost_reason_detail.json#L31-L31) `<module>`; [quotation_lost_reason_detail.py L9–16](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/quotation_lost_reason_detail/quotation_lost_reason_detail.py#L9-L16) `QuotationLostReasonDetail`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-setup-074"></a>
@@ -983,6 +991,8 @@ Sales persons form a hierarchy used for contribution, commission and targets. Sa
 Permissions on Sales Person by role (anything not listed is refused to that role). Sales Manager: read, report, print, email. Sales User: read, report, print, email. Sales Master Manager: read, write, create, delete, share, report, print, email. Accounts Manager: select. Accounts User: select. Delivery Manager: select. Delivery User: select. Maintenance Manager: select. Maintenance User: select. Stock Manager: select.
 
 **Evidence** [sales_person.json L160–212](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/sales_person/sales_person.json#L160-L212) `<module>`; [sales_person.py L22–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/sales_person/sales_person.py#L22-L29) `SalesPerson`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1184,6 +1194,8 @@ These fields report the overall status and the state of each deletion step. Fiel
 
 **Evidence** [transaction_deletion_record.json L71–78](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.json#L71-L78) `<module>`; [transaction_deletion_record.json L83–106](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.json#L83-L106) `<module>`; [transaction_deletion_record.json L111–128](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.json#L111-L128) `<module>`; [transaction_deletion_record.json L133–156](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.json#L133-L156) `<module>`; [transaction_deletion_record.py L111–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.py#L111-L118) `TransactionDeletionRecord`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-setup-098"></a>
@@ -1207,6 +1219,8 @@ A row naming a document type to be kept. Transaction Deletion Record Item is a c
 Each row names one document type. Fields: `doctype_name` (Link to DocType; mandatory).
 
 **Evidence** [transaction_deletion_record_item.json L11–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/transaction_deletion_record_item/transaction_deletion_record_item.json#L11-L18) `<module>`; [transaction_deletion_record_item.py L9–16](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/transaction_deletion_record_item/transaction_deletion_record_item.py#L9-L16) `TransactionDeletionRecordItem`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1303,6 +1317,8 @@ Permissions on UOM Conversion Factor by role (anything not listed is refused to 
 The value says how many target units make one source unit, as described in the record description. Fields: `category` (Link to UOM Category; mandatory); `from_uom` (Link to UOM; mandatory); `to_uom` (Link to UOM; mandatory); `value` (Float; mandatory; precision 9).
 
 **Evidence** [uom_conversion_factor.json L17–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/uom_conversion_factor/uom_conversion_factor.json#L17-L25) `<module>`; [uom_conversion_factor.json L30–55](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/uom_conversion_factor/uom_conversion_factor.json#L30-L55) `<module>`; [uom_conversion_factor.py L11–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/uom_conversion_factor/uom_conversion_factor.py#L11-L18) `UOMConversionFactor`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1439,6 +1455,8 @@ Informational contact and registration fields. Fields: `company_info` (Section B
 These control how the chart of accounts of a new company is built. Fields: `create_chart_of_accounts_based_on` (Select; choices Standard Template, Existing Company or blank); `chart_of_accounts` (Select; shown only when the chart is created from a Standard Template; not carried to copies); `existing_company` (Link to Company; shown only when the chart is created from an Existing Company; not carried to copies; not filtered by user permissions).
 
 **Evidence** [company.json L290–311](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.json#L290-L311) `<module>`; [company.py L35–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L35-L42) `Company`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

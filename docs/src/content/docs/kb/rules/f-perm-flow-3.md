@@ -1,5 +1,5 @@
 ---
-title: "F-PERM-FLOW: rules 241 to 360"
+title: "F-PERM-FLOW: rules 244 to 365"
 description: "Rule catalogue for Framework permissions, workflow, numeric helpers, trees and recurrence, part 3 of 5."
 sidebar:
   hidden: true
@@ -10,9 +10,29 @@ pagefind: true
 
 Part 3 of 5 for [Framework permissions, workflow, numeric helpers, trees and recurrence](/kb/framework/f-perm-flow/). Source: `frappe/frappe` at `1e59ebb81219`.
 
-<a id="f-perm-flow-241"></a>
+<a id="f-perm-flow-244"></a>
 
-### F-PERM-FLOW-241 · No duplicate naming rules
+### F-PERM-FLOW-244 · Condition fields must exist
+
+`validation` · trigger `validate` · applies to Document Naming Rule · confidence high
+
+Only when `document_type` changed, every condition field must be one of the fields in the definition of that type.
+
+**Refused when**
+
+- A condition names a field that the type does not have.
+
+**Edge cases**
+
+- Editing conditions without changing the type is not checked, and standard columns that are not defined fields are rejected.
+
+**Evidence** [document_naming_rule.py L45–54](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/document_naming_rule/document_naming_rule.py#L45-L54) `DocumentNamingRule.validate_fields_in_conditions`
+
+---
+
+<a id="f-perm-flow-245"></a>
+
+### F-PERM-FLOW-245 · No duplicate naming rules
 
 `validation` · trigger `validate` · applies to Document Naming Rule · confidence high
 
@@ -26,9 +46,9 @@ For an enabled rule (skipped while loading fixtures), no other enabled rule of t
 
 ---
 
-<a id="f-perm-flow-242"></a>
+<a id="f-perm-flow-246"></a>
 
-### F-PERM-FLOW-242 · Selecting the naming rule for a new document
+### F-PERM-FLOW-246 · Selecting the naming rule for a new document
 
 `naming` · trigger `called-by:set_new_name` · applies to all documents · confidence high
 
@@ -38,9 +58,9 @@ When a new document has no name yet, the enabled naming rules of its type are tr
 
 ---
 
-<a id="f-perm-flow-243"></a>
+<a id="f-perm-flow-247"></a>
 
-### F-PERM-FLOW-243 · Applying a naming rule
+### F-PERM-FLOW-247 · Applying a naming rule
 
 `naming` · trigger `called-by:set_naming_from_document_naming_rule` · applies to Document Naming Rule · confidence high
 
@@ -50,9 +70,9 @@ If the rule has conditions and the document does not satisfy all of them, the ru
 
 ---
 
-<a id="f-perm-flow-244"></a>
+<a id="f-perm-flow-248"></a>
 
-### F-PERM-FLOW-244 · Types and prefixes offered for series settings
+### F-PERM-FLOW-248 · Types and prefixes offered for series settings
 
 `report` · trigger `api:DocumentNamingSettings.get_transactions_and_prefixes` · applies to Document Naming Settings · confidence high
 
@@ -62,9 +82,9 @@ The transaction types are those the user can read that have a `naming_series` fi
 
 ---
 
-<a id="f-perm-flow-245"></a>
+<a id="f-perm-flow-249"></a>
 
-### F-PERM-FLOW-245 · Where series templates come from
+### F-PERM-FLOW-249 · Where series templates come from
 
 `report` · trigger `called-by:get_transactions_and_prefixes` · applies to Document Naming Settings · confidence high
 
@@ -74,9 +94,9 @@ Templates are the series options of each type (a missing type is reported and sk
 
 ---
 
-<a id="f-perm-flow-246"></a>
+<a id="f-perm-flow-250"></a>
 
-### F-PERM-FLOW-246 · Evaluating templates to prefixes
+### F-PERM-FLOW-250 · Evaluating templates to prefixes
 
 `calculation` · trigger `called-by:DocumentNamingSettings._get_prefixes` · applies to Document Naming Settings · confidence high
 
@@ -86,9 +106,9 @@ The result holds every prefix already stored in the Series counter table plus ea
 
 ---
 
-<a id="f-perm-flow-247"></a>
+<a id="f-perm-flow-251"></a>
 
-### F-PERM-FLOW-247 · Reading a list of series options
+### F-PERM-FLOW-251 · Reading a list of series options
 
 `defaulting` · trigger `called-by:series settings` · applies to Document Naming Settings · confidence high
 
@@ -98,9 +118,9 @@ A series option text is split into lines, trimmed, and blank lines are dropped.
 
 ---
 
-<a id="f-perm-flow-248"></a>
+<a id="f-perm-flow-252"></a>
 
-### F-PERM-FLOW-248 · Updating the series list of a type
+### F-PERM-FLOW-252 · Updating the series list of a type
 
 `automation` · trigger `api:DocumentNamingSettings.update_series` · applies to Document Naming Settings · confidence high
 
@@ -114,9 +134,9 @@ The method requires options when a type is selected, checks that no series is al
 
 ---
 
-<a id="f-perm-flow-249"></a>
+<a id="f-perm-flow-253"></a>
 
-### F-PERM-FLOW-249 · Series text is required
+### F-PERM-FLOW-253 · Series text is required
 
 `validation` · trigger `called-by:DocumentNamingSettings.update_series` · applies to Document Naming Settings · confidence high
 
@@ -130,9 +150,9 @@ With a `transaction_type` chosen, an empty `naming_series_options` is refused.
 
 ---
 
-<a id="f-perm-flow-250"></a>
+<a id="f-perm-flow-254"></a>
 
-### F-PERM-FLOW-250 · Writing series options as property setters
+### F-PERM-FLOW-254 · Writing series options as property setters
 
 `posting` · trigger `called-by:DocumentNamingSettings.update_series` · applies to Document Naming Settings · confidence high
 
@@ -142,29 +162,31 @@ Every option is validated. With `user_must_always_select` a blank option is put 
 
 ---
 
-<a id="f-perm-flow-251"></a>
+<a id="f-perm-flow-255"></a>
 
-### F-PERM-FLOW-251 · A series may not be used by two types
+### F-PERM-FLOW-255 · A series may not be used by two types
 
 `validation` · trigger `called-by:DocumentNamingSettings.update_series` · applies to Document Naming Settings · confidence high
 
-All series of other types that have a naming series field are compared after trimming spaces and trailing # characters; a clash is refused. Each new series is also checked by the general series validation of the type.
+All series of other types that have a naming series field are compared after trimming spaces and trailing # characters, and a clash is refused. Each new series is also passed to the general series validation of the selected type: a series that is a plain pattern (not starting with `field:`, `eval:`, `naming_series:` or `format:` and not prompt or hash) is refused when another document type already has an automatic naming pattern that starts with the same text before the first dot followed by a dot.
 
 **Refused when**
 
 - A series is already used by another type; the user is told which.
+- The part of the series before the first dot is already used by the automatic naming of another document type; the user is told which.
 
 **Edge cases**
 
 - The selected type is removed from the set of types with a naming series and the removal fails if it is not in that set.
+- Series within the new list are not compared with each other.
 
-**Evidence** [document_naming_settings.py L150–171](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/document_naming_settings/document_naming_settings.py#L150-L171) `DocumentNamingSettings.check_duplicate`
+**Evidence** [document_naming_settings.py L150–171](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/document_naming_settings/document_naming_settings.py#L150-L171) `DocumentNamingSettings.check_duplicate`; [doctype.py L1172–1224](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/doctype/doctype.py#L1172-L1224) `validate_series`
 
 ---
 
-<a id="f-perm-flow-252"></a>
+<a id="f-perm-flow-256"></a>
 
-### F-PERM-FLOW-252 · Format of a series name
+### F-PERM-FLOW-256 · Format of a series name
 
 `validation` · trigger `called-by:series validation` · applies to Document Naming Settings · confidence high
 
@@ -180,9 +202,9 @@ A series without a # gets a five digit placeholder appended. It must contain a d
 
 ---
 
-<a id="f-perm-flow-253"></a>
+<a id="f-perm-flow-257"></a>
 
-### F-PERM-FLOW-253 · Current series options of a type
+### F-PERM-FLOW-257 · Current series options of a type
 
 `report` · trigger `api:DocumentNamingSettings.get_options` · applies to Document Naming Settings · confidence high
 
@@ -192,9 +214,9 @@ For the given type, or the selected `transaction_type`, the options of its `nami
 
 ---
 
-<a id="f-perm-flow-254"></a>
+<a id="f-perm-flow-258"></a>
 
-### F-PERM-FLOW-254 · Current counter of a prefix
+### F-PERM-FLOW-258 · Current counter of a prefix
 
 `report` · trigger `api:DocumentNamingSettings.get_current` · applies to Document Naming Settings · confidence high
 
@@ -204,9 +226,9 @@ When a `prefix` is given, `current_value` is set to the stored counter of its ev
 
 ---
 
-<a id="f-perm-flow-255"></a>
+<a id="f-perm-flow-259"></a>
 
-### F-PERM-FLOW-255 · Saving amendment naming rules
+### F-PERM-FLOW-259 · Saving amendment naming rules
 
 `automation` · trigger `api:DocumentNamingSettings.update_amendment_rule` · applies to Document Naming Settings · confidence high
 
@@ -216,9 +238,9 @@ The default amendment naming (`default_amend_naming`) is saved, override records
 
 ---
 
-<a id="f-perm-flow-256"></a>
+<a id="f-perm-flow-260"></a>
 
-### F-PERM-FLOW-256 · Resetting a series counter
+### F-PERM-FLOW-260 · Resetting a series counter
 
 `posting` · trigger `api:DocumentNamingSettings.update_series_start` · applies to Document Naming Settings · confidence high
 
@@ -236,9 +258,9 @@ A System Manager sets the counter of the chosen `prefix` to `current_value`, cre
 
 ---
 
-<a id="f-perm-flow-257"></a>
+<a id="f-perm-flow-261"></a>
 
-### F-PERM-FLOW-257 · Audit record of a counter change
+### F-PERM-FLOW-261 · Audit record of a counter change
 
 `data-model` · trigger `called-by:update_series_start` · applies to Document Naming Settings · confidence high
 
@@ -248,9 +270,9 @@ A Version record is inserted against the pseudo type Series, named by the prefix
 
 ---
 
-<a id="f-perm-flow-258"></a>
+<a id="f-perm-flow-262"></a>
 
-### F-PERM-FLOW-258 · Preview of generated names
+### F-PERM-FLOW-262 · Preview of generated names
 
 `report` · trigger `api:DocumentNamingSettings.preview_series` · applies to Document Naming Settings · confidence high
 
@@ -260,9 +282,9 @@ For the series being tried, three sample names with counters 1 to 3 are generate
 
 ---
 
-<a id="f-perm-flow-259"></a>
+<a id="f-perm-flow-263"></a>
 
-### F-PERM-FLOW-259 · Sample document for previews
+### F-PERM-FLOW-263 · Sample document for previews
 
 `defaulting` · trigger `called-by:preview_series` · applies to Document Naming Settings · confidence high
 
@@ -272,9 +294,9 @@ The last created document of the selected `transaction_type` is used; any failur
 
 ---
 
-<a id="f-perm-flow-260"></a>
+<a id="f-perm-flow-264"></a>
 
-### F-PERM-FLOW-260 · Standard roles cannot be renamed
+### F-PERM-FLOW-264 · Standard roles cannot be renamed
 
 `validation` · trigger `before_rename` · applies to Role · confidence high
 
@@ -288,9 +310,9 @@ Administrator, System Manager, Script Manager, All and Guest cannot be renamed.
 
 ---
 
-<a id="f-perm-flow-261"></a>
+<a id="f-perm-flow-265"></a>
 
-### F-PERM-FLOW-261 · New role refreshes the Administrator role cache
+### F-PERM-FLOW-265 · New role refreshes the Administrator role cache
 
 `automation` · trigger `after_insert` · applies to Role · confidence high
 
@@ -300,21 +322,21 @@ Creating a role removes the cached role list of Administrator.
 
 ---
 
-<a id="f-perm-flow-262"></a>
+<a id="f-perm-flow-266"></a>
 
-### F-PERM-FLOW-262 · Role validation
+### F-PERM-FLOW-266 · Role validation
 
 `validation` · trigger `validate` · applies to Role · confidence high
 
-A disabled role goes through the disabling steps, otherwise desk properties are adjusted; the home page is validated in both cases.
+A disabled role goes through the disabling steps, otherwise desk properties are adjusted; the home page is validated in both cases. The disabling steps refuse a standard role ([F-PERM-FLOW-267](/kb/rules/f-perm-flow-3/#f-perm-flow-267)).
 
 **Evidence** [role.py L39–44](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/role/role.py#L39-L44) `Role.validate`
 
 ---
 
-<a id="f-perm-flow-263"></a>
+<a id="f-perm-flow-267"></a>
 
-### F-PERM-FLOW-263 · Disabling a role removes it from all holders
+### F-PERM-FLOW-267 · Disabling a role removes it from all holders
 
 `state` · trigger `validate` · applies to Role, User · confidence high
 
@@ -327,26 +349,31 @@ A standard role cannot be disabled. Disabling any other role deletes every role 
 **Edge cases**
 
 - Enabling the role again does not restore the removed assignments.
+- The deletion covers every role assignment row naming the role, whatever record type holds it, and it runs on each save of a disabled role, not only on the save that disables it.
 
 **Evidence** [role.py L46–50](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/role/role.py#L46-L50) `Role.disable_role`; [role.py L64–66](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/role/role.py#L64-L66) `Role.remove_roles`; [role.py L11–11](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/role/role.py#L11-L11) `<module>`
 
 ---
 
-<a id="f-perm-flow-264"></a>
+<a id="f-perm-flow-268"></a>
 
-### F-PERM-FLOW-264 · Role home page
+### F-PERM-FLOW-268 · Role home page
 
 `validation` · trigger `validate` · applies to Role · confidence high
 
 During a web request a `home_page` must be a valid path, and a change of it clears the routing cache.
 
-**Evidence** [role.py L52–57](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/role/role.py#L52-L57) `Role.validate_homepage`
+**Refused when**
+
+- During a web request the `home_page` is not a valid path; the user is told the path is not valid.
+
+**Evidence** [role.py L52–57](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/role/role.py#L52-L57) `Role.validate_homepage`; [path_resolver.py L247–249](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/website/path_resolver.py#L247-L249) `validate_path`
 
 ---
 
-<a id="f-perm-flow-265"></a>
+<a id="f-perm-flow-269"></a>
 
-### F-PERM-FLOW-265 · Guest has no desk access
+### F-PERM-FLOW-269 · Guest has no desk access
 
 `defaulting` · trigger `validate` · applies to Role · confidence high
 
@@ -356,9 +383,9 @@ For the role named Guest, saving the role forces `desk_access` to 0, so Guest ne
 
 ---
 
-<a id="f-perm-flow-266"></a>
+<a id="f-perm-flow-270"></a>
 
-### F-PERM-FLOW-266 · Desk access changes re-evaluate users
+### F-PERM-FLOW-270 · Desk access changes re-evaluate users
 
 `automation` · trigger `on_update` · applies to Role, User · confidence high
 
@@ -368,9 +395,9 @@ Except during installation, when `desk_access` changes, each user holding the ro
 
 ---
 
-<a id="f-perm-flow-267"></a>
+<a id="f-perm-flow-271"></a>
 
-### F-PERM-FLOW-267 · Recalculating a user type
+### F-PERM-FLOW-271 · Recalculating a user type
 
 `calculation` · trigger `called-by:Role.update_user_type_on_change` · applies to User · confidence high
 
@@ -380,33 +407,39 @@ A user with a non standard user type keeps it (Administrator and Guest are force
 
 ---
 
-<a id="f-perm-flow-268"></a>
+<a id="f-perm-flow-272"></a>
 
-### F-PERM-FLOW-268 · Copying a role
+### F-PERM-FLOW-272 · Copying a role
 
 `permission` · trigger `api:Role.replicate_role` · applies to Role, Custom DocPerm · confidence high
 
-A System Manager can create a new role with the permissions of another. If the name exists, a message is printed and nothing is done. Otherwise the role is created and each effective permission rule of the source role is inserted as a Custom DocPerm for the new role, after custom permissions are set up for that type.
+A System Manager can create a new role with the permissions of another. If the name exists, a message is printed and nothing is done. Otherwise the role is created and each effective permission rule of the source role is inserted as a Custom DocPerm for the new role, after custom permissions are set up for that type. Which rules of the source role are effective is decided by [F-PERM-FLOW-366](/kb/rules/f-perm-flow-4/#f-perm-flow-366).
+
+**Refused when**
+
+- The caller does not have the System Manager role; the request is refused.
 
 **Evidence** [role.py L92–116](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/role/role.py#L92-L116) `Role.replicate_role`; [permission_manager.py L80–112](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/page/permission_manager/permission_manager.py#L80-L112) `get_permissions`; [permissions.py L549–558](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L549-L558) `get_all_perms`; [permissions.py L714–718](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L714-L718) `setup_custom_perms`
 
 ---
 
-<a id="f-perm-flow-269"></a>
+<a id="f-perm-flow-273"></a>
 
-### F-PERM-FLOW-269 · Users of a role for notifications
+### F-PERM-FLOW-273 · Users of a role for notifications
 
 `report` · trigger `called-by:Notification recipients` · applies to Role, User · confidence high
 
-For Administrator the requested field of that account is returned. Otherwise the users holding the role are listed with the caller permissions, unless these are ignored, and their details fetched.
+When the role is Administrator, the account named Administrator is read directly: the requested field (`email` by default) is returned as a one-item list, or an empty list when the value is blank, and no enabled check is made. For any other role the user records holding the role are listed, with the caller permissions unless these are ignored, and their details are then fetched by the helper that keeps only enabled users other than Guest ([F-PERM-FLOW-274](/kb/rules/f-perm-flow-3/#f-perm-flow-274)).
 
 **Evidence** [role.py L119–135](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/role/role.py#L119-L135) `get_info_based_on_role`
 
+**Audit** round 3 (after the re-read): incomplete, then corrected
+
 ---
 
-<a id="f-perm-flow-270"></a>
+<a id="f-perm-flow-274"></a>
 
-### F-PERM-FLOW-270 · Only enabled users are contacted
+### F-PERM-FLOW-274 · Only enabled users are contacted
 
 `report` · trigger `called-by:get_info_based_on_role` · applies to User · confidence high
 
@@ -416,9 +449,9 @@ From a list of user names, the requested field (email by default) of enabled use
 
 ---
 
-<a id="f-perm-flow-271"></a>
+<a id="f-perm-flow-275"></a>
 
-### F-PERM-FLOW-271 · All holders of a role
+### F-PERM-FLOW-275 · All holders of a role
 
 `report` · trigger `called-by:Role.update_user_type_on_change and other modules` · applies to Role · confidence high
 
@@ -428,21 +461,25 @@ Returns every user that has a role assignment row for the role, enabled or not.
 
 ---
 
-<a id="f-perm-flow-272"></a>
+<a id="f-perm-flow-276"></a>
 
-### F-PERM-FLOW-272 · Role picker
+### F-PERM-FLOW-276 · Role picker
 
 `report` · trigger `api:frappe.core.doctype.role.role.role_query` · applies to Role · confidence high
 
 The search lists roles whose name contains the text, excluding custom roles and the role All, with paging.
 
-**Evidence** [role.py L165–178](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/role/role.py#L165-L178) `role_query`
+**Edge cases**
+
+- Disabled roles are not filtered out. The document type editor uses this search for its role pickers.
+
+**Evidence** [role.py L165–178](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/role/role.py#L165-L178) `role_query`; [doctype.js L39–43](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/doctype/doctype.js#L39-L43) `<module>`
 
 ---
 
-<a id="f-perm-flow-273"></a>
+<a id="f-perm-flow-277"></a>
 
-### F-PERM-FLOW-273 · Derived fields of a queued submission
+### F-PERM-FLOW-277 · Derived fields of a queued submission
 
 `data-model` · trigger `called-by:queue processing` · applies to Submission Queue · confidence high
 
@@ -452,9 +489,9 @@ The creation time of the queue record is its `creation` and the requester is its
 
 ---
 
-<a id="f-perm-flow-274"></a>
+<a id="f-perm-flow-278"></a>
 
-### F-PERM-FLOW-274 · Referenced document of a queue record
+### F-PERM-FLOW-278 · Referenced document of a queue record
 
 `data-model` · trigger `called-by:queue processing` · applies to Submission Queue · confidence high
 
@@ -468,9 +505,9 @@ The queued document is the object stashed at insert when present, otherwise the 
 
 ---
 
-<a id="f-perm-flow-275"></a>
+<a id="f-perm-flow-279"></a>
 
-### F-PERM-FLOW-275 · Purging old queue records
+### F-PERM-FLOW-279 · Purging old queue records
 
 `automation` · trigger `scheduler:log clean up` · applies to Submission Queue · confidence high
 
@@ -480,9 +517,9 @@ Queue records older than the retention days are deleted. The method default is 3
 
 ---
 
-<a id="f-perm-flow-276"></a>
+<a id="f-perm-flow-280"></a>
 
-### F-PERM-FLOW-276 · Inserting a queue record
+### F-PERM-FLOW-280 · Inserting a queue record
 
 `state` · trigger `called-by:queue_submission` · applies to Submission Queue · confidence high
 
@@ -492,9 +529,9 @@ A new record gets status Queued, remembers the document and action, and is inser
 
 ---
 
-<a id="f-perm-flow-277"></a>
+<a id="f-perm-flow-281"></a>
 
-### F-PERM-FLOW-277 · Locking follows the referenced document
+### F-PERM-FLOW-281 · Locking follows the referenced document
 
 `state` · trigger `called-by:queueing and execution` · applies to Submission Queue · confidence high
 
@@ -504,9 +541,9 @@ Locking or unlocking a queue record locks or unlocks the referenced document.
 
 ---
 
-<a id="f-perm-flow-278"></a>
+<a id="f-perm-flow-282"></a>
 
-### F-PERM-FLOW-278 · Queueing the background action
+### F-PERM-FLOW-282 · Queueing the background action
 
 `automation` · trigger `after_insert` · applies to Submission Queue · confidence high
 
@@ -520,9 +557,9 @@ After insert the background submission is queued to run after commit, with a tim
 
 ---
 
-<a id="f-perm-flow-279"></a>
+<a id="f-perm-flow-283"></a>
 
-### F-PERM-FLOW-279 · Locking while queued
+### F-PERM-FLOW-283 · Locking while queued
 
 `automation` · trigger `called-by:SubmissionQueue.after_insert` · applies to Submission Queue · confidence high
 
@@ -536,9 +573,9 @@ Queueing refuses a locked record, then locks the referenced document; the lock i
 
 ---
 
-<a id="f-perm-flow-280"></a>
+<a id="f-perm-flow-284"></a>
 
-### F-PERM-FLOW-280 · Recording the job id
+### F-PERM-FLOW-284 · Recording the job id
 
 `data-model` · trigger `called-by:background_submission` · applies to Submission Queue · confidence high
 
@@ -548,9 +585,9 @@ The background job identifier is stored on the queue record without changing its
 
 ---
 
-<a id="f-perm-flow-281"></a>
+<a id="f-perm-flow-285"></a>
 
-### F-PERM-FLOW-281 · Running a queued action
+### F-PERM-FLOW-285 · Running a queued action
 
 `state` · trigger `called-by:background job` · applies to Submission Queue · confidence high
 
@@ -560,37 +597,41 @@ The job records its id, takes the action name in lower case (Update is treated a
 
 ---
 
-<a id="f-perm-flow-282"></a>
+<a id="f-perm-flow-286"></a>
 
-### F-PERM-FLOW-282 · Notifying the requester
+### F-PERM-FLOW-286 · Notifying the requester
 
 `integration` · trigger `called-by:background_submission` · applies to Submission Queue · confidence high
 
-A failure message links to the queue record, a success message to the document. If at most 60 seconds have passed since queueing, a realtime toast is sent to the requester (red for failure, green for success); otherwise an alert notification is queued to the requester email.
+A failure message links to the queue record, a success message to the document. If at most 60 seconds have passed since queueing, a realtime toast is sent to the requester (red for failure, green for success); otherwise an alert notification is queued to the requester email. The queued alert is recorded only for an enabled user other than Guest, matched by the address as user name or email, who has not switched notifications off; a user without notification settings counts as having them on.
 
-**Evidence** [submission_queue.py L112–151](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/submission_queue/submission_queue.py#L112-L151) `SubmissionQueue.notify`
+**Evidence** [submission_queue.py L112–151](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/submission_queue/submission_queue.py#L112-L151) `SubmissionQueue.notify`; [notification_log.py L195–201](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/desk/doctype/notification_log/notification_log.py#L195-L201) `_get_user_ids`; [notification_settings.py L42–45](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/desk/doctype/notification_settings/notification_settings.py#L42-L45) `is_notifications_enabled`
 
 ---
 
-<a id="f-perm-flow-283"></a>
+<a id="f-perm-flow-287"></a>
 
-### F-PERM-FLOW-283 · Manual unlock
+### F-PERM-FLOW-287 · Manual unlock
 
 `permission` · trigger `api:SubmissionQueue.unlock_doc` · applies to Submission Queue · confidence high
 
 Only while the record is Queued, the referenced document is unlocked and a message shown; otherwise nothing happens.
 
+**Edge cases**
+
+- Unlocking does not change the `status`, so the record stays Queued and a new queueing request for the same document is still turned down.
+
 **Porting notes**
 
 - The method itself checks no role; unlocking may release a lock taken by another queued action of the same document.
 
-**Evidence** [submission_queue.py L154–163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/submission_queue/submission_queue.py#L154-L163) `SubmissionQueue.unlock_doc`
+**Evidence** [submission_queue.py L154–163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/submission_queue/submission_queue.py#L154-L163) `SubmissionQueue.unlock_doc`; [submission_queue.py L166–177](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/submission_queue/submission_queue.py#L166-L177) `queue_submission`
 
 ---
 
-<a id="f-perm-flow-284"></a>
+<a id="f-perm-flow-288"></a>
 
-### F-PERM-FLOW-284 · Queueing a submission or cancellation
+### F-PERM-FLOW-288 · Queueing a submission or cancellation
 
 `automation` · trigger `called-by:desk save, desk cancel, bulk update and workflow actions` · applies to all submittable documents · confidence high
 
@@ -604,9 +645,9 @@ If a queue record with status Queued already exists for the document, only an or
 
 ---
 
-<a id="f-perm-flow-285"></a>
+<a id="f-perm-flow-289"></a>
 
-### F-PERM-FLOW-285 · When submission goes to the background
+### F-PERM-FLOW-289 · When submission goes to the background
 
 `automation` · trigger `called-by:desk save and cancel` · applies to all submittable documents · confidence high
 
@@ -616,13 +657,17 @@ Desk submit and cancel are queued instead of run when the type has `queue_in_bac
 
 ---
 
-<a id="f-perm-flow-286"></a>
+<a id="f-perm-flow-290"></a>
 
-### F-PERM-FLOW-286 · Latest queue record of a document
+### F-PERM-FLOW-290 · Latest queue record of a document
 
 `report` · trigger `api:frappe.core.doctype.submission_queue.submission_queue.get_latest_submissions` · applies to Submission Queue · confidence high
 
 A user with read permission on the document gets the name, status and last traceback line of one queue record for it, or nothing.
+
+**Refused when**
+
+- The user has no read permission on the document; the framework permission error is raised.
 
 **Edge cases**
 
@@ -632,9 +677,9 @@ A user with read permission on the document gets the name, status and last trace
 
 ---
 
-<a id="f-perm-flow-287"></a>
+<a id="f-perm-flow-291"></a>
 
-### F-PERM-FLOW-287 · Shortening a traceback
+### F-PERM-FLOW-291 · Shortening a traceback
 
 `report` · trigger `called-by:get_latest_submissions` · applies to Submission Queue · confidence high
 
@@ -644,9 +689,9 @@ Only the last line of a traceback is shown; an empty one gives nothing.
 
 ---
 
-<a id="f-perm-flow-288"></a>
+<a id="f-perm-flow-292"></a>
 
-### F-PERM-FLOW-288 · User permission validation order
+### F-PERM-FLOW-292 · User permission validation order
 
 `validation` · trigger `validate` · applies to User Permission · confidence high
 
@@ -656,21 +701,25 @@ Saving a user permission checks for an identical record and then for a conflicti
 
 ---
 
-<a id="f-perm-flow-289"></a>
+<a id="f-perm-flow-293"></a>
 
-### F-PERM-FLOW-289 · User permission changes reach the user
+### F-PERM-FLOW-293 · User permission changes reach the user
 
 `automation` · trigger `on_update, on_trash` · applies to User Permission · confidence high
 
 Saving or deleting a record drops the cached permissions of the `user` and, after commit, tells that user clients to reload them.
 
+**Edge cases**
+
+- Only the cache of the current `user` of the record is dropped, so when the user of an existing record is changed, this code leaves the cached permissions of the previous user in place.
+
 **Evidence** [user_permission.py L38–40](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/user_permission/user_permission.py#L38-L40) `UserPermission.on_update`; [user_permission.py L42–44](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/user_permission/user_permission.py#L42-L44) `UserPermission.on_trash`
 
 ---
 
-<a id="f-perm-flow-290"></a>
+<a id="f-perm-flow-294"></a>
 
-### F-PERM-FLOW-290 · No duplicate user permission
+### F-PERM-FLOW-294 · No duplicate user permission
 
 `validation` · trigger `validate` · applies to User Permission · confidence high
 
@@ -684,9 +733,9 @@ A record with the same `allow`, `for_value`, `user`, `applicable_for` and `apply
 
 ---
 
-<a id="f-perm-flow-291"></a>
+<a id="f-perm-flow-295"></a>
 
-### F-PERM-FLOW-291 · One default per type and scope
+### F-PERM-FLOW-295 · One default per type and scope
 
 `validation` · trigger `validate` · applies to User Permission · confidence high
 
@@ -704,9 +753,9 @@ When `is_default` is set, no other default of the same `allow` type and user may
 
 ---
 
-<a id="f-perm-flow-292"></a>
+<a id="f-perm-flow-296"></a>
 
-### F-PERM-FLOW-292 · No permission log options
+### F-PERM-FLOW-296 · No permission log options
 
 `data-model` · trigger `called-by:permission logging` · applies to User Permission · confidence high
 
@@ -716,9 +765,9 @@ The hook that supplies extra options for the permission log does nothing for Use
 
 ---
 
-<a id="f-perm-flow-293"></a>
+<a id="f-perm-flow-297"></a>
 
-### F-PERM-FLOW-293 · Sending permissions to the client
+### F-PERM-FLOW-297 · Sending permissions to the client
 
 `integration` · trigger `called-by:boot session; api:frappe.core.doctype.user_permission.user_permission.get_current_user_permissions` · applies to User Permission · confidence high
 
@@ -728,25 +777,9 @@ The permissions of the session user are added to the boot data and can also be r
 
 ---
 
-<a id="f-perm-flow-294"></a>
+<a id="f-perm-flow-299"></a>
 
-### F-PERM-FLOW-294 · Effective user permissions
-
-`permission` · trigger `called-by:permission checks` · applies to User Permission · confidence high
-
-Administrator, Guest and a missing user have none. A cached value is returned when present. Otherwise each User Permission of the user is listed under its `allow` type with value, scope, default flag and hide descendants flag, and the result is cached.
-
-**Edge cases**
-
-- A database error for a missing table is swallowed and whatever was collected is returned uncached.
-
-**Evidence** [user_permission.py L95–152](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/user_permission/user_permission.py#L95-L152) `get_user_permissions`; [user_permission.py L110–126](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/user_permission/user_permission.py#L110-L126) `get_user_permissions.add_doc_to_perm`
-
----
-
-<a id="f-perm-flow-295"></a>
-
-### F-PERM-FLOW-295 · Permissions on tree types include descendants
+### F-PERM-FLOW-299 · Permissions on tree types include descendants
 
 `permission` · trigger `called-by:get_user_permissions` · applies to User Permission · confidence high
 
@@ -756,9 +789,9 @@ When the allowed type exists, is a tree and `hide_descendants` is not set, every
 
 ---
 
-<a id="f-perm-flow-296"></a>
+<a id="f-perm-flow-300"></a>
 
-### F-PERM-FLOW-296 · Finding an existing permission
+### F-PERM-FLOW-300 · Finding an existing permission
 
 `validation` · trigger `called-by:add_user_permission` · applies to User Permission · confidence high
 
@@ -768,9 +801,9 @@ A permission is treated as existing when the effective permission list of the us
 
 ---
 
-<a id="f-perm-flow-297"></a>
+<a id="f-perm-flow-301"></a>
 
-### F-PERM-FLOW-297 · Types a permission can be limited to
+### F-PERM-FLOW-301 · Types a permission can be limited to
 
 `report` · trigger `api:frappe.core.doctype.user_permission.user_permission.get_applicable_for_doctype_list` · applies to User Permission · confidence high
 
@@ -780,37 +813,45 @@ The list holds the types linked to the allowed type (ignoring links that bypass 
 
 ---
 
-<a id="f-perm-flow-298"></a>
+<a id="f-perm-flow-302"></a>
 
-### F-PERM-FLOW-298 · Permitted values with the default first
+### F-PERM-FLOW-302 · Permitted values with the default first
 
-`defaulting` · trigger `called-by:client code and other applications` · applies to User Permission · confidence high
+`defaulting` · trigger `called-by:server code (no caller found in the framework)` · applies to User Permission · confidence high
 
-The values of one type permitted to the session user are returned with default ones first and empty values left out.
+The values of one type permitted to the session user are returned with default ones first and empty values left out. The permissions come from [F-PERM-FLOW-356](/kb/rules/f-perm-flow-3/#f-perm-flow-356), so Administrator and Guest get an empty list.
 
-**Evidence** [user_permission.py L191–198](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/user_permission/user_permission.py#L191-L198) `get_permitted_documents`
+**Evidence** [user_permission.py L191–198](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/user_permission/user_permission.py#L191-L198) `get_permitted_documents`; [user_permission.py L100–101](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/user_permission/user_permission.py#L100-L101) `get_user_permissions`
 
 ---
 
-<a id="f-perm-flow-299"></a>
+<a id="f-perm-flow-303"></a>
 
-### F-PERM-FLOW-299 · Scopes already covered
+### F-PERM-FLOW-303 · Scopes already covered
 
 `report` · trigger `api:frappe.core.doctype.user_permission.user_permission.check_applicable_doc_perm` · applies to User Permission · confidence high
 
 For a System Manager: if a record for the user and value applies to all types, the linked types of that type are returned; otherwise the `applicable_for` of each record.
 
+**Refused when**
+
+- The caller does not have the System Manager role; the request is refused.
+
 **Evidence** [user_permission.py L202–230](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/user_permission/user_permission.py#L202-L230) `check_applicable_doc_perm`
 
 ---
 
-<a id="f-perm-flow-300"></a>
+<a id="f-perm-flow-304"></a>
 
-### F-PERM-FLOW-300 · Clearing all permissions of a user for a type
+### F-PERM-FLOW-304 · Clearing all permissions of a user for a type
 
 `automation` · trigger `api:frappe.core.doctype.user_permission.user_permission.clear_user_permissions` · applies to User Permission · confidence high
 
 A System Manager deletes all records of the user for the type directly, clears all caches when there was at least one, and gets the count.
+
+**Refused when**
+
+- The caller does not have the System Manager role; the request is refused.
 
 **Porting notes**
 
@@ -820,53 +861,67 @@ A System Manager deletes all records of the user for the type directly, clears a
 
 ---
 
-<a id="f-perm-flow-301"></a>
+<a id="f-perm-flow-305"></a>
 
-### F-PERM-FLOW-301 · Listing permissions of a type
+### F-PERM-FLOW-305 · Listing permissions of a type
 
 `report` · trigger `api:frappe.core.doctype.user_permission.user_permission.get_user_permission_list` · applies to User Permission · confidence high
 
 A System Manager gets one page (50 by default) of permissions for the allowed type joined with user name, email and image, newest modification first then by name descending, optionally filtered by text over user, email, name, value and scope.
 
+**Refused when**
+
+- The caller does not have the System Manager role; the request is refused.
+
 **Evidence** [user_permission.py L252–288](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/user_permission/user_permission.py#L252-L288) `get_user_permission_list`
 
 ---
 
-<a id="f-perm-flow-302"></a>
+<a id="f-perm-flow-306"></a>
 
-### F-PERM-FLOW-302 · Bulk permission: apply to all types
+### F-PERM-FLOW-306 · Bulk permission: apply to all types
 
 `automation` · trigger `api:frappe.core.doctype.user_permission.user_permission.add_user_permissions` · applies to User Permission · confidence high
 
-A System Manager call with apply to all set, when no apply to all record exists, removes the scoped records listed as covered and inserts one unscoped record, returning 1.
+A System Manager call with apply to all set, when no apply to all record exists, removes the scoped records listed as covered and inserts one unscoped record, returning 1. The covered types are those returned by [F-PERM-FLOW-303](/kb/rules/f-perm-flow-3/#f-perm-flow-303).
+
+**Refused when**
+
+- The caller does not have the System Manager role; the request is refused.
 
 **Evidence** [user_permission.py L291–315](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/user_permission/user_permission.py#L291-L315) `add_user_permissions`; [user_permission.py L359–369](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/user_permission/user_permission.py#L359-L369) `remove_applicable`; [user_permission.py L342–356](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/user_permission/user_permission.py#L342-L356) `insert_user_perm`
 
 ---
 
-<a id="f-perm-flow-303"></a>
+<a id="f-perm-flow-307"></a>
 
-### F-PERM-FLOW-303 · Bulk permission: selected types
+### F-PERM-FLOW-307 · Bulk permission: selected types
 
 `automation` · trigger `api:frappe.core.doctype.user_permission.user_permission.add_user_permissions` · applies to User Permission · confidence high
 
-Otherwise, when types are selected and apply to all is not set, the unscoped record is removed, scoped records no longer selected are deleted, and records are inserted for selected types not yet covered, or for all selected ones if an unscoped record had existed; 1 is returned. In every other case nothing changes and 0 is returned.
+Otherwise, when types are selected and apply to all is not set, the unscoped record is removed, scoped records no longer selected are deleted, and records are inserted for selected types not yet covered, or for all selected ones if an unscoped record had existed; 1 is returned. In every other case nothing changes and 0 is returned. The covered types are those returned by [F-PERM-FLOW-303](/kb/rules/f-perm-flow-3/#f-perm-flow-303).
+
+**Refused when**
+
+- The caller does not have the System Manager role; the request is refused.
 
 **Edge cases**
 
 - Changing only the default or descendant options of an existing record has no effect.
+- Each new record is saved with the normal checks, so a duplicate or default conflict refuses the request.
+- The request data must carry `applicable_doctypes` whenever the first branch is not taken, because its length is read directly.
 
 **Porting notes**
 
 - Removals are direct deletes that do not clear the permission cache; only a following insert does.
 
-**Evidence** [user_permission.py L299–339](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/user_permission/user_permission.py#L299-L339) `add_user_permissions`; [user_permission.py L372–381](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/user_permission/user_permission.py#L372-L381) `remove_apply_to_all`; [user_permission.py L384–395](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/user_permission/user_permission.py#L384-L395) `update_applicable`
+**Evidence** [user_permission.py L299–339](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/user_permission/user_permission.py#L299-L339) `add_user_permissions`; [user_permission.py L372–381](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/user_permission/user_permission.py#L372-L381) `remove_apply_to_all`; [user_permission.py L384–395](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/user_permission/user_permission.py#L384-L395) `update_applicable`; [user_permission.py L292–297](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/user_permission/user_permission.py#L292-L297) `add_user_permissions`; [user_permission.py L356–356](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/user_permission/user_permission.py#L356-L356) `insert_user_perm`
 
 ---
 
-<a id="f-perm-flow-304"></a>
+<a id="f-perm-flow-308"></a>
 
-### F-PERM-FLOW-304 · Creating one permission record
+### F-PERM-FLOW-308 · Creating one permission record
 
 `data-model` · trigger `called-by:add_user_permissions` · applies to User Permission · confidence high
 
@@ -876,9 +931,9 @@ A record gets the user, type, value, default and hide descendants flags; with a 
 
 ---
 
-<a id="f-perm-flow-305"></a>
+<a id="f-perm-flow-309"></a>
 
-### F-PERM-FLOW-305 · Removing scoped records
+### F-PERM-FLOW-309 · Removing scoped records
 
 `automation` · trigger `called-by:add_user_permissions` · applies to User Permission · confidence high
 
@@ -888,9 +943,9 @@ Records of the user and value limited to the listed types are deleted directly.
 
 ---
 
-<a id="f-perm-flow-306"></a>
+<a id="f-perm-flow-310"></a>
 
-### F-PERM-FLOW-306 · Removing the unscoped record
+### F-PERM-FLOW-310 · Removing the unscoped record
 
 `automation` · trigger `called-by:add_user_permissions` · applies to User Permission · confidence high
 
@@ -900,9 +955,9 @@ The record of the user and value that applies to all types is deleted directly.
 
 ---
 
-<a id="f-perm-flow-307"></a>
+<a id="f-perm-flow-311"></a>
 
-### F-PERM-FLOW-307 · Removing deselected scopes
+### F-PERM-FLOW-311 · Removing deselected scopes
 
 `automation` · trigger `called-by:add_user_permissions` · applies to User Permission · confidence high
 
@@ -912,9 +967,9 @@ Each previously covered type that is not selected any more has its record delete
 
 ---
 
-<a id="f-perm-flow-308"></a>
+<a id="f-perm-flow-312"></a>
 
-### F-PERM-FLOW-308 · When a version is recorded
+### F-PERM-FLOW-312 · When a version is recorded
 
 `automation` · trigger `called-by:Document.save_version` · applies to all documents with change tracking · confidence high
 
@@ -924,9 +979,9 @@ No version is kept when the type does not track changes, for Version itself, whe
 
 ---
 
-<a id="f-perm-flow-309"></a>
+<a id="f-perm-flow-313"></a>
 
-### F-PERM-FLOW-309 · Change record or creation record
+### F-PERM-FLOW-313 · Change record or creation record
 
 `data-model` · trigger `called-by:Document.save_version` · applies to Version · confidence high
 
@@ -936,9 +991,9 @@ With an earlier state the differences are recorded; without one only information
 
 ---
 
-<a id="f-perm-flow-310"></a>
+<a id="f-perm-flow-314"></a>
 
-### F-PERM-FLOW-310 · Impersonation and audit marks
+### F-PERM-FLOW-314 · Impersonation and audit marks
 
 `data-model` · trigger `called-by:Version writing` · applies to Version · confidence high
 
@@ -948,9 +1003,9 @@ When a session exists, the `impersonated_by` and `audit_user` values of the sess
 
 ---
 
-<a id="f-perm-flow-311"></a>
+<a id="f-perm-flow-315"></a>
 
-### F-PERM-FLOW-311 · Storing differences
+### F-PERM-FLOW-315 · Storing differences
 
 `data-model` · trigger `called-by:Version.update_version_info` · applies to Version · confidence high
 
@@ -960,9 +1015,9 @@ If the comparison of old and new document yields changes, they are stored compac
 
 ---
 
-<a id="f-perm-flow-312"></a>
+<a id="f-perm-flow-316"></a>
 
-### F-PERM-FLOW-312 · Recording creation source
+### F-PERM-FLOW-316 · Recording creation source
 
 `data-model` · trigger `called-by:Version.update_version_info` · applies to Version · confidence high
 
@@ -972,9 +1027,9 @@ Only a new document carrying `updater_reference` produces a record holding creat
 
 ---
 
-<a id="f-perm-flow-313"></a>
+<a id="f-perm-flow-317"></a>
 
-### F-PERM-FLOW-313 · Reading version data
+### F-PERM-FLOW-317 · Reading version data
 
 `data-model` · trigger `called-by:Version.onload` · applies to Version · confidence high
 
@@ -984,9 +1039,9 @@ The helper that reads a Version decodes its stored `data` text from JSON into a 
 
 ---
 
-<a id="f-perm-flow-314"></a>
+<a id="f-perm-flow-318"></a>
 
-### F-PERM-FLOW-314 · Readable differences for long texts
+### F-PERM-FLOW-318 · Readable differences for long texts
 
 `report` · trigger `onload` · applies to Version · confidence high
 
@@ -996,9 +1051,9 @@ On opening a version, each changed field whose old and new text are both non emp
 
 ---
 
-<a id="f-perm-flow-315"></a>
+<a id="f-perm-flow-319"></a>
 
-### F-PERM-FLOW-315 · Document comparison result
+### F-PERM-FLOW-319 · Document comparison result
 
 `calculation` · trigger `called-by:Version.set_diff and other comparisons` · applies to all documents · confidence high
 
@@ -1008,9 +1063,9 @@ Comparing an old and a new document returns nothing when there is no new documen
 
 ---
 
-<a id="f-perm-flow-316"></a>
+<a id="f-perm-flow-320"></a>
 
-### F-PERM-FLOW-316 · Fields compared and value coercion
+### F-PERM-FLOW-320 · Fields compared and value coercion
 
 `calculation` · trigger `called-by:get_diff` · applies to all documents · confidence high
 
@@ -1020,33 +1075,37 @@ Every field of the new document definition is compared except ignored field type
 
 ---
 
-<a id="f-perm-flow-317"></a>
+<a id="f-perm-flow-321"></a>
 
-### F-PERM-FLOW-317 · Matching child rows
+### F-PERM-FLOW-321 · Matching child rows
 
 `calculation` · trigger `called-by:get_diff` · applies to all documents · confidence high
 
-For each table of the parent, rows are paired by row name; when the new document was amended from the old one, by the `_amended_from` value of the new row. With `compare_cancelled` and an amended document, rows are paired by position where an old row exists at that position. A paired row is reported only if a field changed, an unpaired new row is added, and an old row never paired is removed. Tables inside child rows are not compared.
+For each table of the parent, rows are paired by row name; when the new document was amended from the old one, by the `_amended_from` value of the new row. With `compare_cancelled` and an amended document, rows are paired by position where an old row exists at that position. A paired row is reported only if a field changed, an unpaired new row is added, and an old row never paired is removed. Tables inside child rows are not compared. A changed row is reported as the table field, the row position, the name of the new row and its list of field changes. An added or removed row is reported as the table field and the whole row as a dictionary.
 
 **Evidence** [version.py L135–178](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/version/version.py#L135-L178) `get_diff`
 
 ---
 
-<a id="f-perm-flow-318"></a>
+<a id="f-perm-flow-322"></a>
 
-### F-PERM-FLOW-318 · How changed values are reported
+### F-PERM-FLOW-322 · How changed values are reported
 
 `calculation` · trigger `called-by:get_diff` · applies to all documents · confidence high
 
 A differing value is formatted for display (only when the value is non empty), except for Markdown Editor, Text Editor, Code and HTML Editor fields, and is dropped if the formatted texts are equal. A link to a type that shows titles in links, with a title field other than the name, is reported by the old and new titles. All others are reported as field, old value, new value.
 
+**Edge cases**
+
+- In the title case, a value that matches no record, including an empty value, is reported as an empty title, and the two titles are not compared, so the change is listed even when both titles are equal or empty.
+
 **Evidence** [version.py L120–121](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/version/version.py#L120-L121) `get_diff`; [version.py L180–210](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/version/version.py#L180-L210) `get_diff`
 
 ---
 
-<a id="f-perm-flow-319"></a>
+<a id="f-perm-flow-323"></a>
 
-### F-PERM-FLOW-319 · Name and document status changes
+### F-PERM-FLOW-323 · Name and document status changes
 
 `calculation` · trigger `called-by:get_diff` · applies to all documents · confidence high
 
@@ -1054,11 +1113,13 @@ For the parent document a change of `name` or `docstatus` is also listed among t
 
 **Evidence** [version.py L212–219](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/version/version.py#L212-L219) `get_diff`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
-<a id="f-perm-flow-320"></a>
+<a id="f-perm-flow-324"></a>
 
-### F-PERM-FLOW-320 · Index on versions
+### F-PERM-FLOW-324 · Index on versions
 
 `data-model` · trigger `called-by:on_doctype_update` · applies to Version · confidence high
 
@@ -1066,11 +1127,13 @@ Versions are indexed on the referenced type and document name.
 
 **Evidence** [version.py L228–229](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/version/version.py#L228-L229) `on_doctype_update`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
-<a id="f-perm-flow-321"></a>
+<a id="f-perm-flow-325"></a>
 
-### F-PERM-FLOW-321 · Which values get a long text comparison
+### F-PERM-FLOW-325 · Which values get a long text comparison
 
 `report` · trigger `called-by:Version.onload` · applies to Version · confidence high
 
@@ -1080,9 +1143,9 @@ A comparison view is built only when both texts are non empty and either contain
 
 ---
 
-<a id="f-perm-flow-322"></a>
+<a id="f-perm-flow-326"></a>
 
-### F-PERM-FLOW-322 · Side by side comparison layout
+### F-PERM-FLOW-326 · Side by side comparison layout
 
 `report` · trigger `called-by:Version.onload` · applies to Version · confidence high
 
@@ -1092,9 +1155,9 @@ The comparison is a two column table labelled Original and New, wrapped at 80 co
 
 ---
 
-<a id="f-perm-flow-323"></a>
+<a id="f-perm-flow-327"></a>
 
-### F-PERM-FLOW-323 · Setting or adding a user default
+### F-PERM-FLOW-327 · Setting or adding a user default
 
 `data-model` · trigger `called-by:user settings` · applies to DefaultValue · confidence high
 
@@ -1104,21 +1167,25 @@ Both helpers act for the given user or else the session user: one replaces the v
 
 ---
 
-<a id="f-perm-flow-324"></a>
+<a id="f-perm-flow-328"></a>
 
-### F-PERM-FLOW-324 · Reading a default for a link type key
+### F-PERM-FLOW-328 · Reading a default for a link type key
 
 `defaulting` · trigger `called-by:get_user_default callers` · applies to all documents, User Permission · confidence high
 
 A key that names a type (it has no colon and differs from its snake case form) is read as follows. A stored list with exactly one value is used. Otherwise the value under the snake case key is taken, and if it is missing or not permitted by user permissions, the user permission default replaces it.
 
+**Edge cases**
+
+- Only a list with one element counts as a single value here. A single value stored as plain text under the type-name key is not used at this step, and the value under the snake case key is read instead.
+
 **Evidence** [defaults.py L20–33](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/defaults.py#L20-L33) `get_user_default`; [defaults.py L82–83](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/defaults.py#L82-L83) `is_a_user_permission_key`
 
 ---
 
-<a id="f-perm-flow-325"></a>
+<a id="f-perm-flow-329"></a>
 
-### F-PERM-FLOW-325 · Reading other defaults and the final permission filter
+### F-PERM-FLOW-329 · Reading other defaults and the final permission filter
 
 `defaulting` · trigger `called-by:get_user_default callers` · applies to all documents · confidence high
 
@@ -1128,9 +1195,9 @@ For other keys, when the first stored value is missing or not permitted, the use
 
 ---
 
-<a id="f-perm-flow-326"></a>
+<a id="f-perm-flow-330"></a>
 
-### F-PERM-FLOW-326 · Default taken from user permissions
+### F-PERM-FLOW-330 · Default taken from user permissions
 
 `defaulting` · trigger `called-by:get_user_default` · applies to User Permission · confidence high
 
@@ -1140,21 +1207,25 @@ Among the user permissions of the key, a permitted value equal to the stored def
 
 ---
 
-<a id="f-perm-flow-327"></a>
+<a id="f-perm-flow-331"></a>
 
-### F-PERM-FLOW-327 · Reading a default as a list
+### F-PERM-FLOW-331 · Reading a default as a list
 
 `defaulting` · trigger `called-by:get_user_default_as_list callers` · applies to all documents · confidence high
 
 For a type key, a single element list is used as is and otherwise the snake case key is read. The result is turned into a list, empty values are dropped, and only values allowed by user permissions are kept.
 
+**Edge cases**
+
+- The permission filter on the result is applied for the session user even when another `user` was passed in.
+
 **Evidence** [defaults.py L64–79](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/defaults.py#L64-L79) `get_user_default_as_list`
 
 ---
 
-<a id="f-perm-flow-328"></a>
+<a id="f-perm-flow-332"></a>
 
-### F-PERM-FLOW-328 · When a default is blocked by user permissions
+### F-PERM-FLOW-332 · When a default is blocked by user permissions
 
 `permission` · trigger `called-by:default lookups` · applies to User Permission · confidence high
 
@@ -1164,9 +1235,9 @@ A value is blocked when the user has permissions for the title cased key and the
 
 ---
 
-<a id="f-perm-flow-329"></a>
+<a id="f-perm-flow-333"></a>
 
-### F-PERM-FLOW-329 · Compatibility reader of user permissions
+### F-PERM-FLOW-333 · Compatibility reader of user permissions
 
 `integration` · trigger `called-by:legacy callers` · applies to User Permission · confidence high
 
@@ -1176,9 +1247,9 @@ This function only forwards to the user permission reader of the User Permission
 
 ---
 
-<a id="f-perm-flow-330"></a>
+<a id="f-perm-flow-334"></a>
 
-### F-PERM-FLOW-330 · Merged defaults of a user
+### F-PERM-FLOW-334 · Merged defaults of a user
 
 `defaulting` · trigger `called-by:boot, new documents and default readers` · applies to DefaultValue · confidence high
 
@@ -1188,9 +1259,9 @@ Global defaults are taken first and the user own values replace them key by key;
 
 ---
 
-<a id="f-perm-flow-331"></a>
+<a id="f-perm-flow-335"></a>
 
-### F-PERM-FLOW-331 · Clearing a user default and writing global defaults
+### F-PERM-FLOW-335 · Clearing a user default and writing global defaults
 
 `data-model` · trigger `called-by:user and global settings` · applies to DefaultValue · confidence high
 
@@ -1200,9 +1271,9 @@ Clearing removes the key for the given or session user. Global defaults are writ
 
 ---
 
-<a id="f-perm-flow-332"></a>
+<a id="f-perm-flow-336"></a>
 
-### F-PERM-FLOW-332 · Reading a global default
+### F-PERM-FLOW-336 · Reading a global default
 
 `defaulting` · trigger `called-by:global setting readers` · applies to DefaultValue · confidence high
 
@@ -1212,13 +1283,17 @@ The value is read from the merged defaults of the session user (so a personal va
 
 ---
 
-<a id="f-perm-flow-333"></a>
+<a id="f-perm-flow-337"></a>
 
-### F-PERM-FLOW-333 · Replacing a default value
+### F-PERM-FLOW-337 · Replacing a default value
 
 `state` · trigger `called-by:set_user_default, set_global_default and others` · applies to DefaultValue · confidence high
 
 The stored value for key and parent is read with a row lock. If it equals the new value as text, nothing happens. Otherwise all rows of that key and parent are deleted, a new row is added unless the value is empty (None), and caches are cleared. Deleting by setting None only happens when a row existed.
+
+**Edge cases**
+
+- Only the first stored row of the key is compared, so when a key holds several values and the first equals the new value, nothing is changed and the other values remain.
 
 **Porting notes**
 
@@ -1228,9 +1303,9 @@ The stored value for key and parent is read with a row lock. If it equals the ne
 
 ---
 
-<a id="f-perm-flow-334"></a>
+<a id="f-perm-flow-338"></a>
 
-### F-PERM-FLOW-334 · Adding a default row
+### F-PERM-FLOW-338 · Adding a default row
 
 `data-model` · trigger `called-by:set_default, add_user_default, add_global_default` · applies to DefaultValue · confidence high
 
@@ -1240,9 +1315,9 @@ A DefaultValue row is inserted ignoring permissions, with parent type `__default
 
 ---
 
-<a id="f-perm-flow-335"></a>
+<a id="f-perm-flow-339"></a>
 
-### F-PERM-FLOW-335 · Deleting defaults by filter
+### F-PERM-FLOW-339 · Deleting defaults by filter
 
 `data-model` · trigger `called-by:clear_user_default and account handling` · applies to DefaultValue · confidence high
 
@@ -1252,13 +1327,17 @@ Rows are deleted by name when given; otherwise by any of key, value, parent and 
 
 - No name, key, value, parent or parent type is given.
 
+**Edge cases**
+
+- An empty `key`, `value`, `parent` or `parenttype` argument adds no filter, so passing an empty value widens what is deleted.
+
 **Evidence** [defaults.py L200–238](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/defaults.py#L200-L238) `clear_default`
 
 ---
 
-<a id="f-perm-flow-336"></a>
+<a id="f-perm-flow-340"></a>
 
-### F-PERM-FLOW-336 · Loading the defaults of one parent
+### F-PERM-FLOW-340 · Loading the defaults of one parent
 
 `calculation` · trigger `called-by:get_defaults` · applies to DefaultValue · confidence high
 
@@ -1268,9 +1347,9 @@ Rows are read in creation order and cached per parent. A key with several differ
 
 ---
 
-<a id="f-perm-flow-337"></a>
+<a id="f-perm-flow-341"></a>
 
-### F-PERM-FLOW-337 · Cache invalidation after default changes
+### F-PERM-FLOW-341 · Cache invalidation after default changes
 
 `automation` · trigger `called-by:default writes` · applies to DefaultValue · confidence high
 
@@ -1280,9 +1359,9 @@ Outside installation, changing a user default clears that user cache; changing a
 
 ---
 
-<a id="f-perm-flow-338"></a>
+<a id="f-perm-flow-342"></a>
 
-### F-PERM-FLOW-338 · Fixed messages and data carried by errors
+### F-PERM-FLOW-342 · Fixed messages and data carried by errors
 
 `data-model` · trigger `called-by:raising code` · applies to all documents · confidence high
 
@@ -1292,9 +1371,9 @@ The missing site error has a fixed message asking for a site; the missing docume
 
 ---
 
-<a id="f-perm-flow-339"></a>
+<a id="f-perm-flow-343"></a>
 
-### F-PERM-FLOW-339 · Database configuration and command errors
+### F-PERM-FLOW-343 · Database configuration and command errors
 
 `data-model` · trigger `called-by:raising code` · applies to all documents · confidence high
 
@@ -1304,21 +1383,9 @@ A database configuration error keeps a `reason` and defaults its message to say 
 
 ---
 
-<a id="f-perm-flow-340"></a>
+<a id="f-perm-flow-345"></a>
 
-### F-PERM-FLOW-340 · Explaining a refused permission check
-
-`permission` · trigger `called-by:has_permission` · applies to all documents · confidence high
-
-While a check runs with `print_logs` on (the default), reasons are collected. They are shown to the user only when the result is a refusal and the check concerns the session user (no user argument given by name, or it equals the session user), and are discarded afterwards.
-
-**Evidence** [permissions.py L43–64](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L43-L64) `print_has_permission_check_logs`; [permissions.py L828–833](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L828-L833) `push_perm_check_log`; [permissions.py L45–62](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L45-L62) `print_has_permission_check_logs.inner`
-
----
-
-<a id="f-perm-flow-341"></a>
-
-### F-PERM-FLOW-341 · Debug trace of permission checks
+### F-PERM-FLOW-345 · Debug trace of permission checks
 
 `report` · trigger `called-by:permission inspector` · applies to all documents · confidence high
 
@@ -1328,9 +1395,9 @@ With debugging on, each step is appended to a request level list; reading the li
 
 ---
 
-<a id="f-perm-flow-342"></a>
+<a id="f-perm-flow-346"></a>
 
-### F-PERM-FLOW-342 · Administrator, sharing switch and routing
+### F-PERM-FLOW-346 · Administrator, sharing switch and routing
 
 `permission` · trigger `called-by:every permission check` · applies to all documents · confidence high
 
@@ -1344,21 +1411,21 @@ The session user is checked when no user is given; Administrator is always allow
 
 ---
 
-<a id="f-perm-flow-343"></a>
+<a id="f-perm-flow-347"></a>
 
-### F-PERM-FLOW-343 · Check against one document
+### F-PERM-FLOW-347 · Check against one document
 
 `permission` · trigger `called-by:every permission check` · applies to all documents · confidence high
 
-A document given by name is loaded lazily and the right is taken from the evaluated document permissions. A refusal records a message naming the user; the type is added for single types, and type and document name only if the user may read the type.
+A document given by name is loaded lazily and the right is taken from the evaluated document permissions. When the right is missing and no earlier reason has been logged, a message says that the checked user has no access to the document. For a single type the type name is added. For other types the type and document name are added only when the current session user (not necessarily the user being checked) may read the type. The check then continues to the share fallback.
 
 **Evidence** [permissions.py L138–155](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L138-L155) `has_permission`; [permissions.py L211–228](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L211-L228) `has_permission`
 
 ---
 
-<a id="f-perm-flow-344"></a>
+<a id="f-perm-flow-348"></a>
 
-### F-PERM-FLOW-344 · Check against a type only
+### F-PERM-FLOW-348 · Check against a type only
 
 `permission` · trigger `called-by:every permission check` · applies to all documents · confidence high
 
@@ -1368,9 +1435,9 @@ Without a document, submit is refused for a type that is not submittable and imp
 
 ---
 
-<a id="f-perm-flow-345"></a>
+<a id="f-perm-flow-349"></a>
 
-### F-PERM-FLOW-345 · Sharing can grant what roles deny
+### F-PERM-FLOW-349 · Sharing can grant what roles deny
 
 `permission` · trigger `called-by:has_permission` · applies to all documents, DocShare · confidence high
 
@@ -1380,9 +1447,9 @@ If the right is not held and shares are not ignored, a share can grant read, wri
 
 ---
 
-<a id="f-perm-flow-346"></a>
+<a id="f-perm-flow-350"></a>
 
-### F-PERM-FLOW-346 · Read implies select
+### F-PERM-FLOW-350 · Read implies select
 
 `permission` · trigger `called-by:has_permission` · applies to all documents · confidence high
 
@@ -1392,125 +1459,228 @@ A refused `select` check is repeated as a `read` check with the same arguments.
 
 ---
 
-<a id="f-perm-flow-347"></a>
-
-### F-PERM-FLOW-347 · Evaluating document permissions
-
-`permission` · trigger `called-by:has_permission and form loading` · applies to all documents · confidence high
-
-Controller rules are asked first; a denial yields only the requested right set to 0. Otherwise role permissions are copied, with ownership compared without case on `owner`. Submit is removed for non submittable types and import for types not allowing it. When any matching rule is owner only, the owner only values overwrite the general ones, which removes those rights from non owners.
-
-**Evidence** [permissions.py L231–266](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L231-L266) `get_doc_permissions`
-
----
-
-<a id="f-perm-flow-348"></a>
-
-### F-PERM-FLOW-348 · Effect of user permissions on document rights
-
-`permission` · trigger `called-by:get_doc_permissions` · applies to all documents, User Permission · confidence high
-
-If user permissions exclude the document, its owner keeps only the owner only rights, without create, and anyone else has none.
-
-**Evidence** [permissions.py L268–283](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L268-L283) `get_doc_permissions`
-
----
-
-<a id="f-perm-flow-349"></a>
-
-### F-PERM-FLOW-349 · Role permissions of a type
-
-`permission` · trigger `called-by:has_permission, get_doc_permissions, can_export` · applies to DocPerm, Custom DocPerm · confidence high
-
-Administrator gets every right. For others the permission rules at level 0 whose role the user holds are combined: a right is granted if any rule grants it. Results are cached for the request by type, user and ownership.
-
-**Evidence** [permissions.py L300–331](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L300-L331) `get_role_permissions`; [permissions.py L344–346](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L344-L346) `get_role_permissions`; [permissions.py L804–806](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L804-L806) `allow_everything`; [permissions.py L797–801](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L797-L801) `get_rights`
-
----
-
-<a id="f-perm-flow-350"></a>
-
-### F-PERM-FLOW-350 · Owner only rights
-
-`permission` · trigger `called-by:get_role_permissions` · applies to DocPerm, Custom DocPerm · confidence high
-
-A right other than create that is granted only by rules marked `if_owner` is recorded in the owner only set (granted when the caller is the owner). In the general set such a right is 0, except select and read which stay 1 so the list can be opened and later filtered by owner.
-
-**Evidence** [permissions.py L324–342](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L324-L342) `get_role_permissions`
-
----
-
 <a id="f-perm-flow-351"></a>
 
-### F-PERM-FLOW-351 · User permission accessor
+### F-PERM-FLOW-351 · Evaluating the rights on one document
 
-`integration` · trigger `called-by:permission module users` · applies to User Permission · confidence high
+`permission` · trigger `called-by:has_permission; desk form loading (get_docinfo); api:frappe.client.get_doc_permissions; Permitted Documents For User report; erpnext Employee permission check` · applies to all documents · confidence high
 
-The permission module exposes the user permission reader unchanged.
+The evaluation returns a map from right to 0 or 1 for one document and one user (the session user when none is given). The controller permission hooks are asked first; when they deny, the result contains only the requested right with value 0 and nothing else is evaluated. Otherwise a private copy of the role permissions of the document type is taken, computed with the flag that says whether the user is the document owner (`owner` compared with the user id ignoring letter case). `submit` is then forced to 0 when the type is not submittable and `import` to 0 when the type does not allow import.
 
-**Evidence** [permissions.py L349–352](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L349-L352) `get_user_permissions`
+**Conditions**
+
+- A missing `owner` is treated as empty text, so it never matches a real user.
+
+**Edge cases**
+
+- When the caller passes no right and the hooks deny, the single key of the result is the empty right, so every lookup of a right returns nothing.
+
+**Evidence** [permissions.py L231–256](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L231-L256) `get_doc_permissions`
+
+**Tests cited** `TestPermissions.test_overrides_work_as_expected`
 
 ---
 
 <a id="f-perm-flow-352"></a>
 
-### F-PERM-FLOW-352 · When strict user permissions apply
+### F-PERM-FLOW-352 · Owner-only values override the general rights of a document
 
-`permission` · trigger `called-by:get_doc_permissions` · applies to all documents, User Permission · confidence high
+`permission` · trigger `called-by:get_doc_permissions` · applies to all document types · confidence medium
 
-A user without any user permission is unrestricted. Strict mode follows `apply_strict_user_permissions`, is never used for single types, and is dropped for an unsaved local document being checked for read or write that does not yet exist.
+When at least one applicable role rule is marked owner only (`has_if_owner_enabled`), the values of the owner-only map are written over the general rights, whoever the user is. The override is applied after `submit` and `import` have been cleared, and only afterwards are user permissions evaluated. For the owner the owner-only rights become 1; for any other user they become 0, which also removes the provisional read and select that the general map kept for list access.
 
-**Settings**
+**Edge cases**
 
-- System Settings `apply_strict_user_permissions`: empty link values are then restricted too.
+- An owner-only `submit` or `import` rule on a type that does not allow it is written back over the forced 0 by this override.
 
-**Evidence** [permissions.py L355–383](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L355-L383) `has_user_permission`
+**Evidence** [permissions.py L245–266](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L245-L266) `get_doc_permissions`; [permissions.py L325–342](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L325-L342) `get_role_permissions`
+
+**Tests cited** `TestPermissions.test_if_owner_permission_overrides_properly`, `TestPermissions.test_if_owner_permission_on_getdoc`
 
 ---
 
 <a id="f-perm-flow-353"></a>
 
-### F-PERM-FLOW-353 · Restriction on the document itself
+### F-PERM-FLOW-353 · Effect of user permissions on the rights of a document
 
 `permission` · trigger `called-by:get_doc_permissions` · applies to all documents, User Permission · confidence high
 
-When the user has permissions for the document type that are unscoped or scoped to that type, the document name must be among them; an unnamed document fails. For creating in a tree type, the parent or one of its ancestors must be allowed by a permission that does not hide descendants; without a parent it is refused.
+When the user permission check rejects the document, the rights are cut down instead of being returned as computed. If the user is the document owner, the result becomes the owner-only map alone, with `create` set to 0; a right that the user also holds through a rule that is not owner only is not in that map and is therefore lost. Any other user gets an empty map, so no right at all.
 
-**Evidence** [permissions.py L385–415](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L385-L415) `has_user_permission`; [permissions.py L973–978](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L973-L978) `_get_parent_and_ancestors`; [permissions.py L814–825](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L814-L825) `filter_allowed_docs_for_doctype`
+**Evidence** [permissions.py L268–283](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L268-L283) `get_doc_permissions`; [permissions.py L332–342](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L332-L342) `get_role_permissions`
+
+**Tests cited** `TestPermissions.test_insert_if_owner_with_user_permissions`
 
 ---
 
 <a id="f-perm-flow-354"></a>
 
-### F-PERM-FLOW-354 · Restriction through link fields
+### F-PERM-FLOW-354 · Role permissions of a document type
 
-`permission` · trigger `called-by:has_user_permission` · applies to all documents, User Permission · confidence high
+`permission` · trigger `called-by:has_permission, get_doc_permissions, can_export, frappe.only_has_select_perm, list query building (db_query, database query), query reports, File and Contact permission code` · applies to DocPerm, Custom DocPerm · confidence high
 
-Every link field not marked to ignore user permissions is checked when the user has permissions for its target that are unscoped or scoped to the checked parent type. A value outside the allowed list refuses access. Empty values are skipped unless strict mode is on, in which case they fail. The parent is checked first, then every child row including computed tables.
+For Administrator every right of the type is granted without reading any rule, and that result has no owner-only map. For any other user the permission rules of the type are filtered to those at level 0 whose role is one of the user's roles, and a right is granted when any of those rules grants it. The result also records whether any applicable rule is owner only (`has_if_owner_enabled`). It is cached for the request under type, user and the ownership flag, and is recomputed when debugging is on.
 
-**Evidence** [permissions.py L420–445](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L420-L445) `has_user_permission`; [permissions.py L484–493](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L484-L493) `has_user_permission`; [permissions.py L420–484](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L420-L484) `has_user_permission.check_user_permission_on_link_fields`
+**Conditions**
+
+- The rules read are the permissions of the type definition; outside patching and installation, and except for child types and the types that define permissions themselves, custom permission rows of the type replace the standard rows entirely when any exist.
+
+**Edge cases**
+
+- The caller may pass the type definition or its name.
+- Without the ownership flag the cache key uses false.
+
+**Porting notes**
+
+- The cache is local to one request; a permission change within the same request is not seen for a key already computed.
+
+**Evidence** [permissions.py L286–346](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L286-L346) `get_role_permissions`; [permissions.py L804–806](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L804-L806) `allow_everything`; [meta.py L638–651](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L638-L651) `Meta.set_custom_permissions`
+
+**Tests cited** `TestPermissions.test_basic_permission`
 
 ---
 
 <a id="f-perm-flow-355"></a>
 
-### F-PERM-FLOW-355 · Message for a restricted link value
+### F-PERM-FLOW-355 · Rights granted only to the owner of a document
 
-`report` · trigger `called-by:has_user_permission` · applies to all documents · confidence high
+`permission` · trigger `called-by:get_role_permissions` · applies to DocPerm, Custom DocPerm · confidence high
 
-The refusal names the field and, for child rows, the row number. For an empty value under strict mode it says the field is required and, when the value is fetched from another field, to check that source; otherwise it says which linked value is not allowed.
+A right other than `create` that is granted only by rules marked owner only (`if_owner`) is recorded in a separate owner-only map, with value 1 when the caller says the user is the owner and 0 otherwise. In the general map such a right is set to 0, except `select` and `read`, which stay 1 so that the user can open the list, which is later filtered to own records. When any applicable rule without the owner-only mark grants the right, it stays 1 in the general map and is not listed in the owner-only map.
 
-**Evidence** [permissions.py L446–482](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L446-L482) `has_user_permission`
+**Edge cases**
+
+- `create` is never restricted to the owner: an owner-only rule that grants it gives it to everyone holding the role.
+
+**Evidence** [permissions.py L324–342](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L324-L342) `get_role_permissions`
+
+**Tests cited** `TestPermissions.test_if_owner_permission_on_get_list`, `TestPermissions.test_if_owner_permission_on_delete`
 
 ---
 
 <a id="f-perm-flow-356"></a>
 
-### F-PERM-FLOW-356 · Controller permission hooks can only deny
+### F-PERM-FLOW-356 · Which user permissions apply to a user
 
-`permission` · trigger `called-by:get_doc_permissions` · applies to all documents · confidence high
+`permission` · trigger `called-by:permission checks, has_user_permission, user_permission_exists and permission module users` · applies to User Permission · confidence high
 
-The `has_permission` hooks of the type and of all types are called in reverse registration order. The first one returning a false value, including no value, denies; if none does, the check passes. They cannot grant a right.
+The effective user permissions of a user are a map grouped by restricted document type (`allow`), each entry holding the allowed record, the type it is scoped to (`applicable_for`), the default mark (`is_default`) and the `hide_descendants` mark; the permission module hands this map on unchanged. When no user is given, the session user is taken. Administrator and Guest have none. A cached map is returned when one is present. Otherwise every User Permission record of the user is listed under its type and, for a tree type, a record that does not hide descendants also adds every descendant of the allowed record, carrying the same scope but no default mark. The map is then cached per user.
+
+**Edge cases**
+
+- A database error while collecting is swallowed (a missing table during a patch is the case it is written for, but no other database error is re-raised either), and whatever was collected up to then is returned without being cached.
+
+**Porting notes**
+
+- The cache entry of a user is cleared when one of their permission records is saved or deleted; this package relies on that.
+
+**Evidence** [permissions.py L349–352](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L349-L352) `get_user_permissions`; [user_permission.py L95–152](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/user_permission/user_permission.py#L95-L152) `get_user_permissions`; [user_permission.py L110–126](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/user_permission/user_permission.py#L110-L126) `get_user_permissions.add_doc_to_perm`
+
+---
+
+<a id="f-perm-flow-357"></a>
+
+### F-PERM-FLOW-357 · When strict user permissions apply
+
+`permission` · trigger `called-by:get_doc_permissions; erpnext record-visibility helpers and reports` · applies to all documents, User Permission · confidence high
+
+A user without any user permission passes the check for every document. Otherwise strict mode follows the system setting `apply_strict_user_permissions`, but it is never applied to single types. It is also switched off for an unsaved local document checked for `read` or `write` that has no name or whose name does not exist in the database.
+
+**Settings**
+
+- System Settings `apply_strict_user_permissions` (default off) makes empty link values count against restrictions.
+
+**Edge cases**
+
+- For `create` or any other right, an unsaved document is checked strictly.
+
+**Evidence** [permissions.py L355–383](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L355-L383) `has_user_permission`
+
+**Tests cited** `TestPermissions.test_strict_user_permissions`
+
+---
+
+<a id="f-perm-flow-358"></a>
+
+### F-PERM-FLOW-358 · User permission restriction on the document itself
+
+`permission` · trigger `called-by:has_user_permission` · applies to all documents, User Permission · confidence high
+
+When the user has permissions on the document's own type that are unscoped or scoped to that type, the document name, compared as text, must be among the allowed records; a document without a name is refused. If none of the permissions on the type apply to this scope, no restriction is imposed here. A refusal records a message naming the type and record and ends the check before link fields are looked at.
+
+**Evidence** [permissions.py L385–415](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L385-L415) `has_user_permission`; [permissions.py L817–825](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L817-L825) `filter_allowed_docs_for_doctype`
+
+**Tests cited** `TestPermissions.test_user_permissions_if_applied_on_doc_being_evaluated`, `TestPermissions.test_user_permission_denial_is_explained`
+
+---
+
+<a id="f-perm-flow-359"></a>
+
+### F-PERM-FLOW-359 · Creating a node in a restricted tree type
+
+`permission` · trigger `called-by:has_user_permission` · applies to all document types · confidence medium
+
+When the right being checked is `create`, the type is a tree and the user is restricted on that type, the name of the new record is not tested. Instead the parent node named in the parent field is tested together with all of its ancestors: creation passes when any of them is an allowed record whose permission does not hide descendants. With no parent value the creation is refused.
+
+**Edge cases**
+
+- A permission on the parent itself that hides descendants does not allow creating under it.
+- When several permissions name the same record, the hide-descendants mark of the last one read wins.
+
+**Evidence** [permissions.py L394–413](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L394-L413) `has_user_permission`; [permissions.py L973–978](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L973-L978) `_get_parent_and_ancestors`
+
+**Tests cited** `TestUserPermission.test_user_perm_for_nested_doctype`
+
+---
+
+<a id="f-perm-flow-360"></a>
+
+### F-PERM-FLOW-360 · User permission restriction through link fields
+
+`permission` · trigger `called-by:has_user_permission` · applies to all documents, User Permission · confidence high
+
+After the document itself passes, each of its link fields is tested unless the field is marked to ignore user permissions. A field is tested when the user has permissions on its target type that are unscoped or scoped to the type of the top document; the field value, as text, must then be among the allowed records. An empty value is skipped, except in strict mode, where it counts as not allowed. The top document is tested first and then every row of every child table, computed tables included, and the first failure refuses the document.
+
+**Edge cases**
+
+- Link fields of child rows are scoped by the parent document type, not by the child type.
+- Only fields of the fixed link field type are tested; dynamic links are not.
+
+**Evidence** [permissions.py L420–445](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L420-L445) `has_user_permission`; [permissions.py L486–493](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L486-L493) `has_user_permission`; [meta.py L183–184](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L183-L184) `Meta.get_link_fields`
+
+**Tests cited** `TestPermissions.test_user_link_match_doc`, `TestPermissions.test_contextual_user_permission`
+
+---
+
+<a id="f-perm-flow-361"></a>
+
+### F-PERM-FLOW-361 · Explanation given for a restricted link value
+
+`permission` · trigger `called-by:has_user_permission` · applies to all documents · confidence high
+
+The recorded refusal names the field by its translated label, or by its field name when it has none, and adds the row number for a child row. For an empty value under strict mode it says that the field is required by the user's permissions; when the field is fetched from another field (and not only when empty) it asks the user to check that source field, otherwise to set an allowed record. For a filled value it states the target type and the value that is not allowed.
+
+**Refused when**
+
+- The document is refused when a link value is outside the user's allowed records, or empty under strict mode; the message identifies the field and, for child rows, the row.
+
+**Evidence** [permissions.py L443–482](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L443-L482) `has_user_permission.check_user_permission_on_link_fields`
+
+**Tests cited** `TestPermissions.test_strict_user_permissions_message_for_empty_link`
+
+---
+
+<a id="f-perm-flow-362"></a>
+
+### F-PERM-FLOW-362 · Controller permission hooks can only deny
+
+`permission` · trigger `called-by:get_doc_permissions and Comment permission code` · applies to all documents · confidence high
+
+The `has_permission` hooks registered for the document type and for all types (`*`) are joined in that order and called from the last to the first, so the hooks for all types run before the type-specific ones. The first hook that returns a false value, including returning nothing, denies with that result; if none does, the check passes. A hook can therefore never grant a right that role permissions do not give.
+
+**Edge cases**
+
+- The framework registers hooks for types such as ToDo, Note, File and Communication; a type without hooks always passes.
 
 **Porting notes**
 
@@ -1520,50 +1690,49 @@ The `has_permission` hooks of the type and of all types are called in reverse re
 
 ---
 
-<a id="f-perm-flow-357"></a>
+<a id="f-perm-flow-363"></a>
 
-### F-PERM-FLOW-357 · Valid permission rules of a user
+### F-PERM-FLOW-363 · Collecting the explanation of a denied permission check
 
-`permission` · trigger `called-by:get_doctypes_with_read and permission listings` · applies to DocPerm, Custom DocPerm · confidence high
+`permission` · trigger `called-by:has_permission and every step of permission evaluation` · applies to all document types · confidence high
 
-Level 0, document status 0 rules of the user roles are read from standard and custom permissions. A type with any custom permission row, for any role, uses only custom rows; other types use the standard ones.
+Each refusal reason is kept only while a log list has been opened for the current permission check; otherwise it is dropped (it still goes to the debug log when debugging). The list is opened when the check is asked to print explanations (`print_logs`, on by default). The collected reasons are shown to the user as one message, joined by line breaks, only when the result is a refusal and the check concerns the session user, which means that no `user` keyword argument was given or that it equals the session user. The list is discarded after the check.
+
+**Conditions**
+
+- Explanations are printed by default.
+- A check naming another user in the `user` keyword argument never shows the reasons.
+
+**Evidence** [permissions.py L828–833](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L828-L833) `push_perm_check_log`; [permissions.py L43–62](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L43-L62) `print_has_permission_check_logs`; [permissions.py L43–64](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L43-L64) `print_has_permission_check_logs`; [permissions.py L45–62](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L45-L62) `print_has_permission_check_logs.inner`
+
+---
+
+<a id="f-perm-flow-364"></a>
+
+### F-PERM-FLOW-364 · Valid permission rules of a user
+
+`permission` · trigger `called-by:get_doctypes_with_read, user permission boot data, User Doctype Permissions report, erpnext Contract and Call Log code` · applies to DocPerm, Custom DocPerm · confidence high
+
+The rules of the given roles (by default the roles of the user), limited to level 0 and document status 0 and optionally to one type, are read from both the standard and the custom permission tables. A type that has any custom permission row, for any role, is represented only by its custom rows; every other type is represented by its standard rows. Rules marked owner only are included.
+
+**Edge cases**
+
+- A customised type on which the user's roles have no custom row yields nothing for that user even if standard rows would have matched.
 
 **Evidence** [permissions.py L526–546](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L526-L546) `get_valid_perms`; [permissions.py L604–611](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L604-L611) `get_perms_for`; [permissions.py L614–618](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L614-L618) `get_doctypes_with_custom_docperms`
 
 ---
 
-<a id="f-perm-flow-358"></a>
+<a id="f-perm-flow-365"></a>
 
-### F-PERM-FLOW-358 · Types readable by a user
+### F-PERM-FLOW-365 · Types a user can read
 
-`report` · trigger `called-by:get_valid_perms` · applies to DocPerm, Custom DocPerm · confidence high
+`permission` · trigger `called-by:attachment, comment, tag, address and contact, dashboard chart, number card and naming settings code` · applies to DocPerm, Custom DocPerm · confidence high
 
-The distinct types with a valid rule granting read; one variant is computed once per request.
+The list holds each document type once for which some valid permission rule of the user grants `read`. A second variant returns the same list computed once per request for each user, and its result must not be changed by the caller. Sharing is not considered.
 
-**Evidence** [permissions.py L516–517](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L516-L517) `get_doctypes_with_read`; [permissions.py L521–523](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L521-L523) `get_cached_doctypes_with_read`
+**Evidence** [permissions.py L516–517](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L516-L517) `get_doctypes_with_read`; [permissions.py L520–523](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L520-L523) `get_cached_doctypes_with_read`
 
----
-
-<a id="f-perm-flow-359"></a>
-
-### F-PERM-FLOW-359 · All rules of a role
-
-`report` · trigger `called-by:role permission listing and copying` · applies to DocPerm, Custom DocPerm · confidence high
-
-The custom rules of the role plus its standard rules for types that have no custom rules at all.
-
-**Evidence** [permissions.py L549–558](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L549-L558) `get_all_perms`
-
----
-
-<a id="f-perm-flow-360"></a>
-
-### F-PERM-FLOW-360 · Roles of a user
-
-`permission` · trigger `called-by:permission checks` · applies to User, Role · confidence high
-
-Guest or a missing user has only Guest. Administrator has every role. Others have their assigned roles (assignments of automatic roles ignored) plus All and Guest, and Desk User for system users. The list is cached per user; callers may ask to leave out the automatic roles.
-
-**Evidence** [permissions.py L561–595](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L561-L595) `get_roles`; [permissions.py L33–41](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L33-L41) `<module>`; [permissions.py L933–934](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L933-L934) `is_system_user`; [permissions.py L569–587](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L569-L587) `get_roles.get`
+**Tests cited** `TestPermissions.test_get_doctypes_with_read`
 
 ---

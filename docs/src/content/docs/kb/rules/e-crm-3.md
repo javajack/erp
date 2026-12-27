@@ -16,7 +16,7 @@ Part 3 of 4 for [CRM](/kb/setup-crm/e-crm/). Source: `frappe/erpnext` at `3eb2a9
 
 `automation` · trigger `after_insert, create_prospect_and_contact` · applies to Lead, Contact · confidence high
 
-If a contact was chosen or created, a link row to the lead is appended and the contact saved.
+If a contact was chosen or created, a link row to the lead, titled with `lead_name`, is appended and the contact is saved normally. This function sets no permission bypass of its own.
 
 **Evidence** [lead.py L132–133](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L132-L133) `Lead.after_insert`; [lead.py L211–217](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L211-L217) `Lead.link_to_contact`
 
@@ -26,15 +26,15 @@ If a contact was chosen or created, a link row to the lead is appended and the c
 
 ### E-CRM-242 · Prospect row kept in step with the lead
 
-`automation` · trigger `on_update, stored status changes` · applies to Lead, Prospect · confidence high
+`automation` · trigger `on_update, set_status(update), Customer.update_lead_status` · applies to Lead, Prospect · confidence high
 
-If the lead appears in a Prospect Lead row, the first such row is updated directly with lead name, e-mail, mobile, owner and status.
+If the lead appears in a Prospect Lead row, the first such row is updated directly with lead name, e-mail, mobile, owner and status; the parent Prospect is not saved. This happens on every lead update, on a stored status refresh and when a Customer is created from the lead.
 
 **Edge cases**
 
 - Only one row is updated when a lead is listed in several prospects.
 
-**Evidence** [lead.py L135–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L135-L136) `Lead.on_update`; [lead.py L219–232](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L219-L232) `Lead.update_prospect`
+**Evidence** [lead.py L135–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L135-L136) `Lead.on_update`; [lead.py L219–232](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L219-L232) `Lead.update_prospect`; [customer.py L412–414](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L412-L414) `Customer.update_lead_status`; [lead.py L110–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L110-L112) `Lead.set_status`
 
 ---
 
@@ -98,6 +98,10 @@ If there is still no `lead_name`: with neither company name nor e-mail (and mand
 
 - Neither a person name, an organisation name nor an e-mail is available: the user is told a lead needs a name.
 
+**Edge cases**
+
+- When mandatory checks are ignored and there is neither company name nor e-mail, the lead name simply stays empty.
+
 **Evidence** [lead.py L171–179](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L171-L179) `Lead.set_lead_name`
 
 ---
@@ -155,16 +159,20 @@ A given `email_id` must be a valid address unless the caller set the flag to ign
 
 ### E-CRM-251 · Creating contact and prospect from a lead
 
-`integration` · trigger `api: Lead.create_prospect_and_contact (called from the Create Opportunity dialog)` · applies to Lead, Contact, Prospect · confidence high
+`integration` · trigger `api: Lead.create_prospect_and_contact (called from the Create Opportunity dialog of the Lead form)` · applies to Lead, Contact, Prospect · confidence high
 
-The caller needs write permission on the lead. If requested a contact is created and linked; if a prospect is requested the caller also needs create permission on Prospect and one is created with the given name.
+The caller needs `write` permission on the lead. When `create_contact` is set, a contact is built from the lead ([E-CRM-252](/kb/rules/e-crm-3/#e-crm-252)) and the lead is added to its links. When `create_prospect` is set, the caller also needs `create` permission on Prospect, and a prospect is created with `prospect_name` as company name ([E-CRM-253](/kb/rules/e-crm-3/#e-crm-253)). When neither is set nothing is created. The contact is handled before the Prospect permission is checked.
 
 **Refused when**
 
 - No write permission on the lead: refused.
 - No create permission on Prospect when a prospect is requested: refused.
 
-**Evidence** [lead.py L265–275](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L265-L275) `Lead.create_prospect_and_contact`
+**Porting notes**
+
+- A refusal on the Prospect permission comes after the contact insert; undoing it relies on the request transaction being rolled back.
+
+**Evidence** [lead.py L265–275](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L265-L275) `Lead.create_prospect_and_contact`; [lead.py L211–217](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L211-L217) `Lead.link_to_contact`; [lead.js L163–178](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.js#L163-L178) `<module>`
 
 ---
 
@@ -174,9 +182,13 @@ The caller needs write permission on the lead. If requested a contact is created
 
 `defaulting` · trigger `called-by: before_insert, create_prospect_and_contact` · applies to Contact · confidence high
 
-The lead name is derived first if missing. The contact takes first name (else lead name), last name, salutation, gender, job title as designation and company name; the e-mail as primary, the phone as primary phone and the mobile as primary mobile. It is inserted ignoring permissions and reloaded.
+If the lead has no `lead_name`, it is first derived from the name parts, else the company name, else the part of the e-mail before the at sign. The contact takes `first_name` (else the lead name), `last_name`, `salutation`, `gender`, `job_title` as `designation` and `company_name`. It gets `email_id` as primary e-mail, `phone` as primary phone and `mobile_no` as primary mobile number, each only when present. It is inserted ignoring permissions and then reloaded, so that changes made by hooks on Contact are picked up.
 
-**Evidence** [lead.py L277–306](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L277-L306) `Lead.create_contact`
+**Refused when**
+
+- The lead has no name of any kind, no company name, no e-mail and mandatory checks are not switched off: a lead requires a person or organization name.
+
+**Evidence** [lead.py L277–306](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L277-L306) `Lead.create_contact`; [lead.py L165–169](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L165-L169) `Lead.set_full_name`; [lead.py L171–179](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L171-L179) `Lead.set_lead_name`
 
 ---
 
@@ -186,13 +198,17 @@ The lead name is derived first if missing. The contact takes first name (else le
 
 `defaulting` · trigger `called-by: create_prospect_and_contact` · applies to Prospect · confidence high
 
-The prospect takes the given company name (else the lead company), employee count, industry, market segment, annual revenue, territory, fax, website, the lead owner as prospect owner, company and notes, and one lead row for this lead. It is saved ignoring permissions and mandatory checks.
+A new Prospect takes the given company name, else the lead's `company_name`; the lead's `no_of_employees`, `industry`, `market_segment`, `annual_revenue`, `territory`, `fax`, `website`, `company` and `notes`; `lead_owner` as `prospect_owner`; and one lead row with this lead's name, e-mail, mobile, owner and status. It is saved ignoring permissions and mandatory checks. The record is named after its `company_name`.
 
 **Refused when**
 
-- A prospect of that name already exists: the user is told so.
+- Saving raises a duplicate-entry error: the user is told that the prospect of that name already exists.
 
-**Evidence** [lead.py L308–339](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L308-L339) `Lead.create_prospect`
+**Edge cases**
+
+- Other refusals of the save, such as the lead already being in another prospect ([E-CRM-324](/kb/rules/e-crm-3/#e-crm-324)), are passed on unchanged.
+
+**Evidence** [lead.py L308–339](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L308-L339) `Lead.create_prospect`; [prospect.json L5–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.json#L5-L5) `<module>`
 
 ---
 
@@ -202,9 +218,11 @@ The prospect takes the given company name (else the lead company), employee coun
 
 `integration` · trigger `api: erpnext.crm.doctype.lead.lead.make_customer; Lead form` · applies to Lead, Customer · confidence high
 
-A disabled lead is refused; otherwise an unsaved Customer is mapped from the lead.
+The call is refused for a disabled lead ([E-CRM-259](/kb/rules/e-crm-3/#e-crm-259)). Otherwise an unsaved Customer is mapped from the lead ([E-CRM-255](/kb/rules/e-crm-3/#e-crm-255)) without ignoring permissions, so the caller needs create access on Customer and read access on the lead.
 
-**Evidence** [lead.py L343–345](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L343-L345) `make_customer`
+**Evidence** [lead.py L343–345](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L343-L345) `make_customer`; [mapper.py L92–102](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L92-L102) `get_mapped_doc`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -212,11 +230,11 @@ A disabled lead is refused; otherwise an unsaved Customer is mapped from the lea
 
 ### E-CRM-255 · Customer mapped from a lead
 
-`defaulting` · trigger `called-by: make_customer; Quotation conversion (ignoring permissions)` · applies to Customer · confidence high
+`defaulting` · trigger `called-by: make_customer; create_customer_from_lead (Quotation conversion, may ignore permissions)` · applies to Customer · confidence high
 
-The lead name goes to `lead_name`, fax and contact number are mapped, `disabled` is not copied. With a company name the customer type is Company with that name, else Individual with the lead name. An empty customer group takes the default, and the default address and contact of the lead become primary.
+Fields with the same name are copied from the Lead, except `disabled` and fields marked not to be copied. The lead record name goes to `lead_name`, `company_name` to `customer_name`, `contact_no` to `phone_1` and `fax` to `fax_1`. With a `company_name` the `customer_type` is Company and the customer is named after it; otherwise the type is Individual and the name is the lead's `lead_name`. An empty `customer_group` takes the default Customer Group, and the default address and default contact of the lead, when they exist, become the primary address and primary contact.
 
-**Evidence** [lead.py L348–387](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L348-L387) `_make_customer`; [lead.py L349–365](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L349-L365) `_make_customer.set_missing_values`
+**Evidence** [lead.py L348–387](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L348-L387) `_make_customer`; [lead.py L349–365](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L349-L365) `_make_customer.set_missing_values`; [mapper.py L192–219](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L192-L219) `map_fields`; [quotation.py L698–707](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L698-L707) `create_customer_from_lead`
 
 ---
 
@@ -224,11 +242,11 @@ The lead name goes to `lead_name`, fax and contact number are mapped, `disabled`
 
 ### E-CRM-256 · Making an opportunity from a lead
 
-`integration` · trigger `api: erpnext.crm.doctype.lead.lead.make_opportunity; Lead form` · applies to Lead, Opportunity · confidence high
+`integration` · trigger `api: erpnext.crm.doctype.lead.lead.make_opportunity; Lead form; Opportunity form when a Lead is chosen as party` · applies to Lead, Opportunity · confidence high
 
-A disabled lead is refused. An unsaved Opportunity is mapped: source document type to `opportunity_from`, lead to `party_name`, lead name to contact display, company to customer name, e-mail, mobile, owner and notes; then the linked address and contact are filled.
+A disabled lead is refused ([E-CRM-259](/kb/rules/e-crm-3/#e-crm-259)). An unsaved Opportunity is mapped, with same-named fields copied: the source document type goes to `opportunity_from`, the lead record name to `party_name`, `lead_name` to `contact_display`, `company_name` to `customer_name`, `email_id` to `contact_email`, `mobile_no` to `contact_mobile`, `lead_owner` to `opportunity_owner`, and the `notes` rows are carried over. The linked address and contact of the lead are then filled in ([E-CRM-258](/kb/rules/e-crm-3/#e-crm-258)). The caller needs create access on Opportunity and read access on the lead.
 
-**Evidence** [lead.py L391–419](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L391-L419) `make_opportunity`; [lead.py L394–395](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L394-L395) `make_opportunity.set_missing_values`
+**Evidence** [lead.py L391–419](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L391-L419) `make_opportunity`; [lead.py L394–395](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L394-L395) `make_opportunity.set_missing_values`; [mapper.py L92–102](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L92-L102) `get_mapped_doc`; [mapper.py L192–219](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L192-L219) `map_fields`; [opportunity.js L36–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.js#L36-L48) `<module>`
 
 ---
 
@@ -238,9 +256,9 @@ A disabled lead is refused. An unsaved Opportunity is mapped: source document ty
 
 `integration` · trigger `api: erpnext.crm.doctype.lead.lead.make_quotation; Lead form` · applies to Lead, Quotation · confidence high
 
-A disabled lead is refused. An unsaved Quotation is mapped with `party_name` set to the lead and `quotation_to` Lead, linked address and contact filled, then the quotation fills missing values, other charges and calculates taxes and totals.
+A disabled lead is refused ([E-CRM-259](/kb/rules/e-crm-3/#e-crm-259)). An unsaved Quotation is mapped from the lead, with same-named fields copied and the lead record name as `party_name`, and the lead's linked address and contact are filled in ([E-CRM-258](/kb/rules/e-crm-3/#e-crm-258)). `quotation_to` is then set to Lead, after which the quotation runs, in order, `set_missing_values`, `set_other_charges` and `calculate_taxes_and_totals`. The caller needs create access on Quotation and read access on the lead.
 
-**Evidence** [lead.py L423–442](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L423-L442) `make_quotation`; [lead.py L426–427](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L426-L427) `make_quotation.set_missing_values`
+**Evidence** [lead.py L423–442](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L423-L442) `make_quotation`; [lead.py L426–427](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L426-L427) `make_quotation.set_missing_values`; [mapper.py L92–102](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L92-L102) `get_mapped_doc`
 
 ---
 
@@ -250,9 +268,11 @@ A disabled lead is refused. An unsaved Quotation is mapped with `party_name` set
 
 `defaulting` · trigger `called-by: make_opportunity, make_quotation` · applies to Opportunity, Quotation · confidence high
 
-The first address and the first contact dynamically linked to the source record are placed in `customer_address` and `contact_person`; no ordering is specified.
+One Address and one Contact dynamically linked to the source record are looked up, each with a limit of 1 and no ordering given. When found, the address goes to `customer_address` and the contact to `contact_person`; when not found the target fields are left as they are.
 
 **Evidence** [lead.py L445–472](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L445-L472) `_set_missing_values`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -260,7 +280,7 @@ The first address and the first contact dynamically linked to the source record 
 
 ### E-CRM-259 · Disabled lead cannot start documents
 
-`validation` · trigger `called-by: make_customer, make_opportunity, make_quotation, Opportunity.validate, Quotation validation` · applies to Lead, Opportunity, Quotation, Customer · confidence high
+`validation` · trigger `called-by: make_customer, make_opportunity, make_quotation (lead), Opportunity.validate_lead, Quotation.validate_lead` · applies to Lead, Opportunity, Quotation, Customer · confidence high
 
 If the lead has `disabled` set, creating a customer, opportunity or quotation from it is refused with a party disabled error.
 
@@ -268,7 +288,11 @@ If the lead has `disabled` set, creating a customer, opportunity or quotation fr
 
 - The lead is disabled: the user is told to enable it first.
 
-**Evidence** [lead.py L475–480](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L475-L480) `validate_lead_is_enabled`
+**Edge cases**
+
+- Quotation validation applies the check only to a new quotation to a Lead that is not an amendment; the Opportunity applies it only when the party changes ([E-CRM-301](/kb/rules/e-crm-3/#e-crm-301)).
+
+**Evidence** [lead.py L475–480](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L475-L480) `validate_lead_is_enabled`; [quotation.py L183–187](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L183-L187) `Quotation.validate_lead`
 
 ---
 
@@ -276,15 +300,19 @@ If the lead has `disabled` set, creating a customer, opportunity or quotation fr
 
 ### E-CRM-260 · Lead details for transactions
 
-`integration` · trigger `api: erpnext.crm.doctype.lead.lead.get_lead_details; Quotation form and selling controller` · applies to Quotation, Lead · confidence high
+`integration` · trigger `api: erpnext.crm.doctype.lead.lead.get_lead_details; Quotation form; selling controller when filling missing values of a transaction with a lead` · applies to Quotation, Lead · confidence high
 
-Without a lead an empty result is returned. With read permission on the lead the result gives territory, customer name (company else lead name), contact display, e-mail, mobile and phone, address details for the company and document type, and the tax template determined for the posting date and addresses when there is one.
+Without a lead an empty result is returned. The caller needs permission on the lead. The result holds `territory`, `customer_name` (company name else lead name), `contact_display` (the lead name), `contact_email`, `contact_mobile` and `contact_phone`. It also holds the lead's default address as `customer_address` with its display text, the shipping address and its display text, and the company address. The tax template found for the posting date, company and those addresses is returned as `taxes_and_charges` only when one is found ([E-CRM-449](/kb/rules/e-crm-4/#e-crm-449)).
 
 **Refused when**
 
 - No permission on the lead: refused.
 
-**Evidence** [lead.py L484–520](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L484-L520) `get_lead_details`
+**Edge cases**
+
+- A selling transaction only fills fields that are still empty with these values (`update_if_missing`).
+
+**Evidence** [lead.py L484–520](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L484-L520) `get_lead_details`; [party.py L255–299](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L255-L299) `set_address_details`; [selling_controller.py L206–217](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L206-L217) `SellingController.set_missing_lead_customer_details`
 
 ---
 
@@ -294,14 +322,14 @@ Without a lead an empty result is returned. With read permission on the lead the
 
 `integration` · trigger `api: erpnext.crm.doctype.lead.lead.make_lead_from_communication (POST); Communication form and opportunity creation` · applies to Lead, Communication · confidence high
 
-The caller needs permission on the communication and create permission on Lead. An existing lead is matched by sender e-mail, else by mobile number; otherwise one is inserted with sender name, e-mail and phone, ignoring mandatory fields but not permissions. The communication is linked to the lead, optionally ignoring existing communication links, and the lead name returned.
+The caller needs permission on the communication and `create` permission on Lead, also when an existing lead is reused. A lead is matched first by `email_id` equal to the sender, then by `mobile_no` equal to the communication's `phone_no`. If neither matches, a Lead is inserted with `sender_full_name` as `lead_name`, the sender as e-mail and the phone number as mobile, with mandatory checks off but permissions on. Unless `ignore_communication_links` is set, the communication is given the lead as its reference, its status becomes Linked and it is saved ignoring permissions; when the flag is set the communication is not changed. The lead name is returned.
 
 **Refused when**
 
 - No permission on the communication: refused.
 - No permission to create leads: refused.
 
-**Evidence** [lead.py L524–556](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L524-L556) `make_lead_from_communication`
+**Evidence** [lead.py L524–556](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L524-L556) `make_lead_from_communication`; [inbox.py L129–134](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/email/inbox.py#L129-L134) `link_communication_to_document`
 
 ---
 
@@ -309,11 +337,11 @@ The caller needs permission on the communication and create permission on Lead. 
 
 ### E-CRM-262 · Finding leads by phone number
 
-`calculation` · trigger `called-by: Call Log (telephony)` · applies to Lead · confidence high
+`calculation` · trigger `called-by: CallLog.before_insert` · applies to Lead · confidence high
 
 Leads whose phone, WhatsApp or mobile number matches the broad pattern are read newest first and only those with a field whose comparison key equals the searched key are returned. A number too short to have a key matches nothing.
 
-**Evidence** [lead.py L559–574](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L559-L574) `get_leads_with_phone_number`
+**Evidence** [lead.py L559–574](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L559-L574) `get_leads_with_phone_number`; [call_log.py L62–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/call_log/call_log.py#L62-L69) `CallLog.before_insert`
 
 ---
 
@@ -323,7 +351,7 @@ Leads whose phone, WhatsApp or mobile number matches the broad pattern are read 
 
 `integration` · trigger `api: erpnext.crm.doctype.lead.lead.add_lead_to_prospect (POST); Lead form` · applies to Lead, Prospect · confidence high
 
-Read permission on the lead is required. A lead row is appended to the prospect, which is saved with normal permissions and validations. When `carry_forward_communication_and_comments` is on, the lead comments and communications are copied to the prospect; open events are always linked.
+When a lead is given, the caller needs `read` permission on it. A row holding only the `lead` is appended to the prospect, which is saved with normal permissions and full validation, so a repeated lead or a lead of another prospect is refused ([E-CRM-324](/kb/rules/e-crm-3/#e-crm-324)). The row's name, status, e-mail, mobile and owner come from the fetch rules of the row definition. When `carry_forward_communication_and_comments` is on, the lead's comments are copied and its communications linked to the prospect; open events of the lead are always linked, in either case only if the user may read the lead. A success message is shown.
 
 **Settings**
 
@@ -333,7 +361,7 @@ Read permission on the lead is required. A lead row is appended to the prospect,
 
 - No read permission on the lead: refused.
 
-**Evidence** [lead.py L578–599](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L578-L599) `add_lead_to_prospect`
+**Evidence** [lead.py L578–599](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L578-L599) `add_lead_to_prospect`; [prospect_lead.json L28–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect_lead/prospect_lead.json#L28-L74) `<module>`; [utils.py L211–213](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/utils.py#L211-L213) `can_read_source`
 
 ---
 
@@ -343,7 +371,7 @@ Read permission on the lead is required. A lead row is appended to the prospect,
 
 `report` · trigger `form dashboard` · applies to Lead · confidence high
 
-The lead dashboard shows Opportunity, Quotation and Prospect records; quotations and opportunities are matched by `party_name`, quotations only where `quotation_to` is Lead.
+The lead dashboard lists Opportunity, Quotation and Prospect records. The default linking field is `lead`; Quotation and Opportunity are matched by `party_name`, and the declaration ties `party_name` to the lead type through the `quotation_to` field.
 
 **Evidence** [lead_dashboard.py L1–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead_dashboard.py#L1-L9) `get_data`
 
@@ -379,7 +407,7 @@ Addresses and contacts of the opportunity are loaded. If it has a party the user
 
 `defaulting` · trigger `onload` · applies to Opportunity · confidence high
 
-The party\u2019s contact and address lists are taken and the opportunity\u2019s own entries not already present are appended to each.
+The party's contact list and address list are loaded, and the opportunity's own entries that are not already in them are appended at the end. The merged lists replace the opportunity's lists sent to the form.
 
 **Evidence** [opportunity.py L110–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L110-L118) `Opportunity.add_party_address_and_contact`
 
@@ -391,9 +419,11 @@ The party\u2019s contact and address lists are taken and the opportunity\u2019s 
 
 `automation` · trigger `after_insert` · applies to Opportunity, Lead, Prospect · confidence high
 
-For a Lead opportunity the lead status is recalculated and stored, and the lead\u2019s open tasks and events are linked to the opportunity (honouring the ignore-permissions flag). For Lead and Prospect opportunities the history is then carried forward.
+For a Lead opportunity, the lead status is recalculated and stored (a lead with status Do Not Contact is left unchanged), then the lead's open ToDos are moved to the opportunity and the opportunity is added as a participant of the lead's open events. Both are skipped unless the ignore-permissions flag is set or the user may read the lead. For Lead and Prospect opportunities the history is then carried forward ([E-CRM-269](/kb/rules/e-crm-3/#e-crm-269)). Nothing of this happens for a Customer opportunity. Storing the lead status also refreshes the lead row in its prospect ([E-CRM-242](/kb/rules/e-crm-3/#e-crm-242)); for a Do Not Contact lead neither happens.
 
-**Evidence** [opportunity.py L120–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L120-L129) `Opportunity.after_insert`
+**Evidence** [opportunity.py L120–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L120-L129) `Opportunity.after_insert`; [lead.py L106–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L106-L112) `Lead.set_status`; [utils.py L152–162](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/utils.py#L152-L162) `link_open_tasks`; [utils.py L165–173](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/utils.py#L165-L173) `link_open_events`; [utils.py L211–213](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/utils.py#L211-L213) `can_read_source`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -403,13 +433,13 @@ For a Lead opportunity the lead status is recalculated and stored, and the lead\
 
 `automation` · trigger `after_insert` · applies to Opportunity · confidence high
 
-Only when CRM Settings `carry_forward_communication_and_comments` is on, the comments and communications of the source lead or prospect are copied or linked to the new opportunity.
+Only when CRM Settings `carry_forward_communication_and_comments` is on: every comment of type Comment on the source lead or prospect is inserted again as a copy on the opportunity, and every communication that references the source, or is linked to it, gets an added link to the opportunity. Each step is skipped unless the ignore-permissions flag is set or the user may read the source.
 
 **Settings**
 
 - CRM Settings `carry_forward_communication_and_comments`.
 
-**Evidence** [opportunity.py L131–135](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L131-L135) `Opportunity.carry_forward_communication`
+**Evidence** [opportunity.py L131–135](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L131-L135) `Opportunity.carry_forward_communication`; [utils.py L52–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/utils.py#L52-L66) `copy_comments`; [utils.py L69–77](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/utils.py#L69-L77) `link_communications`; [utils.py L80–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/utils.py#L80-L90) `get_linked_communication_list`; [utils.py L211–213](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/utils.py#L211-L213) `can_read_source`
 
 ---
 
@@ -419,13 +449,17 @@ Only when CRM Settings `carry_forward_communication_and_comments` is on, the com
 
 `validation` · trigger `validate` · applies to Opportunity · confidence high
 
-The order is: default type, disabled lead check, creating or finding a party from the contact e-mail, party type check, item details, whole-number units, customer name, party frozen or disabled check, address and contact defaults and linkage check, refresh of party fields, restricted items, copying of party fields, quantities, status, lost date, exchange rate, note authors, title and totals.
+Validation runs in this order: default type; disabled lead check; finding or creating a party from the contact e-mail; party type check; item details; whole-number units; customer name; frozen or disabled customer check; address and contact defaults; address and contact link check; refresh of party fields; restricted items; copying of empty fields from the party; quantities; status; lost date; exchange rate; note authors; title; totals. The first refusal stops the rest.
+
+**Refused when**
+
+- A quantity with a fraction is entered for a unit that must be a whole number: refused with the row and unit.
 
 **Edge cases**
 
-- The `qty` field of item rows is checked as a whole number where its `uom` requires it (rule of the shared transaction base).
+- The whole-number check covers every child row holding a `uom`: a `qty` that is not whole, at the field precision, is refused for a unit marked `must_be_whole_number`; empty or zero quantities pass this check. The same routine also refuses disabled units.
 
-**Evidence** [opportunity.py L137–160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L137-L160) `Opportunity.validate`
+**Evidence** [opportunity.py L137–160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L137-L160) `Opportunity.validate`; [transaction_base.py L785–795](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L785-L795) `validate_uom_is_integer`; [transaction_base.py L770–778](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L770-L778) `get_whole_number_uoms`; [transaction_base.py L825–839](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L825-L839) `validate_qty_is_integer`
 
 ---
 
@@ -447,7 +481,7 @@ When the opportunity is validated and its `title` is empty, the title is set to 
 
 `automation` · trigger `on_update` · applies to Opportunity, Lead, Prospect · confidence high
 
-On every update the prospect opportunity row is synchronised, and if `status` changed the source lead status is recalculated.
+After every save, including the first, the prospect opportunity row is synchronised ([E-CRM-291](/kb/rules/e-crm-3/#e-crm-291)). When `status` changed in this save, the source lead status is also recalculated ([E-CRM-275](/kb/rules/e-crm-3/#e-crm-275)).
 
 **Evidence** [opportunity.py L162–165](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L162-L165) `Opportunity.on_update`
 
@@ -459,7 +493,7 @@ On every update the prospect opportunity row is synchronised, and if `status` ch
 
 `automation` · trigger `after_delete` · applies to Opportunity, Lead · confidence high
 
-After an opportunity is deleted the source lead status is recalculated.
+After an opportunity is deleted the source lead status is recalculated. The recalculation and its guards are in [E-CRM-275](/kb/rules/e-crm-3/#e-crm-275).
 
 **Evidence** [opportunity.py L167–168](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L167-L168) `Opportunity.after_delete`
 
@@ -469,11 +503,11 @@ After an opportunity is deleted the source lead status is recalculated.
 
 ### E-CRM-274 · Source leads of an opportunity
 
-`data-model` · trigger `called-by: CRM helpers` · applies to Opportunity · confidence high
+`data-model` · trigger `called-by: CRMNote.get_lead_notes (note authorship)` · applies to Opportunity · confidence high
 
-The source lead list is the party when the opportunity comes from a Lead and has a party, and empty otherwise.
+The source lead list of an opportunity is its party when it comes from a Lead and has a party, and empty otherwise. It is used so that a note copied from that lead keeps the author and time it had there.
 
-**Evidence** [opportunity.py L170–173](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L170-L173) `Opportunity.get_source_leads`
+**Evidence** [opportunity.py L170–173](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L170-L173) `Opportunity.get_source_leads`; [utils.py L329–339](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/utils.py#L329-L339) `CRMNote.get_lead_notes`
 
 ---
 
@@ -483,9 +517,9 @@ The source lead list is the party when the opportunity comes from a Lead and has
 
 `automation` · trigger `called-by: on_update, after_delete` · applies to Opportunity, Lead · confidence high
 
-Only for a Lead opportunity whose lead exists, the lead status is recalculated and stored.
+Only for a Lead opportunity whose lead still exists, the lead status is recalculated and stored. A lead with status Do Not Contact is not changed. Storing the status also refreshes the lead row in its prospect ([E-CRM-242](/kb/rules/e-crm-3/#e-crm-242)).
 
-**Evidence** [opportunity.py L175–177](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L175-L177) `Opportunity.update_lead_status`
+**Evidence** [opportunity.py L175–177](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L175-L177) `Opportunity.update_lead_status`; [lead.py L106–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L106-L108) `Lead.set_status`; [lead.py L106–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L106-L112) `Lead.set_status`
 
 ---
 
@@ -495,13 +529,13 @@ Only for a Lead opportunity whose lead exists, the lead status is recalculated a
 
 `validation` · trigger `validate` · applies to Opportunity, Customer, Party Specific Item · confidence high
 
-Only for Customer opportunities with a party, and only when the party specific item helper returns a restriction, every row with an item code must be among the items satisfying that restriction.
+Only for a Customer opportunity with a party. The restriction comes from the Party Specific Item rules for the customer itself and for its customer group and every group above it, read ignoring permissions; with no rule nothing is checked. An item is allowed if any rule covers it: the item or the template it is a variant of is named, its item group is a named group or below one, or its brand is named. Every row with an `item_code` must be an allowed item.
 
 **Refused when**
 
-- A row holds an item not allowed for the customer: refused with the row number.
+- A row holds an item not allowed for the customer: refused with the row number, item and customer.
 
-**Evidence** [opportunity.py L179–207](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L179-L207) `Opportunity.validate_party_specific_items`
+**Evidence** [opportunity.py L179–207](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L179-L207) `Opportunity.validate_party_specific_items`; [party_specific_item.py L46–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/party_specific_item/party_specific_item.py#L46-L48) `get_allowed_items_condition`; [party_specific_item.py L173–189](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/party_specific_item/party_specific_item.py#L173-L189) `get_party_rules`; [party_specific_item.py L65–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/party_specific_item/party_specific_item.py#L65-L79) `get_rules_condition`
 
 ---
 
@@ -555,11 +589,12 @@ Every item row, after conversion to a number (empty counts as 0), must have a qu
 
 `validation` · trigger `validate` · applies to Opportunity · confidence high
 
-Only for an existing opportunity whose `status` changed, the new status is checked against the linked quotations. If the previous status was Lost, the lost reasons and lost reason detail are cleared.
+Nothing is checked for a new opportunity or when `status` did not change. Otherwise the new status is checked against the linked quotations ([E-CRM-281](/kb/rules/e-crm-3/#e-crm-281)); when it passes and the previous status was Lost, `lost_reasons` is emptied and `order_lost_reason` is cleared.
 
 **Edge cases**
 
 - A newly inserted opportunity may carry any status.
+- The competitor rows are not cleared when an opportunity leaves Lost.
 
 **Evidence** [opportunity.py L227–236](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L227-L236) `Opportunity.validate_status`
 
@@ -578,6 +613,10 @@ With Q the status implied by quotations (Converted, Quotation or none): Lost is 
 - Declaring Lost while an active or ordered quotation exists: refused.
 - Setting Quotation or Converted by hand without the matching quotations: refused.
 - Changing the status while an ordered quotation exists: refused.
+
+**Edge cases**
+
+- While an active quotation implies Quotation (and none is ordered), the statuses Open, Replied and Closed are still accepted.
 
 **Evidence** [opportunity.py L238–248](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L238-L248) `Opportunity.validate_status_against_quotations`
 
@@ -601,7 +640,7 @@ Converted if any ordered quotation is linked, else Quotation if any active one i
 
 `state` · trigger `validate` · applies to Opportunity · confidence high
 
-When `status` changed, `lost_on` is today for status Lost and empty otherwise.
+When `status` changed in this save, including on first insert, `lost_on` is set to today for status Lost and cleared otherwise. When the status did not change, `lost_on` is left as it is.
 
 **Evidence** [opportunity.py L256–258](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L256-L258) `Opportunity.set_lost_on`; [opportunity.py L260–261](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L260-L261) `Opportunity.get_lost_on`
 
@@ -611,11 +650,11 @@ When `status` changed, `lost_on` is today for status Lost and empty otherwise.
 
 ### E-CRM-284 · Lost date on status updates from quotations
 
-`state` · trigger `set_status called by linked documents` · applies to Opportunity · confidence high
+`state` · trigger `set_status with update, called by linked documents such as Quotation` · applies to Opportunity · confidence high
 
-When a stored status calculation changes the status, `lost_on` is also stored as today for Lost and empty otherwise.
+When a status update that writes to the database changes the status, `lost_on` is also written at once: today for Lost, empty otherwise. Without `update`, or with an unchanged status, `lost_on` is not touched.
 
-**Evidence** [opportunity.py L263–268](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L263-L268) `Opportunity.set_status`
+**Evidence** [opportunity.py L263–268](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L263-L268) `Opportunity.set_status`; [quotation.py L293–298](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L293-L298) `Quotation.update_opportunity_status`
 
 ---
 
@@ -623,11 +662,15 @@ When a stored status calculation changes the status, `lost_on` is also stored as
 
 ### E-CRM-285 · Automatic opportunity status
 
-`state` · trigger `set_status called by linked documents` · applies to Opportunity · confidence high
+`state` · trigger `set_status called by linked documents (Quotation submit, cancel, loss, order and expiry paths)` · applies to Opportunity · confidence high
 
-For an existing record the conditions are tried in this order and the first true one wins: status already Closed stays Closed; an ordered quotation gives Converted; an active quotation gives Quotation; a lost quotation with no active one gives Lost; a status already Lost stays Lost; a status of Quotation with none of the above returns to Open. Otherwise it is unchanged.
+For an existing record the conditions are tried in this order and the first true one wins: a status of Closed stays Closed; an ordered quotation gives Converted; an active quotation gives Quotation; a lost quotation with no active one gives Lost; a status of Lost stays Lost; a status of Quotation with none of the above returns to Open. Otherwise the status is unchanged. The status passed by the caller is applied before the test. A change adds a comment to the opportunity, and is written to the database only when `update` is set.
 
-**Evidence** [status_updater.py L252–268](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L252-L268) `StatusUpdater.get_status`; [status_updater.py L32–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L32-L39) `<module>`; [opportunity.py L263–268](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L263-L268) `Opportunity.set_status`
+**Edge cases**
+
+- A new record is not evaluated.
+
+**Evidence** [status_updater.py L252–268](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L252-L268) `StatusUpdater.get_status`; [status_updater.py L32–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L32-L39) `<module>`; [opportunity.py L263–268](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L263-L268) `Opportunity.set_status`; [status_updater.py L215–234](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L215-L234) `StatusUpdater.set_status`; [quotation.py L285–298](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L285-L298) `Quotation.update_opportunity`
 
 ---
 
@@ -637,7 +680,7 @@ For an existing record the conditions are tried in this order and the first true
 
 `defaulting` · trigger `validate` · applies to Opportunity · confidence high
 
-For every stored column of the opportunity that is empty and also exists on the source document type, the value is read from the party record; errors are ignored per field.
+For every stored column of the opportunity whose value is empty or zero and whose name is also a field of the source document type, the value is read from the party record and set. An error for one field is ignored and the next field is processed.
 
 **Evidence** [opportunity.py L270–277](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L270-L277) `Opportunity.map_fields`
 
@@ -653,6 +696,8 @@ A new opportunity saved without an `opportunity_type` is given the type Sales; e
 
 **Evidence** [opportunity.py L279–281](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L279-L281) `Opportunity.set_opportunity_type`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-crm-288"></a>
@@ -661,9 +706,13 @@ A new opportunity saved without an `opportunity_type` is given the type Sales; e
 
 `calculation` · trigger `validate` · applies to Opportunity · confidence high
 
-If the currency equals the company currency the rate is 1.0. Otherwise the rate is fetched (selling rate at the transaction date) when it is empty, equals 1.0, or the currency changed without the rate being changed; a rate entered otherwise is kept.
+When the opportunity `currency` equals the company default currency, `conversion_rate` is 1.0. Otherwise a `for_selling` rate at the `transaction_date` is fetched when the rate is empty or zero, equals 1.0, or the currency of an existing record changed without the rate changing; any other entered rate is kept.
 
-**Evidence** [opportunity.py L283–292](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L283-L292) `Opportunity.set_exchange_rate`
+**Edge cases**
+
+- The fetch may return 0.00 when no stored rate exists and the Currency Exchange Settings are disabled, leaving a zero rate and zero company-currency amounts.
+
+**Evidence** [opportunity.py L283–292](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L283-L292) `Opportunity.set_exchange_rate`; [utils.py L124–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L124-L137) `get_exchange_rate`
 
 ---
 
@@ -685,7 +734,7 @@ True for an existing record whose `currency` changed while `conversion_rate` did
 
 `calculation` · trigger `validate` · applies to Opportunity · confidence high
 
-For each item amount = rate times quantity, base rate = conversion rate times rate and base amount = conversion rate times amount. `total` and `base_total` are the sums, and `base_opportunity_amount` is `opportunity_amount` times the conversion rate. No explicit rounding is applied.
+For each item row, `amount` is `rate` times `qty`, `base_rate` is `conversion_rate` times `rate` and `base_amount` is `conversion_rate` times `amount`; missing values count as 0. `total` and `base_total` are the sums of `amount` and `base_amount`, and `base_opportunity_amount` is `opportunity_amount` times `conversion_rate`. No precision is applied. `opportunity_amount` itself is not derived from the items.
 
 **Formula**
 
@@ -702,6 +751,11 @@ base_amount = conversion_rate * rate * qty; base_opportunity_amount = opportunit
 `automation` · trigger `on_update` · applies to Opportunity, Prospect · confidence high
 
 The prospect is the party itself for Prospect opportunities or the prospect listing the lead. After removing a row left for a previous party, the row for this opportunity is updated in place or appended with amount, stage, owner, probability, expected closing, currency and contact; appending saves the prospect ignoring permissions and mandatory checks.
+
+**Edge cases**
+
+- Updating an existing row writes the row directly without saving or validating the prospect.
+- Appending saves the whole prospect, so its own validations ([E-CRM-324](/kb/rules/e-crm-3/#e-crm-324)) can still refuse the save.
 
 **Evidence** [opportunity.py L314–342](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L314-L342) `Opportunity.update_prospect`
 
@@ -725,7 +779,11 @@ When the previous version pointed to a different prospect, this opportunity\u201
 
 `automation` · trigger `validate` · applies to Opportunity, Lead, Customer, Contact · confidence high
 
-Only when there is no party and `contact_email` is set. A customer linked to a contact with that e-mail is used (first result) and the source becomes Customer. Otherwise a lead with that e-mail is used or created, and the source becomes Lead.
+Only when `party_name` is empty and `contact_email` is set. Contacts with that `email_id` that carry a Customer link are searched; if the first result has a customer name, that customer becomes the party and `opportunity_from` becomes Customer. Otherwise a Lead with that `email_id` is used, or one is created ([E-CRM-294](/kb/rules/e-crm-3/#e-crm-294)), and `opportunity_from` becomes Lead. Any `opportunity_from` given earlier is overwritten.
+
+**Porting notes**
+
+- The customer query states no ordering, so with several matching customers the one chosen is undefined.
 
 **Evidence** [opportunity.py L357–380](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L357-L380) `Opportunity.make_new_lead_if_required`; [opportunity.py L401–403](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L401-L403) `Opportunity.make_new_lead_if_required`
 
@@ -737,7 +795,7 @@ Only when there is no party and `contact_email` is set. A customer linked to a c
 
 `defaulting` · trigger `called-by: make_new_lead_if_required` · applies to Lead · confidence high
 
-The sender name is the user full name for the address unless that equals the address. If empty and the address contains an at sign, the part before it is split on dots and capitalised. The fallback is Unknown. The lead is inserted ignoring permissions and e-mail validation.
+The lead name is the full name of the user with that e-mail address; a result equal to the address counts as no name. When there is no name and the address contains an at sign, the part before it is split on dots, each piece is capitalised and followed by a space. If still empty the name is Unknown. The Lead is inserted ignoring permissions and e-mail validation; its other validations apply.
 
 **Evidence** [opportunity.py L380–400](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L380-L400) `Opportunity.make_new_lead_if_required`
 
@@ -749,7 +807,7 @@ The sender name is the user full name for the address unless that equals the add
 
 `state` · trigger `api: Opportunity.declare_enquiry_lost (form and kanban)` · applies to Opportunity · confidence high
 
-Refused when an active quotation exists. Otherwise at least one lost reason is required; the status becomes Lost, reasons and competitors are replaced by those given, the detail text is stored when given, and the document is saved.
+The action is refused while an active quotation exists ([E-CRM-296](/kb/rules/e-crm-3/#e-crm-296)), before anything else is looked at. Otherwise at least one lost reason is required. The status becomes Lost, the lost reason and competitor rows are replaced by those given, `order_lost_reason` is set when a detailed reason is given, and the opportunity is saved, so save permissions and validations apply.
 
 **Refused when**
 
@@ -770,7 +828,7 @@ Refused when an active quotation exists. Otherwise at least one lost reason is r
 
 `calculation` · trigger `called-by: status checks` · applies to Opportunity, Quotation · confidence high
 
-Submitted quotations linked to the opportunity whose status is not Lost, Cancelled or Expired.
+An active quotation is a submitted quotation (`docstatus` 1) linked to the opportunity ([E-CRM-298](/kb/rules/e-crm-3/#e-crm-298)) whose status is not Lost, Cancelled or Expired. Ordered and partially ordered quotations therefore count as active.
 
 **Evidence** [opportunity.py L429–433](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L429-L433) `Opportunity.has_active_quotation`
 
@@ -818,9 +876,18 @@ True when a submitted quotation with header `opportunity` equal to this record h
 
 `validation` · trigger `validate` · applies to Opportunity, Customer · confidence high
 
-For Customer opportunities the shared party check refuses frozen or disabled customers for the company.
+Only for a Customer opportunity, and not when the global flag `ignore_party_validation` is set or there is no party. A disabled customer is refused. A frozen customer is refused unless the user holds the role named in the company setting `role_allowed_for_frozen_entries`.
 
-**Evidence** [opportunity.py L473–475](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L473-L475) `Opportunity.validate_party`
+**Settings**
+
+- Company `role_allowed_for_frozen_entries`.
+
+**Refused when**
+
+- The customer is disabled: refused.
+- The customer is frozen and the user lacks the allowed role: refused.
+
+**Evidence** [opportunity.py L473–475](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L473-L475) `Opportunity.validate_party`; [party.py L954–967](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L954-L967) `validate_party_frozen_disabled`
 
 ---
 
@@ -912,6 +979,10 @@ The party has changed when `party_name` or `opportunity_from` changed.
 
 With a party: a Customer gives its `customer_name`; a Lead gives the prospect that lists it, else its company name, else its lead name; a Prospect gives its own name.
 
+**Edge cases**
+
+- With no party, or another source type, `customer_name` is left as it is.
+
 **Evidence** [opportunity.py L536–550](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L536-L550) `Opportunity.validate_cust_name`
 
 ---
@@ -923,6 +994,10 @@ With a party: a Customer gives its `customer_name`; a Lead gives the prospect th
 `defaulting` · trigger `validate` · applies to Opportunity, Item · confidence high
 
 For rows with an item code, empty item name, description, item group, brand and unit (from `stock_uom`) are filled from the item. Rows without a code and empty tables are skipped.
+
+**Edge cases**
+
+- The item is read without an existence check, so an unknown item code fails at this step with a program error rather than a message.
 
 **Evidence** [opportunity.py L552–566](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L552-L566) `Opportunity.validate_item_details`
 
@@ -956,15 +1031,15 @@ Nothing when there is no party or its document type lacks the field, else the pa
 
 ### E-CRM-311 · Item lookup for the opportunity form
 
-`integration` · trigger `api: erpnext.crm.doctype.opportunity.opportunity.get_item_details` · applies to Opportunity, Item · confidence high
+`integration` · trigger `api: erpnext.crm.doctype.opportunity.opportunity.get_item_details; client: item code change on the Opportunity form` · applies to Opportunity, Item · confidence high
 
-Read permission is required when the item exists. It returns item name, unit, description, image, item group and brand, each an empty string when missing.
+Read permission on the item is required when the item exists. The call returns `item_name`, `uom` (the stock unit), `description`, `image`, `item_group` and `brand`, each an empty string when missing. The form writes every returned value onto the row, replacing what was there.
 
 **Refused when**
 
 - No read permission on the item: refused.
 
-**Evidence** [opportunity.py L585–602](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L585-L602) `get_item_details`
+**Evidence** [opportunity.py L585–602](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L585-L602) `get_item_details`; [opportunity.js L379–395](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.js#L379-L395) `<module>`
 
 ---
 
@@ -974,9 +1049,9 @@ Read permission is required when the item exists. It returns item name, unit, de
 
 `integration` · trigger `api: erpnext.crm.doctype.opportunity.opportunity.make_quotation (opportunity and quotation forms)` · applies to Opportunity, Quotation · confidence high
 
-The source type maps to `quotation_to` and the opportunity name to `enq_no`; item rows map with the opportunity as `prevdoc_docname`, its type as `prevdoc_doctype` and `uom` to `stock_uom`, and are added only if the target has no rows.
+Same-named fields are copied from the opportunity. The source type goes to `quotation_to` and the opportunity name to `enq_no`. Item rows map with the opportunity name as `prevdoc_docname`, `parenttype` as `prevdoc_doctype` and `uom` as `stock_uom`, and are added only when the target had no item rows. Because the quotation has a link field to Opportunity and nothing else fills it, the mapper also sets it to this opportunity when the target field is empty. The quotation defaults of [E-CRM-313](/kb/rules/e-crm-3/#e-crm-313) then apply. The caller needs create access on Quotation and read access on the opportunity.
 
-**Evidence** [opportunity.py L606–655](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L606-L655) `make_quotation`
+**Evidence** [opportunity.py L606–655](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L606-L655) `make_quotation`; [mapper.py L192–219](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L192-L219) `map_fields`; [mapper.py L92–102](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L92-L102) `get_mapped_doc`
 
 ---
 
@@ -986,7 +1061,7 @@ The source type maps to `quotation_to` and the opportunity name to `enq_no`; ite
 
 `defaulting` · trigger `called-by: make_quotation` · applies to Quotation · confidence high
 
-The conversion rate is 1 for the company currency, else the selling rate at the transaction date. Default sales taxes of the company are applied when present, then missing values and totals are computed. The header `opportunity` is set only when the opportunity has no items.
+The `conversion_rate` is 1 when the quotation currency equals the company currency, else the `for_selling` rate at the quotation's `transaction_date`. The company's default sales tax template and its rows are applied when the template has rows, then `set_missing_values` and `calculate_taxes_and_totals` run. When the opportunity has no item rows the header `opportunity` is set explicitly to the opportunity (with items, see [E-CRM-312](/kb/rules/e-crm-3/#e-crm-312) for how it is still filled).
 
 **Evidence** [opportunity.py L607–631](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L607-L631) `make_quotation.set_missing_values`
 
@@ -998,9 +1073,9 @@ The conversion rate is 1 for the company currency, else the selling rate at the 
 
 `integration` · trigger `api: erpnext.crm.doctype.opportunity.opportunity.make_request_for_quotation` · applies to Opportunity, Request for Quotation · confidence high
 
-A request for quotation is mapped; each item row keeps the opportunity item and opportunity references and unit, and takes the conversion factor of that item and unit.
+An unsaved Request for Quotation is mapped with same-named fields copied. Each item row takes the opportunity item row as `opportunity_item`, the opportunity as `opportunity`, and the `uom`, and gets the `conversion_factor` of that item and unit: 1.0 for the stock unit, else the factor listed on the item or its variant template, else the general unit conversion, else 1.0. The caller needs create access on the target and read access on the opportunity.
 
-**Evidence** [opportunity.py L659–677](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L659-L677) `make_request_for_quotation`; [opportunity.py L660–661](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L660-L661) `make_request_for_quotation.update_item`
+**Evidence** [opportunity.py L659–677](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L659-L677) `make_request_for_quotation`; [opportunity.py L660–661](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L660-L661) `make_request_for_quotation.update_item`; [get_item_details.py L1883–1915](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1883-L1915) `get_conversion_factor`; [mapper.py L92–102](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L92-L102) `get_mapped_doc`
 
 ---
 
@@ -1010,9 +1085,9 @@ A request for quotation is mapped; each item row keeps the opportunity item and 
 
 `integration` · trigger `api: erpnext.crm.doctype.opportunity.opportunity.make_customer` · applies to Opportunity, Customer · confidence high
 
-An unsaved Customer is mapped with currency as `default_currency` and the customer name.
+An unsaved Customer is mapped with same-named fields copied, `currency` as `default_currency` and `customer_name`, after which [E-CRM-316](/kb/rules/e-crm-3/#e-crm-316) applies. The caller needs create access on Customer and read access on the opportunity.
 
-**Evidence** [opportunity.py L681–702](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L681-L702) `make_customer`
+**Evidence** [opportunity.py L681–702](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L681-L702) `make_customer`; [mapper.py L92–102](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L92-L102) `get_mapped_doc`
 
 ---
 
@@ -1041,6 +1116,10 @@ Refused when the opportunity is already for a Customer, or when a customer exist
 - The opportunity already belongs to a customer: refused.
 - A customer already exists for the opportunity or its lead: refused with a link to it.
 
+**Edge cases**
+
+- For a Prospect opportunity no check is made for a customer already created from the prospect; only `opportunity_name` is searched.
+
 **Evidence** [opportunity.py L705–718](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L705-L718) `validate_no_customer_exists`
 
 ---
@@ -1063,11 +1142,15 @@ A supplier quotation is mapped with the opportunity reference; item unit maps to
 
 `integration` · trigger `api: erpnext.crm.doctype.opportunity.opportunity.set_multiple_status (POST, list view)` · applies to Opportunity · confidence high
 
-Each named opportunity is loaded, given the new status and saved, so permissions and status validations apply to each; an error aborts the request.
+The list of names is read from JSON text. Each opportunity is loaded, given the new status and saved, so save permissions and the status validations apply to each one. The first error stops the loop.
 
 **Edge cases**
 
-- The names are always parsed as JSON text.
+- A names value that is already a list is not accepted by the JSON parsing.
+
+**Porting notes**
+
+- Whether earlier saves are undone after a later failure relies on the request transaction.
 
 **Evidence** [opportunity.py L737–742](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L737-L742) `set_multiple_status`
 
@@ -1079,13 +1162,13 @@ Each named opportunity is loaded, given the new status and saved, so permissions
 
 `automation` · trigger `scheduler: daily_maintenance` · applies to Opportunity · confidence high
 
-With N = CRM Settings `close_opportunity_after_days`, or 15 when empty or zero, all opportunities with status Replied not modified for more than N days are set to Closed directly, without document hooks.
+The number of days N is CRM Settings `close_opportunity_after_days` (definition default 15), with 15 also used when the value is empty or zero. Every Opportunity with status Replied whose `modified` time is earlier than now minus N days is set to Closed by one direct database update, without document validation or hooks, so lead status and prospect rows are not refreshed.
 
 **Settings**
 
 - CRM Settings `close_opportunity_after_days`.
 
-**Evidence** [opportunity.py L745–759](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L745-L759) `auto_close_opportunity`; [hooks.py L569–571](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L569-L571) `<module>`
+**Evidence** [opportunity.py L745–759](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L745-L759) `auto_close_opportunity`; [hooks.py L569–571](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L569-L571) `<module>`; [crm_settings.json L70–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/crm_settings/crm_settings.json#L70-L74) `<module>`
 
 ---
 
@@ -1095,13 +1178,19 @@ With N = CRM Settings `close_opportunity_after_days`, or 15 when empty or zero, 
 
 `integration` · trigger `api: erpnext.crm.doctype.opportunity.opportunity.make_opportunity_from_communication (POST)` · applies to Opportunity, Lead, Communication · confidence high
 
-The caller needs permission on the communication. If it already references an opportunity that name is returned. Otherwise the referenced lead is used, or one is obtained from the communication; a Lead opportunity for the company is inserted with normal permissions and the communication linked to it.
+The caller needs permission on the communication. When it already references an Opportunity, that name is returned and nothing else happens. Otherwise the referenced Lead is used, or a lead is found or created from the communication ([E-CRM-261](/kb/rules/e-crm-3/#e-crm-261), which then needs `create` permission on Lead) without touching the communication. An Opportunity from that Lead for the chosen company is inserted with normal permissions and validations. Unless `ignore_communication_links` is set, the communication is then re-referenced to the opportunity, marked Linked and saved ignoring permissions.
 
 **Refused when**
 
 - No permission on the communication: refused.
 
-**Evidence** [opportunity.py L763–794](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L763-L794) `make_opportunity_from_communication`
+**Edge cases**
+
+- A lead that is disabled is refused at insert, because the party of a new opportunity counts as changed ([E-CRM-301](/kb/rules/e-crm-3/#e-crm-301)).
+
+**Evidence** [opportunity.py L763–794](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L763-L794) `make_opportunity_from_communication`; [inbox.py L129–134](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/email/inbox.py#L129-L134) `link_communication_to_document`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1114,6 +1203,8 @@ The caller needs permission on the communication. If it already references an op
 When a prospect form is opened, the addresses and contacts linked to the prospect are loaded and sent to the client.
 
 **Evidence** [prospect.py L44–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.py#L44-L45) `Prospect.onload`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1180,7 +1271,7 @@ The source leads are the non-empty `lead` values of the lead rows.
 
 `automation` · trigger `on_update` · applies to Prospect, Contact, Address · confidence high
 
-For each lead row every contact or address linked to the lead gets an additional link to the prospect, if it has none, and is saved ignoring permissions.
+After every save of a prospect, for each lead row, every document that holds a dynamic link to that lead (normally contacts and addresses) gets an added link to the prospect if it has none, and is saved ignoring permissions. Links are not removed when a lead row is removed.
 
 **Evidence** [prospect.py L71–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.py#L71-L72) `Prospect.on_update`; [prospect.py L96–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.py#L96-L113) `Prospect.link_with_lead_contact_and_address`
 
@@ -1192,7 +1283,7 @@ For each lead row every contact or address linked to the lead gets an additional
 
 `state` · trigger `on_trash` · applies to Prospect, Contact, Address · confidence high
 
-Contacts and addresses linked to the prospect are deleted when the prospect is their only link; otherwise only the prospect link is removed and the record saved. Normal delete and save permissions apply.
+Each contact and address linked to the prospect is deleted when the prospect is its only link; otherwise only the first link to the prospect is removed and the record is saved. No permission bypass is used.
 
 **Evidence** [prospect.py L74–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.py#L74-L75) `Prospect.on_trash`; [address_and_contact.py L142–161](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/contacts/address_and_contact.py#L142-L161) `delete_contact_and_address`
 
@@ -1204,13 +1295,13 @@ Contacts and addresses linked to the prospect are deleted when the prospect is t
 
 `automation` · trigger `after_insert` · applies to Prospect, Lead, Opportunity · confidence high
 
-For each lead row and each opportunity row, open events are linked to the prospect; comments and communications are also carried forward only when CRM Settings `carry_forward_communication_and_comments` is on. The ignore-permissions flag of the insert is honoured.
+For each lead row and each opportunity row, open events are linked to the prospect; comments and communications are also carried forward only when CRM Settings `carry_forward_communication_and_comments` is on. The ignore-permissions flag of the insert is honoured. Events, and with the setting on comments and communications, are handled only when the ignore-permissions flag is set or the user may read the source lead or opportunity ([E-CRM-417](/kb/rules/e-crm-4/#e-crm-417), [E-CRM-418](/kb/rules/e-crm-4/#e-crm-418), [E-CRM-425](/kb/rules/e-crm-4/#e-crm-425), [E-CRM-431](/kb/rules/e-crm-4/#e-crm-431)).
 
 **Settings**
 
 - CRM Settings `carry_forward_communication_and_comments`.
 
-**Evidence** [prospect.py L77–94](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.py#L77-L94) `Prospect.after_insert`
+**Evidence** [prospect.py L77–94](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.py#L77-L94) `Prospect.after_insert`; [utils.py L211–213](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/utils.py#L211-L213) `can_read_source`
 
 ---
 
@@ -1218,11 +1309,15 @@ For each lead row and each opportunity row, open events are linked to the prospe
 
 ### E-CRM-330 · Making a customer from a prospect
 
-`integration` · trigger `api: erpnext.crm.doctype.prospect.prospect.make_customer` · applies to Prospect, Customer · confidence high
+`integration` · trigger `api: erpnext.crm.doctype.prospect.prospect.make_customer; Prospect form; Quotation conversion for a Prospect party (which inserts the result)` · applies to Prospect, Customer · confidence high
 
-After the conversion checks an unsaved Customer is mapped: company name to customer name, currency to `default_currency`, and fax.
+After the conversion checks ([E-CRM-332](/kb/rules/e-crm-3/#e-crm-332)), an unsaved Customer is mapped with same-named fields copied, `company_name` to `customer_name`, `currency` to `default_currency` and `fax`, without ignoring permissions. The values of [E-CRM-331](/kb/rules/e-crm-3/#e-crm-331) are then set.
 
-**Evidence** [prospect.py L117–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.py#L117-L142) `make_customer`
+**Edge cases**
+
+- The conversion checks also apply when a quotation conversion calls this, even if that caller ignores permissions for the insert.
+
+**Evidence** [prospect.py L117–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.py#L117-L142) `make_customer`; [quotation.py L711–718](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L711-L718) `create_customer_from_prospect`
 
 ---
 
@@ -1259,11 +1354,13 @@ The user needs read permission on the prospect and create permission on Customer
 
 ### E-CRM-333 · Making an opportunity from a prospect
 
-`integration` · trigger `api: erpnext.crm.doctype.prospect.prospect.make_opportunity` · applies to Prospect, Opportunity · confidence high
+`integration` · trigger `api: erpnext.crm.doctype.prospect.prospect.make_opportunity; Prospect form` · applies to Prospect, Opportunity · confidence high
 
-An unsaved Opportunity is mapped with the prospect as `party_name` and the prospect owner as opportunity owner, using normal permissions.
+An unsaved Opportunity is mapped from the prospect with same-named fields copied, the prospect name as `party_name` and `prospect_owner` as `opportunity_owner`, using normal permissions. No check is made for an earlier opportunity or for conversion to a customer. The mapping also sets the source type, the customer name and the customer group as described in [E-CRM-334](/kb/rules/e-crm-3/#e-crm-334).
 
 **Evidence** [prospect.py L162–182](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.py#L162-L182) `make_opportunity`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -1277,6 +1374,8 @@ The source type is Prospect, the customer name is the company name and the custo
 
 **Evidence** [prospect.py L163–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.py#L163-L166) `make_opportunity.set_missing_values`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-crm-335"></a>
@@ -1287,6 +1386,10 @@ The source type is Prospect, the customer name is the company name and the custo
 
 Returns the permission-filtered opportunities whose source is this prospect, with owner, stage, status, expected closing, probability, amount, currency, contact details, creation and name.
 
+**Edge cases**
+
+- No ordering is specified. No caller was found in the application code.
+
 **Evidence** [prospect.py L186–204](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/prospect/prospect.py#L186-L204) `get_opportunities`
 
 ---
@@ -1295,15 +1398,15 @@ Returns the permission-filtered opportunities whose source is this prospect, wit
 
 ### E-CRM-336 · Report date range check
 
-`validation` · trigger `report execution` · applies to Campaign Efficiency, First Response Time for Opportunity, Lead Conversion Time, Lead Details · confidence high
+`validation` · trigger `report execution` · applies to Campaign Efficiency, First Response Time for Opportunity, Lead Conversion Time, Lead Details, Lead Owner Efficiency, Lost Opportunity, Opportunity Summary by Sales Stage, Sales Pipeline Analytics · confidence high
 
-When filters carry both `from_date` and `to_date` and the from date is later than the to date, the report is refused; missing filters skip the check.
+When filters are given and carry both `from_date` and `to_date`, and the from date is later than the to date, the report is refused. With no filters or either date missing the check is skipped; equal dates are accepted. The Prospects Engaged But Not Converted report does not use this check.
 
 **Refused when**
 
 - From Date is after To Date: refused.
 
-**Evidence** [utils.py L35–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L35-L43) `validate_date_range`; [campaign_efficiency.py L13–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/report/campaign_efficiency/campaign_efficiency.py#L13-L19) `execute`
+**Evidence** [utils.py L35–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L35-L43) `validate_date_range`; [campaign_efficiency.py L13–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/report/campaign_efficiency/campaign_efficiency.py#L13-L19) `execute`; [sales_pipeline_analytics.py L19–22](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/report/sales_pipeline_analytics/sales_pipeline_analytics.py#L19-L22) `execute`
 
 ---
 
@@ -1313,7 +1416,7 @@ When filters carry both `from_date` and `to_date` and the from date is later tha
 
 `report` · trigger `report:Campaign Efficiency` · applies to Campaign Efficiency · confidence high
 
-After the date range check the report lists one row per UTM campaign value with its columns of counts, order value and ratios.
+After the date range check the report lists one row per UTM campaign value with its columns of counts, order value and ratios. The date range check is the conditional one of [E-CRM-336](/kb/rules/e-crm-3/#e-crm-336).
 
 **Evidence** [campaign_efficiency.py L13–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/report/campaign_efficiency/campaign_efficiency.py#L13-L19) `execute`; [campaign_efficiency.py L22–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/report/campaign_efficiency/campaign_efficiency.py#L22-L33) `get_columns`
 
@@ -1326,6 +1429,11 @@ After the date range check the report lists one row per UTM campaign value with 
 `calculation` · trigger `report:Campaign Efficiency` · applies to Campaign Efficiency · confidence high
 
 Permission-filtered leads with `utm_campaign` set, created from `from_date` and before the day after `to_date`, are grouped by campaign. Per group: lead count; quotations, opportunities and ordered quotations of the leads and of customers made from them; order value (0 if none). Ratios are opportunities/leads, quotations/leads and ordered/quotations times 100, using 1 for a zero denominator.
+
+**Edge cases**
+
+- The ratios can exceed 100 because one lead can have several documents, and `order_count` and `quot_count` are filtered differently ([E-CRM-340](/kb/rules/e-crm-3/#e-crm-340), [E-CRM-342](/kb/rules/e-crm-3/#e-crm-342)).
+- The lead query sets no ordering of its own, so the row order is not defined by the report.
 
 **Formula**
 
@@ -1353,9 +1461,9 @@ Customers the user may list whose `lead_name` is one of the leads.
 
 `calculation` · trigger `called-by: get_lead_data` · applies to Campaign Efficiency · confidence high
 
-Counts submitted quotations made to the leads or their customers.
+Counts submitted quotations made to the leads or their customers. The counting, which applies no user permission filter, is described in [E-CRM-343](/kb/rules/e-crm-3/#e-crm-343).
 
-**Evidence** [campaign_efficiency.py L76–77](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/report/campaign_efficiency/campaign_efficiency.py#L76-L77) `get_lead_quotation_count`
+**Evidence** [campaign_efficiency.py L76–77](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/report/campaign_efficiency/campaign_efficiency.py#L76-L77) `get_lead_quotation_count`; [campaign_efficiency.py L94–101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/report/campaign_efficiency/campaign_efficiency.py#L94-L101) `count_by_party`
 
 ---
 
@@ -1365,9 +1473,9 @@ Counts submitted quotations made to the leads or their customers.
 
 `calculation` · trigger `called-by: get_lead_data` · applies to Campaign Efficiency · confidence high
 
-Counts opportunities from the leads or their customers, in any state.
+Counts opportunities from the leads or their customers, in any state. The counting, which applies no user permission filter, is described in [E-CRM-343](/kb/rules/e-crm-3/#e-crm-343).
 
-**Evidence** [campaign_efficiency.py L80–81](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/report/campaign_efficiency/campaign_efficiency.py#L80-L81) `get_lead_opp_count`
+**Evidence** [campaign_efficiency.py L80–81](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/report/campaign_efficiency/campaign_efficiency.py#L80-L81) `get_lead_opp_count`; [campaign_efficiency.py L94–101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/report/campaign_efficiency/campaign_efficiency.py#L94-L101) `count_by_party`
 
 ---
 
@@ -1377,9 +1485,9 @@ Counts opportunities from the leads or their customers, in any state.
 
 `calculation` · trigger `called-by: get_lead_data` · applies to Campaign Efficiency · confidence high
 
-Counts quotations of the leads or their customers with status Ordered or Partially Ordered; no document status filter is added.
+Counts quotations of the leads or their customers with status Ordered or Partially Ordered; no document status filter is added. The counting, which applies no user permission filter, is described in [E-CRM-343](/kb/rules/e-crm-3/#e-crm-343).
 
-**Evidence** [campaign_efficiency.py L84–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/report/campaign_efficiency/campaign_efficiency.py#L84-L91) `get_quotation_ordered_count`
+**Evidence** [campaign_efficiency.py L84–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/report/campaign_efficiency/campaign_efficiency.py#L84-L91) `get_quotation_ordered_count`; [campaign_efficiency.py L94–101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/report/campaign_efficiency/campaign_efficiency.py#L94-L101) `count_by_party`
 
 ---
 
@@ -1403,7 +1511,12 @@ Documents whose party type is Lead with a party among the leads are counted, plu
 
 The sum of `base_net_amount` (company currency) of submitted Sales Order Item rows whose `prevdoc_docname` is a quotation made to the leads or their customers.
 
-**Evidence** [campaign_efficiency.py L104–121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/report/campaign_efficiency/campaign_efficiency.py#L104-L121) `get_order_amount`
+**Edge cases**
+
+- The quotations are not filtered by their own status or document status; only the Sales Order Item rows must be submitted.
+- When no rows match the sum is empty and the caller shows 0.
+
+**Evidence** [campaign_efficiency.py L104–121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/report/campaign_efficiency/campaign_efficiency.py#L104-L121) `get_order_amount`; [campaign_efficiency.py L60–60](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/report/campaign_efficiency/campaign_efficiency.py#L60-L60) `get_lead_data`
 
 ---
 
@@ -1413,7 +1526,7 @@ The sum of `base_net_amount` (company currency) of submitted Sales Order Item ro
 
 `report` · trigger `report:First Response Time for Opportunity` · applies to First Response Time for Opportunity · confidence high
 
-For opportunities created between `from_date` and `to_date` with `first_response_time` above 0 and that the user may see, the report shows per creation date the average first response time (a duration), newest date first.
+For opportunities created between `from_date` and `to_date` with `first_response_time` above 0 and that the user may see, the report shows per creation date the average first response time (a duration), newest date first. The date range check is the conditional one of [E-CRM-336](/kb/rules/e-crm-3/#e-crm-336).
 
 **Evidence** [first_response_time_for_opportunity.py L13–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/report/first_response_time_for_opportunity/first_response_time_for_opportunity.py#L13-L42) `execute`
 
@@ -1437,7 +1550,7 @@ The opportunity set is built with permission checks on, limited to the company f
 
 `report` · trigger `report:Lead Conversion Time` · applies to Lead Conversion Time · confidence high
 
-One row per converted lead gives customer, number of interactions, days of conversion and support tickets, followed by an Average row with the arithmetic mean of each figure. With no rows a message says nothing was found.
+One row per converted lead gives customer, number of interactions, days of conversion and support tickets, followed by an Average row with the arithmetic mean of each figure. With no rows a message says nothing was found. The date range check is the conditional one of [E-CRM-336](/kb/rules/e-crm-3/#e-crm-336).
 
 **Edge cases**
 
@@ -1489,11 +1602,17 @@ Permission-filtered opportunities from a Lead, oldest first, with party, custome
 
 `calculation` · trigger `report:Lead Conversion Time` · applies to Lead Conversion Time · confidence high
 
-The first submitted Sales Invoice with the contact e-mail posted within the filter dates is required, as are communications sent by that address on or before its posting date and a first contact date. Interactions is that count, duration is days from first contact to invoice date, tickets is the number of Issues raised by the address.
+The earliest submitted Sales Invoice (`docstatus` 1) whose `contact_email` equals the opportunity's contact e-mail and whose `posting_date` lies between the filter dates is required. Interactions is the number of all communications whose `sender` is that address and whose communication date is on or before that posting date, with no lower date limit; it must not be 0. A first contact date is also required ([E-CRM-352](/kb/rules/e-crm-3/#e-crm-352)). The row then gives the opportunity's `customer_name`, the interaction count, the days from first contact to invoice date, and the number of all Issues whose `raised_by` is the address. A missing requirement drops the opportunity.
 
 **Edge cases**
 
-- A negative duration is possible if the first mail to the address is after the invoice.
+- A negative duration is possible if the first mail to the address is dated after the invoice.
+- The invoice is not filtered by company, and returns are not excluded.
+- None of these lookups applies the user's permissions.
+
+**Open questions**
+
+- An opportunity without a contact e-mail is not skipped explicitly; what the lookups then match depends on the database layer.
 
 **Formula**
 
@@ -1533,7 +1652,7 @@ The recipient list is split into addresses and compared to the e-mail ignoring l
 
 `report` · trigger `report:Lead Details` · applies to Lead Details · confidence high
 
-After the date range check the report returns its columns and the lead rows built by the report query.
+After the date range check the report returns its columns and the lead rows built by the report query. The date range check is the conditional one of [E-CRM-336](/kb/rules/e-crm-3/#e-crm-336).
 
 **Evidence** [lead_details.py L14–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/report/lead_details/lead_details.py#L14-L18) `execute`
 
@@ -1601,7 +1720,7 @@ Among the Address records dynamically linked to the lead that are not disabled, 
 
 `report` · trigger `report:Lead Owner Efficiency` · applies to Lead Owner Efficiency · confidence high
 
-After the date range check the same lead statistics as the campaign efficiency report are computed, grouped by `lead_owner` (the group label Lead Owner is converted to that field). Leads without an owner are excluded.
+After the date range check the same lead statistics as the campaign efficiency report are computed, grouped by `lead_owner` (the group label Lead Owner is converted to that field). Leads without an owner are excluded. The date range check is the conditional one of [E-CRM-336](/kb/rules/e-crm-3/#e-crm-336).
 
 **Evidence** [lead_owner_efficiency.py L11–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/report/lead_owner_efficiency/lead_owner_efficiency.py#L11-L17) `execute`; [campaign_efficiency.py L36–52](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/report/campaign_efficiency/campaign_efficiency.py#L36-L52) `get_lead_data`; [campaign_efficiency.py L53–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/report/campaign_efficiency/campaign_efficiency.py#L53-L69) `get_lead_data`; [lead_owner_efficiency.py L20–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/report/lead_owner_efficiency/lead_owner_efficiency.py#L20-L28) `get_columns`
 

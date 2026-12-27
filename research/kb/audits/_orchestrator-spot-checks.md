@@ -141,3 +141,24 @@ The consolidation lane folded 27 overlapping rules and moved 18 to new ids. Chec
 ## 62. Consolidation of E-SETUP and a cross-package reference
 
 The lane judged 339 overlap pairs in about three minutes, folded 29 rules (528 to 499) and reported that rule E-ACC-BANK-426 still cited E-SETUP-473 for the exchange-rate provider chosen at setup, which is now E-SETUP-505. Read both: 473 is about reposting status, 505 is the provider rule. Re-pointed the citation by hand; E-ACC-BANK still passes. No other file cites a setup rule id that no longer exists. Read one flagged fold (holiday list total, 167 into 377): the half-day count is kept and the end-date default is referred to rule 423, which states it. A renumbered id that still exists but now means something else cannot be found mechanically; only this one was reported.
+
+## 63. Merge script renumbered whole packages; references between chunks checked
+
+A consolidation lane traced the duplicate ids to research/kb/_tools/merge_chunks.py. Reading the script showed the wider cause: for a package whose first rules were written through the chunk pipeline, the kept "before" copy is empty, so every rule counts as new and is renumbered at merge. A reference from one chunk to a rule in another keeps the old number, and rules copied in from another chunk become duplicates. Ten merged packages were affected (three accounting report packages, two stock report packages, HR reports, company setup, permissions and workflow, document model, payment gateways). Comparing each rule file with its copy before the re-read confirms it: in nine of the ten, most old numbers now name a different rule.
+
+What I checked, by replaying each merge (the replay reproduces the merged numbering for 3,211 of 3,242 rules that can be matched):
+- References between rules: 44 shifted. The consolidation lanes had corrected or reworded 42. Two were still wrong and I fixed them: E-ACC-RPT-CORE-1-206 (168 to 169) and P-GATEWAYS-003 (258 to 271, before its consolidation ran).
+- Chapters: the lanes rewrote nearly every line that quotes a rule number. All 219 numbers on lines they left unchanged name the right rule. Lines they rewrote were not re-checked by me.
+- Citations from outside the package: none stale (the reports page was re-pointed earlier, E-ACC-BANK-426 was fixed in entry 62, GP-A-027 matches the current rule).
+
+My own mistake: a first version of the chapter check matched rules on their first 60 characters, which several permission rules share. It flagged three chapter numbers as wrong and I changed them. Reading the old and new rules showed all three had been right; I restored the three lines and redid the check on 300 characters.
+
+Script fixed: a rule's own id is never rewritten by the redirect pass, and the "before" copy of the three packages still to merge (CRM, support, miscellaneous) was refreshed first. Their merges kept every existing number: CRM 441 of 441, miscellaneous 569 of 579 with 10 folded, support 358 of 365 with 7 folded.
+
+## 64. A lane copied rules for about 9,000 unread lines (E-MISC chunk 0)
+
+The lane said so in its reply. Split the unread client scripts, hooks and module-level code into three follow-up tasks. First two done: 63 of 74 rules revised and 23 added, which shows the unchecked copies were not good enough. Read one revised rule (time-sheet timer dialog) against the code: fields, defaults and pre-fill match.
+
+## 65. Second read of setup, framework, CRM, support, miscellaneous and payment gateways
+
+Independent audits after the re-read, 30 sampled rules each, fully faithful: company setup 29, permissions and workflow 27, document model 25, CRM 25, miscellaneous 25, support 28, payment gateways 27 (186 of 210). No wrong citations; 4 rules judged inaccurate, the rest incomplete. Every finding was corrected and related rules were screened by pattern (by keyword, not a full re-check). Read one corrected rule against the code myself (P-GATEWAYS-230, Razorpay order creation): amount conversion, logging order, credentials condition, returned value and failure message all match. All seven packages pass the verifier with no duplicate ids, and no file cites a rule id that no longer exists in them. Agents routinely said they did not re-open every helper, caller or test.

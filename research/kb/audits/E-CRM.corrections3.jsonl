@@ -1,0 +1,44 @@
+{"ref":"E-CRM-112","source":"audit","action":"corrected","severity":"low","note":"Helper validate_on_slot_grid (appointment.py 154-161) was not mentioned; added reference to E-CRM-113."}
+{"ref":"E-CRM-333","source":"audit","action":"corrected","severity":"low","note":"Defaults set at prospect.py 163-166 (inside the cited 162-182) were only in E-CRM-334; added reference."}
+{"ref":"E-CRM-268","source":"audit","action":"corrected","severity":"low","note":"set_status(update=True) also calls update_prospect (lead.py 106-112); added."}
+{"ref":"E-CRM-410","source":"audit","action":"disputed","severity":"medium","note":"The fallbacks (sales_pipeline_analytics.py 306-312) were already stated by E-CRM-411, so the auditor's \"not covered by any rule\" is wrong; only a cross-reference and the empty-amount coercion (line 304) were added."}
+{"ref":"E-CRM-081","source":"audit","action":"corrected","severity":"low","note":"The rate is fetched in an asynchronous callback (opportunity.js 163-180) while the amount handler is triggered at once (line 187); no conversion_rate handler exists in the script. Rule now says the base amount uses the previous rate."}
+{"ref":"E-CRM-023","source":"pattern","action":"corrected","severity":null,"note":"Script uses a set value immediately without awaiting it; porting note added (framework write timing is outside the cited code)."}
+{"ref":"E-CRM-083","source":"pattern","action":"corrected","severity":null,"note":"Script uses a set value immediately without awaiting it; porting note added (framework write timing is outside the cited code)."}
+{"ref":"E-CRM-116","source":"pattern","action":"corrected","severity":null,"note":"Added reference to the linking helper rule."}
+{"ref":"E-CRM-118","source":"pattern","action":"corrected","severity":null,"note":"Helper guard (appointment.py 249-260) was not mentioned."}
+{"ref":"E-CRM-124","source":"pattern","action":"corrected","severity":null,"note":"Added references to helper rules."}
+{"ref":"E-CRM-134","source":"pattern","action":"corrected","severity":null,"note":"Gates in get_assignee_from_latest_opportunity (appointment.py 383-397) were not mentioned."}
+{"ref":"E-CRM-177","source":"pattern","action":"corrected","severity":null,"note":"Added reference for the date-based status."}
+{"ref":"E-CRM-186","source":"pattern","action":"corrected","severity":null,"note":"Added reference for the lapsed step."}
+{"ref":"E-CRM-204","source":"pattern","action":"corrected","severity":null,"note":"Helper validate_not_unsubscribed refuses only new records (email_campaign.py 87-93); not stated."}
+{"ref":"E-CRM-205","source":"pattern","action":"corrected","severity":null,"note":"Helper validate_not_unsubscribed refuses only new records (email_campaign.py 87-93); not stated."}
+{"ref":"E-CRM-209","source":"pattern","action":"corrected","severity":null,"note":"Helper send_mail can skip (email_campaign.py 196-224); rule said a mail is sent."}
+{"ref":"E-CRM-275","source":"pattern","action":"corrected","severity":null,"note":"set_status(update=True) also calls update_prospect (lead.py 106-112)."}
+{"ref":"E-CRM-273","source":"pattern","action":"corrected","severity":null,"note":"Added reference to the helper rule."}
+{"ref":"E-CRM-329","source":"pattern","action":"corrected","severity":null,"note":"Read-permission gate inside the helpers (crm/utils.py) was not stated."}
+{"ref":"E-CRM-340","source":"pattern","action":"corrected","severity":null,"note":"Added reference to the counting helper."}
+{"ref":"E-CRM-341","source":"pattern","action":"corrected","severity":null,"note":"Added reference to the counting helper."}
+{"ref":"E-CRM-342","source":"pattern","action":"corrected","severity":null,"note":"Added reference to the counting helper."}
+{"ref":"E-CRM-363","source":"pattern","action":"corrected","severity":null,"note":"Helper get_conditions adds optional filters not mentioned."}
+{"ref":"E-CRM-370","source":"pattern","action":"corrected","severity":null,"note":"Added references to filter and missing-stage helpers."}
+{"ref":"E-CRM-371","source":"pattern","action":"corrected","severity":null,"note":"Added references to filter and missing-stage helpers."}
+{"ref":"E-CRM-369","source":"pattern","action":"corrected","severity":null,"note":"Added reference to the filter helper."}
+{"ref":"E-CRM-397","source":"pattern","action":"corrected","severity":null,"note":"Added reference to the filter helper."}
+{"ref":"E-CRM-398","source":"pattern","action":"corrected","severity":null,"note":"Added references to filter and conversion helpers."}
+{"ref":"E-CRM-420","source":"pattern","action":"corrected","severity":null,"note":"Added reference to the lookup helper."}
+{"ref":"E-CRM-427","source":"pattern","action":"corrected","severity":null,"note":"Added reference to the shared to-do query."}
+{"ref":"E-CRM-428","source":"pattern","action":"corrected","severity":null,"note":"Added reference to the shared to-do query."}
+{"ref":"E-CRM-429","source":"pattern","action":"corrected","severity":null,"note":"Added reference to the shared event query."}
+{"ref":"E-CRM-430","source":"pattern","action":"corrected","severity":null,"note":"Added reference to the shared event query."}
+{"ref":"E-CRM-337","source":"pattern","action":"corrected","severity":null,"note":"The date check helper only fires when both dates are given (E-CRM-336); added reference."}
+{"ref":"E-CRM-345","source":"pattern","action":"corrected","severity":null,"note":"The date check helper only fires when both dates are given (E-CRM-336); added reference."}
+{"ref":"E-CRM-347","source":"pattern","action":"corrected","severity":null,"note":"The date check helper only fires when both dates are given (E-CRM-336); added reference."}
+{"ref":"E-CRM-354","source":"pattern","action":"corrected","severity":null,"note":"The date check helper only fires when both dates are given (E-CRM-336); added reference."}
+{"ref":"E-CRM-359","source":"pattern","action":"corrected","severity":null,"note":"The date check helper only fires when both dates are given (E-CRM-336); added reference."}
+{"ref":"E-CRM-361","source":"pattern","action":"corrected","severity":null,"note":"The date check helper only fires when both dates are given (E-CRM-336); added reference."}
+{"ref":"E-CRM-365","source":"pattern","action":"corrected","severity":null,"note":"The date check helper only fires when both dates are given (E-CRM-336); added reference."}
+{"ref":"E-CRM-390","source":"pattern","action":"corrected","severity":null,"note":"The date check helper only fires when both dates are given (E-CRM-336); added reference."}
+{"ref":"E-CRM-240","source":"pattern","action":"corrected","severity":null,"note":"Helper parse_full_name was named only by effect; its split (customer.py 1223-1230) is now stated."}
+{"ref":"E-CRM-447","source":"pattern","action":"corrected","severity":null,"note":"Helper get_default_contact (accounts/party.py 1196-1221) was not described."}
+{"ref":"E-CRM-448","source":"pattern","action":"corrected","severity":null,"note":"Helper complete_contact_details (accounts/party.py 357-391) was not described."}

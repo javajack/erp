@@ -16,7 +16,7 @@ Part 1 of 4 for [Support, maintenance, quality and telephony](/kb/setup-crm/e-su
 
 `naming` · trigger `record creation and lists (document type definition)` · applies to Call Log · confidence high
 
-Call Log: Records are named by the value of `id`. In addition, it cannot be submitted; changes are tracked; users are not offered manual creation; the title shown is `from`; lists sort by `creation` DESC.
+Call Log: Records are named by the value of `id`. In addition, it cannot be submitted; changes are tracked; users are not offered manual creation; the title shown is `from`; lists sort by `creation` DESC. Views of a record are also tracked.
 
 **Evidence** [call_log.json L1–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/call_log/call_log.json#L1-L31) `<module>`; [call_log.json L164–201](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/call_log/call_log.json#L164-L201) `<module>`; [call_log.py L26–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/call_log/call_log.py#L26-L26) `CallLog`
 
@@ -28,7 +28,7 @@ Call Log: Records are named by the value of `id`. In addition, it cannot be subm
 
 `data-model` · trigger `validate and form (document type definition)` · applies to Call Log · confidence high
 
-Call Log has these fields: `id` (Data; unique; read only), `from` (Data; read only), `to` (Data; read only), `status` (choice of Ringing, In Progress, Completed, Failed, Busy, No Answer, Queued, Cancelled; read only), `duration` (Duration; read only), `recording_url` (Data; hidden), `medium` (Data; read only).
+Call Log has these fields: `id` (Data; unique; read only), `from` (Data; read only), `to` (Data; read only), `status` (choice of Ringing, In Progress, Completed, Failed, Busy, No Answer, Queued, Cancelled; read only), `duration` (Duration, in seconds; read only), `recording_url` (Data; hidden), `medium` (Data; read only).
 
 **Evidence** [call_log.json L32–80](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/call_log/call_log.json#L32-L80) `<module>`; [call_log.py L26–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/call_log/call_log.py#L26-L26) `CallLog`
 
@@ -40,7 +40,7 @@ Call Log has these fields: `id` (Data; unique; read only), `from` (Data; read on
 
 `data-model` · trigger `validate and form (document type definition)` · applies to Call Log · confidence high
 
-Call Log has these fields: `type` (choice of Incoming, Outgoing; read only), `links` (child rows of Dynamic Link), `summary` (Small Text), `start_time` (Datetime; read only), `end_time` (Datetime; read only), `customer` (link to Customer; read only), `employee_user_id` (link to User; hidden).
+Call Log has these fields: `type` (choice of Incoming, Outgoing; read only), `links` (child rows of Dynamic Link), `summary` (Small Text), `start_time` (Datetime; read only), `end_time` (Datetime; read only), `customer` (link to Customer; read only), `employee_user_id` (link to User; hidden). It also has `recording_html`, an HTML display area that stores no data.
 
 **Evidence** [call_log.json L81–149](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/call_log/call_log.json#L81-L149) `<module>`; [call_log.py L26–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/call_log/call_log.py#L26-L26) `CallLog`
 
@@ -152,6 +152,8 @@ Incoming Call Handling Schedule has these fields: `day_of_week` (choice of Monda
 
 **Evidence** [incoming_call_handling_schedule.json L14–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/incoming_call_handling_schedule/incoming_call_handling_schedule.json#L14-L45) `<module>`; [incoming_call_handling_schedule.py L9–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/incoming_call_handling_schedule/incoming_call_handling_schedule.py#L9-L9) `IncomingCallHandlingSchedule`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-support-etc-013"></a>
@@ -196,7 +198,7 @@ Access to Incoming Call Settings is granted by role: System Manager may read, wr
 
 `naming` · trigger `record creation and lists (document type definition)` · applies to Issue · confidence high
 
-Issue: Records are named from the series chosen in `naming_series`. In addition, it cannot be submitted; changes are tracked; seen status is tracked; quick entry is allowed; records may be renamed; data import is allowed; the title shown is `subject`; searches also look at `status`, `customer`, `subject`, `raised_by`; incoming e-mail can create records, taking the subject from `subject` and the sender from `raised_by`; the timeline is also shown on the record in `customer`; lists sort by `creation` DESC.
+Issue: Records are named from the series chosen in `naming_series`. In addition, it cannot be submitted; changes are tracked; seen status is tracked; quick entry is allowed; records may be renamed; data import is allowed; the title shown is `subject`; searches also look at `status`, `customer`, `subject`, `raised_by`; incoming e-mail can create records, taking the subject from `subject` and the sender from `raised_by`; the timeline is also shown on the record in `customer`; lists sort by `creation` DESC. The incoming e-mail account is recorded in `email_account`.
 
 **Evidence** [issue.json L1–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.json#L1-L61) `<module>`; [issue.json L399–449](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.json#L399-L449) `<module>`; [issue.py L32–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.py#L32-L32) `Issue`
 
@@ -208,7 +210,7 @@ Issue: Records are named from the series chosen in `naming_series`. In addition,
 
 `data-model` · trigger `validate and form (document type definition)` · applies to Issue · confidence high
 
-Issue has these fields: `naming_series` (choice of ISS-.YYYY.-; can be set only once; not copied to duplicates), `subject` (Data; mandatory), `customer` (link to Customer), `raised_by` (Data; shown only when __islocal), `status` (choice of Open, Replied, On Hold, Resolved, Closed; default Open; not copied to duplicates), `priority` (link to Issue Priority), `issue_type` (link to Issue Type).
+Issue has these fields: `naming_series` (choice of ISS-.YYYY.-; can be set only once; not copied to duplicates), `subject` (Data; mandatory), `customer` (link to Customer), `raised_by` (Data in e-mail format; shown only when __islocal), `status` (choice of Open, Replied, On Hold, Resolved, Closed; default Open; not copied to duplicates), `priority` (link to Issue Priority), `issue_type` (link to Issue Type).
 
 **Evidence** [issue.json L67–143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.json#L67-L143) `<module>`; [issue.py L32–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.py#L32-L32) `Issue`
 
@@ -232,9 +234,11 @@ Issue has these fields: `description` (Text Editor), `service_level_agreement` (
 
 `data-model` · trigger `validate and form (document type definition)` · applies to Issue · confidence high
 
-Issue has these fields: `customer_name` (Data; read only), `project` (link to Project), `company` (link to Company; copied from `email_account.company` only when empty), `resolution_details` (Text Editor; not copied to duplicates; shown only when !__islocal), `opening_date` (Date; read only; default Today; not copied to duplicates), `opening_time` (Time; read only; not copied to duplicates), `content_type` (Data; hidden).
+Issue has these fields: `customer_name` (Data; read only), `project` (link to Project), `company` (link to Company; copied from `email_account.company` only when empty), `resolution_details` (Text Editor; not copied to duplicates; shown only when !__islocal), `opening_date` (Date; read only; default Today; not copied to duplicates), `opening_time` (Time; read only; not copied to duplicates), `content_type` (Data; hidden). The layout column that follows, `column_break1`, which holds the read-only opening date and time, is also shown only when !__islocal.
 
 **Evidence** [issue.json L227–297](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.json#L227-L297) `<module>`; [issue.py L32–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.py#L32-L32) `Issue`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -248,6 +252,8 @@ Issue has these fields: `attachment` (Attach; hidden), `via_customer_portal` (Ch
 
 **Evidence** [issue.json L298–352](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.json#L298-L352) `<module>`; [issue.py L32–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.py#L32-L32) `Issue`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-support-etc-021"></a>
@@ -256,9 +262,9 @@ Issue has these fields: `attachment` (Attach; hidden), `via_customer_portal` (Ch
 
 `data-model` · trigger `validate and form (document type definition)` · applies to Issue · confidence high
 
-Issue has these fields: `on_hold_since` (Datetime; read only; hidden), `total_hold_time` (Duration; read only), `agreement_status` (choice of First Response Due, Resolution Due, Fulfilled, Failed; read only; default First Response Due; shown only when service_level_agreement), `first_response_time` (Duration; read only), `sla_resolution_by` (Datetime; read only; shown only when status != 'Replied' &amp;&amp; service_level_agreement), `sla_resolution_date` (Datetime; read only; not copied to duplicates; shown only when !__islocal).
+Issue has these fields: `on_hold_since` (Datetime; read only; hidden), `total_hold_time` (Duration; read only), `agreement_status` (choice of First Response Due, Resolution Due, Fulfilled, Failed; read only; default First Response Due; shown only when service_level_agreement), `first_response_time` (Duration; read only), `sla_resolution_by` (Datetime; read only; shown only when status != 'Replied' &amp;&amp; service_level_agreement), `sla_resolution_date` (Datetime; read only; not copied to duplicates; shown only when !__islocal). It also has the button `reset_service_level_agreement`, shown only when service_level_agreement.
 
-**Evidence** [issue.json L353–398](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.json#L353-L398) `<module>`; [issue.py L32–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.py#L32-L32) `Issue`
+**Evidence** [issue.json L353–398](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.json#L353-L398) `<module>`; [issue.py L32–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.py#L32-L32) `Issue`; [issue.json L317–327](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.json#L317-L327) `<module>`
 
 ---
 
@@ -284,6 +290,8 @@ Issue Priority: The user types the record name when creating it. In addition, it
 
 **Evidence** [issue_priority.json L1–11](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue_priority/issue_priority.json#L1-L11) `<module>`; [issue_priority.json L17–49](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue_priority/issue_priority.json#L17-L49) `<module>`; [issue_priority.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue_priority/issue_priority.py#L8-L8) `IssuePriority`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-support-etc-024"></a>
@@ -295,6 +303,8 @@ Issue Priority: The user types the record name when creating it. In addition, it
 Issue Priority has these fields: `description` (Small Text).
 
 **Evidence** [issue_priority.json L12–16](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue_priority/issue_priority.json#L12-L16) `<module>`; [issue_priority.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue_priority/issue_priority.py#L8-L8) `IssuePriority`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -364,7 +374,7 @@ Maintenance Schedule: Records are named from the series chosen in `naming_series
 
 `data-model` · trigger `validate and form (document type definition)` · applies to Maintenance Schedule · confidence high
 
-Maintenance Schedule has these fields: `naming_series` (choice of MAT-MSH-.YYYY.-; mandatory; can be set only once; not copied to duplicates), `customer` (link to Customer), `status` (choice of blank, Draft, Submitted, Cancelled; mandatory; read only; default Draft; not copied to duplicates), `transaction_date` (Date; mandatory), `items` (child rows of Maintenance Schedule Item; mandatory), `schedules` (child rows of Maintenance Schedule Detail), `customer_name` (Data; read only; shown only when customer).
+Maintenance Schedule has these fields: `naming_series` (choice of MAT-MSH-.YYYY.-; mandatory; can be set only once; not copied to duplicates), `customer` (link to Customer), `status` (choice of blank, Draft, Submitted, Cancelled; mandatory; read only; default Draft; not copied to duplicates), `transaction_date` (Date; mandatory), `items` (child rows of Maintenance Schedule Item; mandatory), `schedules` (child rows of Maintenance Schedule Detail), `customer_name` (Data; read only; shown only when customer). It also has the button `generate_schedule`.
 
 **Evidence** [maintenance_schedule.json L43–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.json#L43-L142) `<module>`; [maintenance_schedule.py L15–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py#L15-L15) `MaintenanceSchedule`
 
@@ -379,6 +389,8 @@ Maintenance Schedule has these fields: `naming_series` (choice of MAT-MSH-.YYYY.
 Maintenance Schedule has these fields: `contact_person` (link to Contact; shown only when customer), `contact_mobile` (Data; read only; hidden; shown only when customer), `contact_email` (Data; read only; hidden; shown only when customer), `contact_display` (Small Text; read only; hidden), `customer_address` (link to Address; shown only when customer), `address_display` (Text Editor; read only; hidden), `territory` (link to Territory; shown only when customer).
 
 **Evidence** [maintenance_schedule.json L143–205](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.json#L143-L205) `<module>`; [maintenance_schedule.py L15–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py#L15-L15) `MaintenanceSchedule`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -440,6 +452,8 @@ Maintenance Schedule Detail has these fields: `item_reference` (link to Maintena
 
 **Evidence** [maintenance_schedule_detail.json L117–124](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_schedule_detail/maintenance_schedule_detail.json#L117-L124) `<module>`; [maintenance_schedule_detail.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_schedule_detail/maintenance_schedule_detail.py#L8-L8) `MaintenanceScheduleDetail`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-support-etc-037"></a>
@@ -451,6 +465,8 @@ Maintenance Schedule Detail has these fields: `item_reference` (link to Maintena
 Maintenance Schedule Item: It is a child table kept inside a parent document and its rows are named by the rule hash. In addition, lists sort by `creation` DESC.
 
 **Evidence** [maintenance_schedule_item.json L1–27](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_schedule_item/maintenance_schedule_item.json#L1-L27) `<module>`; [maintenance_schedule_item.json L163–177](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_schedule_item/maintenance_schedule_item.json#L163-L177) `<module>`; [maintenance_schedule_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_schedule_item/maintenance_schedule_item.py#L8-L8) `MaintenanceScheduleItem`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -535,6 +551,8 @@ Maintenance Visit has these fields: `amended_from` (link to Maintenance Visit; r
 Maintenance Visit has these fields: `maintenance_schedule_detail` (link to Maintenance Schedule Detail; hidden).
 
 **Evidence** [maintenance_visit.json L288–294](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_visit/maintenance_visit.json#L288-L294) `<module>`; [maintenance_visit.py L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_visit/maintenance_visit.py#L19-L19) `MaintenanceVisit`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -656,6 +674,8 @@ Pause SLA On Status: It is a child table kept inside a parent document. In addit
 
 **Evidence** [pause_sla_on_status.json L1–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/pause_sla_on_status/pause_sla_on_status.json#L1-L10) `<module>`; [pause_sla_on_status.json L18–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/pause_sla_on_status/pause_sla_on_status.json#L18-L32) `<module>`; [pause_sla_on_status.py L9–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/pause_sla_on_status/pause_sla_on_status.py#L9-L9) `PauseSLAOnStatus`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-support-etc-055"></a>
@@ -716,6 +736,8 @@ Access to Quality Action is granted by role: System Manager may read, write, cre
 
 **Evidence** [quality_action.json L104–135](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/quality_management/doctype/quality_action/quality_action.json#L104-L135) `<module>`; [quality_action.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/quality_management/doctype/quality_action/quality_action.py#L8-L8) `QualityAction`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-support-etc-060"></a>
@@ -762,7 +784,11 @@ Quality Feedback: Records are named by the pattern `format:QA-FB-{#####}`. In ad
 
 Quality Feedback has these fields: `template` (link to Quality Feedback Template; mandatory), `parameters` (child rows of Quality Feedback Parameter; copied from `template.feedback_values`), `document_type` (choice of User, Customer; mandatory), `document_name` (link whose document type is given by `document_type`; mandatory).
 
-**Evidence** [quality_feedback.json L19–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/quality_management/doctype/quality_feedback/quality_feedback.json#L19-L57) `<module>`; [quality_feedback.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/quality_management/doctype/quality_feedback/quality_feedback.py#L10-L10) `QualityFeedback`
+**Edge cases**
+
+- The definition asks for `parameters` to be copied from `template.feedback_values`, but the rows of a template are held in its `parameters` field, so this automatic copy is not expected to fill anything.
+
+**Evidence** [quality_feedback.json L19–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/quality_management/doctype/quality_feedback/quality_feedback.json#L19-L57) `<module>`; [quality_feedback.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/quality_management/doctype/quality_feedback/quality_feedback.py#L10-L10) `QualityFeedback`; [quality_feedback_template.json L27–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/quality_management/doctype/quality_feedback_template/quality_feedback_template.json#L27-L37) `<module>`
 
 ---
 
@@ -775,6 +801,8 @@ Quality Feedback has these fields: `template` (link to Quality Feedback Template
 Access to Quality Feedback is granted by role: System Manager may read, write, create, delete, report, export, share, print, email; Quality Manager may read, write, create, delete, report, export, share, print, email; Desk User may read, report, print. A role that is not listed gets no access from this table.
 
 **Evidence** [quality_feedback.json L72–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/quality_management/doctype/quality_feedback/quality_feedback.json#L72-L103) `<module>`; [quality_feedback.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/quality_management/doctype/quality_feedback/quality_feedback.py#L10-L10) `QualityFeedback`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -992,6 +1020,8 @@ Quality Meeting Minutes: It is a child table kept inside a parent document. In a
 
 **Evidence** [quality_meeting_minutes.json L1–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/quality_management/doctype/quality_meeting_minutes/quality_meeting_minutes.json#L1-L14) `<module>`; [quality_meeting_minutes.json L44–58](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/quality_management/doctype/quality_meeting_minutes/quality_meeting_minutes.json#L44-L58) `<module>`; [quality_meeting_minutes.py L9–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/quality_management/doctype/quality_meeting_minutes/quality_meeting_minutes.py#L9-L9) `QualityMeetingMinutes`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-support-etc-083"></a>
@@ -1015,6 +1045,8 @@ Quality Meeting Minutes has these fields: `minute` (Text Editor), `document_type
 Quality Procedure: Records are named by the value of `quality_procedure_name`. In addition, it cannot be submitted; it is a tree whose parent is held in `parent_quality_procedure`; changes are tracked; records may be renamed; lists sort by `creation` DESC. The form lists related records of Quality Review (through `procedure`), Quality Goal (through `procedure`), Quality Action (through `procedure`), Non Conformance (through `procedure`).
 
 **Evidence** [quality_procedure.json L1–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/quality_management/doctype/quality_procedure/quality_procedure.json#L1-L24) `<module>`; [quality_procedure.json L97–164](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/quality_management/doctype/quality_procedure/quality_procedure.json#L97-L164) `<module>`; [quality_procedure.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/quality_management/doctype/quality_procedure/quality_procedure.py#L10-L10) `QualityProcedure`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1051,6 +1083,8 @@ Quality Procedure has these fields: `process_owner` (link to User), `process_own
 Access to Quality Procedure is granted by role: System Manager may read, write, create, delete, report, export, share, print, email; Quality Manager may read, write, create, delete, report, export, share, print, email; Desk User may read, report, print. A role that is not listed gets no access from this table.
 
 **Evidence** [quality_procedure.json L128–159](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/quality_management/doctype/quality_procedure/quality_procedure.json#L128-L159) `<module>`; [quality_procedure.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/quality_management/doctype/quality_procedure/quality_procedure.py#L10-L10) `QualityProcedure`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1133,6 +1167,10 @@ Quality Review Objective: It is a child table kept inside a parent document. In 
 `data-model` · trigger `validate and form (document type definition)` · applies to Quality Review Objective · confidence high
 
 Quality Review Objective has these fields: `objective` (Text; read only), `target` (Data; read only), `uom` (link to UOM; read only; copied from `target_unit`), `review` (Text Editor), `status` (choice of Open, Passed, Failed; default Open).
+
+**Edge cases**
+
+- `uom` is declared as copied from `target_unit` without naming a link field, and the definition has no field of that name.
 
 **Evidence** [quality_review_objective.json L17–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/quality_management/doctype/quality_review_objective/quality_review_objective.json#L17-L66) `<module>`; [quality_review_objective.py L9–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/quality_management/doctype/quality_review_objective/quality_review_objective.py#L9-L9) `QualityReviewObjective`
 
@@ -1242,7 +1280,11 @@ Service Level Agreement has these fields: `apply_sla_for_resolution` (Check; def
 
 Service Level Agreement shows some sections only under a condition: the section `agreement_details_section` when document_type; the section `status_details` when document_type; the section `filters_section` when document_type.
 
-**Evidence** [service_level_agreement.json L58–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.json#L58-L63) `<module>`; [service_level_agreement.json L153–158](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.json#L153-L158) `<module>`; [service_level_agreement.json L172–177](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.json#L172-L177) `<module>`; [service_level_agreement.py L33–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.py#L33-L33) `ServiceLevelAgreement`
+**Edge cases**
+
+- The layout column `column_break_7` is shown when !default_contract; the definition has no field `default_contract`, so the condition is always true.
+
+**Evidence** [service_level_agreement.json L58–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.json#L58-L63) `<module>`; [service_level_agreement.json L153–158](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.json#L153-L158) `<module>`; [service_level_agreement.json L172–177](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.json#L172-L177) `<module>`; [service_level_agreement.py L33–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.py#L33-L33) `ServiceLevelAgreement`; [service_level_agreement.json L68–73](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.json#L68-L73) `<module>`
 
 ---
 
@@ -1276,7 +1318,7 @@ Service Level Priority: It is a child table kept inside a parent document. In ad
 
 `data-model` · trigger `validate and form (document type definition)` · applies to Service Level Priority · confidence high
 
-Service Level Priority has these fields: `priority` (link to Issue Priority; mandatory), `resolution_time` (Duration), `default_priority` (Check; default 0), `response_time` (Duration; mandatory).
+Service Level Priority has these fields: `priority` (link to Issue Priority; mandatory), `resolution_time` (Duration), `default_priority` (Check; default 0), `response_time` (Duration; mandatory). Both durations are entered without day and second units (`hide_days`, `hide_seconds`).
 
 **Evidence** [service_level_priority.json L17–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_priority/service_level_priority.json#L17-L63) `<module>`; [service_level_priority.py L9–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_priority/service_level_priority.py#L9-L9) `ServiceLevelPriority`
 
@@ -1423,6 +1465,8 @@ Telephony Call Type: Records are named by the value of `call_type`. In addition,
 Telephony Call Type has these fields: `call_type` (Data; mandatory; unique), `amended_from` (link to Telephony Call Type; read only; not copied to duplicates).
 
 **Evidence** [telephony_call_type.json L15–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/telephony_call_type/telephony_call_type.json#L15-L31) `<module>`; [telephony_call_type.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/telephony_call_type/telephony_call_type.py#L8-L8) `TelephonyCallType`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

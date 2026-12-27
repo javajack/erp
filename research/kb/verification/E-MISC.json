@@ -1,24 +1,25 @@
 {
  "package": "E-MISC",
  "source": "erpnext",
- "rules": 579,
+ "rules": 615,
  "by_kind": {
-  "data-model": 48,
-  "permission": 45,
-  "automation": 56,
-  "naming": 10,
-  "integration": 50,
-  "defaulting": 81,
-  "validation": 70,
-  "state": 49,
-  "report": 84,
-  "calculation": 82,
-  "posting": 4
+  "data-model": 52,
+  "permission": 46,
+  "automation": 64,
+  "naming": 9,
+  "integration": 52,
+  "defaulting": 83,
+  "validation": 71,
+  "state": 52,
+  "report": 93,
+  "calculation": 90,
+  "posting": 3
  },
  "india_specific": 6,
  "confidence": {
-  "high": 565,
-  "medium": 14
+  "high": 596,
+  "medium": 18,
+  "low": 1
  },
  "dispositions": 0,
  "by_disposition": {},
@@ -30,7 +31,7 @@
  "doctypes": 16,
  "doctypes_unmentioned": [],
  "disposition_share_pct": 0.0,
- "citations": 1028,
+ "citations": 1250,
  "verifier_version": 2,
  "errors": 0,
  "warnings": [],

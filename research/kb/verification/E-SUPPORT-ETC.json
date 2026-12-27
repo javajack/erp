@@ -1,22 +1,22 @@
 {
  "package": "E-SUPPORT-ETC",
  "source": "erpnext",
- "rules": 365,
+ "rules": 364,
  "by_kind": {
   "naming": 39,
   "data-model": 81,
   "permission": 32,
-  "defaulting": 22,
-  "integration": 28,
-  "report": 28,
+  "defaulting": 23,
+  "integration": 30,
+  "report": 25,
   "state": 27,
   "validation": 40,
-  "calculation": 41,
-  "automation": 27
+  "calculation": 39,
+  "automation": 28
  },
  "india_specific": 0,
  "confidence": {
-  "high": 361,
+  "high": 360,
   "medium": 4
  },
  "dispositions": 0,
@@ -29,7 +29,7 @@
  "doctypes": 39,
  "doctypes_unmentioned": [],
  "disposition_share_pct": 0.0,
- "citations": 752,
+ "citations": 794,
  "verifier_version": 2,
  "errors": 0,
  "warnings": [],

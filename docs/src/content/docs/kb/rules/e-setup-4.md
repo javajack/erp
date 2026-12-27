@@ -835,13 +835,15 @@ Quotation, Sales Order, Delivery Note, Sales Invoice, POS Invoice and POS Profil
 
 `validation` · trigger `validate` · applies to Territory · confidence high
 
-Target rows pass the shared target checks, an empty parent territory is set to the root, and each target row needs a non-zero quantity or amount.
+The save of a Territory first passes its target rows through the shared target checks. An empty parent territory (`parent_territory`) is then set to the root territory, unless this record is itself the root (see [E-SETUP-528](/kb/rules/e-setup-5/#e-setup-528)). Finally the save is refused when any target row has both a zero or missing target quantity (`target_qty`) and a zero or missing target amount (`target_amount`).
 
 **Refused when**
 
 - A target row has neither quantity nor amount.
 
-**Evidence** [territory.py L37–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/territory/territory.py#L37-L43) `Territory.validate`
+**Evidence** [territory.py L37–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/territory/territory.py#L37-L43) `Territory.validate`; [utils.py L275–282](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L275-L282) `set_root_as_default_parent`; [territory.py L35–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/territory/territory.py#L35-L35) `Territory`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -859,6 +861,8 @@ After a save of a territory the tree positions are updated, a territory not mark
 - The save would create a second root.
 
 **Evidence** [territory.py L45–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/territory/territory.py#L45-L47) `Territory.on_update`; [territory.py L50–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/territory/territory.py#L50-L51) `on_doctype_update`; [nestedset.py L300–302](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L300-L302) `NestedSet.on_update`; [nestedset.py L404–409](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L404-L409) `NestedSet.validate_ledger`; [nestedset.py L396–399](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L396-L399) `NestedSet.validate_one_root`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -976,6 +980,8 @@ A listed type may not be protected, may not be on the excluded list of the recor
 **Evidence** [transaction_deletion_record.py L193–222](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.py#L193-L222) `TransactionDeletionRecord.validate_to_delete_list`
 
 **Tests cited** `TestTransactionDeletionRecord.test_validation_prevents_child_tables`, `TestTransactionDeletionRecord.test_validation_prevents_protected_doctypes`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1771,6 +1777,8 @@ Installation creates the Analytics role if missing, sets single-type defaults an
 An operation named Assembly is created if missing, without mandatory checks.
 
 **Evidence** [install.py L49–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/install.py#L49-L54) `make_default_operations`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

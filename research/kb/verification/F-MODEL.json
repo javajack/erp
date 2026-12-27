@@ -1,23 +1,23 @@
 {
  "package": "F-MODEL",
  "source": "frappe",
- "rules": 502,
+ "rules": 468,
  "by_kind": {
-  "data-model": 157,
-  "defaulting": 35,
-  "validation": 70,
-  "report": 21,
-  "permission": 61,
-  "automation": 55,
-  "calculation": 20,
-  "state": 41,
-  "naming": 25,
-  "integration": 17
+  "validation": 66,
+  "data-model": 147,
+  "state": 36,
+  "integration": 18,
+  "automation": 52,
+  "permission": 54,
+  "defaulting": 33,
+  "report": 19,
+  "naming": 24,
+  "calculation": 19
  },
  "india_specific": 0,
  "confidence": {
-  "high": 499,
-  "medium": 3
+  "high": 458,
+  "medium": 10
  },
  "dispositions": 0,
  "by_disposition": {},
@@ -29,7 +29,7 @@
  "doctypes": 0,
  "doctypes_unmentioned": [],
  "disposition_share_pct": 0.0,
- "citations": 864,
+ "citations": 999,
  "verifier_version": 2,
  "errors": 0,
  "warnings": [],

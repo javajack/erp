@@ -1,6 +1,6 @@
 ---
-title: "F-MODEL: rules 001 to 120"
-description: "Rule catalogue for Framework document model: lifecycle, naming, mapping, rename and delete, part 1 of 5."
+title: "F-MODEL: rules 001 to 123"
+description: "Rule catalogue for Framework document model: lifecycle, naming, mapping, rename and delete, part 1 of 4."
 sidebar:
   hidden: true
 tableOfContents: false
@@ -8,156 +8,157 @@ pagefind: true
 ---
 
 
-Part 1 of 5 for [Framework document model: lifecycle, naming, mapping, rename and delete](/kb/framework/f-model/). Source: `frappe/frappe` at `1e59ebb81219`.
+Part 1 of 4 for [Framework document model: lifecycle, naming, mapping, rename and delete](/kb/framework/f-model/). Source: `frappe/frappe` at `1e59ebb81219`.
 
 <a id="f-model-001"></a>
 
-### F-MODEL-001 · Field types that hold a stored value
+### F-MODEL-001 · Attachment field types raise the attachment limit
 
-`data-model` · trigger `called-by:Meta._valid_columns` · applies to all document types · confidence high
+`validation` · trigger `validate` · applies to DocType · confidence high
 
-A document type's columns are the standard columns plus every non-virtual field whose type is in the data field type list: Currency, Int, Long Int, Float, Percent, Check, Small Text, Long Text, Code, Text Editor, Markdown Editor, HTML Editor, Date, Datetime, Time, Text, Data, Link, Dynamic Link, Password, Select, Rating, Read Only, Attach, Attach Image, Signature, Color, Barcode, Geolocation, Duration, Icon, Phone, Autocomplete and JSON. Fields of any other type get no column.
+The attachment field types are Attach and Attach Image (`attachment_fieldtypes`). When a document type definition is saved with a non-empty attachment limit (`max_attachments`) that is smaller than the number of its own fields of these two types, the limit is raised to that number and the user is shown a short notice. When the limit is zero or empty, or is equal to or larger than the number of attachment fields, it is left unchanged. The save is never refused for this reason.
 
-**Edge cases**
+**Conditions**
 
-- The special metadata document types take their columns from the database table instead when it exists.
+- `max_attachments` is non-zero.
+- The count of attachment fields in `fields` is strictly greater than `max_attachments`.
 
-**Evidence** [__init__.py L8–43](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/__init__.py#L8-L43) `<module>`; [meta.py L264–269](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L264-L269) `Meta._valid_columns`; [meta.py L260–263](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L260-L263) `Meta._valid_columns`
+**Evidence** [__init__.py L48–51](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/__init__.py#L48-L51) `<module>`; [doctype.py L467–478](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/doctype/doctype.py#L467-L478) `DocType.ensure_minimum_max_attachment_limit`; [doctype.py L248–248](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/doctype/doctype.py#L248-L248) `DocType.validate`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
 <a id="f-model-002"></a>
 
-### F-MODEL-002 · Field types without a value, layout types and table types
+### F-MODEL-002 · Definitions of standard fields for tools that list fields
 
-`data-model` · trigger `called-by:Meta.get_global_search_fields; called-by:Document.reset_values_if_no_permlevel_access` · applies to all document types · confidence high
+`data-model` · trigger `called-by: data export, list filter validation, automation flow and studio field listing` · applies to all document types · confidence high
 
-The no-value types are Section Break, Column Break, Tab Break, Attachment Gallery, HTML, Table, Table MultiSelect, Button, Image, Fold, Heading and Vue Component. The display-only types are the same list without Table and Table MultiSelect, and the table types are exactly Table and Table MultiSelect. No-value fields are never global-search fields and never fetch a value from a link; display-only fields are never reset for lack of field-level permission.
+A fixed catalogue (`std_fields`) describes standard fields for code that lists fields. In order it holds: `name` (Link, label ID), `owner` (Link to User, Created By), `idx` (Int, Index), `creation` (Datetime, Created On), `modified` (Datetime, Last Updated On), `modified_by` (Link to User, Last Updated By), `_user_tags` (Data, Tags), `_liked_by` (Data, Liked By), `_assign` (Text, Assigned To) and `docstatus` (Int, Document Status). Saved list filters may refer to any of these names in addition to the fields of the document type and `status_field`.
 
-**Evidence** [__init__.py L53–80](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/__init__.py#L53-L80) `<module>`; [__init__.py L103–103](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/__init__.py#L103-L103) `<module>`; [meta.py L247–253](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L247-L253) `Meta.get_global_search_fields`; [meta.py L1069–1074](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L1069-L1074) `_get_fetch_from_link_fieldname`; [document.py L3655–3663](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3655-L3663) `Document.reset_values_if_no_permlevel_access`
+**Edge cases**
+
+- The catalogue has no entry for `_seen`, `_comments` or the child table columns.
+
+**Evidence** [__init__.py L144–160](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/__init__.py#L144-L160) `<module>`; [list_filter.py L210–215](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/desk/doctype/list_filter/list_filter.py#L210-L215) `_get_valid_filter_fields`
 
 ---
 
 <a id="f-model-003"></a>
 
-### F-MODEL-003 · Numeric field types and their coercion before saving
+### F-MODEL-003 · Creation time and owner can only be set once
 
-`defaulting` · trigger `called-by:Document._fix_numeric_types` · applies to all document types · confidence high
+`validation` · trigger `validate` · applies to all document types · confidence high
 
-The numeric types are Currency, Int, Long Int, Float, Percent and Check. When numeric values are normalised, a Check field is always converted to a whole number (so an empty one becomes 0), while the other numeric types are converted only when a value is present.
+The fields of a document type that may only be set once are those marked `set_only_once`, plus the standard fields `creation` (Datetime) and `owner` (Data), which are added when the type does not already list a field of that name among them. The comparison that refuses a change on an existing document is described by rule [F-MODEL-174](/kb/rules/f-model-2/#f-model-174).
 
-**Porting notes**
-
-- The conversion of the other numeric types follows in the same function.
-
-**Evidence** [__init__.py L82–82](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/__init__.py#L82-L82) `<module>`; [document.py L3078–3083](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3078-L3083) `Document._fix_numeric_types`
+**Evidence** [meta.py L140–143](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L140-L143) `Meta`; [meta.py L233–242](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L233-L242) `Meta._set_only_once_fields`; [meta.py L235–242](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L235-L242) `Meta._set_only_once_fields`; [meta.py L231–231](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L231-L231) `Meta.get_set_only_once_fields`
 
 ---
 
 <a id="f-model-004"></a>
 
-### F-MODEL-004 · Value coercion for decimal, date and unique fields
+### F-MODEL-004 · Document status values
 
-`defaulting` · trigger `called-by:Document.get_valid_dict` · applies to all document types · confidence high
+`state` · trigger `called-by:DocStatus` · applies to all document types · confidence high
 
-When a row's values are prepared for the database, Float, Currency and Percent values that are not already decimals are converted to numbers. An empty text in a Date, Datetime or Time field, and a blank value in a field marked `unique`, is stored as no value.
+The document status (`docstatus`) is a whole number with three named values: DRAFT 0, SUBMITTED 1 and CANCELLED 2. The status object answers whether it is draft, submitted or cancelled by equality with these values, so any other number answers no to all three. The names are also available as the `draft`, `submitted` and `cancelled` helpers, and older static accessors return the same constants.
 
-**Porting notes**
+**Edge cases**
 
-- Storing blank unique values as empty keeps the database uniqueness constraint from treating blanks as duplicates.
+- The type is a plain integer subclass, so constructing it with another number does not fail.
+- The status type is a plain integer subclass, so constructing it with another number does not fail.
 
-**Evidence** [__init__.py L45–46](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/__init__.py#L45-L46) `<module>`; [document.py L2681–2690](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2681-L2690) `Document.get_valid_dict`
+**Evidence** [docstatus.py L30–32](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/docstatus.py#L30-L32) `<module>`; [docstatus.py L5–27](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/docstatus.py#L5-L27) `DocStatus`; [docstatus.py L6–13](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/docstatus.py#L6-L13) `DocStatus.is_draft`; [docstatus.py L17–27](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/docstatus.py#L17-L27) `DocStatus.draft`
 
 ---
 
 <a id="f-model-005"></a>
 
-### F-MODEL-005 · Attachment field types raise the attachment limit
+### F-MODEL-005 · Workflow error categories
 
-`validation` · trigger `validate` · applies to DocType · confidence high
+`validation` · trigger `called-by: get_transitions, run_workflow_transition, validate_workflow` · applies to Workflow · confidence high
 
-Attach and Attach Image are the attachment field types. When a document type sets `max_attachments` below the number of its attachment fields, the limit is raised to that number and the user is told.
+Workflow refusals use three error categories, each a kind of validation error. `WorkflowStateError` is raised when a document has an empty workflow state while its transitions are requested. `WorkflowTransitionError` is raised when the requested action is not among the allowed transitions. `WorkflowPermissionError` is raised when a save changes the state and no allowed transition leads there, including a new document with no earlier saved version (`_doc_before_save`) whose state differs from the one assumed for it. A refused self approval is a plain validation error, not one of these three.
 
-**Conditions**
+**Refused when**
 
-- `max_attachments` is set.
+- Transitions are requested for a document with an empty state field and the caller asked for a bare exception (`raise_exception`): the state error is raised without a message.
+- Transitions are requested for a document with an empty state field otherwise: the user is told the workflow state is not set.
+- An action is applied that is not among the allowed transitions.
+- A document without an earlier saved version has a state other than the first one.
+- A saved state change matches no transition allowed to the user.
+- The user owns the document and the transition does not allow self approval.
 
-**Evidence** [__init__.py L48–51](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/__init__.py#L48-L51) `<module>`; [doctype.py L467–478](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/doctype/doctype.py#L467-L478) `DocType.ensure_minimum_max_attachment_limit`
+**Evidence** [workflow.py L23–32](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/workflow.py#L23-L32) `<module>`; [workflow.py L63–69](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/workflow.py#L63-L69) `get_transitions`; [workflow.py L139–143](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/workflow.py#L139-L143) `run_workflow_transition`; [workflow.py L283–299](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/workflow.py#L283-L299) `validate_workflow`
 
 ---
 
 <a id="f-model-006"></a>
 
-### F-MODEL-006 · Format options of Data fields
+### F-MODEL-006 · Cached parsing of a query field
 
-`validation` · trigger `validate` · applies to all document types · confidence high
+`integration` · trigger `called-by:sanitize_fields` · applies to all document types queried through the legacy query builder · confidence high
 
-A Data field may declare one of the formats Email, Name, Phone, URL, Barcode or IBAN. On validation, non-empty values are checked for Email (each address in the list, except when both the owner and the value are standard users), Name, Phone, URL and IBAN; a field converted from another field type is skipped.
+A field expression is parsed with the SQL parsing library and the first statement is returned. Nothing is returned when parsing yields no statement. Results are cached for up to 128 distinct inputs.
 
-**Refused when**
-
-- An e-mail address is invalid.
-- A name, phone number, URL or IBAN fails its format check.
-
-**Edge cases**
-
-- No check is made here for the Barcode format.
-
-**Evidence** [__init__.py L84–84](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/__init__.py#L84-L84) `<module>`; [document.py L3307–3336](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3307-L3336) `Document._validate_data_fields`
+**Evidence** [db_query.py L43–55](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L43-L55) `_parse_sql`
 
 ---
 
 <a id="f-model-007"></a>
 
-### F-MODEL-007 · Standard columns of every record
+### F-MODEL-007 · Adding a comment to a document
 
-`data-model` · trigger `called-by:Meta._valid_columns; called-by:Document.as_dict` · applies to all document types · confidence high
+`automation` · trigger `api: run_doc_method of the whitelisted Document.add_comment; called-by: server code that records a note on a document` · applies to all documents · confidence high
 
-Every record has the standard fields `doctype`, `name`, `owner`, `creation`, `modified`, `modified_by`, `docstatus` and `idx`; the metadata keeps the same list without `doctype` as its columns. Child table rows also have `parent`, `parentfield` and `parenttype`. When a document is exported as data, the caller can ask to remove the standard fields or the child-table fields.
+A Comment record is created that points to the document through `reference_doctype` and `reference_name`. Its `comment_type` defaults to Comment, `comment_email` and `comment_by` are stored as passed (empty by default), and its content is the given text or, when the text is empty, the comment type. It is inserted ignoring permissions and returned; the commented document itself is not saved or validated again. A browser call of this method goes through the generic document method runner, which requires read permission on the document before the method runs.
 
-**Evidence** [__init__.py L86–98](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/__init__.py#L86-L98) `<module>`; [meta.py L128–128](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L128-L128) `Meta`; [document.py L2810–2818](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2810-L2818) `Document.as_dict`; [meta.py L270–272](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L270-L272) `Meta._valid_columns`
+**Refused when**
+
+- A browser caller has no read permission on the document.
+
+**Edge cases**
+
+- Because the insert ignores permissions, any caller allowed to invoke the method on the document can comment without create permission on `Comment`.
+- Because the insert ignores permissions, a caller allowed to run the method on the document can comment without create permission on `Comment`.
+
+**Evidence** [document.py L2086–2108](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2086-L2108) `Document.add_comment`; [handler.py L319–334](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/handler.py#L319-L334) `run_doc_method`
 
 ---
 
 <a id="f-model-008"></a>
 
-### F-MODEL-008 · Optional columns are dropped from queries when the table lacks them
+### F-MODEL-008 · Parent of a child row object
 
-`report` · trigger `called-by:DatabaseQuery.execute` · applies to all document types · confidence high
+`data-model` · trigger `called-by: permission-level value reset and controller code (parent_doc)` · applies to all documents · confidence high
 
-The optional columns are `_user_tags`, `_assign`, `_liked_by` and `_seen`. A list query that asks for or filters on one of them when the table has no such column silently drops that field or filter instead of failing.
+A child row gives access to its parent document through `parent_doc`: a weak reference is dereferenced, a direct document reference is returned as is, and otherwise the result is empty. The property can be assigned, and deleting it sets the reference to empty. A collected parent, or a row never attached to a parent object, therefore yields nothing. No database read is made.
 
-**Evidence** [__init__.py L100–101](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/__init__.py#L100-L101) `<module>`; [db_query.py L675–681](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L675-L681) `DatabaseQuery.set_optional_columns`
+**Evidence** [document.py L2524–2539](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2524-L2539) `Document.parent_doc`; [document.py L2525–2531](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2525-L2531) `Document.parent_doc`
 
 ---
 
 <a id="f-model-009"></a>
 
-### F-MODEL-009 · Labels of standard fields
+### F-MODEL-009 · Whether a type is virtual or Single
 
-`data-model` · trigger `called-by:Meta.get_label` · applies to all document types · confidence high
+`data-model` · trigger `called-by: loading and linking` · applies to all documents · confidence high
 
-Standard fields carry fixed labels: `name` is ID, `creation` Created On, `modified` Last Updated On, `modified_by` Last Updated By, `owner` Created By, `docstatus` Document Status, `idx` Index, `_user_tags` Tags, `_liked_by` Liked By and `_assign` Assigned To. A declared field's own label wins in the plain label lookup, the standard label wins in the translated lookup, and an unknown field is labelled No Label.
+Two lookups tell whether a document type is virtual (`is_virtual`) and whether it is a single-record type (`issingle`). Both answers are cached per site. During installation or migration they are read directly from the DocType table, and the virtual lookup answers no when that table has no `is_virtual` column yet; otherwise they come from the type metadata and default to no. The single lookup always answers no for DocType and for the row types of its own definition tables; the virtual lookup has no such shortcut.
 
-**Evidence** [meta.py L48–59](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L48-L59) `<module>`; [meta.py L303–309](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L303-L309) `Meta.get_label`; [meta.py L313–316](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L313-L316) `Meta.get_translated_label`
+**Porting notes**
+
+- A cached answer stays until the site cache is cleared.
+
+**Evidence** [__init__.py L140–149](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/utils/__init__.py#L140-L149) `is_virtual_doctype`; [__init__.py L152–162](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/utils/__init__.py#L152-L162) `is_single_doctype`; [document.py L106–106](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L106-L106) `<module>`
 
 ---
 
 <a id="f-model-010"></a>
 
-### F-MODEL-010 · Definitions of standard fields for tools that list fields
-
-`data-model` · trigger `called-by:data export and list filters` · applies to all document types · confidence high
-
-A fixed catalogue describes the standard fields for screens and exports: `name`, `owner` and `modified_by` as links (the last two to User), `idx` and `docstatus` as whole numbers, `creation` and `modified` as date-times, `_user_tags` and `_liked_by` as Data, and `_assign` as Text.
-
-**Evidence** [__init__.py L144–160](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/__init__.py#L144-L160) `<module>`
-
----
-
-<a id="f-model-011"></a>
-
-### F-MODEL-011 · Core document types
+### F-MODEL-010 · Core document types
 
 `permission` · trigger `called-by:CustomizeForm.validate_doctype; called-by:get_permitted_fields` · applies to DocType, Custom Field, Customize Form, Data Import · confidence high
 
@@ -175,350 +176,13 @@ DefaultValue, DocType, DocField, DocPerm, DocType Action, DocType Link, User, Ro
 
 ---
 
-<a id="f-model-012"></a>
+<a id="f-model-011"></a>
 
-### F-MODEL-012 · Log-like document types are left out of automation
-
-`automation` · trigger `called-by:set_new_name; on_update` · applies to all document types · confidence high
-
-Version, Error Log, Scheduled Job Log, Event Sync Log, Event Update Log, Access Log, View Log, Activity Log, Energy Point Log, Notification Log, Email Queue, DocShare, Document Follow and Console Log are log types. Assignment rules are not applied to them, they cannot be followed, and Document Naming Rules are not applied to them (nor to metadata types, DefaultValue or Patch Log).
-
-**Evidence** [__init__.py L127–142](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/__init__.py#L127-L142) `<module>`; [naming.py L243–246](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L243-L246) `set_naming_from_document_naming_rule`; [assignment_rule.py L281–289](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/assignment_rule/assignment_rule.py#L281-L289) `apply`; [document_follow.py L44–52](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/desk/form/document_follow.py#L44-L52) `_follow_document`
-
----
-
-<a id="f-model-013"></a>
-
-### F-MODEL-013 · Child tables of a document type definition
-
-`data-model` · trigger `called-by:Document._table_fieldnames` · applies to DocType · confidence high
-
-A document type definition has the child tables `fields` (DocField), `permissions` (DocPerm), `actions` (DocType Action), `links` (DocType Link) and `states` (DocType State). These definitions are fixed in code rather than read from metadata. The five child types themselves have no child tables, and child rows never have their own child tables.
-
-**Evidence** [document.py L91–106](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L91-L106) `<module>`; [document.py L2590–2598](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2590-L2598) `Document._table_fieldnames`; [document.py L2572–2573](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2572-L2573) `Document._init_child`
-
----
-
-<a id="f-model-014"></a>
-
-### F-MODEL-014 · Bootstrapping the metadata of metadata
-
-`data-model` · trigger `called-by:Meta.load_from_db; called-by:Meta.process` · applies to DocType · confidence high
-
-DocField, DocPerm, DocType, Module Def, DocType Action, DocType Link and DocType State are special. If the definition of one of them is missing from the database it is loaded from its file instead of failing. Their metadata is not post-processed (only DocPerm receives custom fields), which avoids circular dependencies.
-
-**Evidence** [meta.py L129–139](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L129-L139) `Meta`; [meta.py L155–160](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L155-L160) `Meta.load_from_db`; [meta.py L162–169](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L162-L169) `Meta.process`
-
----
-
-<a id="f-model-015"></a>
-
-### F-MODEL-015 · Creation time and owner can only be set once
-
-`validation` · trigger `validate` · applies to all document types · confidence high
-
-Besides the fields a document type marks `set_only_once`, the standard fields `creation` (Datetime) and `owner` (Data) are always treated as set-once.
-
-**Evidence** [meta.py L140–143](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L140-L143) `Meta`; [meta.py L233–242](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L233-L242) `Meta._set_only_once_fields`
-
----
-
-<a id="f-model-016"></a>
-
-### F-MODEL-016 · When a table counts as large
-
-`calculation` · trigger `called-by:Meta.check_if_large_table` · applies to all document types · confidence high
-
-A non-child table is marked large when its estimated row count is greater than 100,000 and its newest record, by `creation`, was created within the last 30 days. Child tables and missing tables are never large.
-
-**Evidence** [meta.py L64–65](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L64-L65) `<module>`; [meta.py L500–512](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L500-L512) `Meta.check_if_large_table`
-
----
-
-<a id="f-model-017"></a>
-
-### F-MODEL-017 · Largest value of whole-number columns
-
-`validation` · trigger `validate` · applies to all document types · confidence high
-
-A whole-number column accepts an absolute value up to 2^15 - 1 for small, 2^31 - 1 for int and 2^63 - 1 for big integer columns. A declared length above 11 switches the column to big integer. A larger value refuses the save.
-
-**Refused when**
-
-- A value exceeds the range of its integer column.
-
-**Formula**
-
-refuse when abs(value) &gt; limit
-
-**Evidence** [document.py L91–91](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L91-L91) `<module>`; [document.py L3388–3395](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3388-L3395) `Document._validate_length`
-
----
-
-<a id="f-model-018"></a>
-
-### F-MODEL-018 · Document locks expire
-
-`state` · trigger `called-by:Document.is_locked; called-by:Document.lock` · applies to all document types · confidence high
-
-A file lock on a document older than 3 hours (3 * 60 * 60 seconds) no longer counts, and a new lock attempt deletes it. When a locked document refuses a change and the lock is older than 30 minutes (30 * 60 seconds), the user is offered a button to force the unlock.
-
-**Conditions**
-
-- The offer applies to documents that already exist.
-
-**Porting notes**
-
-- Locks are files shared by the processes of one server.
-
-**Evidence** [document.py L275–276](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L275-L276) `<module>`; [document.py L495–503](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L495-L503) `Document.is_locked`; [document.py L2249–2254](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2249-L2254) `Document.lock`; [document.py L781–792](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L781-L792) `Document.check_if_locked`
-
----
-
-<a id="f-model-019"></a>
-
-### F-MODEL-019 · Reserved attribute names
-
-`validation` · trigger `validate` · applies to DocType · confidence high
-
-The names `doctype`, `flags`, `_parent_doc`, `_doc_before_save`, `_action`, `dont_update_if_missing` and the names of the computed cached attributes of a document are reserved. Setting such a key on a document is silently ignored, and a document type cannot define a field with a reserved name.
-
-**Refused when**
-
-- A field name is a reserved name.
-
-**Evidence** [document.py L3756–3777](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3756-L3777) `<module>`; [document.py L2469–2471](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2469-L2471) `Document.set`; [document.py L2410–2413](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2410-L2413) `Document.update`; [doctype.py L1400–1406](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/doctype/doctype.py#L1400-L1406) `validate_fields.check_invalid_fieldnames`
-
----
-
-<a id="f-model-020"></a>
-
-### F-MODEL-020 · State that is not serialised with a document
-
-`data-model` · trigger `called-by:Document.remove_unpicklable_values` · applies to all document types · confidence high
-
-When a document is serialised, for example for caching or queuing, the parent back-reference (`_parent_doc`) and all computed cached attributes are left out.
-
-**Evidence** [document.py L3756–3765](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3756-L3765) `<module>`; [document.py L2391–2396](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2391-L2396) `Document.remove_unpicklable_values`
-
----
-
-<a id="f-model-021"></a>
-
-### F-MODEL-021 · When child rows are inserted in bulk
-
-`data-model` · trigger `called-by:db_insert_in_bulk` · applies to all document types · confidence high
-
-A controller may be inserted in bulk only when it sets `insert_in_bulk` (off by default) and does not override `db_insert`. With fewer than 5 rows, or when the database commits automatically on many writes, rows are inserted one by one. Otherwise all are inserted in one statement under a savepoint; a duplicate primary or unique key rolls back to it and the rows are inserted one by one, while other errors are raised.
-
-**Evidence** [document.py L437–437](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L437-L437) `Document`; [document.py L3853–3854](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3853-L3854) `<module>`; [document.py L3869–3871](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3869-L3871) `_can_insert_in_bulk`; [document.py L3874–3898](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3874-L3898) `db_insert_in_bulk`
-
----
-
-<a id="f-model-022"></a>
-
-### F-MODEL-022 · Lazy loading of child tables
-
-`data-model` · trigger `called-by:get_lazy_controller` · applies to all document types · confidence high
-
-A document can be loaded with a variant of its controller whose child tables are read only when first accessed, one lazy property per table field. Virtual document types do not support this and use the ordinary controller, with a warning. The variant is cached per site and document type.
-
-**Evidence** [document.py L3941–3957](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3941-L3957) `get_lazy_controller`
-
----
-
-<a id="f-model-023"></a>
-
-### F-MODEL-023 · Document status values
-
-`state` · trigger `called-by:DocStatus` · applies to all document types · confidence high
-
-The document status (`docstatus`) is a whole number with three named values: DRAFT 0, SUBMITTED 1 and CANCELLED 2.
-
-**Evidence** [docstatus.py L30–32](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/docstatus.py#L30-L32) `<module>`; [docstatus.py L5–5](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/docstatus.py#L5-L5) `DocStatus`
-
----
-
-<a id="f-model-024"></a>
-
-### F-MODEL-024 · Naming series characters and placeholders
-
-`naming` · trigger `called-by:NamingSeries.validate; called-by:_format_autoname` · applies to all document types · confidence high
-
-A naming series may contain only letters, digits and underscore, hyphen, space, slash, dot, hash and curly braces. In a format-style naming rule each braced placeholder of word characters, spaces, bars or hashes is replaced by its parsed value and the rest is kept. When series parts are assembled, text is added as it is, a whole decimal number without decimals, and other numbers, dates, times and durations as trimmed text.
-
-**Refused when**
-
-- A naming series contains a character outside the allowed set.
-
-**Evidence** [naming.py L24–37](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L24-L37) `<module>`; [naming.py L65–71](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L65-L71) `NamingSeries.validate`; [naming.py L611–619](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L611-L619) `_format_autoname`; [naming.py L383–388](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L383-L388) `parse_naming_series`
-
----
-
-<a id="f-model-025"></a>
-
-### F-MODEL-025 · Screening of requested list fields
-
-`permission` · trigger `called-by:DatabaseQuery.sanitize_fields` · applies to all document types · confidence high
-
-Requested list fields are screened against injection. A field beginning with select, delete, update, drop or create followed by a space, or containing a from, group by, order by, where or join clause, is refused; so is a letter or digit followed by a quote or a word followed by a comma. Fields containing a comma, parenthesis, semicolon or at sign are parsed for sub-queries, and an at sign is refused. In strict mode a block comment opener or a union clause is also refused.
-
-**Refused when**
-
-- A field looks like a query or contains a query clause.
-- A field has a quote after a word or a trailing comma form.
-- A field refers to a global variable with an at sign.
-- In strict mode, a field contains a comment opener.
-- In strict mode, a field contains a union.
-
-**Evidence** [db_query.py L63–69](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L63-L69) `<module>`; [db_query.py L530–564](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L530-L564) `DatabaseQuery.sanitize_fields`
-
----
-
-<a id="f-model-026"></a>
-
-### F-MODEL-026 · Screening of order and group clauses
-
-`permission` · trigger `called-by:DatabaseQuery.validate_order_by_and_group_by` · applies to all document types · confidence high
-
-An order-by or group-by text is lower-cased and refused when it contains any character other than letters, digits, hyphen, underscore, space, comma, quote marks, backtick, dot and parentheses.
-
-**Conditions**
-
-- The clause is not empty.
-
-**Refused when**
-
-- The clause contains a character outside the allowed set.
-
-**Evidence** [db_query.py L70–70](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L70-L70) `<module>`; [db_query.py L1256–1262](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1256-L1262) `DatabaseQuery.validate_order_by_and_group_by`
-
----
-
-<a id="f-model-027"></a>
-
-### F-MODEL-027 · Sort column is aggregated in grouped list queries
-
-`report` · trigger `called-by:DatabaseQuery.prepare_select_args` · applies to all document types · confidence high
-
-For the query that needs it, the direction and order-by words are stripped from the sort text; when the sort column is not among the selected fields, its maximum is selected under the column name and the query sorts by that alias.
-
-**Evidence** [db_query.py L62–62](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L62-L62) `<module>`; [db_query.py L407–416](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L407-L416) `DatabaseQuery.prepare_select_args`
-
----
-
-<a id="f-model-028"></a>
-
-### F-MODEL-028 · Text comparison of record names on PostgreSQL
-
-`data-model` · trigger `called-by:cast_name` · applies to all document types · confidence high
-
-Only on PostgreSQL, and only when a column expression has no explicit cast, references to the record `name` are cast to text: inside a locate search, as the first argument of strpos, ifnull or coalesce, or else as a table-qualified name column.
-
-**Evidence** [db_query.py L58–61](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L58-L61) `<module>`; [db_query.py L1365–1377](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1365-L1377) `cast_name`
-
----
-
-<a id="f-model-029"></a>
-
-### F-MODEL-029 · What counts as a plain field name
-
-`data-model` · trigger `called-by:is_plain_field` · applies to all document types · confidence high
-
-A requested field is a plain column name when it has no parenthesis, backtick, dot, quote or asterisk.
-
-**Evidence** [db_query.py L71–71](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L71-L71) `<module>`; [db_query.py L1511–1515](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1511-L1515) `is_plain_field`
-
----
-
-<a id="f-model-030"></a>
-
-### F-MODEL-030 · Discovering dynamic link fields
-
-`data-model` · trigger `called-by:get_dynamic_links` · applies to all document types · confidence high
-
-The fields of type Dynamic Link are collected from declared fields (excluding virtual document types and virtual fields) and from Custom Fields, each giving the parent type, field name and the option field, ordered by whether the parent type is read only and then whether it is created only by the system (`in_create`).
-
-**Porting notes**
-
-- The result order puts user-editable types first, which affects which blocking link is reported first.
-
-**Evidence** [dynamic_links.py L10–25](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/dynamic_links.py#L10-L25) `<module>`; [dynamic_links.py L55–61](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/dynamic_links.py#L55-L61) `get_dynamic_links`
-
----
-
-<a id="f-model-031"></a>
-
-### F-MODEL-031 · Which link targets are counted for popularity
-
-`automation` · trigger `called-by:notify_link_count` · applies to all document types · confidence high
-
-Link usage is not counted for DocType, Print Format, Role, Module Def, Communication, ToDo, Version, the log and queue types, DocShare, Document Follow, Console Log or User, nor outside a web request. Only about one call in ten is sampled. At most 256 distinct records are held in the shared buffer; counts for further new records are discarded until it is flushed.
-
-**Evidence** [link_count.py L9–33](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/utils/link_count.py#L9-L33) `<module>`; [link_count.py L39–46](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/utils/link_count.py#L39-L46) `notify_link_count`; [link_count.py L55–68](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/utils/link_count.py#L55-L68) `flush_local_link_count`
-
----
-
-<a id="f-model-032"></a>
-
-### F-MODEL-032 · Saved view filters are tuples of fixed positions
-
-`data-model` · trigger `called-by:update_user_settings_data` · applies to __UserSettings · confidence high
-
-A saved view filter is a list whose positions are `doctype` 0, `docfield` 1, `operator` 2 and `value` 3. When a name is replaced, the List, Gantt, Kanban, Calendar, Image, Inbox and Report views are checked, filters matching the old value (and the optional condition) get the new one, and a changed record is written back and its cache entry cleared.
-
-**Evidence** [user_settings.py L10–10](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/utils/user_settings.py#L10-L10) `<module>`; [user_settings.py L92–116](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/utils/user_settings.py#L92-L116) `update_user_settings_data`
-
----
-
-<a id="f-model-033"></a>
-
-### F-MODEL-033 · Built-in workflow tasks
-
-`automation` · trigger `called-by:run_workflow_transition` · applies to Workflow · confidence high
-
-Two workflow transition tasks are built in: Webhook, which runs the linked Webhook for the document, and Server Script, which runs the linked Server Script. Any other task name is an application-defined task.
-
-**Evidence** [workflow.py L20–20](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/workflow.py#L20-L20) `<module>`; [workflow.py L180–192](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/workflow.py#L180-L192) `run_workflow_transition`
-
----
-
-<a id="f-model-034"></a>
-
-### F-MODEL-034 · Workflow error categories
-
-`validation` · trigger `called-by:get_transitions` · applies to Workflow · confidence high
-
-Workflow refusals are validation errors of three kinds: a missing workflow state, an invalid action and a transition that is not permitted.
-
-**Evidence** [workflow.py L23–32](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/workflow.py#L23-L32) `<module>`
-
----
-
-<a id="f-model-035"></a>
-
-### F-MODEL-035 · Include directives in client files
-
-`data-model` · trigger `called-by:render_include` · applies to all document types · confidence high
-
-Include directives in a client script are expanded for up to 5 levels. If the text still announces an include that cannot be parsed, or the included path resolves outside its application folder, the expansion fails.
-
-**Refused when**
-
-- An include directive cannot be parsed.
-- An included file lies outside the application folder.
-
-**Evidence** [__init__.py L23–23](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/utils/__init__.py#L23-L23) `<module>`; [__init__.py L63–77](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/utils/__init__.py#L63-L77) `render_include`
-
----
-
-<a id="f-model-036"></a>
-
-### F-MODEL-036 · Removing fields from a document type definition
+### F-MODEL-011 · Removing fields from a document type definition
 
 `automation` · trigger `called-by:delete_fields` · applies to all document types · confidence high
 
-For each document type passed in, the named field definitions are deleted from the DocField records. Stored data is removed only when the caller asks for it. A type with an empty field list is skipped.
+For each document type passed in (`args_dict`, a map of type to field names), the listed field definitions are deleted from the DocField records; Custom Field records are not touched by these statements. Stored data is removed only when the caller passes a true `delete` flag, which is off by default. A type with an empty field list is skipped.
 
 **Steps**
 
@@ -527,19 +191,19 @@ For each document type passed in, the named field definitions are deleted from t
 
 **Porting notes**
 
-- The only caller found is a data patch.
+- The callers found are data patches in Frappe, ERPNext and Lending.
 
 **Evidence** [__init__.py L173–188](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/__init__.py#L173-L188) `delete_fields`
 
 ---
 
-<a id="f-model-037"></a>
+<a id="f-model-012"></a>
 
-### F-MODEL-037 · Dropping stored data of deleted fields
+### F-MODEL-012 · Dropping stored data of deleted fields
 
 `automation` · trigger `called-by:delete_fields` · applies to all document types · confidence high
 
-When data deletion is requested, a single document type has the field entries removed from Singles. Any other type has only those columns that really exist in its table dropped, and nothing happens when none exists. The schema change is irreversible and is bracketed by explicit database commits.
+When data deletion is requested, a single-record type has the entries for those fields removed from Singles. For any other type only the listed columns that really exist in its table are dropped, in one schema change statement; when none exists, processing moves to the next type at once. The schema change is irreversible: on mariadb the open transaction is committed just before it, and on postgres the work of the type is committed after it.
 
 **Conditions**
 
@@ -552,16 +216,17 @@ When data deletion is requested, a single document type has the field entries re
 
 **Edge cases**
 
-- On mariadb work done earlier in the same transaction is committed before the columns are dropped.
-- On mariadb no commit is made for a single type.
+- On mariadb, earlier uncommitted work of the same transaction is committed before the columns are dropped.
+- No commit is made for a single-record type on mariadb.
+- On postgres the commit is also skipped for a type that had no matching column.
 
 **Evidence** [__init__.py L190–216](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/__init__.py#L190-L216) `delete_fields`
 
 ---
 
-<a id="f-model-038"></a>
+<a id="f-model-013"></a>
 
-### F-MODEL-038 · Core and structural types expose every column
+### F-MODEL-013 · Core and structural types expose every column
 
 `permission` · trigger `called-by:get_permitted_fields` · applies to all document types · confidence high
 
@@ -575,67 +240,69 @@ For a core document type other than User, every valid column is returned without
 
 ---
 
-<a id="f-model-039"></a>
+<a id="f-model-014"></a>
 
-### F-MODEL-039 · Fields a user may read in a list query
+### F-MODEL-014 · Fields a user may read in a list query
 
 `permission` · trigger `called-by:get_permitted_fields` · applies to all document types · confidence high
 
-The permission type defaults to select when the user holds only select permission and to read otherwise. Under select the result is the default fields plus the permitted fieldnames. Under other types it is the default fields, the optional fields present in the table, and then the permitted fieldnames, with child table fields added for child types.
+The permission type defaults to select when the user holds only select permission and to read otherwise; a caller may pass another one. The permitted fieldnames come from the type metadata: none for a child type queried without a parent type; the select fields under select; every value field when the type defines no permissions; otherwise the value fields whose permission level the user holds, where a user without level 0 gets it for read when at least one document of the type (the parent type for a child table) is shared for read. Under select the result is the default fields plus the permitted ones. Under any other type it is the default fields, then the optional fields present in the table, then, only when something is permitted, the child table fields (for a child type) and the permitted fieldnames.
 
 **Steps**
 
-1. Ask the document type metadata for permitted fieldnames, leaving out virtual fields when requested.
-2. If nothing is permitted, return only the default fields and present optional fields.
-3. For a child type, add the child table fields before the permitted ones.
+1. Ask the metadata for permitted fieldnames, leaving out virtual fields when `ignore_virtual` is set.
+2. Under select, return the default fields and the permitted names.
+3. Otherwise start from the default fields and present optional fields.
+4. If nothing is permitted, return that list; else add child table fields for a child type and then the permitted names.
 
 **Edge cases**
 
-- A user with no permitted data fields can still read the default fields.
+- A user with no permitted data fields still gets the default fields.
+- A child type queried without a parent type yields no permitted data fields.
 
-**Evidence** [__init__.py L238–265](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/__init__.py#L238-L265) `get_permitted_fields`
+**Evidence** [__init__.py L238–265](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/__init__.py#L238-L265) `get_permitted_fields`; [meta.py L702–730](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L702-L730) `Meta.get_permitted_fieldnames`
 
 **Tests cited** `TestDBQuery.test_permlevel_fields`
 
 ---
 
-<a id="f-model-040"></a>
+<a id="f-model-015"></a>
 
-### F-MODEL-040 · Test for a standard default field
+### F-MODEL-015 · Test for a standard default field
 
-`data-model` · trigger `called-by:is_default_field` · applies to all document types · confidence high
+`data-model` · trigger `called-by: list view code that checks a requested fieldname` · applies to all document types · confidence high
 
-A fieldname counts as a default field when it is in the standard default field list. No other condition is applied.
+A fieldname counts as a default field when it is in the standard default field list (`default_fields`). No other condition is applied. The list view code accepts a field that the type does not define only when this test passes, and otherwise refuses the request.
 
-**Porting notes**
+**Refused when**
 
-- No caller was found in the Python sources.
+- A requested list view field is neither defined on the type nor a default field.
 
-**Evidence** [__init__.py L268–269](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/__init__.py#L268-L269) `is_default_field`
+**Evidence** [__init__.py L268–269](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/__init__.py#L268-L269) `is_default_field`; [listview.py L66–68](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/desk/listview.py#L66-L68) `get_group_by_count`
 
 ---
 
-<a id="f-model-041"></a>
+<a id="f-model-016"></a>
 
-### F-MODEL-041 · New document template and as-dictionary option
+### F-MODEL-016 · New document template and as-dictionary option
 
-`defaulting` · trigger `called-by:new_doc` · applies to all document types · confidence high
+`defaulting` · trigger `called-by: new_doc and code that asks for the defaults of a type, for example HRMS payroll` · applies to all document types · confidence high
 
-Each new document starts as a deep copy of a per-type template that is built once and cached on the request. Dynamic defaults are then applied to the copy. The caller receives either the plain dictionary or a document object built from it.
+Each new document starts as a deep copy of a per-type template that is built once and cached in the request-local `new_doc_templates`; switching the session user empties that cache. Dynamic defaults are then applied to the copy, using the parent document and parent field when given. The caller receives the plain dictionary when `as_dict` is set, otherwise a document object built from it.
 
 **Edge cases**
 
 - Values passed as keyword arguments to new_doc overwrite the defaults.
 
-**Evidence** [create_new.py L18–31](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/create_new.py#L18-L31) `get_new_doc`; [document.py L4103–4107](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L4103-L4107) `new_doc`
+**Evidence** [create_new.py L18–31](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/create_new.py#L18-L31) `get_new_doc`; [document.py L4103–4107](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L4103-L4107) `new_doc`; [__init__.py L393–393](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L393-L393) `set_user`
 
 **Tests cited** `TestDocument.test_new_doc_with_fields`
 
 ---
 
-<a id="f-model-042"></a>
+<a id="f-model-017"></a>
 
-### F-MODEL-042 · Initial state of a new document
+### F-MODEL-017 · Initial state of a new document
 
 `state` · trigger `called-by:get_new_doc` · applies to all document types · confidence high
 
@@ -645,9 +312,9 @@ A new document is marked local, owned by the session user and in docstatus 0, wh
 
 ---
 
-<a id="f-model-043"></a>
+<a id="f-model-018"></a>
 
-### F-MODEL-043 · Order of user and static defaults
+### F-MODEL-018 · Order of user and static defaults
 
 `defaulting` · trigger `called-by:make_new_doc` · applies to all document types · confidence high
 
@@ -669,26 +336,26 @@ For every field of a stored data type, a user default is tried first. It is appl
 
 ---
 
-<a id="f-model-044"></a>
+<a id="f-model-019"></a>
 
-### F-MODEL-044 · Loading of user permissions and defaults for a new document
+### F-MODEL-019 · Loading of user permissions and defaults for a new document
 
 `defaulting` · trigger `called-by:make_new_doc` · applies to all document types · confidence high
 
-The user permissions of the session user and the stored user and global defaults are read once before the fields are processed. Allowed records are filtered for the document type that owns the field, and a default record is also derived from them.
+The user permissions of the session user are read once before the fields are processed, together with the stored defaults, which are the global defaults overlaid with the user defaults. For each field, the allowed records are filtered for the document type that owns the field, and a default record is derived from the same pass.
 
 **Steps**
 
-1. Keep permission records that have no applicable type or whose applicable type is this document type.
-2. Take as default record one flagged as default, or the only permission record when there is exactly one.
+1. Keep permission records that have no `applicable_for` or whose `applicable_for` is the document type that owns the field.
+2. Among those, take as default record one flagged `is_default` (the last such one wins), or the record when the user has exactly one permission record for the link target.
 
-**Evidence** [create_new.py L51–61](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/create_new.py#L51-L61) `set_user_and_static_default_values`; [permissions.py L814–824](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L814-L824) `filter_allowed_docs_for_doctype`
+**Evidence** [create_new.py L51–61](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/create_new.py#L51-L61) `set_user_and_static_default_values`; [permissions.py L814–824](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L814-L824) `filter_allowed_docs_for_doctype`; [defaults.py L109–120](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/defaults.py#L109-L120) `get_defaults`
 
 ---
 
-<a id="f-model-045"></a>
+<a id="f-model-020"></a>
 
-### F-MODEL-045 · User permission and user default values for links
+### F-MODEL-020 · User permission and user default values for links
 
 `defaulting` · trigger `called-by:set_user_and_static_default_values` · applies to all document types · confidence high
 
@@ -700,7 +367,8 @@ Only Link fields that do not point to User receive a user default. The default r
 
 **Edge cases**
 
-- Non-Link fields never take a stored user default here.
+- Fields that are not Link fields, and Link fields pointing to User, never take a stored user default here.
+- An empty stored default is ignored.
 
 **Evidence** [create_new.py L80–96](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/create_new.py#L80-L96) `get_user_default_value`
 
@@ -708,25 +376,27 @@ Only Link fields that do not point to User receive a user default. The default r
 
 ---
 
-<a id="f-model-046"></a>
+<a id="f-model-021"></a>
 
-### F-MODEL-046 · Static field defaults
+### F-MODEL-021 · Static field defaults
 
 `defaulting` · trigger `called-by:set_user_and_static_default_values` · applies to all document types · confidence high
 
-A default of __user becomes the session user and a default of Today becomes the current date. Another literal default is used unless it is a Link to a type other than User that user permissions disallow. A default starting with a colon is left for the dynamic step.
+For a field that has a `default`, the value __user becomes the session user and Today becomes the current date, without any permission check. A default starting with a colon gets no static value. Any other literal is used unless the field is a Link to a type other than User and the user permission check rejects it. A literal Link default is not checked for the existence of the linked record.
 
 **Edge cases**
 
-- A field with a default that starts with a colon gets no static value.
+- A field with a colon default gets no value here and no Select fallback either.
 
 **Evidence** [create_new.py L99–115](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/create_new.py#L99-L115) `get_static_default_value`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
-<a id="f-model-047"></a>
+<a id="f-model-022"></a>
 
-### F-MODEL-047 · First option as default of a Select field
+### F-MODEL-022 · First option as default of a Select field
 
 `defaulting` · trigger `called-by:set_user_and_static_default_values` · applies to all document types · confidence high
 
@@ -744,9 +414,9 @@ A Select field with no default takes the first line of its options. This does no
 
 ---
 
-<a id="f-model-048"></a>
+<a id="f-model-023"></a>
 
-### F-MODEL-048 · User permission check on a candidate default
+### F-MODEL-023 · User permission check on a candidate default
 
 `permission` · trigger `called-by:get_static_default_value` · applies to all document types · confidence high
 
@@ -760,13 +430,13 @@ A candidate value is rejected only when the field is a Link that honours user pe
 
 ---
 
-<a id="f-model-049"></a>
+<a id="f-model-024"></a>
 
-### F-MODEL-049 · Dynamic defaults applied on each new document
+### F-MODEL-024 · Dynamic defaults applied on each new document
 
 `defaulting` · trigger `called-by:get_new_doc` · applies to all document types · confidence high
 
-Defaults that depend on the moment or on another record are computed each time and are not cached in the template. A default starting with a colon is looked up from another record and fills only an empty field. A now default on a Datetime or Time field takes the current date-time or time.
+Defaults that depend on the moment or on another record are computed on every new document, for every field with a `default`, and are not cached in the template. A default starting with a colon is looked up from another record; the result is written only when it is not empty (not None) and the field has no value yet. A default equal to now in any letter case sets a Datetime field to the current date and time and a Time field to the current time, replacing any value already there.
 
 **Edge cases**
 
@@ -778,9 +448,9 @@ Defaults that depend on the moment or on another record are computed each time a
 
 ---
 
-<a id="f-model-050"></a>
+<a id="f-model-025"></a>
 
-### F-MODEL-050 · Parent linkage of a new child row
+### F-MODEL-025 · Parent linkage of a new child row
 
 `defaulting` · trigger `called-by:get_new_doc` · applies to all child document types · confidence high
 
@@ -790,39 +460,37 @@ When a parent document is given, the new row records its name and document type.
 
 ---
 
-<a id="f-model-051"></a>
+<a id="f-model-026"></a>
 
-### F-MODEL-051 · Default fetched from a linked record
+### F-MODEL-026 · Default fetched from a linked record
 
 `defaulting` · trigger `called-by:set_dynamic_default_values` · applies to all document types · confidence high
 
-The text after the colon names a document type. The record name is taken from the parent document field named after that type, or without a parent from the stored default of that name. The value of the same fieldname on that record becomes the default if user permissions allow it.
+The text after the colon names a document type. The record name is read from the parent document field named after that type, or, when there is no parent document, from the stored default of that name. The value of the field with the same fieldname on that record becomes the default, unless the field is a Link that honours user permissions, the user has permission records for its target and the value is not among the records allowed for this document type.
 
 **Steps**
 
 1. Turn the type name into a lower case field name with spaces replaced by underscores.
-2. Read the value of the current fieldname from the referenced record.
-3. Return nothing when user permissions exist for the link target and the value is not allowed.
+2. Read the record name from the parent document, or from the stored default when there is no parent.
+3. Read the value of the current fieldname from that record.
+4. Return nothing when the user permission test rejects it.
 
-**Evidence** [create_new.py L170–182](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/create_new.py#L170-L182) `get_default_based_on_another_field`
+**Edge cases**
 
----
+- When permission records exist for the target but none applies to this document type, the allowed list is empty and the value is rejected, unlike the check of rule [F-MODEL-023](/kb/rules/f-model-1/#f-model-023).
+- With a parent document that lacks the named field, the stored default is not used as a fallback.
 
-<a id="f-model-052"></a>
+**Open questions**
 
-### F-MODEL-052 · Cached parsing of a query field
+- What the database lookup returns when no record name is found is not established by these lines.
 
-`integration` · trigger `called-by:sanitize_fields` · applies to all document types queried through the legacy query builder · confidence high
-
-A field expression is parsed with the SQL parsing library and the first statement is returned. Nothing is returned when parsing yields no statement. Results are cached for up to 128 distinct inputs.
-
-**Evidence** [db_query.py L43–55](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L43-L55) `_parse_sql`
+**Evidence** [create_new.py L170–182](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/create_new.py#L170-L182) `get_default_based_on_another_field`; [permissions.py L814–825](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L814-L825) `filter_allowed_docs_for_doctype`
 
 ---
 
-<a id="f-model-053"></a>
+<a id="f-model-027"></a>
 
-### F-MODEL-053 · The legacy query builder is deprecated
+### F-MODEL-027 · The legacy query builder is deprecated
 
 `integration` · trigger `called-by:DatabaseQuery` · applies to all document types queried through the legacy query builder · confidence high
 
@@ -841,9 +509,9 @@ Creating this query builder raises a deprecation warning dated 2026-11-20 that a
 
 ---
 
-<a id="f-model-054"></a>
+<a id="f-model-028"></a>
 
-### F-MODEL-054 · Metadata cached per query object
+### F-MODEL-028 · Metadata cached per query object
 
 `data-model` · trigger `called-by:DatabaseQuery.doctype_meta` · applies to all document types queried through the legacy query builder · confidence high
 
@@ -853,9 +521,9 @@ Metadata of each document type involved in a query is read once and kept on the 
 
 ---
 
-<a id="f-model-055"></a>
+<a id="f-model-029"></a>
 
-### F-MODEL-055 · Permission check and argument normalisation of a list query
+### F-MODEL-029 · Permission check and argument normalisation of a list query
 
 `permission` · trigger `called-by:DatabaseQuery.execute` · applies to all document types queried through the legacy query builder · confidence high
 
@@ -876,13 +544,13 @@ Unless permissions are ignored, the user must hold select or read permission on 
 
 ---
 
-<a id="f-model-056"></a>
+<a id="f-model-030"></a>
 
-### F-MODEL-056 · Filter parsing and query options
+### F-MODEL-030 · Filter parsing and query options
 
 `validation` · trigger `called-by:DatabaseQuery.execute` · applies to all document types queried through the legacy query builder · confidence high
 
-Requesting list rows with a field value that is neither a sequence nor a string and has more than one item is refused. String filters are decoded from JSON and all filters are normalised against the queried type. The reference type used for contextual user permissions defaults to the queried type. Passed view settings are decoded from JSON.
+A request for list rows (`as_list`) is refused when the fields value is neither a sequence nor a string and has more than one entry. String filters and or-filters are decoded from JSON and normalised against the queried type. The start offset is coerced to an integer, and an empty or zero page length means no page length. The reference type used for contextual user permissions defaults to the queried type, and passed `user_settings` are decoded from JSON.
 
 **Refused when**
 
@@ -892,9 +560,9 @@ Requesting list rows with a field value that is neither a sequence nor a string 
 
 ---
 
-<a id="f-model-057"></a>
+<a id="f-model-031"></a>
 
-### F-MODEL-057 · Virtual document types delegate listing to their controller
+### F-MODEL-031 · Virtual document types delegate listing to their controller
 
 `integration` · trigger `called-by:DatabaseQuery.execute` · applies to virtual document types · confidence high
 
@@ -910,9 +578,9 @@ For a virtual document type no database query is built. The controller get_list 
 
 ---
 
-<a id="f-model-058"></a>
+<a id="f-model-032"></a>
 
-### F-MODEL-058 · Post-processing of list results
+### F-MODEL-032 · Post-processing of list results
 
 `report` · trigger `called-by:DatabaseQuery.execute` · applies to all document types queried through the legacy query builder · confidence high
 
@@ -920,11 +588,7 @@ A type without table columns returns an empty result. Comment counts are added o
 
 **Edge cases**
 
-- A plucked result returns before the masking step, so this class does not mask it.
-
-**Open questions**
-
-- The tests mention masking of plucked values; whether that path goes through the newer builder instead is not established here.
+- A plucked result returns before the masking step, so this legacy class does not mask it; the newer query builder masks plucked results (rule [F-MODEL-062](/kb/rules/f-model-1/#f-model-062)).
 
 **Evidence** [db_query.py L232–254](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L232-L254) `DatabaseQuery.execute`
 
@@ -932,13 +596,13 @@ A type without table columns returns an empty result. Comment counts are added o
 
 ---
 
-<a id="f-model-059"></a>
+<a id="f-model-033"></a>
 
-### F-MODEL-059 · Masking of restricted field values in results
+### F-MODEL-033 · Masking of restricted field values in results
 
 `permission` · trigger `called-by:DatabaseQuery.execute` · applies to document types with masked fields · confidence high
 
-Fields marked for masking that the user may not see are masked in the returned rows. Dictionary rows are matched by fieldname. List rows are matched by position, using the alias of a selected expression or the last part of its name.
+Fields flagged for masking whose permission level the user does not hold for mask are masked in the returned rows; Administrator sees everything unmasked. The list of masked fields is cached per type, parent type and user. Dictionary rows are matched by fieldname. List rows are matched by position: a selected expression containing a lower or upper case as is indexed by its alias, and any other by the last part of its name with backticks removed.
 
 **Conditions**
 
@@ -947,19 +611,21 @@ Fields marked for masking that the user may not see are masked in the returned r
 
 **Edge cases**
 
-- A dictionary row key that was renamed by an alias is not matched by fieldname.
+- A dictionary row key renamed by an alias is not matched by fieldname.
+- For list rows, an expression written with an upper case AS passes the lower case test but cannot be split on the lower case separator, so the query fails with an index error.
+- An alias quoted with backticks keeps them in the position map, so the column is not matched by fieldname and is returned unmasked.
 
-**Open questions**
+**Porting notes**
 
-- The list row alias detection tests the lower case text but splits on a lower case separator, so an upper case AS would appear to fail.
+- The cached list of masked fields is not refreshed by these lines when permissions change.
 
-**Evidence** [db_query.py L256–279](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L256-L279) `DatabaseQuery.mask_fields`; [db_query.py L281–286](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L281-L286) `DatabaseQuery.get_masked_fields`; [meta.py L198–211](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L198-L211) `Meta.get_masked_fields`
+**Evidence** [db_query.py L256–279](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L256-L279) `DatabaseQuery.mask_fields`; [db_query.py L281–286](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L281-L286) `DatabaseQuery.get_masked_fields`; [meta.py L198–211](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L198-L211) `Meta.get_masked_fields`; [meta.py L195–214](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L195-L214) `Meta.get_masked_fields`
 
 ---
 
-<a id="f-model-060"></a>
+<a id="f-model-034"></a>
 
-### F-MODEL-060 · Assembly and execution of the SQL statement
+### F-MODEL-034 · Assembly and execution of the SQL statement
 
 `report` · trigger `called-by:DatabaseQuery.execute` · applies to all document types queried through the legacy query builder · confidence high
 
@@ -974,13 +640,13 @@ When field permissions remove every requested field the result is empty and no q
 
 ---
 
-<a id="f-model-061"></a>
+<a id="f-model-035"></a>
 
-### F-MODEL-061 · Extra columns and table joins of a list query
+### F-MODEL-035 · Extra columns and table joins of a list query
 
 `report` · trigger `called-by:DatabaseQuery.build_and_run` · applies to all document types queried through the legacy query builder · confidence high
 
-Comment data is selected only for counting, when the table has it and the query is not grouped. A distinct query that lacks the document name gets no comment counts. Child tables are joined on parent type and parent name, and link tables on the link value.
+Comment data is selected only to count comments, when the table has it and the query is not grouped. A distinct query that does not select the document name gets no comment counts at all. When child names are requested, the name of every joined table other than the main one is added under an alias made of the type name and `:name`. Child tables are joined on `parenttype` equal to the queried type and `parent` equal to the document name, and link tables on the link field value, using the join type of the query.
 
 **Steps**
 
@@ -993,33 +659,41 @@ Comment data is selected only for counting, when the table has it and the query 
 
 ---
 
-<a id="f-model-062"></a>
+<a id="f-model-036"></a>
 
-### F-MODEL-062 · Combination of conditions, quoting and clause checks
+### F-MODEL-036 · Combination of conditions, quoting and clause checks
 
 `report` · trigger `called-by:DatabaseQuery.build_and_run` · applies to all document types queried through the legacy query builder · confidence high
 
-All filter and permission conditions are joined with and, user or-filters forming one bracketed group inside them. Plain field names are wrapped in backticks while expressions are left as written. The order by and group by texts are validated before they are appended.
+All filter and permission conditions are joined with and, with the caller or-filters forming one bracketed or-group among them. A removed field position is written as NULL. A field starting with a quote or star, or containing a bracket or the word distinct, is left as written; a plain field with an as alias has its column wrapped in backticks; any other field is wrapped in backticks. The order by and group by texts are validated before they are appended.
+
+**Edge cases**
+
+- A field with an as alias must consist of exactly three space-separated parts.
 
 **Evidence** [db_query.py L361–405](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L361-L405) `DatabaseQuery.prepare_args`
 
 ---
 
-<a id="f-model-063"></a>
+<a id="f-model-037"></a>
 
-### F-MODEL-063 · Postgres ordering column in grouped queries
+### F-MODEL-037 · Postgres ordering column in grouped queries
 
 `report` · trigger `called-by:DatabaseQuery.build_and_run` · applies to all document types queried through the legacy query builder · confidence high
 
-On postgres a grouped query must select what it orders by. When the ordering column is missing from the field list it is added as a maximum of that column under its own alias, and the ordering refers to the alias.
+On postgres, when a query has both an ordering and a grouping, the order by keywords and the ascending or descending words are stripped from the ordering text. If the remaining text does not occur in the selected field list, the maximum of the column (the part after the table prefix) is added to the selection under the full ordering name as alias, and the ordering then refers to that alias.
 
-**Evidence** [db_query.py L407–418](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L407-L418) `DatabaseQuery.prepare_select_args`; [db_query.py L305–308](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L305-L308) `DatabaseQuery.build_and_run`
+**Edge cases**
+
+- An ordering on several columns is treated as one text and is not split.
+
+**Evidence** [db_query.py L407–418](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L407-L418) `DatabaseQuery.prepare_select_args`; [db_query.py L305–308](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L305-L308) `DatabaseQuery.build_and_run`; [db_query.py L62–62](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L62-L62) `<module>`
 
 ---
 
-<a id="f-model-064"></a>
+<a id="f-model-038"></a>
 
-### F-MODEL-064 · Parsing of requested fields
+### F-MODEL-038 · Parsing of requested fields
 
 `report` · trigger `called-by:DatabaseQuery.prepare_args` · applies to all document types queried through the legacy query builder · confidence high
 
@@ -1036,13 +710,13 @@ A field string is a star, a JSON list or a comma separated list, and empty entri
 
 ---
 
-<a id="f-model-065"></a>
+<a id="f-model-039"></a>
 
-### F-MODEL-065 · Rejection of subqueries, blocked functions and keywords
+### F-MODEL-039 · Rejection of subqueries, blocked functions and keywords
 
 `validation` · trigger `called-by:DatabaseQuery.sanitize_fields` · applies to all document types queried through the legacy query builder · confidence high
 
-A field containing a comma, bracket, semicolon or at sign is parsed and refused if it holds a subquery, a blocked function or a blocked keyword. Blocked keywords are select, create, insert, delete, drop, update, case and show. Blocked functions are concat, concat_ws, if, coalesce, connection_id, current_user, database, last_insert_id, session_user, system_user, user, version, global and sleep.
+A field containing a comma, bracket, semicolon or at sign is parsed, and refused if the parsed statement holds a subquery, a blocked function or a blocked keyword. Blocked keywords are select, create, insert, delete, drop, update, case and show. Blocked functions are concat, concat_ws, if, coalesce, connection_id, current_user, database, last_insert_id, session_user, system_user, user, version, global and sleep.
 
 **Steps**
 
@@ -1055,42 +729,44 @@ A field containing a comma, bracket, semicolon or at sign is parsed and refused 
 
 **Porting notes**
 
-- The subquery check runs only for fields matching the pattern for commas, brackets, semicolons or at signs.
+- The check runs only for fields matching the pattern for commas, brackets, semicolons or at signs.
+- Only the first parsed statement is inspected (`parsed[0]`), so text in a later statement is screened only by the other patterns.
 
-**Evidence** [db_query.py L466–482](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L466-L482) `DatabaseQuery.sanitize_fields`; [db_query.py L484–505](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L484-L505) `DatabaseQuery.sanitize_fields._find_subqueries`; [db_query.py L507–528](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L507-L528) `DatabaseQuery.sanitize_fields._check_sql_token`; [db_query.py L530–531](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L530-L531) `DatabaseQuery.sanitize_fields._raise_exception`
+**Evidence** [db_query.py L466–482](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L466-L482) `DatabaseQuery.sanitize_fields`; [db_query.py L484–505](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L484-L505) `DatabaseQuery.sanitize_fields._find_subqueries`; [db_query.py L507–528](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L507-L528) `DatabaseQuery.sanitize_fields._check_sql_token`; [db_query.py L530–531](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L530-L531) `DatabaseQuery.sanitize_fields._raise_exception`; [db_query.py L53–55](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L53-L55) `_parse_sql`
 
 **Tests cited** `TestDBQuery.test_query_fields_sanitizer`
 
 ---
 
-<a id="f-model-066"></a>
+<a id="f-model-040"></a>
 
-### F-MODEL-066 · Refusals based on field text patterns
+### F-MODEL-040 · Refusals based on field text patterns
 
 `validation` · trigger `called-by:DatabaseQuery.prepare_args` · applies to all document types queried through the legacy query builder · confidence high
 
-A field that reaches the subquery check and contains an at sign is refused. So is a word followed by a quote or a comma, a field starting with a data statement word, or one containing clause words. In strict mode comment markers and union are also refused.
+Every requested field is screened, also when permissions are ignored. A field that reaches the parse check and contains an at sign is refused. A field is refused when it begins with a word followed by a quote, or with a word followed by a comma. It is refused when it begins with select, delete, update, drop or create followed by white space, or when its leading word is followed by a from, group by, order by, where or join clause surrounded by spaces. In strict mode (`strict`, on by default) a field containing a block comment opener, or a union clause in any letter case, is also refused.
 
 **Conditions**
 
-- Comment marker and union checks apply only when strict is on, which is the default.
+- The comment opener and union checks apply only when `strict` is on.
 
 **Refused when**
 
-- Use of a subquery or function is restricted.
-- The SQL query is illegal.
+- A field with an at sign, a quote or comma after its first word, a leading data statement word or a leading clause is refused with a data error saying sub-queries and functions are restricted.
+- In strict mode, a field contains a block comment opener; the SQL query is called illegal.
+- In strict mode, a field contains a union; the SQL query is called illegal.
 
 **Edge cases**
 
-- Clause words are from, group by, order by, where and join surrounded by spaces.
+- The statement-word and clause patterns are matched case-sensitively against lower case text, so upper case SELECT or FROM are not caught by these two patterns.
 
-**Evidence** [db_query.py L533–538](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L533-L538) `DatabaseQuery.sanitize_fields._is_query`; [db_query.py L540–564](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L540-L564) `DatabaseQuery.sanitize_fields`; [db_query.py L63–69](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L63-L69) `<module>`
+**Evidence** [db_query.py L533–538](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L533-L538) `DatabaseQuery.sanitize_fields._is_query`; [db_query.py L540–564](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L540-L564) `DatabaseQuery.sanitize_fields`; [db_query.py L63–69](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L63-L69) `<module>`; [db_query.py L466–467](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L466-L467) `DatabaseQuery.sanitize_fields`; [db_query.py L141–141](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L141-L141) `DatabaseQuery.execute`
 
 ---
 
-<a id="f-model-067"></a>
+<a id="f-model-041"></a>
 
-### F-MODEL-067 · Tables implied by qualified field names
+### F-MODEL-041 · Tables implied by qualified field names
 
 `permission` · trigger `called-by:DatabaseQuery.prepare_args` · applies to all document types queried through the legacy query builder · confidence high
 
@@ -1106,9 +782,9 @@ A qualified field adds its table to the query, and each added table requires sel
 
 ---
 
-<a id="f-model-068"></a>
+<a id="f-model-042"></a>
 
-### F-MODEL-068 · Joined link tables with numbered aliases
+### F-MODEL-042 · Joined link tables with numbered aliases
 
 `permission` · trigger `called-by:DatabaseQuery.parse_args` · applies to all document types queried through the legacy query builder · confidence high
 
@@ -1120,13 +796,13 @@ Each distinct pair of link target and link field is joined once. Joining require
 
 ---
 
-<a id="f-model-069"></a>
+<a id="f-model-043"></a>
 
-### F-MODEL-069 · Read permission required for every queried type
+### F-MODEL-043 · Read permission required for every queried type
 
 `permission` · trigger `called-by:DatabaseQuery.execute` · applies to all document types queried through the legacy query builder · confidence high
 
-The permission asked for is select when the user holds only select permission and read otherwise. It is checked against the parent type given by the caller, or else the queried type, and a failure raises an error. The result is cached per type and the check is skipped when permissions are ignored.
+Reading each table of a query needs select permission when the session user holds only select permission on it, and read permission otherwise. The check is made for the query user against the parent type given by the caller, or else the queried type, and a failure raises an error. The result is cached per type, and nothing is checked when permissions are ignored.
 
 **Refused when**
 
@@ -1134,55 +810,62 @@ The permission asked for is select when the user holds only select permission an
 
 **Edge cases**
 
-- Running the check resets the join type to left join, overriding a caller supplied join.
+- Each check that runs resets the join type to left join, overriding a join supplied by the caller.
+- The choice between select and read looks at the session user even when the query runs for another user.
 
-**Evidence** [db_query.py L626–635](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L626-L635) `DatabaseQuery.check_read_permission`; [db_query.py L637–646](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L637-L646) `DatabaseQuery._set_permission_map`
+**Evidence** [db_query.py L626–635](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L626-L635) `DatabaseQuery.check_read_permission`; [db_query.py L637–646](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L637-L646) `DatabaseQuery._set_permission_map`; [__init__.py L617–620](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L617-L620) `only_has_select_perm`
 
 ---
 
-<a id="f-model-070"></a>
+<a id="f-model-044"></a>
 
-### F-MODEL-070 · Qualification of bare field names in joins
+### F-MODEL-044 · Qualification of bare field names in joins
 
 `report` · trigger `called-by:DatabaseQuery.prepare_args` · applies to all document types queried through the legacy query builder · confidence high
 
-When more than one table is involved, a field without a table prefix is assigned to the main table, except expressions starting with count, avg, sum, extract or dayofyear. Every field is then passed through the name column casting.
+When more than one table is involved, a field without a table prefix is assigned to the main table, except expressions starting with count, avg, sum, extract or dayofyear. On postgres every field is then rewritten so that the document name column is cast to text; on other databases it is left unchanged.
 
-**Evidence** [db_query.py L648–659](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L648-L659) `DatabaseQuery.set_field_tables`; [db_query.py L661–664](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L661-L664) `DatabaseQuery.cast_name_fields`
+**Evidence** [db_query.py L648–659](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L648-L659) `DatabaseQuery.set_field_tables`; [db_query.py L661–664](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L661-L664) `DatabaseQuery.cast_name_fields`; [db_query.py L1365–1380](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1365-L1380) `cast_name`
 
 ---
 
-<a id="f-model-071"></a>
+<a id="f-model-045"></a>
 
-### F-MODEL-071 · Missing table and missing optional columns
+### F-MODEL-045 · Missing table and missing optional columns
 
 `validation` · trigger `called-by:DatabaseQuery.execute` · applies to all document types queried through the legacy query builder · confidence high
 
-When the table of the queried type does not exist the error is raised, unless schema errors are ignored, in which case there are no columns. Optional system columns absent from the table are dropped from both fields and filters.
+When the table of the queried type does not exist the database error is raised, unless schema errors are ignored (`ignore_ddl`), in which case the query returns an empty result. The optional columns `_user_tags`, `_assign`, `_liked_by` and `_seen` that the table does not have are silently dropped from the requested fields and from the filters.
 
 **Refused when**
 
 - The table of the document type is missing.
 
-**Evidence** [db_query.py L666–673](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L666-L673) `DatabaseQuery.get_table_columns`; [db_query.py L675–681](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L675-L681) `DatabaseQuery.set_optional_columns`
+**Edge cases**
+
+- A dropped filter widens the result instead of failing.
+
+**Evidence** [db_query.py L666–673](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L666-L673) `DatabaseQuery.get_table_columns`; [db_query.py L675–681](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L675-L681) `DatabaseQuery.set_optional_columns`; [__init__.py L100–101](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/__init__.py#L100-L101) `<module>`; [db_query.py L233–237](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L233-L237) `DatabaseQuery.execute`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
-<a id="f-model-072"></a>
+<a id="f-model-046"></a>
 
-### F-MODEL-072 · Sources of query conditions
+### F-MODEL-046 · Sources of query conditions
 
 `permission` · trigger `called-by:DatabaseQuery.prepare_args` · applies to all document types queried through the legacy query builder · confidence high
 
-Conditions come from the filters, from the or-filters kept as a separate group, and, unless permissions are ignored, from the permission match conditions of the user. A non-empty permission condition is added in brackets.
+Conditions come from the filters, from the or-filters kept as a separate group, and, unless permissions are ignored, from the permission match conditions of the user, added in brackets when not empty. A caller of the filter builder may pass `ignore_permissions`, which overwrites the query flag used by later steps.
 
 **Evidence** [db_query.py L683–693](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L683-L693) `DatabaseQuery.build_conditions`; [db_query.py L695–701](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L695-L701) `DatabaseQuery.build_filter_conditions`
 
 ---
 
-<a id="f-model-073"></a>
+<a id="f-model-047"></a>
 
-### F-MODEL-073 · Removal of a disallowed field from the selection
+### F-MODEL-047 · Removal of a disallowed field from the selection
 
 `permission` · trigger `called-by:DatabaseQuery.apply_fieldlevel_read_permissions` · applies to all document types queried through the legacy query builder · confidence high
 
@@ -1196,13 +879,13 @@ A refused field is removed from the selection. When rows are returned as lists i
 
 ---
 
-<a id="f-model-074"></a>
+<a id="f-model-048"></a>
 
-### F-MODEL-074 · Field level read permission on the selection
+### F-MODEL-048 · Field level read permission on the selection
 
 `permission` · trigger `called-by:DatabaseQuery.prepare_args` · applies to all document types queried through the legacy query builder · confidence high
 
-Unless permissions are ignored, the selection is limited to fields the user may read. A star is expanded into the permitted fields unless it sits inside a function. Numbers and quoted labels pass without a check.
+Unless permissions are ignored, the selection is limited to fields the user may read on the queried type, using the permission type found by the read check and leaving out virtual fields. The fields are walked from last to first and the first column name found in each decides the treatment. A star outside a function is replaced by the permitted fields; empty, numeric and quoted pseudo columns pass without a check.
 
 **Steps**
 
@@ -1211,21 +894,22 @@ Unless permissions are ignored, the selection is limited to fields the user may 
 
 **Edge cases**
 
-- Only the first column of an expression decides the branch taken.
+- A star expands from an unordered set, so the column order is not defined.
+- Only the selected fields are restricted here; filters and ordering on fields the user cannot read are not removed by this step.
 
-**Evidence** [db_query.py L724–763](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L724-L763) `DatabaseQuery.apply_fieldlevel_read_permissions`
+**Evidence** [db_query.py L724–763](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L724-L763) `DatabaseQuery.apply_fieldlevel_read_permissions`; [reportview.py L284–294](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/desk/reportview.py#L284-L294) `extract_fieldnames`
 
 **Tests cited** `TestDBQuery.test_permlevel_fields`
 
 ---
 
-<a id="f-model-075"></a>
+<a id="f-model-049"></a>
 
-### F-MODEL-075 · Field permission on joined and computed columns
+### F-MODEL-049 · Field permission on joined and computed columns
 
 `permission` · trigger `called-by:DatabaseQuery.prepare_args` · applies to all document types queried through the legacy query builder · confidence high
 
-A column of another type is refused with a permission error when its table is not part of the query, and removed when the user may not read it on that child or linked type. Optional system columns are always allowed. A function expression without a star is removed if any column it uses is not permitted.
+A column qualified with another document type is refused with a permission error when its table is not among the query tables, and removed when the user may not read it on that type, which is evaluated as a child of the queried type. Optional system columns are always allowed. On the queried type an unpermitted plain column is removed; an expression containing a bracket is kept if it contains a star, and otherwise removed if any column it uses is not permitted.
 
 **Refused when**
 
@@ -1233,19 +917,19 @@ A column of another type is refused with a permission error when its table is no
 
 **Edge cases**
 
-- A function expression containing a star is kept.
+- For a column of another type only the first column of the expression is checked.
 
 **Evidence** [db_query.py L765–807](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L765-L807) `DatabaseQuery.apply_fieldlevel_read_permissions`
 
 ---
 
-<a id="f-model-076"></a>
+<a id="f-model-050"></a>
 
-### F-MODEL-076 · Filter target and operator extensions
+### F-MODEL-050 · Application filter operators and table joins
 
 `report` · trigger `called-by:DatabaseQuery.build_filter_conditions` · applies to all document types queried through the legacy query builder · confidence high
 
-Each filter is resolved to a document type, field, operator and value, using operators added by installed apps through hooks. A filter on another type joins its table after a permission check. An operator defined by an app is translated by the field getter that app provides.
+Installed apps may add filter operators through hooks. For such an operator the app field getter returns a replacement field description that overrides the parsed filter, and when the description asks for a query value the option matching the given value supplies it. The filtered document type is joined to the query, after a permission check, when it is not already there. A fieldname that already contains an ifnull call is used as the column expression unchanged.
 
 **Edge cases**
 
@@ -1253,15 +937,15 @@ Each filter is resolved to a document type, field, operator and value, using ope
 
 **Porting notes**
 
-- Operator names outside the accepted list are rejected when the filter is parsed.
+- The parsing and the accepted operator list are covered by rule [F-MODEL-063](/kb/rules/f-model-1/#f-model-063).
 
-**Evidence** [db_query.py L817–833](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L817-L833) `DatabaseQuery.prepare_filter_condition`; [data.py L2400–2425](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L2400-L2425) `get_filter`
+**Evidence** [db_query.py L817–833](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L817-L833) `DatabaseQuery.prepare_filter_condition`; [data.py L2400–2425](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L2400-L2425) `get_filter`; [db_query.py L1453–1461](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1453-L1461) `get_additional_filter_field`
 
 ---
 
-<a id="f-model-077"></a>
+<a id="f-model-051"></a>
 
-### F-MODEL-077 · Membership filters on assignment and like fields
+### F-MODEL-051 · Membership filters on assignment and like fields
 
 `report` · trigger `called-by:DatabaseQuery.prepare_filter_condition` · applies to all document types queried through the legacy query builder · confidence high
 
@@ -1275,13 +959,13 @@ The assigned users and liked-by columns hold a list of users as text. Equality a
 
 ---
 
-<a id="f-model-078"></a>
+<a id="f-model-052"></a>
 
-### F-MODEL-078 · Tree relation filters
+### F-MODEL-052 · Tree relation filters
 
 `report` · trigger `called-by:DatabaseQuery.prepare_filter_condition` · applies to tree document types · confidence high
 
-Ancestor and descendant operators are resolved through the left and right positions of the tree, on the link target of the field or on the queried type itself. The matching names replace the value and the operator becomes in or not in. The inclusive descendant form also matches the node itself.
+Ancestor and descendant operators are resolved through the left and right positions of the tree, on the link target of the field or on the queried type itself. The matching names replace the value and the operator becomes in or not in. The inclusive descendant form also matches the node itself. The tree query ignores user permissions.
 
 **Steps**
 
@@ -1299,13 +983,18 @@ Ancestor and descendant operators are resolved through the left and right positi
 
 ---
 
-<a id="f-model-079"></a>
+<a id="f-model-053"></a>
 
-### F-MODEL-079 · List membership filters
+### F-MODEL-053 · List membership filters
 
 `report` · trigger `called-by:DatabaseQuery.prepare_filter_condition` · applies to all document types queried through the legacy query builder · confidence high
 
 A text value for in or not in is read as a JSON list or single JSON value, and otherwise split on commas. Each item is trimmed and escaped, and an empty list matches only an empty string. Empty-column handling is skipped for an in filter whose values contain no blank.
+
+**Edge cases**
+
+- When the value arrives as text, the blank test looks at single characters, so a blank item between commas gets no missing-value handling.
+- A column that cannot be null never gets missing-value handling.
 
 **Evidence** [db_query.py L894–916](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L894-L916) `DatabaseQuery.prepare_filter_condition`
 
@@ -1313,44 +1002,46 @@ A text value for in or not in is read as a JSON list or single JSON value, and o
 
 ---
 
-<a id="f-model-080"></a>
+<a id="f-model-054"></a>
 
-### F-MODEL-080 · Empty value handling and relative periods
+### F-MODEL-054 · Empty value handling and relative periods
 
 `report` · trigger `called-by:DatabaseQuery.prepare_filter_condition` · applies to all document types queried through the legacy query builder · confidence high
 
-Check, Float, Int, Currency, Percent and non-nullable fields need no empty value handling, nor do greater-than filters on dates and on creation or modified. The previous, next and timespan operators become a between filter over the computed date range. Ordering comparisons on creation or modified use the value as text without empty value handling.
+Fields of type Check, Float, Int, Currency or Percent and non-nullable fields need no missing-value handling, nor do greater-than filters on Date and Datetime fields or on `creation` and `modified`. The previous, next and timespan operators become a between filter over a computed range: previous and next combine last or next with a span, where 1 week, 1 month, 3 months, 6 months and 1 year mean week, month, quarter, 6 months and year, and timespan uses its value as written. Ordering comparisons on `creation` or `modified` use the value as text without missing-value handling. The first of these exemptions does not govern `in` and `not in` ([F-MODEL-053](/kb/rules/f-model-1/#f-model-053)), and `is` with `not set` turns missing-value handling back on unless the field is non-nullable ([F-MODEL-055](/kb/rules/f-model-1/#f-model-055)).
 
-**Evidence** [db_query.py L921–943](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L921-L943) `DatabaseQuery.prepare_filter_condition`
+**Evidence** [db_query.py L921–943](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L921-L943) `DatabaseQuery.prepare_filter_condition`; [db_query.py L1464–1482](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1464-L1482) `get_date_range`; [db_query.py L894–900](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L894-L900) `DatabaseQuery.prepare_filter_condition`; [db_query.py L964–972](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L964-L972) `DatabaseQuery.prepare_filter_condition`
+
+**Audit** round 3 (after the re-read): faithful, then corrected
 
 ---
 
-<a id="f-model-081"></a>
+<a id="f-model-055"></a>
 
-### F-MODEL-081 · Between and set or not set filters
+### F-MODEL-055 · Between and set or not set filters
 
 `report` · trigger `called-by:DatabaseQuery.prepare_filter_condition` · applies to all document types queried through the legacy query builder · confidence high
 
-A between filter on creation, modified or a Date or Datetime field is turned into two date bounds. The is operator with set means not equal to the empty string, and with not set means equal to it.
+A between filter on `creation`, `modified` or a Date or Datetime field becomes a lower and an upper bound joined by and, with no missing-value handling. A bound that is not supplied is today. For Datetime columns (and `creation` and `modified`) a date without a time starts the lower bound at the beginning of the day and ends the upper bound at the last microsecond of the day (23, 59, 59 and 999999 microseconds); Date columns use dates. The is operator with the value set means not equal to the empty string, and with not set means equal to it, also matching missing values unless the field is non-nullable.
 
-**Open questions**
+**Edge cases**
 
-- The between test is written as a substring test against the word between rather than a tuple membership test.
-- A between filter on any other field type is handled by the later type branches; the resulting SQL for a two value list is not established here.
+- On any other field type the two-value list is not turned into bounds but coerced as one value, which does not form a valid between condition.
+- The values set and not set are compared case-sensitively.
 
-**Evidence** [db_query.py L945–972](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L945-L972) `DatabaseQuery.prepare_filter_condition`
+**Evidence** [db_query.py L945–972](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L945-L972) `DatabaseQuery.prepare_filter_condition`; [db_query.py L1428–1448](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1428-L1448) `get_between_date_filter`; [data.py L2266–2277](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L2266-L2277) `convert_type_for_between_filters`
 
 **Tests cited** `TestDBQuery.test_between_filters`, `TestDBQuery.test_is_set_is_not_set`
 
 ---
 
-<a id="f-model-082"></a>
+<a id="f-model-056"></a>
 
-### F-MODEL-082 · Value formatting by field type
+### F-MODEL-056 · Value formatting by field type
 
 `report` · trigger `called-by:DatabaseQuery.prepare_filter_condition` · applies to all document types queried through the legacy query builder · confidence high
 
-Date, Datetime and Time values are formatted for the database, with empty fallbacks of 0001-01-01, the minimum date-time and 00:00:00. Like patterns have backslashes and percent signs doubled. Text-like columns compare as text and all other columns as numbers with fallback zero.
+Date, Datetime and Time values are formatted for the database, and a missing column value is replaced by 0001-01-01, the minimum date-time or 00:00:00 respectively. Like patterns have backslashes and percent signs doubled. For other fields, every `like` and `not like` filter, whatever the column type including numeric ones, compares as text with an empty-text replacement, as does a text value given for a column that is not Float, Int, Currency, Percent or Check. Of the remaining cases, `name`, text-typed columns and the columns `owner`, `modified_by`, `parent`, `parentfield` and `parenttype` compare as text, and everything else is converted to a number with a replacement of 0.
 
 **Edge cases**
 
@@ -1359,11 +1050,13 @@ Date, Datetime and Time values are formatted for the database, with empty fallba
 
 **Evidence** [db_query.py L974–1015](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L974-L1015) `DatabaseQuery.prepare_filter_condition`
 
+**Audit** round 3 (after the re-read): incomplete, then corrected
+
 ---
 
-<a id="f-model-083"></a>
+<a id="f-model-057"></a>
 
-### F-MODEL-083 · Column references and value escaping
+### F-MODEL-057 · Column references and value escaping
 
 `validation` · trigger `called-by:DatabaseQuery.prepare_filter_condition` · applies to all document types queried through the legacy query builder · confidence high
 
@@ -1375,9 +1068,9 @@ A value that refers to another column is written as a quoted column of the same 
 
 ---
 
-<a id="f-model-084"></a>
+<a id="f-model-058"></a>
 
-### F-MODEL-084 · Comparison with missing values
+### F-MODEL-058 · Comparison with missing values
 
 `report` · trigger `called-by:DatabaseQuery.prepare_filter_condition` · applies to all document types queried through the legacy query builder · confidence high
 
@@ -1393,9 +1086,9 @@ The column is compared directly when empty handling is off or unnecessary, when 
 
 ---
 
-<a id="f-model-085"></a>
+<a id="f-model-059"></a>
 
-### F-MODEL-085 · Access through sharing only
+### F-MODEL-059 · Access through sharing only
 
 `permission` · trigger `called-by:DatabaseQuery.build_match_conditions` · applies to all document types queried through the legacy query builder · confidence high
 
@@ -1412,30 +1105,33 @@ A non-child type on which the user has neither select nor read, and no applicabl
 **Edge cases**
 
 - The share condition is added to the query conditions and not to the returned condition string, so a direct caller of the match conditions does not receive it.
+- A user permission counts here when it has no `applicable_for` or it equals the reference type.
 
-**Evidence** [db_query.py L1059–1072](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1059-L1072) `DatabaseQuery.build_match_conditions`
+**Evidence** [db_query.py L1059–1072](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1059-L1072) `DatabaseQuery.build_match_conditions`; [db_query.py L1406–1414](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1406-L1414) `has_any_user_permission_for_doctype`
 
 **Tests cited** `TestDBQuery.test_build_match_conditions`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
-<a id="f-model-086"></a>
+<a id="f-model-060"></a>
 
-### F-MODEL-086 · Owner restriction or user permission restriction
+### F-MODEL-060 · Owner restriction or user permission restriction
 
 `permission` · trigger `called-by:DatabaseQuery.build_match_conditions` · applies to all document types queried through the legacy query builder · confidence high
 
-When read or select is granted only to the creator, rows are limited to those owned by the user and user permissions are not added. Otherwise user permissions are applied if the user has read or select. Shared documents are fetched whenever such a restriction was added.
+When neither select nor read is granted outside the owner-only rule of the role permissions (`if_owner`), rows are limited to those owned by the user and user permissions are not added. Otherwise user permissions are applied if the user has read or select. Documents shared with the user are fetched whenever such a restriction was added.
 
-**Evidence** [db_query.py L1074–1094](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1074-L1094) `DatabaseQuery.build_match_conditions`
+**Evidence** [db_query.py L1074–1094](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1074-L1094) `DatabaseQuery.build_match_conditions`; [db_query.py L1488–1502](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1488-L1502) `requires_owner_constraint`
 
 **Tests cited** `TestDBQuery.test_build_match_conditions`
 
 ---
 
-<a id="f-model-087"></a>
+<a id="f-model-061"></a>
 
-### F-MODEL-087 · Combination of permission conditions
+### F-MODEL-061 · Combination of permission conditions
 
 `permission` · trigger `called-by:DatabaseQuery.build_match_conditions` · applies to all document types queried through the legacy query builder · confidence high
 
@@ -1449,38 +1145,102 @@ Alternative match conditions are combined with or, then permission hook conditio
 
 ---
 
-<a id="f-model-088"></a>
+<a id="f-model-062"></a>
 
-### F-MODEL-088 · User permissions on link fields and the document itself
+### F-MODEL-062 · When query results are masked
+
+`permission` · trigger `called-by: query builder execution and legacy list query` · applies to all document types · confidence high
+
+The newer query builder returns results of core types unmasked. For other types it applies the masked fields of the type, evaluated with the parent type: plucked results are masked as a flat list, list rows are matched by the alias or name of each selected field, and dictionary rows by fieldname. The legacy list query applies no core-type exception and matches list rows by parsing the field text (rule [F-MODEL-033](/kb/rules/f-model-1/#f-model-033)).
+
+**Evidence** [utils.py L94–142](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/query_builder/utils.py#L94-L142) `mask_fields`; [db_query.py L256–279](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L256-L279) `DatabaseQuery.mask_fields`
+
+---
+
+<a id="f-model-063"></a>
+
+### F-MODEL-063 · Accepted filter operators and fields of child tables
+
+`validation` · trigger `called-by: DatabaseQuery.prepare_filter_condition and other filter parsing` · applies to all document types queried through the legacy query builder · confidence high
+
+A filter is read as document type, fieldname, operator and value, and the fieldname is sanitised. The operator, compared without regard to letter case, must be one of =, !=, &gt;, &lt;, &gt;=, &lt;=, like, not like, in, not in, is, between, timespan, previous, next, a tree operator, or an operator added by an app; anything else is refused. When the fieldname is not a standard column and the named type has no such field, the first child table of that type that has it becomes the filtered type.
+
+**Refused when**
+
+- The operator is not in the accepted list; the user is told which operators are allowed.
+- A missing-record error is raised when the fieldname is not a standard column and the filtered type does not exist.
+
+**Edge cases**
+
+- For a standard column, a type that does not exist leaves the field without a field type. For any other fieldname the type metadata is loaded unguarded first, so a type that does not exist raises a missing-record error.
+
+**Evidence** [data.py L2403–2450](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L2403-L2450) `get_filter`; [utils.py L21–27](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/utils.py#L21-L27) `<module>`; [db_query.py L819–820](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L819-L820) `DatabaseQuery.prepare_filter_condition`
+
+---
+
+<a id="f-model-064"></a>
+
+### F-MODEL-064 · Document locks expire
+
+`state` · trigger `called-by:Document.is_locked; called-by:Document.lock` · applies to all document types · confidence high
+
+A document is locked when a lock file exists for its signature and the file is not older than 3 hours (`DOCUMENT_LOCK_EXPIRY`); an older file is treated as absent. A new lock attempt deletes such an expired file. Changing a locked document is refused only for documents that already have a `creation` value, and when the lock is older than 30 minutes (`DOCUMENT_LOCK_SOFT_EXPIRY`) the user is offered a button that forces the unlock. The refusal itself belongs to the rules on locking.
+
+**Conditions**
+
+- The force-unlock button is offered only for a lock older than 30 minutes on a document that already exists.
+
+**Porting notes**
+
+- Locks are files shared by the processes of one server.
+
+**Evidence** [document.py L275–276](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L275-L276) `<module>`; [document.py L495–503](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L495-L503) `Document.is_locked`; [document.py L2249–2254](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2249-L2254) `Document.lock`; [document.py L781–792](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L781-L792) `Document.check_if_locked`
+
+---
+
+<a id="f-model-065"></a>
+
+### F-MODEL-065 · User permissions on link fields and the document itself
 
 `permission` · trigger `called-by:DatabaseQuery.build_match_conditions` · applies to all document types queried through the legacy query builder · confidence high
 
-For every link field that honours user permissions, and for the document name, rows are limited to the permitted records of that target. Restrictions from different fields are combined with and. Unless strict user permissions are enabled, an empty link value also passes.
+When a list query is filtered by a user's record restrictions, the fields examined are every `Link` field of the queried type (except those whose options is `[Select]`) plus the record `name`, treated as a link to the queried type itself. A field marked `ignore_user_permissions` is skipped, and so is a field for whose target type the user has no permission records. For each other field, the permitted records are those of permission records with no `applicable_for`, plus those applicable to the queried type; for the `name` column the test is instead against the reference type (`reference_doctype`, which defaults to the queried type). If that list is not empty, the field's value must be one of the listed records, and unless the system setting `apply_strict_user_permissions` is on, an empty or null value also passes. The restrictions of all fields are joined with and into one match condition, and the permitted names are also recorded per target type for callers that ask for filters instead of text.
+
+**Conditions**
+
+- The caller runs this only for a user with read or select permission who is not restricted to own records (see the callers of the match conditions).
 
 **Steps**
 
-1. Take permission records without an applicable type.
-2. For the name column with a reference type, take records applicable to that reference type.
-3. Otherwise take records applicable to the queried type.
-4. Add no restriction for a field when no record applies.
+1. Collect the link fields of the queried type and append the record name as a link to the queried type.
+2. Skip fields that ignore user permissions and fields whose target type has no permission records for the user.
+3. Keep each permitted record whose permission has no `applicable_for`, or whose `applicable_for` equals the reference type (for the name column) or the queried type (for other fields).
+4. Add no restriction when no record is kept; otherwise require the column to be in the kept list.
+5. Join all restrictions with and, record the names per target type, and ask for shared documents to be added.
 
 **Settings**
 
 - apply_strict_user_permissions
 
-**Evidence** [db_query.py L1122–1178](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1122-L1178) `DatabaseQuery.add_user_permissions`
+**Edge cases**
+
+- If every permission record for a target is applicable to some other type, the field is not restricted at all.
+- The per-type record of permitted names is keyed by target type, so when two fields link to the same type the later field's list replaces the earlier one.
+- Adding any restriction also makes the query fetch documents shared with the user.
+
+**Evidence** [db_query.py L1122–1178](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1122-L1178) `DatabaseQuery.add_user_permissions`; [meta.py L183–184](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L183-L184) `Meta.get_link_fields`; [db_query.py L1083–1086](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1083-L1086) `DatabaseQuery.build_match_conditions`
 
 **Tests cited** `TestDBQuery.test_nested_permission`
 
 ---
 
-<a id="f-model-089"></a>
+<a id="f-model-066"></a>
 
-### F-MODEL-089 · Additional conditions from apps and server scripts
+### F-MODEL-066 · Additional conditions from apps and server scripts
 
 `permission` · trigger `called-by:DatabaseQuery.build_match_conditions` · applies to all document types queried through the legacy query builder · confidence high
 
-Functions registered for the document type or for all types under the permission query hook each may return a condition, as SQL text or a query builder term that is rendered. A permission query server script for the type adds one more. All conditions are joined with and.
+Extra row conditions come from two places. First, every function registered in the `permission_query_conditions` hook for the queried type, followed by those registered under `*`, is called with the user and the document type; an empty result is ignored, and a query-builder term is rendered to text inside parentheses. Second, if an enabled permission-query server script exists for the type, it is run with the user and the names of the other tables joined into the query, and the text it leaves in `conditions` is added. All collected pieces are joined with and; with none, the result is an empty string.
 
 **Settings**
 
@@ -1488,104 +1248,117 @@ Functions registered for the document type or for all types under the permission
 
 **Edge cases**
 
-- The hooks receive the user and the document type.
+- A condition returned as plain text is not wrapped in parentheses before joining, so an or inside it combines wrongly with the other conditions unless the author adds parentheses.
+- The list of other tables is empty when the query reads only the main table.
+- Only one permission-query script per type is used; when several are enabled, the last one read wins.
 
-**Evidence** [db_query.py L1181–1208](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1181-L1208) `DatabaseQuery.get_permission_query_conditions`; [db_query.py L1210–1212](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1210-L1212) `DatabaseQuery._render_permission_criterion`
+**Porting notes**
+
+- The script map is cached and server scripts run in the framework's restricted interpreter.
+
+**Evidence** [db_query.py L1181–1208](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1181-L1208) `DatabaseQuery.get_permission_query_conditions`; [db_query.py L1210–1212](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1210-L1212) `DatabaseQuery._render_permission_criterion`; [server_script.py L223–230](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/server_script/server_script.py#L223-L230) `ServerScript.get_permission_query_conditions`; [server_script_utils.py L70–82](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/server_script/server_script_utils.py#L70-L82) `get_server_script_map`
 
 **Tests cited** `TestDBQuery.test_permission_query_condition`, `TestDBQuery.test_permission_query_condition_supports_pypika`
 
 ---
 
-<a id="f-model-090"></a>
+<a id="f-model-067"></a>
 
-### F-MODEL-090 · Default sort order of a list
+### F-MODEL-067 · Default sort order of a list
 
 `defaulting` · trigger `called-by:DatabaseQuery.prepare_args` · applies to all document types queried through the legacy query builder · confidence high
 
-A caller supplied order is used as written. When the default is kept, no order is added to a single count, min, max, sum or avg field without grouping; otherwise the sort fields of the document type are used, creation descending when none is configured. An empty order given by the caller results in no order, except for a multi-field sort configuration.
+When the caller's order is non-empty and differs from the built-in default marker `DefaultOrderBy`, it is used as written. Otherwise no order is applied to a query that asks for exactly one field starting with `count(`, `min(`, `max(`, `sum(` or `avg(` and has no grouping. For other queries the document type decides: a `sort_field` containing a comma is turned into one table-qualified term per item using the item's field and direction, and is applied even when the caller passed an empty order; a single sort field (or `creation` when none is set, with direction `sort_order` or `desc`, and always `desc` when there is no sort field) is applied only when the caller's order is the default marker, so an empty order then gives no ordering.
 
 **Edge cases**
 
-- With a comma separated sort configuration the configured order is applied even if the caller passed an empty order.
+- An item of a comma separated sort configuration that lacks a direction makes the query fail.
+- The single-aggregate test lower-cases the field but does not strip leading spaces.
 
 **Evidence** [db_query.py L1215–1252](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1215-L1252) `DatabaseQuery.set_order_by`
 
 ---
 
-<a id="f-model-091"></a>
+<a id="f-model-068"></a>
 
-### F-MODEL-091 · Validation of order by and group by
+### F-MODEL-068 · Validation of order by and group by
 
-`validation` · trigger `called-by:DatabaseQuery.prepare_args` · applies to all document types queried through the legacy query builder · confidence high
+`validation` · trigger `called-by:DatabaseQuery.prepare_args (once for the order clause, including a default one, and once for the group clause)` · applies to all document types queried through the legacy query builder · confidence high
 
-The text must contain only simple characters and no subquery, union or intersect, ignoring quoted table names. A qualified column must belong to a table of the query. A set of blocked functions, including sleep, benchmark, substr and load_file, may not be used.
+The order-by text and the group-by text of a query are each checked; an empty value passes. The lower-cased text is refused if it contains any character other than letters, digits, hyphen, underscore, space, comma, quote marks, backtick, dot and parentheses (`ORDER_GROUP_PATTERN`). It is then refused if, after backtick-quoted table names are blanked out, it contains `union`, `intersect` or a `select` followed by `from`. Each comma separated item is then checked: an item that starts with a backtick-quoted table name and a dot must name a table that is part of the query, and no item may call `sleep`, `benchmark`, `extractvalue`, `database`, `user`, `current_user`, `version`, `substr`, `substring`, `updatexml`, `load_file`, `session_user` or `system_user`.
 
 **Refused when**
 
-- The SQL query is illegal.
-- Subqueries cannot be used here.
-- At least one column of the table must be selected to sort or group by it.
-- A blocked function is used in order by or group by.
+- The clause contains a character outside the allowed set; the user is told the query is illegal.
+- The clause contains a sub-query, union or intersect; the user is told sub-queries cannot be used.
+- A table-qualified item names a table that is not in the query; the user is told to select at least one column of that table to sort or group by it.
+- An item calls a blocked function; the user is told it cannot be used in order by or group by.
 
 **Edge cases**
 
-- The other blocked functions are extractvalue, database, user, current_user, version, substring, updatexml, session_user and system_user.
+- A function is detected when its name, as a whole word, is followed by an opening parenthesis with only non-word characters in between.
 
-**Evidence** [db_query.py L1256–1308](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1256-L1308) `DatabaseQuery.validate_order_by_and_group_by`
+**Evidence** [db_query.py L1256–1308](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1256-L1308) `DatabaseQuery.validate_order_by_and_group_by`; [db_query.py L70–70](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L70-L70) `<module>`; [db_query.py L397–403](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L397-L403) `DatabaseQuery.prepare_args`
 
 **Tests cited** `TestDBQuery.test_order_by_group_by_sanitizer`
 
 ---
 
-<a id="f-model-092"></a>
+<a id="f-model-069"></a>
 
-### F-MODEL-092 · Paging clause
+### F-MODEL-069 · Paging clause
 
 `report` · trigger `called-by:DatabaseQuery.build_and_run` · applies to all document types queried through the legacy query builder · confidence high
 
-A limit and offset are added only when a page length is set. Without it the offset is not applied and all rows are returned.
+A paging clause with the limit `limit_page_length` and the offset `limit_start` is added only when the page length is set and not zero. Both values are converted to integers beforehand, and a missing or empty page length stays unset. Without a page length, the offset is ignored too and all matching rows are returned.
 
-**Evidence** [db_query.py L1310–1314](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1310-L1314) `DatabaseQuery.add_limit`
+**Evidence** [db_query.py L1310–1314](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1310-L1314) `DatabaseQuery.add_limit`; [db_query.py L191–192](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L191-L192) `DatabaseQuery.execute`
 
 ---
 
-<a id="f-model-093"></a>
+<a id="f-model-070"></a>
 
-### F-MODEL-093 · Comment count of listed documents
+### F-MODEL-070 · Comment count of listed documents
 
 `report` · trigger `called-by:DatabaseQuery.execute` · applies to all document types queried through the legacy query builder · confidence high
 
-The stored comment data is removed from each row and replaced by a count of the comment entries, zero when there is none. Rows that cannot be tied to one document are skipped. A query counts as carrying the document name when it selects a star or the name, aliased or not.
+Comment counts are produced only when the caller asks for them, the result is not a list of lists and a type is given; the stored `_comments` column is then selected only if the query has no grouping and the table has that column. A distinct query that does not select the document's own `name` turns counting off, because one row can stand for several documents. A query carries the own name when some requested field, ignoring any alias, is `*`, `name` or the table-qualified form of either. Each returned row has `_comments` removed; a row gets `_comment_count` when the query carries the own name or the row has a non-empty `name`, and the count is the number of times the text `"name"` occurs in the stored comment data, or zero when there is none.
 
-**Evidence** [db_query.py L1316–1324](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1316-L1324) `DatabaseQuery.add_comment_count`; [db_query.py L1326–1332](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1326-L1332) `DatabaseQuery.selects_own_name`
+**Evidence** [db_query.py L1316–1324](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1316-L1324) `DatabaseQuery.add_comment_count`; [db_query.py L1326–1332](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1326-L1332) `DatabaseQuery.selects_own_name`; [db_query.py L232–232](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L232-L232) `DatabaseQuery.execute`; [db_query.py L334–340](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L334-L340) `DatabaseQuery.prepare_args`; [db_query.py L241–242](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L241-L242) `DatabaseQuery.execute`
 
 **Tests cited** `TestDBQuery.test_comment_count_skips_self_link_name`, `TestDBQuery.test_comments_blob_not_readable`
 
 ---
 
-<a id="f-model-094"></a>
+<a id="f-model-071"></a>
 
-### F-MODEL-094 · Saving list view settings after a query
+### F-MODEL-071 · Saving list view settings after a query
 
 `state` · trigger `called-by:DatabaseQuery.execute` · applies to all document types queried through the legacy query builder · confidence high
 
-When the caller asks to save settings, the stored settings of the user for the type are merged with any passed settings. The requested fields are stored when field saving is requested. Nothing is written when there is nothing to change.
+After the rows are read, a query whose caller asked to save list settings updates the current user's settings for the type. Nothing is done when no field saving was requested and no settings were passed. Otherwise the stored settings are read (from the cache, or from `__UserSettings`, or empty), overlaid with the passed `user_settings`, and, when field saving is requested, `fields` is set to a copy of the fields as the caller requested them before the query rewrote them. The result is merged into the cached settings for that type and session user.
 
 **Edge cases**
 
-- The update writes to the cache; this function does not write the database row.
+- The write goes to the cache only; a separate synchronisation copies the cache to the database table.
 
-**Evidence** [db_query.py L1334–1348](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1334-L1348) `DatabaseQuery.update_user_settings`; [user_settings.py L30–43](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/utils/user_settings.py#L30-L43) `update_user_settings`
+**Evidence** [db_query.py L1334–1348](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1334-L1348) `DatabaseQuery.update_user_settings`; [user_settings.py L30–43](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/utils/user_settings.py#L30-L43) `update_user_settings`; [db_query.py L201–201](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L201-L201) `DatabaseQuery.execute`; [db_query.py L244–246](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L244-L246) `DatabaseQuery.execute`; [user_settings.py L14–27](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/utils/user_settings.py#L14-L27) `get_user_settings`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
-<a id="f-model-095"></a>
+<a id="f-model-072"></a>
 
-### F-MODEL-095 · Casting of the name column on postgres
+### F-MODEL-072 · Casting of the name column on postgres
 
 `integration` · trigger `called-by:cast_name` · applies to all document types on postgres · confidence high
 
-On other databases the expression is unchanged. On postgres the name column is cast to varchar, inside locate, strpos, ifnull or coalesce where present, and otherwise wherever a table qualified name column appears. Expressions that already cast are left alone.
+Record names may be numeric, so on PostgreSQL only, a column expression that contains no `cast(` and no `::` has its `name` references converted to `varchar`. If it contains a locate call with `name` as second argument, only that argument is cast. Otherwise, if `name` (without a table) is the first argument of `strpos`, `ifnull` or `coalesce`, that argument is cast. Otherwise every table-qualified `name` column is cast. On other databases, and for expressions that already cast, the text is returned unchanged.
+
+**Edge cases**
+
+- Only one of the three rewrites is applied to an expression.
 
 **Evidence** [db_query.py L1365–1379](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1365-L1379) `cast_name`; [db_query.py L58–61](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L58-L61) `<module>`
 
@@ -1593,37 +1366,29 @@ On other databases the expression is unchanged. On postgres the name column is c
 
 ---
 
-<a id="f-model-096"></a>
+<a id="f-model-073"></a>
 
-### F-MODEL-096 · Sort text for link search
+### F-MODEL-073 · Sort text for link search
 
 `defaulting` · trigger `called-by:get_order_by` · applies to all document types · confidence high
 
-The configured sort field and order of a document type give the order text, with creation descending as the fallback. A comma separated configuration is used item by item. The link search puts usage frequency before it and the name after it.
+The order text of a document type is built from its `sort_field` and `sort_order`: a `sort_field` containing a comma is used item by item, each item giving its own field and direction; otherwise the sort field, or `creation` when none is set, is followed by `sort_order`, with `desc` when no sort field or no order is set. The link search orders results by the usage counter `idx` descending first, then this text, then the record name ascending, so that pages neither repeat nor skip rows.
+
+**Edge cases**
+
+- A comma separated sort configuration yields field and direction pairs without a table name; an item without a direction makes the call fail.
 
 **Evidence** [db_query.py L1383–1403](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1383-L1403) `get_order_by`; [search.py L298–301](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/desk/search.py#L298-L301) `search_widget`
 
 ---
 
-<a id="f-model-097"></a>
+<a id="f-model-075"></a>
 
-### F-MODEL-097 · Presence of an applicable user permission
+### F-MODEL-075 · Bounds of a between filter
 
-`permission` · trigger `called-by:DatabaseQuery.build_match_conditions` · applies to all document types · confidence high
+`report` · trigger `called-by:DatabaseQuery.prepare_filter_condition (between filter on creation, modified, or a Date or Datetime field)` · applies to all document types · confidence high
 
-A user has an applicable user permission for a type when any record for it has no restriction to a referring type, or is restricted to the reference type of the query.
-
-**Evidence** [db_query.py L1406–1414](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1406-L1414) `has_any_user_permission_for_doctype`
-
----
-
-<a id="f-model-098"></a>
-
-### F-MODEL-098 · Bounds of a between filter
-
-`report` · trigger `called-by:get_between_date_filter` · applies to all document types · confidence high
-
-Missing bounds default to the current date. The field type defaults to Datetime, where a date only lower bound starts the day and a date only upper bound ends it at the last moment of the day. Other field types use plain dates.
+The bounds of a between filter are taken from the first and second items of a list or tuple value; each missing bound is today's date, and a value that is not a list or tuple (including an empty one) leaves both bounds as today. The field type is that of the field definition, or `Datetime` when there is none. For `Datetime`, a text bound containing a space is read as a date and time and kept, and a date-only bound is extended to the start of the day for the lower bound and to 23, 59 and 59 (hour, minute, second) with 999999 microseconds for the upper bound. For other field types both bounds are formatted as plain dates.
 
 **Edge cases**
 
@@ -1631,61 +1396,69 @@ Missing bounds default to the current date. The field type defaults to Datetime,
 
 **Porting notes**
 
-- The newer query builder imports the same helper.
+- The result is a ready-made text fragment of two quoted values joined with AND, inserted without further escaping.
 
 **Formula**
 
 bounds = first value or today, second value or today
 
-**Evidence** [db_query.py L1428–1450](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1428-L1450) `get_between_date_filter`; [data.py L2266–2277](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L2266-L2277) `convert_type_for_between_filters`
+**Evidence** [db_query.py L1428–1450](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1428-L1450) `get_between_date_filter`; [data.py L2266–2277](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L2266-L2277) `convert_type_for_between_filters`; [db_query.py L945–961](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L945-L961) `DatabaseQuery.prepare_filter_condition`
 
 **Tests cited** `TestDBQuery.test_between_filters_date_bounds`, `TestDBQuery.test_between_filters`
 
 ---
 
-<a id="f-model-099"></a>
+<a id="f-model-076"></a>
 
-### F-MODEL-099 · Translation of app defined filter operators
+### F-MODEL-076 · Translation of app defined filter operators
 
 `integration` · trigger `called-by:DatabaseQuery.prepare_filter_condition` · applies to all document types · confidence high
 
-The operator configuration names a function that returns the replacement field description. When that description asks for a query value, the value of the option matching the given value is substituted.
+Apps register extra filter operators through the `filters_config` hook; the configurations of all hooks are merged, later ones overriding earlier ones. When a filter's lower-cased operator is one of these, the function named by `get_field` is called to describe the replacement filter. If that description has a truthy `query_value`, every entry of its `options` whose `value` equals the filter's value sets the description's value to that entry's `query_value`. The description is then merged over the original filter.
 
 **Settings**
 
 - filters_config hook
 
+**Edge cases**
+
+- When no option matches, the description sets no replacement value by this step, so any value not present in the description stays as the caller gave it.
+
 **Porting notes**
 
 - The newer query builder imports the same helper.
 
-**Evidence** [db_query.py L1453–1461](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1453-L1461) `get_additional_filter_field`; [boot.py L519–525](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/boot.py#L519-L525) `get_additional_filters_from_hooks`
+**Evidence** [db_query.py L1453–1461](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1453-L1461) `get_additional_filter_field`; [boot.py L519–525](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/boot.py#L519-L525) `get_additional_filters_from_hooks`; [db_query.py L828–829](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L828-L829) `DatabaseQuery.prepare_filter_condition`
 
 ---
 
-<a id="f-model-100"></a>
+<a id="f-model-077"></a>
 
-### F-MODEL-100 · Relative period filters
+### F-MODEL-077 · Relative period filters
 
 `report` · trigger `called-by:DatabaseQuery.prepare_filter_condition` · applies to all document types · confidence high
 
-For previous and next, the values 1 week, 1 month, 3 months, 6 months and 1 year map to week, month, quarter, 6 months and year, prefixed with last or next. A timespan value is used as given. The result is the corresponding date range.
+The filter operators `previous`, `next` and `timespan` are turned into a between filter. For `previous` and `next`, the values `1 week`, `1 month`, `3 months`, `6 months` and `1 year` map to `week`, `month`, `quarter`, `6 months` and `year`, prefixed with `last` or `next`. For `timespan` the value is used as given. The named period is then converted to a start and end date (see the period table rule [F-MODEL-133](/kb/rules/f-model-2/#f-model-133)).
 
 **Refused when**
 
-- An unknown period value has no mapping and fails.
+- A previous or next filter with any other value fails with a lookup error.
+
+**Edge cases**
+
+- An unrecognised timespan yields no range, and the between filter then falls back to today for both bounds.
 
 **Porting notes**
 
 - The newer query builder imports the same helper.
 
-**Evidence** [db_query.py L1464–1482](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1464-L1482) `get_date_range`
+**Evidence** [db_query.py L1464–1482](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1464-L1482) `get_date_range`; [db_query.py L927–930](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L927-L930) `DatabaseQuery.prepare_filter_condition`
 
 ---
 
-<a id="f-model-101"></a>
+<a id="f-model-078"></a>
 
-### F-MODEL-101 · When rows are limited to their creator
+### F-MODEL-078 · When rows are limited to their creator
 
 `permission` · trigger `called-by:DatabaseQuery.build_match_conditions` · applies to all document types · confidence high
 
@@ -1694,6 +1467,7 @@ The creator restriction applies when the type has creator-only rules for the use
 **Edge cases**
 
 - The helper returns no value rather than false when it does not apply.
+- When neither select nor read is granted at all but some creator-only right exists, the helper still returns true.
 
 **Porting notes**
 
@@ -1703,53 +1477,41 @@ The creator restriction applies when the type has creator-only rules for the use
 
 ---
 
-<a id="f-model-102"></a>
+<a id="f-model-079"></a>
 
-### F-MODEL-102 · Text helpers for table and field expressions
+### F-MODEL-079 · Text helpers for table and field expressions
 
 `naming` · trigger `called-by:DatabaseQuery.apply_fieldlevel_read_permissions` · applies to all document types · confidence high
 
-A table name not starting with a backtick is wrapped in backticks. A substring counts as inside a function when it lies between the first opening and closing bracket. A plain field has none of the special characters, and alias stripping recognises only the as form.
+Four small helpers classify field expressions. A requested field is a plain column name when it contains none of an opening parenthesis, backtick, dot, single quote, double quote or asterisk (`SPECIAL_FIELD_CHARS`). A table name that does not start with a backtick is wrapped in backticks. A substring counts as inside a function call when it occurs in the field and its first occurrence lies between the first opening and the first closing parenthesis; a field without parentheses gives false. Alias removal, applied when the text contains ` as ` in any letter case, splits on the lower-case ` as ` only and keeps the first part.
 
 **Edge cases**
 
-- Alias stripping detects the separator without regard to case but splits only on the lower case form.
+- An alias written with upper-case AS is not removed.
 
 **Porting notes**
 
 - No caller was found in the Python sources for the plain field and alias helpers.
 
-**Evidence** [db_query.py L1505–1508](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1505-L1508) `wrap_grave_quotes`; [db_query.py L1518–1522](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1518-L1522) `in_function`; [db_query.py L1511–1515](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1511-L1515) `is_plain_field`; [db_query.py L1525–1529](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1525-L1529) `strip_alias`
+**Evidence** [db_query.py L1505–1508](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1505-L1508) `wrap_grave_quotes`; [db_query.py L1518–1522](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1518-L1522) `in_function`; [db_query.py L1511–1515](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1511-L1515) `is_plain_field`; [db_query.py L1525–1529](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1525-L1529) `strip_alias`; [db_query.py L71–71](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L71-L71) `<module>`
 
 ---
 
-<a id="f-model-103"></a>
+<a id="f-model-080"></a>
 
-### F-MODEL-103 · Field types that may be translated
+### F-MODEL-080 · Field types that may be translated
 
 `validation` · trigger `validate` · applies to all document types · confidence high
 
-Only fields of type Data, Select, Text, Small Text and Text Editor support translation. Field, custom field and form customisation checks use this list.
+Only fields of type `Data`, `Select`, `Text`, `Small Text` and `Text Editor` support translation. The validation of document type fields, custom fields and form customisation uses this list to reject or block the translatable option on other field types (the refusals themselves belong to those validations).
 
-**Evidence** [docfield.py L9–10](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/docfield.py#L9-L10) `supports_translation`
-
----
-
-<a id="f-model-104"></a>
-
-### F-MODEL-104 · Docstatus values and tests
-
-`state` · trigger `called-by:DocStatus` · applies to all submittable document types · confidence high
-
-A document status is an integer with three values, draft as 0, submitted as 1 and cancelled as 2. Helpers test for each state, and older static accessors return the same constants.
-
-**Evidence** [docstatus.py L30–32](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/docstatus.py#L30-L32) `<module>`; [docstatus.py L6–13](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/docstatus.py#L6-L13) `DocStatus.is_draft`; [docstatus.py L17–27](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/docstatus.py#L17-L27) `DocStatus.draft`
+**Evidence** [docfield.py L9–10](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/docfield.py#L9-L10) `supports_translation`; [custom_field.py L210–210](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/custom/doctype/custom_field/custom_field.py#L210-L210) `CustomField.validate`; [customize_form.py L416–416](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/custom/doctype/customize_form/customize_form.py#L416-L416) `CustomizeForm.allow_property_change`
 
 ---
 
-<a id="f-model-105"></a>
+<a id="f-model-082"></a>
 
-### F-MODEL-105 · Controller class per site
+### F-MODEL-082 · Controller class per site
 
 `data-model` · trigger `called-by:get_controller` · applies to all document types · confidence high
 
@@ -1759,28 +1521,29 @@ The controller class of a document type is resolved once per site and cached.
 
 ---
 
-<a id="f-model-106"></a>
+<a id="f-model-083"></a>
 
-### F-MODEL-106 · Resolution of the controller class
+### F-MODEL-083 · Resolution of the controller class
 
 `data-model` · trigger `called-by:get_controller` · applies to all document types · confidence high
 
-A custom document type uses the generic document class, or the nested set class when it is a tree. Other types load the class named after the type, without spaces and hyphens, from their module, the module being Core for the DocType family. The class must exist and derive from the generic document class.
+For a type outside the `DocType` family (`DocType`, `DocField`, `DocPerm`, `DocType Action`, `DocType Link`, `DocType State`), its `module`, `custom` and `is_tree` values are read. A custom type uses the generic `Document` class, or `NestedSet` when it is a tree, and returns at once, so hook overrides, extensions and computed child tables do not apply to it. Any other type, including one with no definition row or of the `DocType` family (module `Core`), loads the class named after the type with spaces and hyphens removed from its module. The class, after any hook override, must exist and derive from `Document`; extensions and computed child-table properties are then added.
 
 **Refused when**
 
-- The controller class does not exist in the module.
-- The controller class is not a subclass of the document class.
+- An override class is not a subclass of the original class; loading is refused with an invalid override message.
+- No class of the expected name exists; an import error is raised.
+- The class does not derive from `Document`; an import error is raised.
 
-**Evidence** [document.py L142–181](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L142-L181) `import_controller`
+**Evidence** [document.py L142–181](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L142-L181) `import_controller`; [document.py L106–106](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L106-L106) `<module>`
 
 **Tests cited** `TestDocument.test_get_extended_class_with_no_extensions`
 
 ---
 
-<a id="f-model-107"></a>
+<a id="f-model-084"></a>
 
-### F-MODEL-107 · Replacing a controller through hooks
+### F-MODEL-084 · Replacing a controller through hooks
 
 `integration` · trigger `called-by:import_controller` · applies to all document types · confidence high
 
@@ -1800,9 +1563,9 @@ Apps may override the controller of a type, and the last registered override win
 
 ---
 
-<a id="f-model-108"></a>
+<a id="f-model-085"></a>
 
-### F-MODEL-108 · Extending a controller with mixins
+### F-MODEL-085 · Extending a controller with mixins
 
 `integration` · trigger `called-by:import_controller` · applies to all document types · confidence high
 
@@ -1822,9 +1585,9 @@ Apps may add extension classes to a controller. They are combined with the contr
 
 ---
 
-<a id="f-model-109"></a>
+<a id="f-model-086"></a>
 
-### F-MODEL-109 · Copying extended documents between processes
+### F-MODEL-086 · Copying extended documents between processes
 
 `data-model` · trigger `called-by:_create_extended_class` · applies to extended document types · confidence high
 
@@ -1836,39 +1599,30 @@ Extended classes are created at run time, so their instances are serialised as t
 
 ---
 
-<a id="f-model-110"></a>
+<a id="f-model-087"></a>
 
-### F-MODEL-110 · Virtual child tables computed on access
+### F-MODEL-087 · Virtual child tables computed on access
 
-`data-model` · trigger `called-by:import_controller` · applies to document types with virtual table fields · confidence high
+`data-model` · trigger `called-by:import_controller` · applies to document types with virtual table fields · confidence medium
 
-Each virtual table field of a type gets a computed property, set up once per class. On first access it takes the existing property of the controller, else evaluates the field options expression, else an empty list. The value is stored on the document.
+When a controller class is loaded for a type outside the `DocType` family, each virtual table field of the type is replaced, once per class, by a computed property. Every attribute access runs it again: it takes the value of a property the controller already defined under that name, else evaluates the field's `options` text as a restricted expression with `doc` bound to the document, else uses an empty list. The value is then stored on the document through `set`, which turns rows into child documents.
 
 **Conditions**
 
 - The type is not one of the DocType family.
+- The class is not already marked as processed.
 
-**Evidence** [document.py L185–194](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L185-L194) `_update_computed_ct_props`; [document.py L198–217](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L198-L217) `_update_computed_ct_prop`; [document.py L201–215](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L201-L215) `_update_computed_ct_prop.computed_ct_prop`
+**Edge cases**
 
----
+- Reading the raw stored values before the attribute was first accessed does not show the computed rows, except for lazy documents, whose `get` triggers the access first.
 
-<a id="f-model-111"></a>
-
-### F-MODEL-111 · Optional method argument of event handlers
-
-`integration` · trigger `called-by:_accepts_method_argument` · applies to all document types · confidence high
-
-A hooked event handler receives the event name only if its signature takes variable positional arguments or more than one positional parameter. Otherwise it is called with the document and keyword arguments only, provided no extra positional arguments exist.
-
-**Evidence** [document.py L282–293](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L282-L293) `_accepts_method_argument`; [document.py L1983–1987](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1983-L1987) `Document.hook.compose.runner`
-
-**Tests cited** `TestDocEventHandlerDispatch.test_doc_method_default_handler_called_with_method`
+**Evidence** [document.py L185–194](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L185-L194) `_update_computed_ct_props`; [document.py L198–217](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L198-L217) `_update_computed_ct_prop`; [document.py L201–215](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L201-L215) `_update_computed_ct_prop.computed_ct_prop`; [document.py L2623–2629](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2623-L2629) `Document._evaluate_virtual_field_options`; [document.py L2473–2480](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2473-L2480) `Document.set`; [document.py L3995–3997](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3995-L3997) `LazyDocument.get`
 
 ---
 
-<a id="f-model-112"></a>
+<a id="f-model-088"></a>
 
-### F-MODEL-112 · Ways of obtaining a document
+### F-MODEL-088 · Ways of obtaining a document
 
 `data-model` · trigger `called-by:get_doc` · applies to all document types · confidence high
 
@@ -1881,13 +1635,18 @@ A document can be requested by type and optional name, or built from a dictionar
 - No controller is available for a type requested by name.
 - No controller is available for the type in the dictionary.
 
+**Edge cases**
+
+- When a type is requested by name, the controller is always given two arguments, so for a single type the name passed on is empty and is resolved by the loading step.
+- A document object passed as the first argument is refused like any other unsupported value.
+
 **Evidence** [document.py L333–364](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L333-L364) `get_doc`; [document.py L368–374](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L368-L374) `get_doc_str`; [document.py L383–389](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L383-L389) `get_doc_from_dict`; [document.py L377–379](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L377-L379) `get_doc_from_mapping_proxy`
 
 ---
 
-<a id="f-model-113"></a>
+<a id="f-model-089"></a>
 
-### F-MODEL-113 · Lazy loading and optional permission check
+### F-MODEL-089 · Lazy loading and optional permission check
 
 `permission` · trigger `called-by:get_lazy_doc` · applies to all document types · confidence high
 
@@ -1906,11 +1665,13 @@ A lazy document can be requested for any type except DocType, which is loaded in
 
 **Tests cited** `TestLazyDocument.test_lazy_documents`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
-<a id="f-model-114"></a>
+<a id="f-model-090"></a>
 
-### F-MODEL-114 · Deprecated base initialiser
+### F-MODEL-090 · Deprecated base initialiser
 
 `integration` · trigger `called-by:_DocumentBase.__init__` · applies to all document types · confidence high
 
@@ -1920,9 +1681,9 @@ Controllers that call the old parent initialiser with a dictionary still work bu
 
 ---
 
-<a id="f-model-115"></a>
+<a id="f-model-091"></a>
 
-### F-MODEL-115 · Constructing a document from the database or from values
+### F-MODEL-091 · Constructing a document from the database or from values
 
 `data-model` · trigger `called-by:get_doc` · applies to all document types · confidence high
 
@@ -1936,9 +1697,9 @@ With a type name, the document is loaded from the database, the name defaulting 
 
 ---
 
-<a id="f-model-116"></a>
+<a id="f-model-092"></a>
 
-### F-MODEL-116 · Filling a document from a dictionary
+### F-MODEL-092 · Filling a document from a dictionary
 
 `data-model` · trigger `called-by:Document.__init__` · applies to all document types · confidence high
 
@@ -1946,71 +1707,509 @@ The type is taken from the dictionary when present, the values are applied, the 
 
 **Evidence** [document.py L485–492](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L485-L492) `Document.init_from_dict`
 
+**Audit** round 3 (after the re-read): faithful
+
+---
+
+<a id="f-model-094"></a>
+
+### F-MODEL-094 · Arguments and batch handling of delete
+
+`data-model` · trigger `called-by: frappe.delete_doc, Document.delete, bulk and linked-document deletion, REST and client API, framework and application code` · applies to all documents · confidence high
+
+The delete routine takes a document type and either one name (text or integer) or a list of names, plus the switches `force`, `for_reload`, `ignore_permissions`, `ignore_on_trash`, `delete_permanently` (all off by default), `ignore_missing` (on by default), `ignore_doctypes` (child types to leave alone, empty by default) and extra document `flags`. A single name is wrapped into a list and the names are processed one after another in the given order; an empty or missing name does nothing. When no document type is passed, both the type and the name are taken from the request parameters `dt` and `dn`, replacing any name the caller gave.
+
+**Edge cases**
+
+- An exception on one name stops the loop; the routine itself does not roll back names already processed.
+
+**Evidence** [delete_doc.py L24–35](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L24-L35) `delete_doc`; [delete_doc.py L78–92](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L78-L92) `delete_doc`
+
+---
+
+<a id="f-model-095"></a>
+
+### F-MODEL-095 · Virtual document types delete through their own method
+
+`state` · trigger `called-by: delete_doc` · applies to all documents · confidence high
+
+For a virtual document type, each name is loaded, the caller's flags are applied, and the delete permission and submitted-state checks run. The request is refused unless the type's class replaces the standard `delete` method; otherwise that method is called and the routine moves to the next name. None of the other steps run here: no existence check, no `on_trash` or link checks, no child-row, attachment, search, tag, password or recycle-bin handling, and `force`, `for_reload` and `ignore_on_trash` have no effect.
+
+**Refused when**
+
+- Refused when a virtual type has not implemented its own delete method.
+
+**Evidence** [delete_doc.py L86–106](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L86-L106) `delete_doc`; [__init__.py L141–149](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/utils/__init__.py#L141-L149) `is_virtual_doctype`; [delete_doc.py L180–188](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L180-L188) `delete_doc`
+
+---
+
+<a id="f-model-096"></a>
+
+### F-MODEL-096 · Deleting a document that is already gone
+
+`validation` · trigger `called-by: delete_doc` · applies to all documents · confidence high
+
+For a non-virtual type the routine first checks that the record exists. If it does not and `ignore_missing` is on (the default), the whole call returns false immediately, so any names still waiting in the list are not processed. If `ignore_missing` is off, a does-not-exist error is raised.
+
+**Refused when**
+
+- Refused with a does-not-exist error when the record is missing and `ignore_missing` is off.
+
+**Evidence** [delete_doc.py L92–113](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L92-L113) `delete_doc`
+
+---
+
+<a id="f-model-097"></a>
+
+### F-MODEL-097 · Standard document types are protected
+
+`permission` · trigger `called-by: delete_doc` · applies to DocType · confidence high
+
+When a document type definition (`DocType`) is deleted outside a reload, deletion is refused unless the type is custom, or developer mode is on, or a patch is running, or `force` is set. After that the caller's flags are applied and the delete permission and submitted-state checks run.
+
+**Conditions**
+
+- The type being deleted is `DocType` and `for_reload` is off.
+
+**Settings**
+
+- Site configuration `developer_mode` allows deleting standard types.
+
+**Refused when**
+
+- Refused when a standard document type is deleted without developer mode, a running patch or `force`.
+
+**Evidence** [delete_doc.py L115–132](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L115-L132) `delete_doc`
+
+---
+
+<a id="f-model-098"></a>
+
+### F-MODEL-098 · Reload deletion of a type definition
+
+`automation` · trigger `called-by: delete_doc` · applies to DocType · confidence high
+
+When a `DocType` is deleted for reload, the existing definition is loaded and its `before_reload` method is run; if loading reports that it does not exist, this is silently skipped. No standard-type guard, permission check or submitted check is made, and custom table fields and global search rows of the type are left in place.
+
+**Conditions**
+
+- `for_reload` is on.
+
+**Edge cases**
+
+- If the definition could not be loaded during a reload, the later steps that read from the loaded document fail.
+
+**Open questions**
+
+- If a reload finds that the definition cannot be loaded although the existence check passed, the later cache clearing is called on no document and would fail; whether this can occur was not established.
+
+**Evidence** [delete_doc.py L115–142](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L115-L142) `delete_doc`
+
+---
+
+<a id="f-model-099"></a>
+
+### F-MODEL-099 · Custom table fields and search rows of a deleted type are removed
+
+`data-model` · trigger `called-by: delete_doc` · applies to DocType, Custom Field · confidence high
+
+Outside a reload, before a document type's own records are removed, the parent types of all custom fields of kind Table or Table MultiSelect that point at the deleted type are noted, those custom field rows are deleted directly in the database (without running their hooks), and all global search rows for the deleted type are removed. At the end the cache of the deleted type is cleared, then the cache of every noted parent type. On a reload no parent types are collected, but the cache of the deleted type is still cleared.
+
+**Conditions**
+
+- The deletion is of a `DocType`; the custom field, search row and parent cache steps run only when `for_reload` is off.
+
+**Evidence** [delete_doc.py L133–142](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L133-L142) `delete_doc`; [delete_doc.py L162–164](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L162-L164) `delete_doc`; [__init__.py L103–103](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/__init__.py#L103-L103) `<module>`; [delete_doc.py L118–118](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L118-L118) `delete_doc`; [delete_doc.py L116–125](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L116-L125) `delete_doc`
+
+---
+
+<a id="f-model-100"></a>
+
+### F-MODEL-100 · Type definitions skip the document delete lifecycle
+
+`state` · trigger `called-by: delete_doc` · applies to DocType · confidence high
+
+Deleting a `DocType` removes its definition record and child rows straight from the database. The `on_trash`, `on_change` and `after_delete` methods are not run, no link checks are made, the naming counter is not reverted, attachments are not removed and dynamic-link cleanup is not queued. The common tail steps still run: password, cache, global search, tag, recycle bin and notification (the notification is subject to the reload and patch exceptions of [F-MODEL-131](/kb/rules/f-model-2/#f-model-131)).
+
+**Open questions**
+
+- The DocType class defines an `after_delete` method, which this path does not call; no other caller was established.
+
+**Evidence** [delete_doc.py L116–145](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L116-L145) `delete_doc`; [delete_doc.py L166–206](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L166-L206) `delete_doc`; [delete_doc.py L227–249](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L227-L249) `delete_doc`; [doctype.py L737–739](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/doctype/doctype.py#L737-L739) `DocType.after_delete`
+
+---
+
+<a id="f-model-101"></a>
+
+### F-MODEL-101 · Controller folder removal in developer mode
+
+`automation` · trigger `called-by: delete_doc` · applies to DocType · confidence high
+
+In developer mode, deleting a standard (not custom) document type also deletes that type's whole folder under its module's `doctype` directory, including all code files, unless the call is a reload or a migration, installation or uninstallation is running. An `OSError` or `KeyError` raised while doing so (for example no folder or unknown module or app) is ignored.
+
+**Settings**
+
+- Site configuration `developer_mode`.
+
+**Edge cases**
+
+- The custom flag is read from the loaded definition; folder removal is only attempted in developer mode.
+
+**Porting notes**
+
+- The files are removed immediately and are not restored if the database transaction is later rolled back.
+
+**Evidence** [delete_doc.py L146–161](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L146-L161) `delete_doc`; [delete_doc.py L617–624](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L617-L624) `delete_controllers`
+
+**Audit** round 3 (after the re-read): faithful
+
+---
+
+<a id="f-model-102"></a>
+
+### F-MODEL-102 · Row lock before deleting a document
+
+`validation` · trigger `called-by: delete_doc` · applies to all documents · confidence high
+
+Before an ordinary document is deleted, its row is locked for update without waiting. If the lock times out or deadlocks, deletion is refused with a message that another user is modifying the document, keeping the original error class (a deadlock has already rolled the transaction back). The document is then loaded. The lock is also taken for reload deletions.
+
+**Refused when**
+
+- Refused when the row cannot be locked at once because someone else is changing the document.
+
+**Evidence** [delete_doc.py L166–178](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L166-L178) `delete_doc`
+
+**Tests cited** `TestConcurrency.test_delete_race_condition`
+
+---
+
+<a id="f-model-103"></a>
+
+### F-MODEL-103 · Delete permission check
+
+`permission` · trigger `called-by: delete_doc` · applies to all documents · confidence high
+
+Unless the document carries the `ignore_permissions` flag or the session user is `Administrator`, the user must have delete permission on the document. For a standard (not custom) `DocType` record the refusal is absolute: only the Administrator may delete it, whatever role permissions say.
+
+**Refused when**
+
+- Refused when a non-Administrator deletes a standard document type.
+- Refused by the permission system when the user lacks delete permission on the document.
+
+**Evidence** [delete_doc.py L306–312](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L306-L312) `check_permission_and_not_submitted`
+
+---
+
+<a id="f-model-104"></a>
+
+### F-MODEL-104 · Submitted documents cannot be deleted
+
+`state` · trigger `called-by: delete_doc` · applies to submittable documents · confidence high
+
+If the document's type is submittable and the document is submitted, deletion is refused and the user is told to cancel it first, with a help link. This holds for the Administrator and even when permissions are ignored or `force` is used. Drafts and cancelled documents pass.
+
+**Conditions**
+
+- The type is submittable and the document status is submitted.
+
+**Refused when**
+
+- Refused when the document is submitted.
+
+**Evidence** [delete_doc.py L314–324](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L314-L324) `check_permission_and_not_submitted`; [delete_doc.py L180–183](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L180-L183) `delete_doc`
+
+---
+
+<a id="f-model-105"></a>
+
+### F-MODEL-105 · Caller flags applied to the document
+
+`defaulting` · trigger `called-by: delete_doc` · applies to all documents · confidence high
+
+Before the delete checks, any `flags` passed by the caller are merged into the document's flags, overriding same-named ones. When `ignore_permissions` is on, it is added to those flags (into the caller's own dictionary when one was passed, which therefore changes). When it is off, nothing is added, so an existing flag on the document stays as it was.
+
+**Evidence** [delete_doc.py L296–303](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L296-L303) `update_flags`
+
+---
+
+<a id="f-model-106"></a>
+
+### F-MODEL-106 · Trash hooks run before the link checks
+
+`automation` · trigger `on_trash` · applies to all documents · confidence high
+
+Outside a reload, after the permission checks the document's `force_delete` flag is set to the value of `force`. Unless `ignore_on_trash` is on, the `on_trash` method and its hooks run, then the `in_delete` flag is set and the `on_change` method and hooks run. This happens before links are checked, so a hook may remove or clear blocking links, and a later refusal depends on the transaction being rolled back to undo the hooks' writes. With `ignore_on_trash` or on reload neither method runs.
+
+**Porting notes**
+
+- Hooks registered for all types on `on_trash` include clearing notification counts, workflow action processing, search index removal, attachment queue unlinking and flow triggers.
+
+**Evidence** [delete_doc.py L180–194](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L180-L194) `delete_doc`; [hooks.py L239–252](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/hooks.py#L239-L252) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
+
+---
+
+<a id="f-model-107"></a>
+
+### F-MODEL-107 · Link checks and the force switch
+
+`validation` · trigger `called-by: delete_doc` · applies to all documents · confidence high
+
+Outside a reload and when `force` is off, deletion first checks static links and then dynamic links to the document, and is refused at the first blocker found. If the document's type has a field named `enabled` or `disabled`, the refusal keeps the link-exists error type but the message suggests disabling the record instead of deleting it; otherwise the detailed blocker message is passed on. With `force` on, or during a reload, no link check is made and links are left pointing at the deleted name.
+
+**Refused when**
+
+- Refused with a suggestion to disable the record when it is linked and the type has an enabled or disabled field.
+- Refused with the blocker message when it is linked and the type has neither field.
+
+**Evidence** [delete_doc.py L180–202](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L180-L202) `delete_doc`
+
+**Tests cited** `TestDynamicLinks.test_delete_normal`
+
+---
+
+<a id="f-model-108"></a>
+
+### F-MODEL-108 · Which static link fields are searched
+
+`data-model` · trigger `called-by: get_linked_docs` · applies to all documents · confidence high
+
+Static links to a type are the non-virtual Link fields of non-virtual types whose options is that type, plus non-virtual custom Link fields and property setters that set a field's options to it (the latter two only if their type record or table exists). A field is skipped if its type cannot be loaded any more (the message raised by that attempt is cleared). Custom-field entries also require a non-virtual linking type, while property-setter entries have no test of field type or virtual field. A custom or property-setter entry is kept only when the Single flag of its type is known (the type record exists) or its table exists, checked without cache. The result of the field lookup is cached for the request, and renaming uses the same lookup.
+
+**Evidence** [delete_doc.py L336–357](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L336-L357) `get_linked_docs`; [rename_doc.py L460–515](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/rename_doc.py#L460-L515) `get_link_fields`; [rename_doc.py L522–526](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/rename_doc.py#L522-L526) `skip_dropped_doctypes`; [rename_doc.py L458–515](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/rename_doc.py#L458-L515) `get_link_fields`
+
+---
+
+<a id="f-model-109"></a>
+
+### F-MODEL-109 · Linking types that are ignored
+
+`validation` · trigger `called-by: get_linked_docs` · applies to all documents · confidence high
+
+When checking before deletion, link fields of types listed in the `ignore_links_on_delete` hook of any installed application are skipped, and so are child rows whose parent type is listed; the document's own `ignore_linked_doctypes` is not used. When checking before cancellation, the hook is not used; instead the types in the document's `ignore_linked_doctypes` are skipped, and every field named `amended_from` is skipped.
+
+**Porting notes**
+
+- The framework lists, among others, `Communication`, `ToDo`, `File`, `Comment`, `Version`, `DocShare`, `Workspace` and sidebar types; other applications add their own log and bookkeeping types.
+
+**Evidence** [delete_doc.py L336–349](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L336-L349) `get_linked_docs`; [delete_doc.py L386–392](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L386-L392) `get_linked_docs`; [hooks.py L500–531](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/hooks.py#L500-L531) `<module>`
+
+---
+
+<a id="f-model-110"></a>
+
+### F-MODEL-110 · Static links held in single settings records
+
+`validation` · trigger `called-by: get_linked_docs` · applies to all documents · confidence high
+
+For a linking field on a single (one-record) type, the stored value of that field is compared with the document's name; if equal, the single type itself is reported as the blocker. No document status is considered, so this blocks both deletion and cancellation.
+
+**Evidence** [delete_doc.py L359–364](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L359-L364) `get_linked_docs`
+
+---
+
+<a id="f-model-111"></a>
+
+### F-MODEL-111 · Which linking rows block deletion or cancellation
+
+`validation` · trigger `called-by: get_linked_docs` · applies to all documents · confidence high
+
+For other linking types, all rows whose link field equals the document's name are read, unordered. A child-table row is attributed to its parent document and parent type. On deletion every such row blocks, whatever its document status, including rows of cancelled documents. On cancellation only rows that are themselves submitted block; with any other method value nothing is reported. A row is not counted when the linking type is the document's own type and the row's parent name (or own name) equals the document's name.
+
+**Edge cases**
+
+- The self-link exclusion compares the type holding the field, so a document's own child-table row pointing back at it is not excluded, because the child type differs from the parent type.
+
+**Evidence** [delete_doc.py L366–409](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L366-L409) `get_linked_docs`
+
+---
+
+<a id="f-model-112"></a>
+
+### F-MODEL-112 · Bounded static link lookup overflows
+
+`validation` · trigger `called-by: get_linked_docs` · applies to all documents · confidence high
+
+A caller may pass a `limit`. Before querying a further linking type, if the collected blockers already number at least `limit`, or when one query returns at least `limit` rows (before any filtering), the lookup raises `LinkedDocumentsOverflow` instead of returning a partial set. The single-type branch is not subject to this test. Without a limit, all rows are read.
+
+**Refused when**
+
+- Abandoned with an overflow error when the blockers already collected reach the limit before another type is queried.
+- Abandoned with an overflow error when one query returns as many rows as the limit.
+
+**Evidence** [delete_doc.py L371–385](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L371-L385) `get_linked_docs`; [delete_doc.py L359–364](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L359-L364) `get_linked_docs`
+
+---
+
+<a id="f-model-113"></a>
+
+### F-MODEL-113 · Refusing on the first static blocker
+
+`validation` · trigger `called-by:delete_doc; called-by:Document.check_no_back_links_exist (before cancellation)` · applies to all documents · confidence high
+
+The static link check gathers all blockers without a limit and, if there is any, raises the link-exists refusal naming the first one found. It is used before deletion (the default method) and, unless the document's `ignore_links` flag is set, before cancellation.
+
+**Refused when**
+
+- Refused with a link-exists error naming the first blocking document.
+
+**Evidence** [delete_doc.py L414–421](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L414-L421) `check_if_doc_is_linked`; [document.py L1924–1930](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1924-L1930) `Document.check_no_back_links_exist`
+
+---
+
+<a id="f-model-114"></a>
+
+### F-MODEL-114 · Which dynamic link fields are searched
+
+`data-model` · trigger `called-by: get_dynamic_linked_docs` · applies to all documents · confidence high
+
+Candidate dynamic links are Dynamic Link fields, standard and custom, ordered by the holding type's read-only and create-only flags so that user-facing types are reported first (standard fields before custom fields). A field on a single type is always checked; a field on another type is checked only if the target type occurs among the distinct values of its companion type column, a list cached for 12 hours (missing tables are skipped). The map is kept for the current request and rebuilt each time in tests. Standard fields are taken only from types that are not virtual and only when the field itself is not virtual; the custom field query has no such test.
+
+**Porting notes**
+
+- The cached list of target types can be stale when rows are written by raw queries, which could let a blocker go unnoticed.
+- The cached distinct values of a type column are queried once and kept for 12 hours.
+
+**Evidence** [delete_doc.py L429–429](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L429-L429) `get_dynamic_linked_docs`; [dynamic_links.py L10–25](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/dynamic_links.py#L10-L25) `<module>`; [dynamic_links.py L28–52](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/dynamic_links.py#L28-L52) `get_dynamic_link_map`; [dynamic_links.py L55–61](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/dynamic_links.py#L55-L61) `get_dynamic_links`; [dynamic_links.py L68–84](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/dynamic_links.py#L68-L84) `fetch_distinct_link_doctypes`; [dynamic_links.py L77–84](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/dynamic_links.py#L77-L84) `fetch_distinct_link_doctypes`; [dynamic_links.py L65–65](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/dynamic_links.py#L65-L65) `_dynamic_link_map_key`
+
+**Tests cited** `TestDynamicLinks.test_custom_fields`
+
+---
+
+<a id="f-model-115"></a>
+
+### F-MODEL-115 · Ignored types in the dynamic link check
+
+`validation` · trigger `called-by: get_dynamic_linked_docs` · applies to all documents · confidence high
+
+A dynamic link field is skipped when the type holding it is listed in the `ignore_links_on_delete` hook (for both deletion and cancellation), or, on cancellation only, when that type is in the document's `ignore_linked_doctypes`. For rows found in a table, the same two tests are applied again to the parent type of a child row (or the holding type otherwise), and such rows are not counted.
+
+**Evidence** [delete_doc.py L429–438](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L429-L438) `get_dynamic_linked_docs`; [delete_doc.py L493–500](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L493-L500) `get_dynamic_linked_docs`
+
+---
+
+<a id="f-model-116"></a>
+
+### F-MODEL-116 · Dynamic links held in single settings records
+
+`validation` · trigger `called-by: get_dynamic_linked_docs` · applies to all documents · confidence medium
+
+For a single type, its stored values are read; it blocks when the companion type field equals the document's type and the dynamic link field equals its name, and additionally, on deletion, the single record is not cancelled, or, on cancellation, it is submitted. The blocker is reported as the single type itself with no row position.
+
+**Open questions**
+
+- The status is read from the single record's stored `docstatus` value; behaviour when no such value is stored could not be established.
+
+**Evidence** [delete_doc.py L440–461](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L440-L461) `get_dynamic_linked_docs`
+
 ---
 
 <a id="f-model-117"></a>
 
-### F-MODEL-117 · Document lock with expiry
+### F-MODEL-117 · Querying dynamic-link rows
 
-`state` · trigger `called-by:Document.check_if_locked` · applies to all document types · confidence high
+`validation` · trigger `called-by: get_dynamic_linked_docs` · applies to all documents · confidence high
 
-A document is locked when a lock file for it exists and is not older than three hours. A user may force an unlock after 30 minutes.
+For other holding types, rows are selected whose companion type column equals the document's type and whose link column equals its name. On deletion only rows that are not cancelled are selected (drafts and submitted), and for `Submission Queue` additionally only rows with status `Queued`. On cancellation only submitted rows are selected. The status filters are applied before any `limit`; no ordering is set.
 
-**Formula**
+**Edge cases**
 
-locked = lock file exists and age in seconds not above 3 * 60 * 60
+- Unlike static links, a cancelled document holding a dynamic link does not block deletion.
 
-**Evidence** [document.py L495–503](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L495-L503) `Document.is_locked`; [document.py L275–276](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L275-L276) `<module>`; [document.py L782–792](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L782-L792) `Document.check_if_locked`
+**Evidence** [delete_doc.py L462–483](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L462-L483) `get_dynamic_linked_docs`
 
 ---
 
 <a id="f-model-118"></a>
 
-### F-MODEL-118 · Load a Single document from stored values or defaults
+### F-MODEL-118 · Dynamic blockers and their reporting
 
-`data-model` · trigger `called-by: Document.load_from_db (document fetch or reload)` · applies to Single document types other than DocType · confidence high
+`validation` · trigger `called-by: get_dynamic_linked_docs` · applies to all documents · confidence high
 
-When a Single document (a type with one record, `issingle`) is loaded, its stored field values are read from the singles store, taking a row lock when the `for_update` flag is set. If nothing is stored yet, a fresh default document is built with `frappe.new_doc`, its name is set to the document type name and the unsaved marker `__islocal` is removed. The values are applied to the object, the valid columns are initialised and numeric fields are coerced to their numeric types. A missing Single is therefore never a not-found error.
+Each matching row that is not cancelled (deletion) or is submitted (cancellation) is reported as a blocker: a child-table row as its parent document and parent type with its row number, any other row as itself with no position. There is no exclusion of the document's own rows, so a self-reference through a dynamic link is reported. Rows whose reference type is ignored are not counted ([F-MODEL-115](/kb/rules/f-model-1/#f-model-115)).
 
-**Conditions**
-
-- The document type is not DocType and its metadata says `issingle`.
-
-**Evidence** [document.py L509–521](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L509-L521) `Document.load_from_db`
+**Evidence** [delete_doc.py L487–513](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L487-L513) `get_dynamic_linked_docs`
 
 ---
 
 <a id="f-model-119"></a>
 
-### F-MODEL-119 · Load a normal document row and refuse a missing one
+### F-MODEL-119 · Bounded dynamic link lookup overflows
 
-`data-model` · trigger `called-by: Document.load_from_db (document fetch or reload)` · applies to all non-Single documents · confidence high
+`validation` · trigger `called-by:get_dynamic_linked_docs; api: the linked-documents lookups in frappe.desk.form.linked_with pass a limit` · applies to all documents · confidence high
 
-For a non-Single document, the parent row is read by name and children are not processed yet (flag `ignore_children`). If the type is not DocType and the name is a string or integer, a direct select of all columns of the row with that `name` is run, with a `FOR UPDATE` row lock when the `for_update` flag is set and the database is not sqlite. In every other case (the DocType type, or a name that is a filter rather than a string or integer) the generic value query is used with all fields and the same `for_update` flag. If no row is found the load is refused.
-
-**Steps**
-
-1. Set `ignore_children`.
-2. Read the row by the fast query or the generic query.
-3. Refuse if empty, otherwise apply the row to the object.
-4. Remove `ignore_children`.
+When a `limit` is given, the lookup raises `LinkedDocumentsOverflow` if, before examining the next field, the blockers already number at least `limit`, or if a table query returns at least `limit` rows. Single types are not subject to the row test.
 
 **Refused when**
 
-- No row matches the name: a does-not-exist error naming the document type and name is raised.
+- Abandoned with an overflow error when the blockers already collected reach the limit before another field is examined.
+- Abandoned with an overflow error when one table query returns as many rows as the limit.
 
-**Evidence** [document.py L511–554](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L511-L554) `Document.load_from_db`
+**Evidence** [delete_doc.py L429–431](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L429-L431) `get_dynamic_linked_docs`; [delete_doc.py L481–486](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L481-L486) `get_dynamic_linked_docs`
 
 ---
 
 <a id="f-model-120"></a>
 
-### F-MODEL-120 · Load child tables and re-run setup after a document load
+### F-MODEL-120 · Refusing on the first dynamic blocker
 
-`data-model` · trigger `called-by: Document.load_from_db; api: Document.reload` · applies to all documents · confidence high
+`validation` · trigger `called-by: delete_doc, Document.check_no_back_links_exist` · applies to all documents · confidence high
 
-After the parent values are loaded, every table field is filled from the database and, if the controller defines a `__setup__` hook, that hook is run again so that it can depend on child rows. `reload` performs exactly this whole load again on the same object, replacing its field values and child rows.
+The dynamic link check gathers all blockers without a limit and, if any exist, raises the link-exists refusal for the first one, including its row position. It runs after the static check before deletion and, unless the `ignore_links` flag is set, before cancellation.
 
-**Evidence** [document.py L556–562](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L556-L562) `Document.load_from_db`; [document.py L640–642](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L640-L642) `Document.reload`
+**Refused when**
+
+- Refused with a link-exists error naming the first dynamically linked document.
+
+**Evidence** [delete_doc.py L516–523](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L516-L523) `check_if_doc_is_dynamically_linked`; [document.py L1924–1930](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1924-L1930) `Document.check_no_back_links_exist`; [delete_doc.py L192–194](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L192-L194) `delete_doc`
+
+**Tests cited** `TestDynamicLinks.test_delete_normal`
+
+---
+
+<a id="f-model-121"></a>
+
+### F-MODEL-121 · Content of the link refusal message
+
+`validation` · trigger `called-by: check_if_doc_is_linked, check_if_doc_is_dynamically_linked` · applies to all documents · confidence high
+
+The link refusal, worded for both deletion and cancellation, names the document's type and name and the blocking type and name, both names as links to their forms, followed by the row position when there is one. When the blocker's type and name are identical (a single settings record), the type is left out so it is not shown twice. The error class is the link-exists error.
+
+**Refused when**
+
+- Always raises the link-exists refusal.
+
+**Evidence** [delete_doc.py L526–539](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L526-L539) `raise_link_exists_exception`
+
+---
+
+<a id="f-model-122"></a>
+
+### F-MODEL-122 · Naming counter is rolled back for the latest document
+
+`naming` · trigger `called-by: delete_doc` · applies to all documents · confidence high
+
+When an ordinary document is deleted (including for reload), its type's naming rule decides whether a counter is reverted. A rule starting with `naming_series:` reverts the series stored on the document in `naming_series`, if it has one. Any other non-empty rule reverts using the rule itself as the series pattern, except when the part before the first colon is `Prompt`, `field`, `hash` or `autoincrement`. Types with no naming rule revert nothing.
+
+**Edge cases**
+
+- A `naming_series:` rule on a document without a series value falls through to the second branch, which calls the revert with the rule text itself as the pattern.
+
+**Evidence** [delete_doc.py L264–270](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L264-L270) `update_naming_series`; [delete_doc.py L204–205](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L204-L205) `delete_doc`
+
+**Audit** round 3 (after the re-read): faithful
+
+---
+
+<a id="f-model-123"></a>
+
+### F-MODEL-123 · Removing the document row
+
+`data-model` · trigger `called-by: delete_doc` · applies to all documents · confidence high
+
+The document's main record is deleted with a direct database delete. For a single type (the name equals the type name, and the type is not `DocType`), all its rows in `Singles` are deleted instead.
+
+**Evidence** [delete_doc.py L273–277](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L273-L277) `delete_from_table`
 
 ---

@@ -1,0 +1,1626 @@
+{
+ "package": "F-MODEL",
+ "round": 3,
+ "population": {
+  "rules": 468,
+  "money_rules": 19,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "F-MODEL-106",
+   "package": "F-MODEL",
+   "title": "Trash hooks run before the link checks",
+   "kind": "automation",
+   "applies_to": [
+    "all documents"
+   ],
+   "trigger": "on_trash",
+   "statement": "Outside a reload, after the permission checks the document's `force_delete` flag is set to the value of `force`. Unless `ignore_on_trash` is on, the `on_trash` method and its hooks run, then the `in_delete` flag is set and the `on_change` method and hooks run. This happens before links are checked, so a hook may remove or clear blocking links, and a later refusal depends on the transaction being rolled back to undo the hooks' writes. With `ignore_on_trash` or on reload neither method runs.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "Hooks registered for all types on `on_trash` include clearing notification counts, workflow action processing, search index removal, attachment queue unlinking and flow triggers."
+   ],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/model/delete_doc.py",
+     "symbol": "delete_doc",
+     "start": 180,
+     "end": 194,
+     "anchors": [
+      "force_delete",
+      "on_trash",
+      "in_delete",
+      "on_change"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/hooks.py",
+     "symbol": "<module>",
+     "start": 239,
+     "end": 252,
+     "anchors": [
+      "on_trash",
+      "clear_doctype_notifications"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-MODEL-172",
+   "package": "F-MODEL",
+   "title": "Workflow transition is validated and the state follows the action",
+   "kind": "state",
+   "applies_to": [
+    "document types with an active workflow"
+   ],
+   "trigger": "called-by: Document._validate",
+   "statement": "Except while installing the framework itself, a document whose type has a workflow has its state transition validated; for any action other than a plain `save`, the workflow state field is then aligned with the action.",
+   "conditions": [
+    "`in_install` is not the framework app.",
+    "A workflow exists for the type."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/model/document.py",
+     "symbol": "Document.validate_workflow",
+     "start": 1154,
+     "end": 1160,
+     "anchors": [
+      "get_workflow",
+      "set_workflow_state_on_action"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-MODEL-089",
+   "package": "F-MODEL",
+   "title": "Lazy loading and optional permission check",
+   "kind": "permission",
+   "applies_to": [
+    "all document types"
+   ],
+   "trigger": "called-by:get_lazy_doc",
+   "statement": "A lazy document can be requested for any type except DocType, which is loaded in full with a warning. A requested permission is checked after loading, using read when the request is merely truthy. No permission check happens unless requested.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The user lacks the requested permission.",
+    "No controller is available for the type."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Attaching a file to a saved document checks write permission through this path."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/model/document.py",
+     "symbol": "get_lazy_doc",
+     "start": 395,
+     "end": 402,
+     "anchors": [
+      "get_lazy_controller",
+      "for_update",
+      "check_permission"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/document.py",
+     "symbol": "get_doc_permission_check",
+     "start": 413,
+     "end": 418,
+     "anchors": [
+      "check_permission",
+      "read"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "frappe",
+     "path": "frappe/tests/test_document.py",
+     "symbol": "TestLazyDocument.test_lazy_documents"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-MODEL-346",
+   "package": "F-MODEL",
+   "title": "Client start of a mapped document",
+   "kind": "integration",
+   "applies_to": [
+    "all documents with mapping actions"
+   ],
+   "trigger": "client",
+   "statement": "Before asking the server to build a mapped document, the browser refuses when the source form has unsaved changes. The source name defaults to that of the open form, and the child rows ticked on the form are sent as the selected rows. A further request is ignored while an earlier result is still being checked by client guards. The returned document is opened as an unsaved form.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The source form has unsaved changes: the user is asked to save first."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/public/js/frappe/model/create_new.js",
+     "symbol": "<module>",
+     "start": 361,
+     "end": 407,
+     "anchors": [
+      "open_mapped_doc",
+      "__unsaved",
+      "selected_children",
+      "should_open_mapped_doc"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/mapper.py",
+     "symbol": "make_mapped_doc",
+     "start": 13,
+     "end": 35,
+     "anchors": [
+      "selected_children",
+      "source_name"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-MODEL-478",
+   "package": "F-MODEL",
+   "title": "Bulk workflow action size limits",
+   "kind": "validation",
+   "applies_to": [
+    "document types with an active workflow"
+   ],
+   "trigger": "api: frappe.model.workflow.bulk_workflow_approval (POST only); client: list view workflow actions",
+   "statement": "The endpoint takes a JSON list of document names, a type and an action. Fewer than 20 names are processed within the request. From 20 up to 500 names the work is queued on the short queue with a timeout of 1000 seconds, placed at the front when the queue is starved, and the user is told it was queued. More than 500 names are refused.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Refused when more than 500 documents are given, with a too-many-documents message."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/model/workflow.py",
+     "symbol": "bulk_workflow_approval",
+     "start": 325,
+     "end": 340,
+     "anchors": [
+      "docnames",
+      "enqueue",
+      "at_front_when_starved"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/public/js/frappe/list/list_view.js",
+     "symbol": "<module>",
+     "start": 3117,
+     "end": 3122,
+     "anchors": [
+      "bulk_workflow_approval",
+      "get_checked_items"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-MODEL-045",
+   "package": "F-MODEL",
+   "title": "Missing table and missing optional columns",
+   "kind": "validation",
+   "applies_to": [
+    "all document types queried through the legacy query builder"
+   ],
+   "trigger": "called-by:DatabaseQuery.execute",
+   "statement": "When the table of the queried type does not exist the database error is raised, unless schema errors are ignored (`ignore_ddl`), in which case the query returns an empty result. The optional columns `_user_tags`, `_assign`, `_liked_by` and `_seen` that the table does not have are silently dropped from the requested fields and from the filters.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The table of the document type is missing."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A dropped filter widens the result instead of failing."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/model/db_query.py",
+     "symbol": "DatabaseQuery.get_table_columns",
+     "start": 666,
+     "end": 673,
+     "anchors": [
+      "TableMissingError",
+      "ignore_ddl"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/db_query.py",
+     "symbol": "DatabaseQuery.set_optional_columns",
+     "start": 675,
+     "end": 681,
+     "anchors": [
+      "OPTIONAL_FIELDS",
+      "columns"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/__init__.py",
+     "symbol": "<module>",
+     "start": 100,
+     "end": 101,
+     "anchors": [
+      "optional_fields",
+      "_seen"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/db_query.py",
+     "symbol": "DatabaseQuery.execute",
+     "start": 233,
+     "end": 237,
+     "anchors": [
+      "get_table_columns",
+      "columns"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-MODEL-217",
+   "package": "F-MODEL",
+   "title": "Hooked handlers: order, signature and transaction control",
+   "kind": "automation",
+   "applies_to": [
+    "all documents"
+   ],
+   "trigger": "called-by: Document.run_method",
+   "statement": "Running a hookable method calls the controller method first, then the handlers configured for the document type, then those configured for all types (`*`). A handler is called without the event name only if there are no extra positional arguments and its signature does not accept it, that is, it takes neither variable positional arguments nor more than one positional parameter; otherwise it receives the document, the event name and the arguments. Keyword arguments are always passed. While an application handler runs, committing and rolling back the database transaction is disabled.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/model/document.py",
+     "symbol": "Document.hook.composer",
+     "start": 1996,
+     "end": 2005,
+     "anchors": [
+      "get_doc_hooks",
+      "compose"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/document.py",
+     "symbol": "Document.hook.compose.runner",
+     "start": 1979,
+     "end": 1991,
+     "anchors": [
+      "_disable_transaction_control",
+      "_accepts_method_argument"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/document.py",
+     "symbol": "Document.hook.compose",
+     "start": 1977,
+     "end": 1993,
+     "anchors": [
+      "runner",
+      "hooks"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/document.py",
+     "symbol": "_accepts_method_argument",
+     "start": 285,
+     "end": 293,
+     "anchors": [
+      "VAR_POSITIONAL",
+      "_POSITIONAL_PARAM_KINDS"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/document.py",
+     "symbol": "Document.hook.compose.runner",
+     "start": 1978,
+     "end": 1989,
+     "anchors": [
+      "_accepts_method_argument",
+      "add_to_return_value",
+      "_disable_transaction_control"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "frappe",
+     "path": "frappe/tests/test_hooks.py",
+     "symbol": "TestDocEventHandlerDispatch.test_doc_method_default_handler_called_with_method"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-MODEL-122",
+   "package": "F-MODEL",
+   "title": "Naming counter is rolled back for the latest document",
+   "kind": "naming",
+   "applies_to": [
+    "all documents"
+   ],
+   "trigger": "called-by: delete_doc",
+   "statement": "When an ordinary document is deleted (including for reload), its type's naming rule decides whether a counter is reverted. A rule starting with `naming_series:` reverts the series stored on the document in `naming_series`, if it has one. Any other non-empty rule reverts using the rule itself as the series pattern, except when the part before the first colon is `Prompt`, `field`, `hash` or `autoincrement`. Types with no naming rule revert nothing.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A `naming_series:` rule on a document without a series value falls through to the second branch, which calls the revert with the rule text itself as the pattern."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/model/delete_doc.py",
+     "symbol": "update_naming_series",
+     "start": 264,
+     "end": 270,
+     "anchors": [
+      "autoname",
+      "revert_series_if_last",
+      "autoincrement"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/delete_doc.py",
+     "symbol": "delete_doc",
+     "start": 204,
+     "end": 205,
+     "anchors": [
+      "update_naming_series"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-MODEL-169",
+   "package": "F-MODEL",
+   "title": "Field validations for child rows and new-versus-existing handling",
+   "kind": "validation",
+   "applies_to": [
+    "all documents"
+   ],
+   "trigger": "called-by: Document._validate",
+   "statement": "Each child row then runs the data format, select, non-negative, rating, code, name synchronisation, image extraction, sanitising (with the parent's save action), password and length steps; workflow is not repeated per row. Finally, a new document has the system fields `_user_tags`, `_assign`, `_liked_by` and `_seen` cleared, while an existing one is checked for changes to set-once fields.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/model/document.py",
+     "symbol": "Document._validate",
+     "start": 1101,
+     "end": 1117,
+     "anchors": [
+      "_save_passwords",
+      "optional_fields",
+      "validate_set_only_once"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/__init__.py",
+     "symbol": "<module>",
+     "start": 100,
+     "end": 100,
+     "anchors": [
+      "_user_tags",
+      "_seen"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-MODEL-056",
+   "package": "F-MODEL",
+   "title": "Value formatting by field type",
+   "kind": "report",
+   "applies_to": [
+    "all document types queried through the legacy query builder"
+   ],
+   "trigger": "called-by:DatabaseQuery.prepare_filter_condition",
+   "statement": "Date, Datetime and Time values are formatted for the database, and a missing column value is replaced by 0001-01-01, the minimum date-time or 00:00:00 respectively. Like patterns have backslashes and percent signs doubled. Text-like columns compare as text with an empty-text replacement, and all other columns as numbers with a replacement of 0.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A numeric field given a non-numeric string value compares against zero.",
+    "A value for name is used as given, with empty text when missing."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/model/db_query.py",
+     "symbol": "DatabaseQuery.prepare_filter_condition",
+     "start": 974,
+     "end": 1015,
+     "anchors": [
+      "format_date",
+      "format_datetime",
+      "0001-01-01",
+      "00:00:00",
+      "type_map",
+      "flt"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-MODEL-212",
+   "package": "F-MODEL",
+   "title": "Document signature identifies locks and private links",
+   "kind": "data-model",
+   "applies_to": [
+    "all documents"
+   ],
+   "trigger": "called-by: lock, unlock, is_locked, check_if_locked",
+   "statement": "The signature of a document is the SHA-224 hex digest of its document type and name joined by a colon. It names the lock file, which is created in the site's locks folder with the signature lower-cased.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/model/document.py",
+     "symbol": "Document.get_signature",
+     "start": 2165,
+     "end": 2167,
+     "anchors": [
+      "sha224",
+      "hexdigest"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/file_lock.py",
+     "symbol": "get_lock_path",
+     "start": 67,
+     "end": 68,
+     "anchors": [
+      "LOCKS_DIR"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-MODEL-059",
+   "package": "F-MODEL",
+   "title": "Access through sharing only",
+   "kind": "permission",
+   "applies_to": [
+    "all document types queried through the legacy query builder"
+   ],
+   "trigger": "called-by:DatabaseQuery.build_match_conditions",
+   "statement": "A non-child type on which the user has neither select nor read, and no applicable user permission, is limited to documents shared with the user. If nothing is shared the query is refused.",
+   "conditions": [
+    "The type is not a child table, and permissions are not ignored."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The user has no permission to read the document type."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The share condition is added to the query conditions and not to the returned condition string, so a direct caller of the match conditions does not receive it.",
+    "A user permission counts here when it has no `applicable_for` or it equals the reference type."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/model/db_query.py",
+     "symbol": "DatabaseQuery.build_match_conditions",
+     "start": 1059,
+     "end": 1072,
+     "anchors": [
+      "get_role_permissions",
+      "has_any_user_permission_for_doctype",
+      "get_shared",
+      "only_if_shared"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/db_query.py",
+     "symbol": "has_any_user_permission_for_doctype",
+     "start": 1406,
+     "end": 1414,
+     "anchors": [
+      "applicable_for"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "frappe",
+     "path": "frappe/tests/test_db_query.py",
+     "symbol": "TestDBQuery.test_build_match_conditions"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-MODEL-054",
+   "package": "F-MODEL",
+   "title": "Empty value handling and relative periods",
+   "kind": "report",
+   "applies_to": [
+    "all document types queried through the legacy query builder"
+   ],
+   "trigger": "called-by:DatabaseQuery.prepare_filter_condition",
+   "statement": "Fields of type Check, Float, Int, Currency or Percent and non-nullable fields need no missing-value handling, nor do greater-than filters on Date and Datetime fields or on `creation` and `modified`. The previous, next and timespan operators become a between filter over a computed range: previous and next combine last or next with a span, where 1 week, 1 month, 3 months, 6 months and 1 year mean week, month, quarter, 6 months and year, and timespan uses its value as written. Ordering comparisons on `creation` or `modified` use the value as text without missing-value handling.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/model/db_query.py",
+     "symbol": "DatabaseQuery.prepare_filter_condition",
+     "start": 921,
+     "end": 943,
+     "anchors": [
+      "Percent",
+      "not_nullable",
+      "get_date_range",
+      "FallBackDateTimeStr"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/db_query.py",
+     "symbol": "get_date_range",
+     "start": 1464,
+     "end": 1482,
+     "anchors": [
+      "timespan_map",
+      "period_map",
+      "get_timespan_date_range"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-MODEL-255",
+   "package": "F-MODEL",
+   "title": "Virtual fields in serialised values",
+   "kind": "calculation",
+   "applies_to": [
+    "all documents"
+   ],
+   "trigger": "called-by: Document.get_valid_dict",
+   "statement": "A virtual field is left out when the caller asks to ignore virtual fields or the user is not permitted to see it. Otherwise its value comes from a controller property of the same name if one exists, else from evaluating the formula in the field options, else from the stored attribute.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/model/document.py",
+     "symbol": "Document.get_valid_dict",
+     "start": 2654,
+     "end": 2666,
+     "anchors": [
+      "is_virtual_field",
+      "permitted_fieldnames",
+      "_evaluate_virtual_field_options"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-MODEL-449",
+   "package": "F-MODEL",
+   "title": "Masking dictionary and tuple results",
+   "kind": "permission",
+   "applies_to": [
+    "all document types with masked fields"
+   ],
+   "trigger": "called-by: query builder, child queries and list queries (DatabaseQuery) after fetching",
+   "statement": "`mask_dict_results` replaces, in every dictionary row, the value of each masked field whose field name is a key of the row; rows are changed in place. `mask_list_results` converts each tuple row to a list, masks the position recorded for each masked field name in the position map, and returns a new list of tuples. In both cases the pattern is that of F-MODEL-447. The position map is keyed by the column alias when there is one and by the column name otherwise.",
+   "conditions": [
+    "The query has masked fields for the current user."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A masked column selected under a different alias is not recognised and is returned unmasked.",
+    "A different column selected under the name of a masked field is masked.",
+    "Fields that are not selected are ignored."
+   ],
+   "porting_notes": [
+    "Masking is applied to the fetched result, so filtering and sorting still work on the real values."
+   ],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/model/utils/mask.py",
+     "symbol": "mask_dict_results",
+     "start": 100,
+     "end": 104,
+     "anchors": [
+      "masked_fields",
+      "mask_field_value"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/utils/mask.py",
+     "symbol": "mask_list_results",
+     "start": 118,
+     "end": 126,
+     "anchors": [
+      "field_index_map",
+      "masked_result"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/query_builder/utils.py",
+     "symbol": "mask_fields",
+     "start": 130,
+     "end": 142,
+     "anchors": [
+      "field_index_map",
+      "alias"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/db_query.py",
+     "symbol": "DatabaseQuery.mask_fields",
+     "start": 260,
+     "end": 279,
+     "anchors": [
+      "get_masked_fields",
+      "mask_list_results",
+      "mask_dict_results"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-MODEL-216",
+   "package": "F-MODEL",
+   "title": "Filling only missing values",
+   "kind": "defaulting",
+   "applies_to": [
+    "all documents"
+   ],
+   "trigger": "called-by: Document._set_defaults and controller code",
+   "statement": "Values from a source document or mapping are copied only when the source value is not None, the current value is None and the field is not listed in `dont_update_if_missing` (emptied when a document is initialised from data). Zero and empty string therefore count as present and are not overwritten.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/model/document.py",
+     "symbol": "Document.update_if_missing",
+     "start": 2432,
+     "end": 2443,
+     "anchors": [
+      "dont_update_if_missing",
+      "value"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/document.py",
+     "symbol": "Document.init_from_dict",
+     "start": 488,
+     "end": 489,
+     "anchors": [
+      "dont_update_if_missing"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-MODEL-138",
+   "package": "F-MODEL",
+   "title": "Virtual and DocType child tables are loaded differently",
+   "kind": "data-model",
+   "applies_to": [
+    "all documents"
+   ],
+   "trigger": "called-by: Document.load_children_from_db",
+   "statement": "A table whose child type is virtual (not stored in the database) is not queried: any previously cached value of that field is removed so it is recomputed on next access. For a DocType definition itself, the virtual check is skipped and children are read with the generic value query, filtered by `parent`, `parenttype` and `parentfield`, ordered by `idx asc`, honouring `for_update`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/model/document.py",
+     "symbol": "Document.load_children_from_db",
+     "start": 591,
+     "end": 611,
+     "anchors": [
+      "is_virtual_doctype",
+      "idx asc",
+      "is_doctype"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-MODEL-435",
+   "package": "F-MODEL",
+   "title": "Dynamic links follow a rename",
+   "kind": "data-model",
+   "applies_to": [
+    "all documents"
+   ],
+   "trigger": "called-by: rename_doc",
+   "statement": "For every dynamic link field known to point at the type (virtual holders skipped), rows whose type column is the type and whose value is the old name get the new name. For a Single holder both stored values are checked first. When the holder is the record type itself under its new name, its table is still addressed by the old name.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The list of holders comes from the cached dynamic link map (F-MODEL-324, F-MODEL-114), so a holder not yet in that cache is missed."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/model/rename_doc.py",
+     "symbol": "rename_dynamic_links",
+     "start": 670,
+     "end": 689,
+     "anchors": [
+      "get_dynamic_link_map",
+      "is_virtual",
+      "issingle",
+      "Singles"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-MODEL-439",
+   "package": "F-MODEL",
+   "title": "Setting a property on matching fields",
+   "kind": "data-model",
+   "applies_to": [
+    "all documents"
+   ],
+   "trigger": "no caller found in the framework application (set_field_property)",
+   "statement": "For every DocField row matching the filters, its DocType is loaded; the first field of that type matching the same filters gets the property set to the value and the type is saved. The transaction is committed at the end. No permission check is made here.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/model/utils/__init__.py",
+     "symbol": "set_field_property",
+     "start": 38,
+     "end": 50,
+     "anchors": [
+      "DocField",
+      "filters",
+      "commit"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-MODEL-071",
+   "package": "F-MODEL",
+   "title": "Saving list view settings after a query",
+   "kind": "state",
+   "applies_to": [
+    "all document types queried through the legacy query builder"
+   ],
+   "trigger": "called-by:DatabaseQuery.execute",
+   "statement": "After the rows are read, a query whose caller asked to save list settings updates the current user's settings for the type. Nothing is done when no field saving was requested and no settings were passed. Otherwise the stored settings are read (from the cache, or from `__UserSettings`, or empty), overlaid with the passed `user_settings`, and, when field saving is requested, `fields` is set to a copy of the fields as the caller requested them before the query rewrote them. The result is merged into the cached settings for that type and session user.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The write goes to the cache only; a separate synchronisation copies the cache to the database table."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/model/db_query.py",
+     "symbol": "DatabaseQuery.update_user_settings",
+     "start": 1334,
+     "end": 1348,
+     "anchors": [
+      "save_user_settings_fields",
+      "get_user_settings",
+      "update_user_settings"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/utils/user_settings.py",
+     "symbol": "update_user_settings",
+     "start": 30,
+     "end": 43,
+     "anchors": [
+      "_user_settings",
+      "hset"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/db_query.py",
+     "symbol": "DatabaseQuery.execute",
+     "start": 201,
+     "end": 201,
+     "anchors": [
+      "user_settings_fields",
+      "deepcopy"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/db_query.py",
+     "symbol": "DatabaseQuery.execute",
+     "start": 244,
+     "end": 246,
+     "anchors": [
+      "save_user_settings",
+      "update_user_settings"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/utils/user_settings.py",
+     "symbol": "get_user_settings",
+     "start": 14,
+     "end": 27,
+     "anchors": [
+      "__UserSettings",
+      "hget"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-MODEL-101",
+   "package": "F-MODEL",
+   "title": "Controller folder removal in developer mode",
+   "kind": "automation",
+   "applies_to": [
+    "DocType"
+   ],
+   "trigger": "called-by: delete_doc",
+   "statement": "In developer mode, deleting a standard (not custom) document type also deletes that type's whole folder under its module's `doctype` directory, including all code files, unless the call is a reload or a migration, installation or uninstallation is running. An `OSError` or `KeyError` raised while doing so (for example no folder or unknown module or app) is ignored.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Site configuration `developer_mode`."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The custom flag is read from the loaded definition; folder removal is only attempted in developer mode."
+   ],
+   "porting_notes": [
+    "The files are removed immediately and are not restored if the database transaction is later rolled back."
+   ],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/model/delete_doc.py",
+     "symbol": "delete_doc",
+     "start": 146,
+     "end": 161,
+     "anchors": [
+      "developer_mode",
+      "delete_controllers",
+      "in_uninstall"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/delete_doc.py",
+     "symbol": "delete_controllers",
+     "start": 617,
+     "end": 624,
+     "anchors": [
+      "get_module_path",
+      "rmtree"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-MODEL-290",
+   "package": "F-MODEL",
+   "title": "Stand-alone check of set-once fields against the database",
+   "kind": "validation",
+   "applies_to": [
+    "all documents"
+   ],
+   "trigger": "called-by: no caller found in the framework (_validate_constants)",
+   "statement": "This alternative set-once check reads the stored values of every field marked `set_only_once` for the document and refuses when the value held differs. For Date and Datetime fields the stored value is turned into text before comparing and the held value is not, so a held date object, or an empty field whose stored value is null, compares unequal. It is skipped during import, for a new document and when the flag `ignore_validate_constants` is set.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A set-once value differs from the stored one: cannot-change-constant error naming the field."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "With no set-once field no database read takes place.",
+    "Only fields of the definition are read; `creation` and `owner` are not added here."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/model/document.py",
+     "symbol": "Document._validate_constants",
+     "start": 3338,
+     "end": 3360,
+     "anchors": [
+      "ignore_validate_constants",
+      "set_only_once",
+      "CannotChangeConstantError"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "medium",
+   "open_questions": [
+    "No caller exists in the framework application; the set-once enforcement used on save is a separate rule."
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-MODEL-001",
+   "package": "F-MODEL",
+   "title": "Attachment field types raise the attachment limit",
+   "kind": "validation",
+   "applies_to": [
+    "DocType"
+   ],
+   "trigger": "validate",
+   "statement": "The attachment field types are Attach and Attach Image (`attachment_fieldtypes`). When a document type definition is saved with a non-empty attachment limit (`max_attachments`) that is smaller than the number of its own fields of these two types, the limit is raised to that number and the user is shown a short notice. When the limit is zero or empty, or is equal to or larger than the number of attachment fields, it is left unchanged. The save is never refused for this reason.",
+   "conditions": [
+    "`max_attachments` is non-zero.",
+    "The count of attachment fields in `fields` is strictly greater than `max_attachments`."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/model/__init__.py",
+     "symbol": "<module>",
+     "start": 48,
+     "end": 51,
+     "anchors": [
+      "attachment_fieldtypes"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/core/doctype/doctype/doctype.py",
+     "symbol": "DocType.ensure_minimum_max_attachment_limit",
+     "start": 467,
+     "end": 478,
+     "anchors": [
+      "max_attachments",
+      "attachment_fieldtypes",
+      "total_attach_fields"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/core/doctype/doctype/doctype.py",
+     "symbol": "DocType.validate",
+     "start": 248,
+     "end": 248,
+     "anchors": [
+      "ensure_minimum_max_attachment_limit"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-MODEL-092",
+   "package": "F-MODEL",
+   "title": "Filling a document from a dictionary",
+   "kind": "data-model",
+   "applies_to": [
+    "all document types"
+   ],
+   "trigger": "called-by:Document.__init__",
+   "statement": "The type is taken from the dictionary when present, the values are applied, the list of values not to update when missing is reset, and the controller setup method runs if defined.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/model/document.py",
+     "symbol": "Document.init_from_dict",
+     "start": 485,
+     "end": 492,
+     "anchors": [
+      "dont_update_if_missing",
+      "__setup__"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-MODEL-155",
+   "package": "F-MODEL",
+   "title": "Field validations are skipped on cancel and change checks apply after submit",
+   "kind": "state",
+   "applies_to": [
+    "all documents"
+   ],
+   "trigger": "called-by: Document._save",
+   "statement": "After the before-save events, the full field validation runs for every action except `cancel`; on cancel only the workflow state is moved to its cancelled state. When the action is `update_after_submit`, the check that protects submitted values also runs. The document status is then copied to children, a Single is written to the singles store or else the row is updated, child tables are synchronised, computed child tables are reset, post-save events run and the `__unsaved` marker is removed.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/model/document.py",
+     "symbol": "Document._save",
+     "start": 848,
+     "end": 872,
+     "anchors": [
+      "_action",
+      "validate_update_after_submit",
+      "update_children"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-MODEL-021",
+   "package": "F-MODEL",
+   "title": "Static field defaults",
+   "kind": "defaulting",
+   "applies_to": [
+    "all document types"
+   ],
+   "trigger": "called-by:set_user_and_static_default_values",
+   "statement": "For a field that has a `default`, the value __user becomes the session user and Today becomes the current date, without any permission check. A default starting with a colon gets no static value. Any other literal is used unless the field is a Link to a type other than User and the user permission check rejects it. A literal Link default is not checked for the existence of the linked record.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A field with a colon default gets no value here and no Select fallback either."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/model/create_new.py",
+     "symbol": "get_static_default_value",
+     "start": 99,
+     "end": 115,
+     "anchors": [
+      "__user",
+      "Today",
+      "is_allowed_default_value"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-MODEL-179",
+   "package": "F-MODEL",
+   "title": "Masked placeholders are replaced by stored values before saving",
+   "kind": "permission",
+   "applies_to": [
+    "all documents"
+   ],
+   "trigger": "called-by: Document._save",
+   "statement": "So that a placeholder sent back by the client is not treated as real data, the real stored values of masked fields are reloaded from the database and put onto the parent and onto each child row that exists in the database (matched by row name); new rows are left as sent. Skipped during install, for Administrator, for new documents and when there are no masked fields.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/model/document.py",
+     "symbol": "Document._restore_masked_fields_from_db",
+     "start": 1286,
+     "end": 1313,
+     "anchors": [
+      "in_install",
+      "get_masked_fields",
+      "db_rows"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-MODEL-409",
+   "package": "F-MODEL",
+   "title": "Argument normalisation of queries",
+   "kind": "data-model",
+   "applies_to": [
+    "all documents"
+   ],
+   "trigger": "called-by: frappe.get_list and the list view report endpoints (DatabaseQuery.execute)",
+   "statement": "If the fields argument is a mapping, or a list whose first element is a list, it is treated as filters and the two arguments are swapped; they are also swapped when fields is given and filters is a list of two or more items beginning with text. With no fields, the plucked column or `name` is selected. The deprecated `limit_start`, `limit_page_length`, `start` and `page_length` fill `offset` or `limit` only when still unset, in that order, with a deprecation warning.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/model/qb_query.py",
+     "symbol": "DatabaseQuery.execute",
+     "start": 107,
+     "end": 121,
+     "anchors": [
+      "filters",
+      "pluck"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/qb_query.py",
+     "symbol": "DatabaseQuery.execute",
+     "start": 154,
+     "end": 181,
+     "anchors": [
+      "limit_start",
+      "limit_page_length",
+      "page_length"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/qb_query.py",
+     "symbol": "DatabaseQuery.__init__",
+     "start": 23,
+     "end": 24,
+     "anchors": [
+      "doctype"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-MODEL-238",
+   "package": "F-MODEL",
+   "title": "Extra data sent to the form on load",
+   "kind": "integration",
+   "applies_to": [
+    "all documents"
+   ],
+   "trigger": "called-by: onload hooks and mapping",
+   "statement": "A per-document dictionary (`__onload`) is created on first use. `set_onload` stores a key in it; `get_onload` returns one key (an unknown key is an error) or the whole dictionary.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/model/document.py",
+     "symbol": "Document.__onload",
+     "start": 2201,
+     "end": 2207,
+     "anchors": [
+      "__onload",
+      "_dict"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/document.py",
+     "symbol": "Document.set_onload",
+     "start": 2209,
+     "end": 2210,
+     "anchors": [
+      "__onload"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/document.py",
+     "symbol": "Document.get_onload",
+     "start": 2212,
+     "end": 2213,
+     "anchors": [
+      "__onload"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-MODEL-240",
+   "package": "F-MODEL",
+   "title": "Users assigned to a document",
+   "kind": "data-model",
+   "applies_to": [
+    "all documents"
+   ],
+   "trigger": "called-by: controller code (get_assigned_users)",
+   "statement": "The assigned users are the distinct `allocated_to` values of ToDo records referencing the document whose status is not Cancelled.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/model/document.py",
+     "symbol": "Document.get_assigned_users",
+     "start": 2301,
+     "end": 2311,
+     "anchors": [
+      "allocated_to",
+      "reference_type",
+      "Cancelled"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "frappe/model/delete_doc.py",
+   "symbol": "delete_doc",
+   "start": 24,
+   "end": 249,
+   "rule_ids": [
+    "F-MODEL-094",
+    "F-MODEL-095",
+    "F-MODEL-096",
+    "F-MODEL-097",
+    "F-MODEL-098",
+    "F-MODEL-099",
+    "F-MODEL-100",
+    "F-MODEL-101",
+    "F-MODEL-102",
+    "F-MODEL-104",
+    "F-MODEL-106",
+    "F-MODEL-107",
+    "F-MODEL-120",
+    "F-MODEL-122",
+    "F-MODEL-125",
+    "F-MODEL-126",
+    "F-MODEL-129",
+    "F-MODEL-130",
+    "F-MODEL-131",
+    "F-MODEL-209",
+    "F-MODEL-406"
+   ]
+  },
+  {
+   "path": "frappe/model/document.py",
+   "symbol": "Document._get_missing_mandatory_fields",
+   "start": 3093,
+   "end": 3137,
+   "rule_ids": [
+    "F-MODEL-274"
+   ]
+  },
+  {
+   "path": "frappe/model/utils/rename_field.py",
+   "symbol": "rename_field",
+   "start": 11,
+   "end": 56,
+   "rule_ids": [
+    "F-MODEL-452",
+    "F-MODEL-453",
+    "F-MODEL-457",
+    "F-MODEL-458"
+   ]
+  },
+  {
+   "path": "frappe/model/utils/mask.py",
+   "symbol": "mask_pluck_results",
+   "start": 45,
+   "end": 87,
+   "rule_ids": [
+    "F-MODEL-448"
+   ]
+  }
+ ]
+}

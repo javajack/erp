@@ -1,6 +1,6 @@
 ---
 title: "E-MISC: rules 001 to 120"
-description: "Rule catalogue for Regional, utilities, integrations, portal and root modules, part 1 of 5."
+description: "Rule catalogue for Regional, utilities, integrations, portal and root modules, part 1 of 6."
 sidebar:
   hidden: true
 tableOfContents: false
@@ -8,7 +8,7 @@ pagefind: true
 ---
 
 
-Part 1 of 5 for [Regional, utilities, integrations, portal and root modules](/kb/setup-crm/e-misc/). Source: `frappe/erpnext` at `3eb2a9435466`.
+Part 1 of 6 for [Regional, utilities, integrations, portal and root modules](/kb/setup-crm/e-misc/). Source: `frappe/erpnext` at `3eb2a9435466`.
 
 <a id="e-misc-001"></a>
 
@@ -96,7 +96,7 @@ A `Bulk Transaction Log Detail` row records the outcome for one document in a bu
 
 `naming` · trigger `client` · applies to Code List · confidence high
 
-A `Code List` (a published list of codes used in e-invoicing) is named by whoever creates it: its `autoname` is prompt, so the user types the name, and renaming is allowed afterwards. The `title` field is the display title and is shown in link fields instead of the name; searching also looks at `description`. The list is sorted by `creation`.
+A `Code List` (a published list of codes used in e-invoicing) is named by whoever creates it: its `autoname` is prompt, so the user types the name, and renaming is allowed afterwards, as is copying (`allow_copy`). The `title` field is the display title and is shown in link fields instead of the name; searching also looks at `description`. The list is sorted by `creation`.
 
 **Evidence** [code_list.json L1–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/edi/doctype/code_list/code_list.json#L1-L113) `<module>`; [code_list.py L16–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/edi/doctype/code_list/code_list.py#L16-L33) `CodeList`
 
@@ -429,6 +429,8 @@ After the user finishes Plaid Link, the form asks for a `company` (mandatory). I
 
 **Evidence** [portal_user.json L1–34](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/doctype/portal_user/portal_user.json#L1-L34) `<module>`; [portal_user.py L8–23](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/doctype/portal_user/portal_user.py#L8-L23) `PortalUser`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-misc-032"></a>
@@ -440,6 +442,8 @@ After the user finishes Plaid Link, the form asks for a `company` (mandatory). I
 `Rename Tool` is a single record used only to start bulk renames; the toolbar is hidden and it keeps at most 1 attachment. `select_doctype` is a link to DocType restricted to document types that allow renaming and whose module is not Core. `file_to_rename` is an attachment meant to be a comma-separated file with two columns, old name and new name. `rename_log` is a display area. None of the fields is mandatory in the definition.
 
 **Evidence** [rename_tool.json L12–53](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/doctype/rename_tool/rename_tool.json#L12-L53) `<module>`; [rename_tool.py L16–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/doctype/rename_tool/rename_tool.py#L16-L29) `RenameTool`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -828,15 +832,24 @@ On the customer-facing project page the Open/Completed switches for tasks and is
 
 ### E-MISC-061 · Project portal page: load more and file sizes
 
-`report` · trigger `client` · applies to Project, Task, Issue · confidence high
+`report` · trigger `client` · applies to Project, Task, Issue, Timesheet · confidence high
 
 More buttons for tasks, issues, time logs and timeline entries fetch the next rows through the matching `get_..._html` method, passing `project`, an offset `start` and, for tasks and issues, the status taken from the bold filter button (completed or open). The offset starts at 10, is shared by all four lists and grows by 10 after each response, so loading one list shifts the offset used by the others. When nothing comes back the More button is hidden. File sizes on the page are reformatted into readable units.
+
+**Edge cases**
+
+- The server returns up to 100 tasks per page (`limit_page_length`), so loading more tasks from offset 10 repeats tasks already shown.
+- The script builds method names for the issue, timelog and timeline lists, while the project page module defines only `get_task_html` and `get_timesheet_html` for loading rows.
 
 **Porting notes**
 
 - Keep a separate offset per list instead of the shared one
 
-**Evidence** [projects.js L20–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/templates/pages/projects.js#L20-L39) `<module>`; [projects.js L69–95](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/templates/pages/projects.js#L69-L95) `<module>`
+**Open questions**
+
+- Whether these script handlers match elements of the current page template was not established.
+
+**Evidence** [projects.js L20–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/templates/pages/projects.js#L20-L39) `<module>`; [projects.js L69–95](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/templates/pages/projects.js#L69-L95) `<module>`; [projects.py L49–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/templates/pages/projects.py#L49-L51) `get_tasks`; [projects.py L62–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/templates/pages/projects.py#L62-L75) `get_task_html`; [projects.py L103–104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/templates/pages/projects.py#L103-L104) `get_timesheet_html`
 
 ---
 
@@ -874,12 +887,12 @@ The browser resolves a company's currency from the company's `default_currency`,
 
 `state` · trigger `client` · applies to Stock Entry, Purchase Receipt, Purchase Invoice, Stock Reconciliation, Subcontracting Receipt, Sales Invoice, Delivery Note, Pick List, Asset Capitalization · confidence high
 
-Nothing is changed unless the user default `enable_serial_and_batch_no_for_item` is 0. Then `serial_and_batch_bundle`, `use_serial_batch_fields`, `serial_no` and `batch_no` are hidden and removed from the list view of the item table. Stock Entry, Purchase Receipt, Purchase Invoice, Stock Reconciliation and Subcontracting Receipt also hide `add_serial_batch_bundle`; Stock Reconciliation also hides `reconcile_all_serial_batch`; Sales Invoice, Delivery Note and Pick List also hide `pick_serial_and_batch`; Purchase Receipt, Purchase Invoice and Subcontracting Receipt also hide the rejected-quantity serial and batch fields. The child table is `items`, except `locations` for Pick List and `stock_items` for Asset Capitalization. Subcontracting Receipt applies the same hiding to `supplied_items`, except for the rejected fields.
+Nothing is changed unless the user default `enable_serial_and_batch_no_for_item`, read as an integer, is 0; an unset value also reads as 0, so the fields are then hidden. In that case `serial_and_batch_bundle`, `use_serial_batch_fields`, `serial_no` and `batch_no` are hidden and removed from the list view of the item table, each only when that table has the field. Stock Entry, Purchase Receipt, Purchase Invoice, Stock Reconciliation and Subcontracting Receipt also hide `add_serial_batch_bundle`; Stock Reconciliation also hides `reconcile_all_serial_batch`; Sales Invoice, Delivery Note and Pick List also hide `pick_serial_and_batch`; Purchase Receipt, Purchase Invoice and Subcontracting Receipt also hide `add_serial_batch_for_rejected_qty`, `rejected_serial_and_batch_bundle` and `rejected_serial_no`. The child table is `items`, except `locations` for Pick List and `stock_items` for Asset Capitalization. Subcontracting Receipt applies the same hiding to `supplied_items`, except for the three rejected fields.
 
 **Conditions**
 
-- User default `enable_serial_and_batch_no_for_item` equals 0
-- The `serial_no` column is not already hidden
+- User default `enable_serial_and_batch_no_for_item` is 0 or unset
+- The `serial_no` field of the item table is not already marked hidden
 
 **Evidence** [utils.js L22–56](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L22-L56) `<module>`; [utils.js L58–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L58-L110) `<module>`
 
@@ -907,6 +920,8 @@ Perpetual inventory is considered enabled for a company when the company's `enab
 
 **Evidence** [utils.js L135–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L135-L146) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-misc-067"></a>
@@ -927,7 +942,7 @@ A helper creates a new unsaved `Journal Entry` with one row per supplied account
 
 `report` · trigger `client` · applies to Customer, Supplier · confidence high
 
-The party form shows dashboard figures from the server-supplied `dashboard_info`. With more than one company, one block per company is drawn with annual billing (`billing_this_year`), balance and loyalty points, each in that company's currency. With one company, it shows Annual Billing, then the balance labelled as total unpaid, total advance paid or total advance received according to `balance_label` (green for advances; orange for a non-zero unpaid balance and green for zero), then loyalty points when non-zero.
+When the party form arrives with `dashboard_info`, it shows dashboard figures from it. With more than one entry, one block per company is drawn with annual billing (`billing_this_year`), the balance (`balance_amount`) and, when non-zero, loyalty points. With exactly one entry it shows Annual Billing, the balance and non-zero loyalty points as separate indicators. In both layouts the balance is labelled total advance paid or total advance received when `balance_label` says so and total unpaid otherwise; it is green when `balance_label` is not Total Unpaid, and for Total Unpaid it is orange when the balance is non-zero and green when zero. Amounts are formatted in the currency carried by each entry. With no entry nothing is shown.
 
 **Evidence** [utils.js L174–213](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L174-L213) `<module>`; [utils.js L242–284](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L242-L284) `<module>`
 
@@ -955,7 +970,7 @@ On a submitted document (`docstatus` 1) that has items carrying a `serial_and_ba
 
 `defaulting` · trigger `client` · applies to all transactions · confidence high
 
-Copying a value to all rows takes the edited row's value for a field, when it is non-empty, and writes it only into rows where that field is empty. Overriding from the parent writes the parent document's value into the field on every row, replacing existing values, but only when the parent value is set. The party name field for a party type is `customer_name`, `supplier_name`, `employee_name` or `member_name` for Customer, Supplier, Employee and Member.
+Copying a value to all rows takes the edited row's value for a field, only when it is truthy, and writes it into every row of the table whose own value for that field is falsy; a numeric zero therefore is never copied and is overwritten in target rows. Overriding from the parent writes the parent document's `parent_fieldname` value into the field on every row, replacing existing values, but only when the parent value is truthy. The party name field for a party type is `customer_name`, `supplier_name`, `employee_name` or `member_name` for Customer, Supplier, Employee and Member; other party types have none.
 
 **Evidence** [utils.js L288–307](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L288-L307) `<module>`; [utils.js L479–486](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L479-L486) `<module>`
 
@@ -991,9 +1006,9 @@ Client helpers fetch a terms template's text through `get_terms_and_conditions` 
 
 `defaulting` · trigger `client` · applies to all transactions · confidence high
 
-The first row of a child table counts as empty when it has no `item_code`. The helper that removes it replaces the table with the remaining rows.
+The first row of a child table counts as empty when the table has at least one row and that first row has no `item_code`; an empty table does not count. The removal helper then replaces the document's table with the rows after the first one. It returns the original array, which after the removal holds only the discarded blank row, so callers must not treat the return value as the remaining rows.
 
-**Evidence** [utils.js L413–431](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L413-L431) `<module>`
+**Evidence** [utils.js L407–431](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L407-L431) `<module>`
 
 ---
 
@@ -1013,15 +1028,11 @@ The options offered for a tree filter such as company are the user's permitted r
 
 ### E-MISC-075 · Warning when the payments application is missing
 
-`integration` · trigger `client` · applies to Payment Request · confidence high
+`integration` · trigger `client` · applies to Payment Gateway Account, Subscription Plan · confidence high
 
-When the boot information lists installed versions and `payments` is absent, the user is shown a message asking to install the payments app from the marketplace or GitHub.
+The Payment Gateway Account form on refresh, and the Subscription Plan form when its `subscription_plan` field changes, check the installed apps listed at boot: when versions are listed and `payments` is absent, the user is shown a message asking to install the payments app from the marketplace or GitHub. It is only a warning and blocks nothing. On the Payment Gateway Account form, refresh also makes `payment_gateway` read-only once the record has been saved.
 
-**Refused when**
-
-- The payments application is not installed
-
-**Evidence** [utils.js L499–510](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L499-L510) `<module>`
+**Evidence** [utils.js L499–510](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L499-L510) `<module>`; [payment_gateway_account.js L5–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_gateway_account/payment_gateway_account.js#L5-L10) `<module>`; [subscription_plan.js L4–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription_plan/subscription_plan.js#L4-L8) `<module>`
 
 ---
 
@@ -1031,7 +1042,7 @@ When the boot information lists installed versions and `payments` is absent, the
 
 `defaulting` · trigger `client` · applies to all transactions · confidence high
 
-Opening the serial and batch selector on an item row first loads the item's `has_batch_no` and `has_serial_no`. When the dialog returns a bundle, the row receives `serial_and_batch_bundle` and `qty` equal to the absolute value of the bundle's total quantity, and the bundle's warehouse, if any, is written to the given warehouse field (default `warehouse`).
+Opening the serial and batch selector on an item row first writes the caller's `type_of_transaction` onto the row, then loads the item's `has_batch_no` and `has_serial_no` onto it. When the dialog returns a bundle, the row receives `serial_and_batch_bundle` and `qty` equal to the absolute value of the bundle's `total_qty`, and the bundle's warehouse, if it has one, is written to the field the caller names (default `warehouse`). When the dialog returns nothing the row quantity and bundle are left unchanged.
 
 **Formula**
 
@@ -1047,7 +1058,7 @@ qty = |bundle.total_qty|
 
 `defaulting` · trigger `client` · applies to all transactions · confidence high
 
-The fiscal year for a date (today when blank) is taken from the boot-time current fiscal year when the date lies within its start and end inclusive. Otherwise, only if the date differs from today, the server method `get_fiscal_year` is called synchronously with `raise_on_missing`. A date equal to today that falls outside the cached year yields an empty result without a server call. Nothing is returned before setup is complete.
+The fiscal year for a date (today when blank) is taken from the boot-time `current_fiscal_year` when the date lies within its start and end inclusive. Otherwise, only if the date differs from today, the server method `get_fiscal_year` is called synchronously with the date and `raise_on_missing`, which defaults to true. By default only the fiscal year name is returned; when the caller sets `with_dates`, the whole record (name, start, end) is returned. A date equal to today that falls outside the cached year yields an empty string without a server call. Nothing is returned before setup is complete.
 
 **Edge cases**
 
@@ -1095,7 +1106,7 @@ withholding_amount = round(taxable_amount * tax_rate / 100, digits)
 
 `automation` · trigger `client` · applies to Work Order, Stock Entry, Subcontracting Order · confidence high
 
-The alternate item dialog lists the eligible child rows with their item, warehouse and available quantity. The alternate item choices come from `get_alternative_items` for the row's item; choosing an item or warehouse refreshes available quantity through `get_latest_stock_qty`. On Update only rows with an alternate different from the current item are changed: the item field is overwritten with the alternate, the quantity is preserved (`required_qty` for Work Order Item rows, otherwise `qty`), the replaced code is stored in the original item field, and the item change handler runs so the row is refetched.
+The alternate item dialog lists the child rows that pass the caller's `condition` (all rows when none is given) with their item, warehouse and available quantity (`actual_qty`, or the field the caller names). Alternate item choices come from `get_alternative_items` for the row's item. Changing the alternate item or warehouse in the dialog refreshes the displayed quantity through `get_latest_stock_qty` (0 when nothing is returned) only when both an item and a warehouse are present. On Update only rows with a non-blank alternate that differs from the current item are changed: the item field is overwritten with the alternate, the quantity is set back to its previous value (`required_qty` for Work Order Item rows, otherwise `qty`, written into `qty`), the replaced code is stored in the caller's original item field, and the item change handler runs. The warehouse edited in the dialog is not written back to the row. The dialog does not allow adding rows.
 
 **Evidence** [utils.js L632–717](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L632-L717) `<module>`; [utils.js L719–761](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L719-L761) `<module>`
 
@@ -1103,13 +1114,13 @@ The alternate item dialog lists the eligible child rows with their item, warehou
 
 <a id="e-misc-081"></a>
 
-### E-MISC-081 · Update Items dialog: fields and item filters
+### E-MISC-081 · Update Items dialog: editable fields
 
 `automation` · trigger `client` · applies to Sales Order, Purchase Order, Quotation, Supplier Quotation · confidence high
 
-The Update Items dialog on a submitted order or quotation edits item code, name, UOM, quantity, rate and description, plus warehouse when the item table has one (only non-group, enabled warehouses of the company), plus delivery date (Sales Order) or required-by date (Purchase Order), which are mandatory, and conversion factor for those two. Item choices are sales items for Sales Order and Quotation (and not stock items when a Sales Order is subcontracted), purchase items for Purchase Order and Supplier Quotation; a subcontracted Purchase Order allows old-flow subcontracted items or non-stock purchase items. New-flow subcontracted orders also require a finished good item and its quantity. Item code and warehouse of existing rows are read-only.
+The Update Items dialog is pre-filled from the rows of the table the caller names. It edits item code, UOM (mandatory, choices from the item's own UOM query), quantity, rate and description, with the item name read-only; quantity and rate use the precision of the document's item child type. When that child type has a `warehouse` field, a warehouse column is added that offers only non-group, enabled warehouses of the document's company. Item code and warehouse are read-only on rows that already exist, so a warehouse can be chosen only for new rows. Sales Order adds a mandatory delivery date (`delivery_date`) and Purchase Order a mandatory required-by date (`schedule_date`), each defaulting to the order header value, plus a conversion factor. A subcontracted Sales Order or Purchase Order that is not on the old subcontracting flow also requires `fg_item` (choices from `subcontracted_item_query`) and `fg_item_qty` (default 0). The item table itself is mandatory.
 
-**Evidence** [utils.js L763–866](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L763-L866) `<module>`; [utils.js L903–1052](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L903-L1052) `<module>`
+**Evidence** [utils.js L806–823](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L806-L823) `<module>`; [utils.js L825–839](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L825-L839) `<module>`; [utils.js L906–978](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L906-L978) `<module>`; [utils.js L980–1052](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L980-L1052) `<module>`
 
 ---
 
@@ -1119,9 +1130,9 @@ The Update Items dialog on a submitted order or quotation edits item code, name,
 
 `defaulting` · trigger `client` · applies to Sales Order, Purchase Order, Quotation, Supplier Quotation · confidence high
 
-Changing the item in the dialog calls `get_item_details` with the order's party, price list, currency, conversion rates, company and a quantity of the row's quantity or 1. The row takes UOM, quantity, rate, conversion factor and description from what the user already typed, falling back to the returned values (rate falls back to `price_list_rate`); price list rate, item name, BOM and warehouse are overwritten from the response. Changing the UOM refetches the conversion factor through `get_conversion_factor`, ignoring stale answers.
+Changing the item in the dialog calls `get_item_details` with the document, the customer (`customer`, else `party_name`) or supplier, currency and conversion rates, the selling or else buying price list, company, the row's UOM and a quantity equal to the row quantity or 1. The dialog row keeps the conversion factor, UOM, quantity, rate and description the user already has and otherwise takes the returned values (rate falls back to `price_list_rate`); price list rate, item name, BOM (`bom_no`) and warehouse are overwritten from the response. Changing the UOM refetches the conversion factor through `get_conversion_factor` and applies it only when the call succeeded, the row still has that UOM and the factor differs. On a row that is new (no `docname`), a UOM change also refetches item details and updates only `price_list_rate`, not the rate.
 
-**Evidence** [utils.js L771–802](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L771-L802) `<module>`; [utils.js L868–902](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L868-L902) `<module>`; [utils.js L922–951](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L922-L951) `<module>`
+**Evidence** [utils.js L770–804](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L770-L804) `<module>`; [utils.js L868–902](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L868-L902) `<module>`; [utils.js L922–951](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L922-L951) `<module>`
 
 ---
 
@@ -1129,27 +1140,27 @@ Changing the item in the dialog calls `get_item_details` with the order's party,
 
 ### E-MISC-083 · Update Items dialog: apply changes and reserved stock warning
 
-`posting` · trigger `client` · applies to Sales Order, Purchase Order, Quotation, Supplier Quotation · confidence high
+`automation` · trigger `client` · applies to Sales Order, Purchase Order, Quotation, Supplier Quotation · confidence high
 
-On Update, a Sales Order that has reserved stock, is not subcontracted and has nothing picked (`per_picked` empty) first asks the user to confirm that the reservation will be released. Rows without an item code are discarded and the rest are sent to `update_child_qty_rate` with the parent type, parent name and child table name; the form is reloaded afterwards. Adding new rows is disallowed unless the caller passes `cannot_add_row` as false.
+On Update, a Sales Order for which the caller reports reserved stock, that is not subcontracted and has no picked percentage (`per_picked` is zero or empty), first closes the dialog and asks the user to confirm that the reservation will be released; declining sends nothing. Rows without an item code are discarded and the rest are sent to `update_child_qty_rate` with the parent type, parent name and child table name; the form is reloaded after the call. Adding rows is disallowed when the caller does not pass `cannot_add_row`, and in that case the child table name sent is `items`; when the caller passes it, its value decides whether rows can be added and the caller's `child_docname` is sent.
 
-**Evidence** [utils.js L763–766](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L763-L766) `<module>`; [utils.js L1072–1106](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L1072-L1106) `<module>`
+**Evidence** [utils.js L763–768](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L763-L768) `<module>`; [utils.js L1054–1064](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L1054-L1064) `<module>`; [utils.js L1072–1108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L1072-L1108) `<module>`
 
 ---
 
 <a id="e-misc-084"></a>
 
-### E-MISC-084 · Get items from source documents: duplicate selection guard
+### E-MISC-084 · Get items from source documents: already-selected warning
 
 `validation` · trigger `client` · applies to all transactions · confidence high
 
-Before mapping selected source documents into a transaction, a blank first item row is removed. If items from one of the chosen sources are already present and, for every chosen source, no source row has a quantity greater than the quantity already on the target for that item code, the user is told the items from that source were already selected and nothing is mapped. Otherwise `map_docs` is called with the mapping method, the source names and the current document, and the form is marked unsaved.
+Before mapping selected source documents into a transaction that has items, a blank first item row (no `item_code`) is removed. The quantities of target rows linked to any of the chosen sources are summed per item code. If at least one such row exists, each chosen source is loaded and, when any of its rows has a quantity greater than the summed quantity for that item code, the already-selected state is cleared for this and all later sources; while it is not cleared, a message says items from that source were already selected. This is only a warning: the message does not stop the run, and the mapping call is still made for every chosen source. The link to the source is the item table field whose options name the source document type.
 
-**Refused when**
+**Edge cases**
 
-- All items of the chosen source are already on the document
+- A source document that is not yet cached is loaded asynchronously, so the message can appear before its quantities have been compared
 
-**Evidence** [utils.js L1114–1189](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L1114-L1189) `<module>`
+**Evidence** [utils.js L1114–1166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L1114-L1166) `<module>`; [utils.js L1168–1188](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L1168-L1188) `<module>`
 
 ---
 
@@ -1159,11 +1170,15 @@ Before mapping selected source documents into a transaction, a blank first item 
 
 `automation` · trigger `client` · applies to all transactions · confidence high
 
-The source picker passes caller-defined query filters or query method, and for Purchase Receipt, Delivery Note and Purchase Invoice sources offers a Merge taxes from multiple documents check when the target has a `taxes` table. Selecting nothing shows a message. Duplicate selections are removed. The extra dialog arguments are passed to the mapper when child item selection is allowed or the source is a Purchase Receipt, Delivery Note or Pick List. When a source name is supplied up front the mapping runs without a dialog.
+The source picker passes the caller's query filters and query method (when either is given), date field, setters and child item selection options to a multi-select dialog. For Purchase Receipt, Delivery Note and Purchase Invoice sources it offers a Merge taxes from multiple documents check when the target has a `taxes` field. Selecting nothing shows a message and keeps the dialog open; otherwise duplicate selections are removed, the dialog is hidden and the mapping runs. The extra dialog arguments, including the merge choice, are passed to the mapper only when child item selection is allowed or the source is a Purchase Receipt, Delivery Note or Pick List. When a source document type is given, the helper only builds and returns the dialog; a source name supplied up front is mapped without a dialog only when no source document type is given.
 
 **Refused when**
 
 - No source document was selected
+
+**Edge cases**
+
+- For a Purchase Invoice source without child item selection the merge taxes choice is not passed to the mapper
 
 **Evidence** [utils.js L1191–1257](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L1191-L1257) `<module>`
 
@@ -1175,9 +1190,9 @@ The source picker passes caller-defined query filters or query method, and for P
 
 `report` · trigger `client` · applies to Item, Employee, Project · confidence high
 
-Links to Item, Employee and Project are displayed with the record's title (`item_name`, `employee_name`, `project_name`): as value, colon, title where the link field on the row holds that value and differs from the title, or the title alone on the record's own type. No title is added when the title field is fetched from a different link whose value is not this one.
+Links to Item, Employee and Project may be displayed with the record's title (`item_name`, `employee_name`, `project_name`) taken from the current row or document. A title is used only when there is a value and a title, the link either targets a type other than the field's own parent type or the value equals the document's name, and the title field is not fetched from a different link whose value is not this one. The result is value, colon, title when the title differs from the value and the field on the row holds this value; otherwise the title alone when the row's type is the field's parent type; otherwise the value alone.
 
-**Evidence** [utils.js L1259–1301](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L1259-L1301) `<module>`
+**Evidence** [utils.js L1259–1302](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L1259-L1302) `<module>`
 
 ---
 
@@ -1199,7 +1214,7 @@ When the user's time zone differs from the system time zone, the `posting_time` 
 
 `state` · trigger `client` · applies to Issue, other SLA-enabled documents · confidence high
 
-For every document type with service levels enabled, a form that has an agreement limits `priority` and `service_level_agreement` choices to those returned by `get_service_level_agreement_filters`. While status is not Closed and the agreement status is First Response Due or Resolution Due, a headline shows SLA on hold (with how long, from `on_hold_since`) if the status is one of the agreement's `pause_sla_on` statuses, else the time left. For any other case with an agreement, the headline says it was fulfilled (green) or failed (red).
+For every document type listed as having service levels, loading a form that has an agreement fetches `get_service_level_agreement_filters` with the document type, agreement and customer, and limits `priority` and `service_level_agreement` choices to the returned names. On refresh, when status is not Closed and `agreement_status` is First Response Due or Resolution Due, the agreement is read: if the document status is one of its `pause_sla_on` statuses, a headline says the SLA is on hold since `on_hold_since` (shown as elapsed time); otherwise response and resolution times are shown ([E-MISC-089](/kb/rules/e-misc-1/#e-misc-089)). In every other case with an agreement the headline says fulfilled (green) when `agreement_status` is Fulfilled and failed (red) otherwise, so a Closed record whose agreement status is still a Due value reads as failed.
 
 **Conditions**
 
@@ -1215,7 +1230,7 @@ For every document type with service levels enabled, a form that has an agreemen
 
 `calculation` · trigger `client` · applies to Issue, other SLA-enabled documents · confidence high
 
-Time to respond is measured to `response_by`: before the first response the remaining time from the system clock, after it Fulfilled when `first_responded_on` is not later than `response_by`, otherwise Failed. When the agreement applies resolution, time to resolve is shown the same way against `sla_resolution_by`; the switch between the two forms tests `resolution_date`, but the comparison uses `sla_resolution_date`. A remaining time is humanised only when at least 44500 milliseconds are left, otherwise it reads Failed, coloured red unless the agreement status is Fulfilled.
+Time to respond is measured to `response_by`: while `first_responded_on` is empty it is the time left from the system clock; afterwards it reads Fulfilled (green) when `first_responded_on` is not later than `response_by`, otherwise Failed (red). Only when the agreement has `apply_sla_for_resolution` set is time to resolve shown, against `sla_resolution_by`; the choice between the two forms tests `resolution_date`, but the completed form compares with `sla_resolution_date`. A time left is humanised only when at least 44500 milliseconds remain, otherwise it reads Failed, coloured red unless `agreement_status` is Fulfilled; a humanised time is green.
 
 **Edge cases**
 
@@ -1225,7 +1240,7 @@ Time to respond is measured to `response_by`: before the first response the rema
 
 remaining = deadline - current system time
 
-**Evidence** [utils.js L1428–1481](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L1428-L1481) `<module>`
+**Evidence** [utils.js L1428–1481](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L1428-L1481) `<module>`; [utils.js L1398–1400](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L1398-L1400) `<module>`
 
 ---
 
@@ -1235,12 +1250,17 @@ remaining = deadline - current system time
 
 `calculation` · trigger `called-by:erpnext.stock.utils.get_serial_range` · applies to Serial No · confidence high
 
-A range typed as start, separator, end is expanded into serial numbers. Both halves must be present and the end and the trailing part of the start (as many characters as the end is long) must be numbers, otherwise nothing is returned. Each number from the trailing start value to the end value inclusive is zero-padded to the end's length and appended to the unchanged leading part of the start.
+A range typed as start, separator, end is trimmed, split at the separator and expanded into serial numbers. Nothing is returned when the range string, the start or the end is missing, or when either the integer read from the end or the integer read from the trailing part of the start (as many characters as the end is long) is not a number. Each integer from the trailing start value to the end value inclusive is zero-padded to the end's length and appended to the unchanged leading part of the start.
 
 **Edge cases**
 
-- A missing range string returns nothing
-- An end smaller than the start gives an invalid array length or an empty result
+- An end more than one below the start gives a negative array length, which raises an error
+- An end exactly one below the start gives an empty list
+- Integers are read with a parse that accepts trailing non-digits
+
+**Formula**
+
+count = end_int - start_int + 1
 
 **Evidence** [utils.js L1498–1530](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L1498-L1530) `<module>`
 
@@ -1248,11 +1268,11 @@ A range typed as start, separator, end is expanded into serial numbers. Both hal
 
 <a id="e-misc-091"></a>
 
-### E-MISC-091 · Barcode lookup on a row and task priority badge
+### E-MISC-091 · Barcode lookup for a row and task priority badge
 
 `automation` · trigger `client` · applies to Item, Task · confidence high
 
-Setting item details from a row barcode passes the row's `barcode` to the shared barcode scanner lookup. A task priority is rendered with an icon for Urgent, High, Medium or Low (none for other values) followed by the translated, escaped priority; a blank priority renders nothing.
+Setting item details from a row barcode creates a scanner for the form with default options and calls its lookup with the row's `barcode`; the caller's callback receives the raw answer, with no handling here of an unknown code. A task priority is rendered with an icon for Urgent, High, Medium or Low (none for other values) followed by the translated, escaped priority; a blank priority renders nothing.
 
 **Evidence** [utils.js L1493–1496](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L1493-L1496) `<module>`; [utils.js L1534–1546](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L1534-L1546) `<module>`
 
@@ -1264,7 +1284,7 @@ Setting item details from a row barcode passes the row's `barcode` to the shared
 
 `validation` · trigger `client` · applies to all transactions · confidence high
 
-Scanning into the form's scan field (`scan_barcode` by default) clears the field and, when the input is non-empty, calls `erpnext.stock.utils.scan_barcode` with the value plus the form's `set_warehouse` and `company`. The scan fails with a red alert when nothing is found, or when a warehouse is found but the form has no `last_scanned_warehouse` field. A warehouse result sets the scan warehouse; any other result updates the items table.
+Processing a scan reads the form's scan field (`scan_barcode` by default) and clears it; an empty input does nothing. Otherwise the scan API (default `erpnext.stock.utils.scan_barcode`) is called with the value as `search_value` and a context of the form's `set_warehouse` and `company`. The scan fails when the answer is empty, or when it carries a warehouse but the document type has no `last_scanned_warehouse` field: a red alert is shown, the scan field is cleared, the items table is redrawn and the failure sound is played. An answer with a warehouse only sets the scan warehouse (any item in the same answer is ignored); any other answer updates the items table. The success or failure sound follows the outcome.
 
 **Refused when**
 
@@ -1281,11 +1301,11 @@ Scanning into the form's scan field (`scan_barcode` by default) clears the field
 
 `defaulting` · trigger `client` · applies to all transactions · confidence high
 
-The scanned item goes to the first row with the same `item_code` whose UOM matches (ignored when a maximum-quantity field is configured or the scan gives no UOM), whose warehouse equals the last scanned or default warehouse when both sides have one, which has not been marked `has_item_scanned`, whose batch is empty or equal to a scanned batch, and, when a maximum quantity applies and the row carries a demand reference, whose quantity is still below the maximum. Otherwise the first row with no item is used. If neither exists a row is added, unless new rows are forbidden, in which case the user is told the maximum quantity is scanned.
+A scanned item goes to the first row that has the same `item_code`; has the same UOM (not checked when the scan gives no UOM or a maximum-quantity field is configured); has the same warehouse as the last scanned warehouse, or else the answer's `default_warehouse`, when both sides have one; is not marked `has_item_scanned`; for a batch scan on a table with a batch field, has no batch or the same batch; and, when a maximum-quantity field exists and the row has any of the configured demand reference fields, has a quantity strictly below that maximum. Otherwise the first row without an item code is used. If neither exists a row is added, its row-add triggers run and the form's `has_items` flag is cleared; when new rows are forbidden the scan instead fails with a message that the maximum quantity was scanned.
 
 **Conditions**
 
-- Warehouse matching applies only when the form has `last_scanned_warehouse`
+- Warehouse matching applies only when the document type has `last_scanned_warehouse` and the table has the warehouse field
 
 **Refused when**
 
@@ -1301,7 +1321,7 @@ The scanned item goes to the first row with the same `item_code` whose UOM match
 
 `defaulting` · trigger `client` · applies to all transactions · confidence high
 
-After choosing the row, a serial number already contained in the row's serial field aborts the scan with a warning. Otherwise, in order: the serial/batch dialog is suppressed when the item needs no manual batch or serial choice; barcode is set; the last scanned warehouse is set; the quantity is increased; the serial number is appended on a new line; batch and then UOM are set (UOM is skipped when a maximum-quantity field is configured). Each field is written only if the row type has it.
+After the row is chosen, a serial number already found in the row's serial field aborts the scan with a warning. Otherwise these run in order: the serial and batch dialog is suppressed unless the item has batches and no batch was scanned, or has serials and no serial was scanned; the barcode is written; the last scanned warehouse is written; the quantity is increased ([E-MISC-095](/kb/rules/e-misc-1/#e-misc-095)); the serial number is appended on a new line; the batch is set; the scan field is cleared and the table redrawn; then the UOM is set unless a maximum-quantity field is configured; finally the scanner flags are reset. Each of barcode, warehouse, serial, batch and UOM is written only when there is a value and the row type has the field. The warehouse written is only the last scanned warehouse, never the answer's default warehouse.
 
 **Refused when**
 
@@ -1309,9 +1329,10 @@ After choosing the row, a serial number already contained in the row's serial fi
 
 **Edge cases**
 
-- Duplicate serial detection is a substring test, so a serial contained in a longer one counts as duplicate
+- Duplicate serial detection is a substring test, so a serial contained in a longer one counts as a duplicate
+- A row added for the scan stays in the table if the scan is then aborted
 
-**Evidence** [barcode_scanner.js L138–178](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/barcode_scanner.js#L138-L178) `<module>`; [barcode_scanner.js L389–452](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/barcode_scanner.js#L389-L452) `<module>`
+**Evidence** [barcode_scanner.js L138–178](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/barcode_scanner.js#L138-L178) `<module>`; [barcode_scanner.js L389–434](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/barcode_scanner.js#L389-L434) `<module>`; [barcode_scanner.js L445–452](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/barcode_scanner.js#L445-L452) `<module>`
 
 ---
 
@@ -1321,13 +1342,13 @@ After choosing the row, a serial number already contained in the row's serial fi
 
 `calculation` · trigger `client` · applies to all transactions · confidence high
 
-Each scan adds 1 to the row quantity and sets `use_serial_batch_fields`. When the scanner is configured to prompt, the user enters the quantity to add instead. When the form already has items flagged `has_items`, a per-scan dialog is used. The alert says the item was added or the quantity of an existing row increased.
+Unless the per-scan dialog is used, each scan writes the row's `item_code`, sets `use_serial_batch_fields` to 1 and adds 1 to the row quantity (blank counts as 0). When the scanner is configured with `prompt_qty`, the user is asked for the quantity to add instead, and this takes precedence over the dialog. Otherwise, when the form's `has_items` flag is set, the per-scan dialog ([E-MISC-096](/kb/rules/e-misc-1/#e-misc-096)) opens and the quantity is not incremented here. The alert says either that the item was added (the chosen row had no item) or that the row quantity was increased by the added amount.
 
 **Formula**
 
 new quantity = old quantity + added
 
-**Evidence** [barcode_scanner.js L180–200](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/barcode_scanner.js#L180-L200) `<module>`; [barcode_scanner.js L436–443](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/barcode_scanner.js#L436-L443) `<module>`
+**Evidence** [barcode_scanner.js L115–122](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/barcode_scanner.js#L115-L122) `<module>`; [barcode_scanner.js L180–200](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/barcode_scanner.js#L180-L200) `<module>`; [barcode_scanner.js L436–443](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/barcode_scanner.js#L436-L443) `<module>`
 
 ---
 
@@ -1337,18 +1358,18 @@ new quantity = old quantity + added
 
 `validation` · trigger `client` · applies to all transactions · confidence high
 
-The per-scan dialog shows the quantity to scan (row quantity or 1) and a scanned quantity starting at 1. Each further scan must resolve to the same item; batch or serial scans, or the same barcode, add 1 and collect the serial number, refusing a serial already scanned. On Update the row quantity becomes the scanned quantity and is flagged `has_item_scanned`. When quantity to scan exceeds scanned, a new row copying the previous one (without name, index, batch, barcode, received quantity, serial or scan flag) takes the remainder, with `stock_qty` equal to remainder times conversion factor, and the item change handler runs.
+The per-scan dialog shows an editable quantity to scan (the row quantity, or 1) and a read-only scanned quantity starting at 1. Each further code is resolved through the scan API; an answer for another item plays the failure sound, shows a message and changes nothing. A matching answer adds 1 to the scanned quantity when it carries a batch or serial number or its barcode equals the dialog's barcode, and is otherwise ignored; a scanned batch replaces the dialog's batch, and a scanned serial is appended on a new line after being refused if it already appears as a whole line in the dialog. An answer that is empty is ignored.
 
 **Refused when**
 
-- A scanned code belongs to another item
-- A serial number was already scanned in this dialog
+- A further scanned code belongs to another item: a message says it cannot be found for this item
+- A serial number is already listed in this dialog: the user is told it was already scanned
 
-**Formula**
+**Edge cases**
 
-remaining_qty = qty - scanned_qty
+- Nothing stops the scanned quantity from exceeding the quantity to scan
 
-**Evidence** [barcode_scanner.js L202–233](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/barcode_scanner.js#L202-L233) `<module>`; [barcode_scanner.js L235–355](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/barcode_scanner.js#L235-L355) `<module>`; [barcode_scanner.js L357–387](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/barcode_scanner.js#L357-L387) `<module>`
+**Evidence** [barcode_scanner.js L235–317](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/barcode_scanner.js#L235-L317) `<module>`; [barcode_scanner.js L319–355](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/barcode_scanner.js#L319-L355) `<module>`
 
 ---
 
@@ -1358,9 +1379,9 @@ remaining_qty = qty - scanned_qty
 
 `state` · trigger `client` · applies to all transactions · confidence high
 
-Scanning a warehouse stores it in `last_scanned_warehouse`, which is turned into a Warehouse link with a clear button on first use. Later item scans put that warehouse on the row's warehouse field (a fixed name or one computed from the document) and only match rows of that warehouse. Clearing empties the field and tells the user. Success and failure sounds play only when configured; alerts last 3 seconds by default.
+A warehouse answer stores the warehouse in `last_scanned_warehouse`; on first use that field is turned into a Warehouse link with a clear button. An alert lasting 6 seconds says the warehouse will be set in the row warehouse field of later scans. Later item scans write it to the row field named by the scanner's `warehouse_field` (default `warehouse`, or computed from the document). Clearing empties the field and tells the user, also for 6 seconds. Success and failure sounds play only when configured; other alerts last 3 seconds by default.
 
-**Evidence** [barcode_scanner.js L424–434](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/barcode_scanner.js#L424-L434) `<module>`; [barcode_scanner.js L496–577](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/barcode_scanner.js#L496-L577) `<module>`
+**Evidence** [barcode_scanner.js L424–434](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/barcode_scanner.js#L424-L434) `<module>`; [barcode_scanner.js L496–578](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/barcode_scanner.js#L496-L578) `<module>`; [barcode_scanner.js L15–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/barcode_scanner.js#L15-L15) `<module>`
 
 ---
 
@@ -1370,7 +1391,7 @@ Scanning a warehouse stores it in `last_scanned_warehouse`, which is turned into
 
 `defaulting` · trigger `client` · applies to all transactions · confidence high
 
-When a party changes, the form calls `erpnext.accounts.party.get_party_details` (unless another method is given). If the form has a customer (not on Purchase Order) or a Quotation/Opportunity `party_name`, the party is Customer, or the `quotation_to` value when it is Lead, Prospect or CRM Deal, with the default selling price list; otherwise a supplier is used with `bill_date` and the default buying price list. Nothing happens without a party. The posting or transaction date is sent, and payment terms are fetched unless `ignore_default_payment_terms_template`. Company addresses are passed for sales and purchase documents.
+When a party changes, the form calls `erpnext.accounts.party.get_party_details` (unless another method is given). If the form has a customer (not on Purchase Order) or a Quotation/Opportunity `party_name`, the party is Customer, or the `quotation_to` value when it is Lead, Prospect or CRM Deal, with the default selling price list; otherwise a supplier is used with `bill_date` and the default buying price list. Nothing happens without a party. The posting or transaction date is sent, and payment terms are fetched unless `ignore_default_payment_terms_template`. Company addresses are passed for sales and purchase documents. When the caller supplies its own arguments, the form adds neither the posting date nor the payment terms flag (nor derives the party), although company, sales and purchase addresses are still added.
 
 **Evidence** [party.js L6–80](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/party.js#L6-L80) `<module>`; [party.js L426–431](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/party.js#L426-L431) `<module>`
 
@@ -1427,6 +1448,8 @@ When an address field changes, its display field is filled from `get_address_dis
 
 **Evidence** [party.js L176–202](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/party.js#L176-L202) `<module>`; [party.js L344–390](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/party.js#L344-L390) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-misc-103"></a>
@@ -1470,13 +1493,15 @@ For documents with a `taxes` table, changing an address requires a party and a d
 
 `defaulting` · trigger `client` · applies to all transactions · confidence high
 
-The company shipping address is fetched with `get_shipping_address` for the company and current address and written with its display text. It is skipped for inter-company or internally linked documents (any of `inter_company_order_reference`, `internal_invoice_reference`, `internal_order_reference`), still running the caller's callback. Without a company the user is told to select one.
+The company shipping address is fetched with `get_shipping_address` for the company and current address and written with its display text. For inter-company or internally linked documents (any of `inter_company_order_reference`, `internal_invoice_reference`, `internal_order_reference`) the fetch is skipped only when the caller passed a callback, which is then run; without a callback the address is fetched as for any other document. Without a company the user is told to select one.
 
 **Refused when**
 
 - No company selected
 
 **Evidence** [party.js L392–424](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/party.js#L392-L424) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1533,6 +1558,8 @@ Pickers filtered by customer, supplier or lead, and the contact and address pick
 - Company is not set when choosing a company contact
 
 **Evidence** [queries.js L44–111](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/queries.js#L44-L111) `<module>`; [queries.js L144–170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/queries.js#L144-L170) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1638,7 +1665,7 @@ An UnReconcile action is offered on a submitted Sales Invoice, Purchase Invoice,
 
 `posting` · trigger `client` · applies to Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry, Unreconcile Payment · confidence high
 
-The dialog lists the allocations from `get_linked_payments_for_doc` with voucher type, number, allocated amount and currency. Selected rows are sent to `create_unreconcile_doc_for_selection`. For invoices the listed reference is the payment voucher and the invoice is the against voucher; for Payment Entry and Journal Entry the current document is the voucher and the listed reference is the against voucher. Selecting nothing shows a message.
+The dialog lists the allocations from `get_linked_payments_for_doc` with voucher type, number, allocated amount and currency. Selected rows are sent to `create_unreconcile_doc_for_selection`. For invoices the listed reference is the payment voucher and the invoice is the against voucher; for Payment Entry and Journal Entry the current document is the voucher and the listed reference is the against voucher. Selecting nothing shows a message. The dialog is built only for Sales Invoice, Purchase Invoice, Payment Entry and Journal Entry, and opens only when the server returns an answer.
 
 **Refused when**
 

@@ -1,0 +1,1599 @@
+{
+ "package": "F-PERM-FLOW",
+ "round": 3,
+ "population": {
+  "rules": 571,
+  "money_rules": 92,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "F-PERM-FLOW-156",
+   "package": "F-PERM-FLOW",
+   "title": "Workflow: document type properties and relations",
+   "kind": "data-model",
+   "applies_to": [
+    "Workflow"
+   ],
+   "trigger": "called-by:document type definition loading",
+   "statement": "The `Workflow` definition describes a standalone document type that is not submittable and not a tree, so no submit, cancel or amend cycle applies to its own records. For naming, the name is taken from the `workflow_name` field. Change tracking is on, and renaming is allowed. Relations: `document_type` links to DocType; `states` is a table of Workflow Document State; `transitions` is a table of Workflow Transition.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/workflow/doctype/workflow/workflow.json",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 11,
+     "anchors": [
+      "document_type",
+      "states",
+      "autoname"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/workflow/doctype/workflow/workflow.json",
+     "symbol": "<module>",
+     "start": 35,
+     "end": 44,
+     "anchors": [
+      "document_type"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/workflow/doctype/workflow/workflow.json",
+     "symbol": "<module>",
+     "start": 79,
+     "end": 98,
+     "anchors": [
+      "states",
+      "transitions"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/workflow/doctype/workflow/workflow.json",
+     "symbol": "<module>",
+     "start": 121,
+     "end": 121,
+     "anchors": [
+      "naming_rule"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/workflow/doctype/workflow/workflow.json",
+     "symbol": "<module>",
+     "start": 140,
+     "end": 140,
+     "anchors": [
+      "track_changes"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/workflow/doctype/workflow/workflow.py",
+     "symbol": "Workflow",
+     "start": 11,
+     "end": 11,
+     "anchors": [
+      "Workflow"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-PERM-FLOW-207",
+   "package": "F-PERM-FLOW",
+   "title": "Schedule preview",
+   "kind": "report",
+   "applies_to": [
+    "Auto Repeat"
+   ],
+   "trigger": "api:AutoRepeat.get_auto_repeat_schedule",
+   "statement": "Without an end date the preview holds one row with the next date from today onwards. With an end date it lists every occurrence after the start date, past ones included, while the date is not later than the end date. Each row gives the reference document, frequency and date.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/automation/doctype/auto_repeat/auto_repeat.py",
+     "symbol": "AutoRepeat.get_auto_repeat_schedule",
+     "start": 211,
+     "end": 237,
+     "anchors": [
+      "get_auto_repeat_schedule",
+      "schedule_details",
+      "start_date"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-PERM-FLOW-443",
+   "package": "F-PERM-FLOW",
+   "title": "Common members of two lists",
+   "kind": "data-model",
+   "applies_to": [
+    "all documents"
+   ],
+   "trigger": "called-by:report, page, desktop and chart role checks and applications",
+   "statement": "The set of members present in both inputs is returned; it is empty, and therefore false, when there is none.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "has_common",
+     "start": 1017,
+     "end": 1019,
+     "anchors": [
+      "has_common",
+      "set"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-PERM-FLOW-031",
+   "package": "F-PERM-FLOW",
+   "title": "Document Naming Settings: single settings screen for series maintenance",
+   "kind": "data-model",
+   "applies_to": [
+    "Document Naming Settings"
+   ],
+   "trigger": "called-by:document type definition loading",
+   "statement": "`Document Naming Settings` is a single record. It offers a transaction type picker (`transaction_type`), a series `prefix` picker, the counter value `current_value`, the editable series list (`naming_series_options`), a test box (`try_naming_series`) with a read-only `series_preview`, and a `user_must_always_select` check (off by default). The series list, test box and select-always check show only after a transaction type is chosen.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/core/doctype/document_naming_settings/document_naming_settings.json",
+     "symbol": "<module>",
+     "start": 43,
+     "end": 50,
+     "anchors": [
+      "transaction_type",
+      "user_must_always_select"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/core/doctype/document_naming_settings/document_naming_settings.json",
+     "symbol": "<module>",
+     "start": 64,
+     "end": 113,
+     "anchors": [
+      "transaction_type",
+      "prefix",
+      "current_value"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/core/doctype/document_naming_settings/document_naming_settings.json",
+     "symbol": "<module>",
+     "start": 145,
+     "end": 145,
+     "anchors": [
+      "issingle"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/core/doctype/document_naming_settings/document_naming_settings.py",
+     "symbol": "NamingSeriesNotSetError",
+     "start": 13,
+     "end": 13,
+     "anchors": [
+      "NamingSeriesNotSetError"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-PERM-FLOW-013",
+   "package": "F-PERM-FLOW",
+   "title": "Auto Repeat: generation options and assignees",
+   "kind": "data-model",
+   "applies_to": [
+    "Auto Repeat"
+   ],
+   "trigger": "called-by:document type definition loading",
+   "statement": "Two checks, both off by default, control generation: submit the new document on creation (`submit_on_creation`) and generate a separate document for each assignee (`generate_separate_documents_for_each_assignee`). The assignees are a multi-select list of users (`assignee`).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/automation/doctype/auto_repeat/auto_repeat.json",
+     "symbol": "<module>",
+     "start": 196,
+     "end": 222,
+     "anchors": [
+      "submit_on_creation",
+      "generate_separate_documents_for_each_assignee",
+      "assignee"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/automation/doctype/auto_repeat/auto_repeat.py",
+     "symbol": "AutoRepeat",
+     "start": 44,
+     "end": 44,
+     "anchors": [
+      "AutoRepeat"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-PERM-FLOW-536",
+   "package": "F-PERM-FLOW",
+   "title": "Single root check",
+   "kind": "validation",
+   "applies_to": [
+    "tree document types"
+   ],
+   "trigger": "called-by:erpnext Sales Person, Territory, Supplier Group and other tree controllers that call it",
+   "statement": "For a document without a parent, records with an empty parent field are counted; more than one is refused. The check runs only where a controller calls it.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Refused when more than one root node exists."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Records whose parent is missing rather than empty text may not be counted, depending on the database filter layer."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/utils/nestedset.py",
+     "symbol": "NestedSet.validate_one_root",
+     "start": 396,
+     "end": 399,
+     "anchors": [
+      "get_root_node_count",
+      "NestedSetMultipleRootsError"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/nestedset.py",
+     "symbol": "NestedSet.get_root_node_count",
+     "start": 401,
+     "end": 402,
+     "anchors": [
+      "nsm_parent_field",
+      "count"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-PERM-FLOW-516",
+   "package": "F-PERM-FLOW",
+   "title": "Reading campaign tracking from a link",
+   "kind": "integration",
+   "applies_to": [
+    "all documents"
+   ],
+   "trigger": "called-by:server scripts",
+   "statement": "The query parameters of the link are read and mapped to tracker records, creating missing records only when asked (not by default).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "parse_and_map_trackers_from_url",
+     "start": 3038,
+     "end": 3043,
+     "anchors": [
+      "parse_qsl",
+      "map_trackers"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "frappe",
+     "path": "frappe/tests/test_utils.py",
+     "symbol": "TestURLTrackers.test_parse_and_map_trackers_from_url"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-PERM-FLOW-002",
+   "package": "F-PERM-FLOW",
+   "title": "Assignment Rule: identity, targeting and activation fields",
+   "kind": "data-model",
+   "applies_to": [
+    "Assignment Rule"
+   ],
+   "trigger": "called-by:document type definition loading",
+   "statement": "An `Assignment Rule` is named by the user when it is created, records changes, and allows renaming. It targets one document type (`document_type`, mandatory), has an integer `priority`, a `disabled` check that is off by default, and a mandatory `description` that defaults to Automatic Assignment.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/automation/doctype/assignment_rule/assignment_rule.json",
+     "symbol": "<module>",
+     "start": 3,
+     "end": 4,
+     "anchors": [
+      "autoname",
+      "allow_rename"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/automation/doctype/assignment_rule/assignment_rule.json",
+     "symbol": "<module>",
+     "start": 36,
+     "end": 67,
+     "anchors": [
+      "document_type",
+      "priority",
+      "disabled"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/automation/doctype/assignment_rule/assignment_rule.json",
+     "symbol": "<module>",
+     "start": 205,
+     "end": 205,
+     "anchors": [
+      "track_changes"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/automation/doctype/assignment_rule/assignment_rule.py",
+     "symbol": "AssignmentRule",
+     "start": 16,
+     "end": 16,
+     "anchors": [
+      "AssignmentRule"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-PERM-FLOW-242",
+   "package": "F-PERM-FLOW",
+   "title": "Order of naming rule validation",
+   "kind": "validation",
+   "applies_to": [
+    "Document Naming Rule"
+   ],
+   "trigger": "validate",
+   "statement": "Saving a naming rule checks the condition fields and then looks for a duplicate rule.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/core/doctype/document_naming_rule/document_naming_rule.py",
+     "symbol": "DocumentNamingRule.validate",
+     "start": 32,
+     "end": 34,
+     "anchors": [
+      "validate",
+      "validate_fields_in_conditions",
+      "validate_duplicate"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-PERM-FLOW-459",
+   "package": "F-PERM-FLOW",
+   "title": "Simplifying a value read from a query",
+   "kind": "data-model",
+   "applies_to": [
+    "all document types"
+   ],
+   "trigger": "no caller found in the searched sources",
+   "statement": "A date or date and time becomes its text form, a duration becomes the text before its second colon (hours and minutes), an integer subtype becomes a plain integer, and other values are unchanged.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "parse_val",
+     "start": 1399,
+     "end": 1407,
+     "anchors": [
+      "timedelta",
+      "datetime",
+      "split"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-PERM-FLOW-215",
+   "package": "F-PERM-FLOW",
+   "title": "Field values of a repeated document",
+   "kind": "defaulting",
+   "applies_to": [
+    "Auto Repeat"
+   ],
+   "trigger": "called-by:AutoRepeat.make_new_document",
+   "statement": "The copy is made a draft. When the fields exist, `set_posting_time` is set to 1 and `auto_repeat` to this rule. The fields `naming_series`, `ignore_pricing_rule`, `posting_time`, `select_print_heading`, `user_remark`, `remarks` and `owner` are taken from the reference document when the type has them. Every mandatory Date field gets the `next_schedule_date`. The service period is then set and the `on_recurring` method of the document type is run with the reference document and the rule.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/automation/doctype/auto_repeat/auto_repeat.py",
+     "symbol": "AutoRepeat.update_doc",
+     "start": 298,
+     "end": 328,
+     "anchors": [
+      "set_posting_time",
+      "auto_repeat",
+      "naming_series"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-PERM-FLOW-323",
+   "package": "F-PERM-FLOW",
+   "title": "Name and document status changes",
+   "kind": "calculation",
+   "applies_to": [
+    "all documents"
+   ],
+   "trigger": "called-by:get_diff",
+   "statement": "For the parent document a change of `name` or `docstatus` is also listed among the changed fields; child rows are not checked for these.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/core/doctype/version/version.py",
+     "symbol": "get_diff",
+     "start": 212,
+     "end": 219,
+     "anchors": [
+      "name",
+      "docstatus",
+      "for_child"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-PERM-FLOW-556",
+   "package": "F-PERM-FLOW",
+   "title": "Following an action link from an email",
+   "kind": "permission",
+   "applies_to": [
+    "Workflow Action"
+   ],
+   "trigger": "api:frappe.workflow.doctype.workflow_action.workflow_action.apply_action",
+   "statement": "The link may be opened without logging in. After the signature check (rule F-PERM-FLOW-571), the document is loaded and its current workflow state is compared with the state carried in the link (`current_state`). If they are equal, a confirmation page is shown with a new signed confirmation link; no transition is applied yet. The page warns that the document changed when the link carries a modification time that differs from the current `modified` value. If the states differ, the expired-link page is shown.",
+   "conditions": [
+    "The request passes `verify_request`; otherwise the call returns without doing anything further."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A link without `last_modified` shows the page without the warning.",
+    "No read permission on the document is checked here; possession of a validly signed link is enough to see the confirmation page."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/workflow/doctype/workflow_action/workflow_action.py",
+     "symbol": "apply_action",
+     "start": 130,
+     "end": 154,
+     "anchors": [
+      "allow_guest",
+      "verify_request",
+      "current_state",
+      "last_modified"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-PERM-FLOW-466",
+   "package": "F-PERM-FLOW",
+   "title": "Whole number in words",
+   "kind": "report",
+   "applies_to": [
+    "all documents"
+   ],
+   "trigger": "called-by:money_in_words and hrms",
+   "statement": "The value is cut to a whole number and spelled out, in Indian English when lakh grouping is wanted and otherwise in the user language. English is used when the language is not supported or the number is too large for it. In Spanish the words for one before thousand or billion are shortened, and hyphens are replaced by spaces.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "in_words",
+     "start": 1607,
+     "end": 1621,
+     "anchors": [
+      "en_IN",
+      "num2words",
+      "NotImplementedError"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-PERM-FLOW-101",
+   "package": "F-PERM-FLOW",
+   "title": "Workflow Action list: link target depends on status",
+   "kind": "report",
+   "applies_to": [
+    "Workflow Action"
+   ],
+   "trigger": "client",
+   "statement": "Opening a row in the `Workflow Action` list goes to the referenced document while the action is Open, and to the action record itself otherwise. Names containing a percent sign or quote characters are URL encoded.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/workflow/doctype/workflow_action/workflow_action_list.js",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 15,
+     "anchors": [
+      "get_form_link",
+      "reference_name",
+      "encodeURIComponent"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-PERM-FLOW-444",
+   "package": "F-PERM-FLOW",
+   "title": "Deprecated type casting by field type",
+   "kind": "calculation",
+   "applies_to": [
+    "all documents"
+   ],
+   "trigger": "called-by:Document.cast and database single value and default value reads",
+   "statement": "Currency, Float and Percent are converted to decimal numbers; Int and Check to whole numbers; Data, the text types, Select, Link and Dynamic Link to text; Date to a date; Datetime to a date and time; Time to a duration; other types are unchanged. A deprecation notice is printed unless the caller switches it off.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "An empty Date means today and a missing Datetime means now, while empty Datetime text gives nothing.",
+    "A missing Time value stays missing."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "cast_fieldtype",
+     "start": 1022,
+     "end": 1059,
+     "anchors": [
+      "show_warning",
+      "fieldtype",
+      "to_timedelta"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/document.py",
+     "symbol": "Document.cast",
+     "start": 3705,
+     "end": 3706,
+     "anchors": [
+      "cast_fieldtype",
+      "show_warning"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/database/database.py",
+     "symbol": "Database.get_single_value",
+     "start": 947,
+     "end": 947,
+     "anchors": [
+      "cast_fieldtype"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-PERM-FLOW-144",
+   "package": "F-PERM-FLOW",
+   "title": "Auto Repeat User: document type properties and relations",
+   "kind": "data-model",
+   "applies_to": [
+    "Auto Repeat User"
+   ],
+   "trigger": "called-by:document type definition loading",
+   "statement": "The `Auto Repeat User` definition describes a child table that is not submittable and not a tree, so no submit, cancel or amend cycle applies to its own records. For naming, no naming rule is set in the definition. Change tracking is off, and renaming is allowed. Relations: `user` links to User.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/automation/doctype/auto_repeat_user/auto_repeat_user.json",
+     "symbol": "<module>",
+     "start": 3,
+     "end": 23,
+     "anchors": [
+      "user",
+      "istable",
+      "allow_rename"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/automation/doctype/auto_repeat_user/auto_repeat_user.py",
+     "symbol": "AutoRepeatUser",
+     "start": 8,
+     "end": 8,
+     "anchors": [
+      "AutoRepeatUser"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-PERM-FLOW-175",
+   "package": "F-PERM-FLOW",
+   "title": "Assignment processing skip conditions and rule selection",
+   "kind": "automation",
+   "applies_to": [
+    "Assignment Rule",
+    "ToDo"
+   ],
+   "trigger": "called-by:assignment events and bulk_apply",
+   "statement": "Assignment processing does nothing during patches, installation or the setup wizard, or for a log document type (the list `log_types`, which includes Version, DocShare and Email Queue). When only a type and name are given, the document is loaded and the current user must pass its permission check. The enabled rules of the document type are taken in descending `priority` from a cached list, and when there are none nothing else happens.",
+   "conditions": [
+    "Rules are filtered to `disabled` = 0 and the document type of the document."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A document passed by the caller is not permission checked.",
+    "Data import is not one of the skip conditions of `apply`, so imported documents are assigned, unlike the due date follower which skips imports."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/automation/doctype/assignment_rule/assignment_rule.py",
+     "symbol": "apply",
+     "start": 278,
+     "end": 308,
+     "anchors": [
+      "log_types",
+      "priority",
+      "disabled"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/__init__.py",
+     "symbol": "<module>",
+     "start": 127,
+     "end": 142,
+     "anchors": [
+      "log_types",
+      "Version",
+      "Error"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/cache_manager.py",
+     "symbol": "get_doctype_map",
+     "start": 247,
+     "end": 251,
+     "anchors": [
+      "get_doctype_map",
+      "filters",
+      "order_by"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/automation/doctype/assignment_rule/assignment_rule.py",
+     "symbol": "update_due_date",
+     "start": 380,
+     "end": 389,
+     "anchors": [
+      "in_import",
+      "skip_document_update"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-PERM-FLOW-079",
+   "package": "F-PERM-FLOW",
+   "title": "Naming settings: update series and preview",
+   "kind": "automation",
+   "applies_to": [
+    "Document Naming Settings"
+   ],
+   "trigger": "client",
+   "statement": "The update button calls `update_series` with the screen frozen, then reloads the transaction and prefix lists and the selected transaction's options. Testing a series calls `preview_series` and writes the result into `series_preview`, or a failure notice when the call raised an error.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/core/doctype/document_naming_settings/document_naming_settings.js",
+     "symbol": "<module>",
+     "start": 54,
+     "end": 79,
+     "anchors": [
+      "update_series",
+      "preview_series",
+      "series_preview"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-PERM-FLOW-091",
+   "package": "F-PERM-FLOW",
+   "title": "Workflow form: target and state pickers",
+   "kind": "validation",
+   "applies_to": [
+    "Workflow"
+   ],
+   "trigger": "client",
+   "statement": "A workflow's `document_type` picker excludes single and child table types. In the transitions table, both `state` and `next_state` offer only states already listed in the workflow's `states` table.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/workflow/doctype/workflow/workflow.js",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 11,
+     "anchors": [
+      "issingle",
+      "next_state",
+      "get_states_query"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-PERM-FLOW-371",
+   "package": "F-PERM-FLOW",
+   "title": "Removing all user permissions on a type",
+   "kind": "permission",
+   "applies_to": [
+    "all document types"
+   ],
+   "trigger": "called-by:programmatic use (no caller found in the searched sources)",
+   "statement": "Every User Permission record whose restricted type is the given one is deleted by force, limited to one user when a user is given.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/permissions.py",
+     "symbol": "clear_user_permissions_for_doctype",
+     "start": 658,
+     "end": 664,
+     "anchors": [
+      "User",
+      "Permission",
+      "allow",
+      "force"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "frappe",
+     "path": "frappe/tests/test_permissions.py",
+     "symbol": "TestPermissions.test_clear_user_permissions"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-PERM-FLOW-010",
+   "package": "F-PERM-FLOW",
+   "title": "Auto Repeat: source document and schedule window",
+   "kind": "data-model",
+   "applies_to": [
+    "Auto Repeat"
+   ],
+   "trigger": "called-by:document type definition loading",
+   "statement": "An `Auto Repeat` must name the source document type (`reference_doctype`) and source record (`reference_document`, not copied on duplication). The start date (`start_date`) is mandatory and defaults to today, the end date (`end_date`) is optional, `disabled` is off by default and not copied, and `status` is a hidden read-only value among Active, Disabled or Completed (or blank).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/automation/doctype/auto_repeat/auto_repeat.json",
+     "symbol": "<module>",
+     "start": 43,
+     "end": 83,
+     "anchors": [
+      "reference_doctype",
+      "reference_document",
+      "start_date"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/automation/doctype/auto_repeat/auto_repeat.json",
+     "symbol": "<module>",
+     "start": 173,
+     "end": 181,
+     "anchors": [
+      "status"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/automation/doctype/auto_repeat/auto_repeat.py",
+     "symbol": "AutoRepeat",
+     "start": 44,
+     "end": 44,
+     "anchors": [
+      "AutoRepeat"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-PERM-FLOW-017",
+   "package": "F-PERM-FLOW",
+   "title": "Custom DocPerm: record shape and role scope",
+   "kind": "data-model",
+   "applies_to": [
+    "Custom DocPerm"
+   ],
+   "trigger": "called-by:document type definition loading",
+   "statement": "A `Custom DocPerm` record has a random name, is titled by its `parent` document type, is marked read-only in the form, and allows data import. It names a mandatory role (`role`), an `if_owner` flag (off by default), a permission level `permlevel` (default 0), and the document type it applies to (`parent`, read-only).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/core/doctype/custom_docperm/custom_docperm.json",
+     "symbol": "<module>",
+     "start": 3,
+     "end": 4,
+     "anchors": [
+      "autoname",
+      "allow_import"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/core/doctype/custom_docperm/custom_docperm.json",
+     "symbol": "<module>",
+     "start": 43,
+     "end": 76,
+     "anchors": [
+      "role",
+      "if_owner",
+      "permlevel"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/core/doctype/custom_docperm/custom_docperm.json",
+     "symbol": "<module>",
+     "start": 215,
+     "end": 221,
+     "anchors": [
+      "parent",
+      "read_only"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/core/doctype/custom_docperm/custom_docperm.json",
+     "symbol": "<module>",
+     "start": 257,
+     "end": 257,
+     "anchors": [
+      "parent",
+      "title_field"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/core/doctype/custom_docperm/custom_docperm.py",
+     "symbol": "CustomDocPerm",
+     "start": 8,
+     "end": 8,
+     "anchors": [
+      "CustomDocPerm"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-PERM-FLOW-405",
+   "package": "F-PERM-FLOW",
+   "title": "Converting a value to a date",
+   "kind": "calculation",
+   "applies_to": [
+    "all documents"
+   ],
+   "trigger": "called-by:date handling across the framework and applications; server scripts",
+   "statement": "A missing or empty value gives today in the system time zone. A date and time value is cut to its date and a date value is returned unchanged. Other invalid values (non-text, or text starting with a zero date) give nothing. Text is read as ISO format first and otherwise by a tolerant parser, which reads the day first only when the caller asks.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Refused with an invalid date message when the tolerant parser cannot read the text."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Zero or other empty non-date values give today, not nothing.",
+    "The day-first option has no effect on text in ISO format."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "getdate",
+     "start": 119,
+     "end": 148,
+     "anchors": [
+      "get_datetime",
+      "parse_day_first",
+      "fromisoformat"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/safe_exec.py",
+     "symbol": "<module>",
+     "start": 1044,
+     "end": 1068,
+     "anchors": [
+      "VALID_UTILS",
+      "getdate",
+      "add_to_date"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-PERM-FLOW-162",
+   "package": "F-PERM-FLOW",
+   "title": "Workflow Transition: document type properties and relations",
+   "kind": "data-model",
+   "applies_to": [
+    "Workflow Transition"
+   ],
+   "trigger": "called-by:document type definition loading",
+   "statement": "The `Workflow Transition` definition describes a child table that is not submittable and not a tree, so no submit, cancel or amend cycle applies to its own records. For naming, no naming rule is set in the definition. Change tracking is off. Relations: `state` links to Workflow State; `action` links to Workflow Action Master; `next_state` links to Workflow State; `allowed` links to Role; `transition_tasks` links to Workflow Transition Tasks.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/workflow/doctype/workflow_transition/workflow_transition.json",
+     "symbol": "<module>",
+     "start": 7,
+     "end": 7,
+     "anchors": [
+      "engine"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/workflow/doctype/workflow_transition/workflow_transition.json",
+     "symbol": "<module>",
+     "start": 23,
+     "end": 62,
+     "anchors": [
+      "state",
+      "action",
+      "next_state"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/workflow/doctype/workflow_transition/workflow_transition.json",
+     "symbol": "<module>",
+     "start": 104,
+     "end": 112,
+     "anchors": [
+      "transition_tasks",
+      "istable"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/workflow/doctype/workflow_transition/workflow_transition.py",
+     "symbol": "WorkflowTransition",
+     "start": 8,
+     "end": 8,
+     "anchors": [
+      "WorkflowTransition"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-PERM-FLOW-040",
+   "package": "F-PERM-FLOW",
+   "title": "User Permission: only System Manager manages user restrictions",
+   "kind": "permission",
+   "applies_to": [
+    "User Permission"
+   ],
+   "trigger": "validate and every read or write of the record",
+   "statement": "Only System Manager is granted rights on `User Permission` records: read, write, create, delete, print, email, export, report and share.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/core/doctype/user_permission/user_permission.json",
+     "symbol": "<module>",
+     "start": 99,
+     "end": 112,
+     "anchors": [
+      "permissions"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/core/doctype/user_permission/user_permission.py",
+     "symbol": "UserPermission",
+     "start": 16,
+     "end": 16,
+     "anchors": [
+      "UserPermission"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-PERM-FLOW-187",
+   "package": "F-PERM-FLOW",
+   "title": "Weekday restriction of a rule",
+   "kind": "validation",
+   "applies_to": [
+    "Assignment Rule"
+   ],
+   "trigger": "called-by:apply",
+   "statement": "A rule with assignment days applies only when the current weekday name is among them; a rule with no days applies every day. A request level override `assignment_day` replaces today when it is set.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/automation/doctype/assignment_rule/assignment_rule.py",
+     "symbol": "AssignmentRule.is_rule_not_applicable_today",
+     "start": 223,
+     "end": 226,
+     "anchors": [
+      "assignment_day",
+      "is_rule_not_applicable_today",
+      "today"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/automation/doctype/assignment_rule/assignment_rule.py",
+     "symbol": "AssignmentRule.get_assignment_days",
+     "start": 220,
+     "end": 221,
+     "anchors": [
+      "assignment_day",
+      "get_assignment_days",
+      "assignment_days"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "get_weekday",
+     "start": 881,
+     "end": 893,
+     "anchors": [
+      "get_weekday",
+      "datetime",
+      "DateTimeLikeObject"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-PERM-FLOW-273",
+   "package": "F-PERM-FLOW",
+   "title": "Users of a role for notifications",
+   "kind": "report",
+   "applies_to": [
+    "Role",
+    "User"
+   ],
+   "trigger": "called-by:Notification recipients",
+   "statement": "For Administrator the requested field of that account is returned. Otherwise the users holding the role are listed with the caller permissions, unless these are ignored, and their details fetched.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/core/doctype/role/role.py",
+     "symbol": "get_info_based_on_role",
+     "start": 119,
+     "end": 135,
+     "anchors": [
+      "get_info_based_on_role",
+      "field",
+      "email"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-PERM-FLOW-324",
+   "package": "F-PERM-FLOW",
+   "title": "Index on versions",
+   "kind": "data-model",
+   "applies_to": [
+    "Version"
+   ],
+   "trigger": "called-by:on_doctype_update",
+   "statement": "Versions are indexed on the referenced type and document name.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/core/doctype/version/version.py",
+     "symbol": "on_doctype_update",
+     "start": 228,
+     "end": 229,
+     "anchors": [
+      "on_doctype_update",
+      "add_index",
+      "Version"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "F-PERM-FLOW-157",
+   "package": "F-PERM-FLOW",
+   "title": "Workflow Action: document type properties and relations",
+   "kind": "data-model",
+   "applies_to": [
+    "Workflow Action"
+   ],
+   "trigger": "called-by:document type definition loading",
+   "statement": "The `Workflow Action` definition describes a standalone document type that is not submittable and not a tree, so no submit, cancel or amend cycle applies to its own records. For naming, no naming rule is set in the definition. Change tracking is on. Relations: `reference_name` is a dynamic link whose type comes from `reference_doctype`; `reference_doctype` links to DocType; `user` links to User; `completed_by` links to User; `completed_by_role` links to Role; `permitted_roles` is a table of Workflow Action Permitted Role. Indexed fields: `user`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/workflow/doctype/workflow_action/workflow_action.json",
+     "symbol": "<module>",
+     "start": 7,
+     "end": 7,
+     "anchors": [
+      "engine"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/workflow/doctype/workflow_action/workflow_action.json",
+     "symbol": "<module>",
+     "start": 27,
+     "end": 80,
+     "anchors": [
+      "reference_name",
+      "reference_doctype",
+      "user"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/workflow/doctype/workflow_action/workflow_action.json",
+     "symbol": "<module>",
+     "start": 99,
+     "end": 99,
+     "anchors": [
+      "track_changes"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/workflow/doctype/workflow_action/workflow_action.py",
+     "symbol": "WorkflowAction",
+     "start": 27,
+     "end": 27,
+     "anchors": [
+      "WorkflowAction"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "frappe/core/doctype/version/version.py",
+   "symbol": "get_diff",
+   "start": 102,
+   "end": 225,
+   "rule_ids": [
+    "F-PERM-FLOW-319",
+    "F-PERM-FLOW-320",
+    "F-PERM-FLOW-321",
+    "F-PERM-FLOW-322",
+    "F-PERM-FLOW-323"
+   ]
+  },
+  {
+   "path": "frappe/automation/doctype/assignment_rule/assignment_rule.py",
+   "symbol": "update_due_date",
+   "start": 378,
+   "end": 428,
+   "rule_ids": [
+    "F-PERM-FLOW-175",
+    "F-PERM-FLOW-191"
+   ]
+  },
+  {
+   "path": "frappe/utils/data.py",
+   "symbol": "get_filter",
+   "start": 2381,
+   "end": 2450,
+   "rule_ids": [
+    "F-PERM-FLOW-490"
+   ]
+  },
+  {
+   "path": "frappe/workflow/doctype/workflow/workflow.py",
+   "symbol": "Workflow.validate_docstatus",
+   "start": 90,
+   "end": 130,
+   "rule_ids": [
+    "F-PERM-FLOW-545",
+    "F-PERM-FLOW-546"
+   ]
+  }
+ ]
+}

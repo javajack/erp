@@ -1,0 +1,1516 @@
+{
+ "package": "P-GATEWAYS",
+ "round": 3,
+ "population": {
+  "rules": 267,
+  "money_rules": 14,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "P-GATEWAYS-265",
+   "package": "P-GATEWAYS",
+   "title": "Subscription reference test",
+   "kind": "validation",
+   "applies_to": [
+    "reference document"
+   ],
+   "trigger": "called-by:stripe_checkout pages",
+   "statement": "A payment reference counts as a subscription only when its document type has a field `is_a_subscription` and the stored value of that field on the named record is set; the stored value itself is returned. A document type without the field gives false. The Stripe checkout page uses this to append the recurrence, and the Stripe submission uses it to choose between creating a subscription and a single charge.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A record that does not exist gives an empty value and is treated as not a subscription."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "payments",
+     "path": "payments/templates/pages/stripe_checkout.py",
+     "symbol": "is_a_subscription",
+     "start": 98,
+     "end": 101,
+     "anchors": [
+      "get_meta",
+      "has_field",
+      "is_a_subscription"
+     ]
+    },
+    {
+     "source": "payments",
+     "path": "payments/templates/pages/stripe_checkout.py",
+     "symbol": "get_context",
+     "start": 43,
+     "end": 49,
+     "anchors": [
+      "is_a_subscription",
+      "recurrence"
+     ]
+    },
+    {
+     "source": "payments",
+     "path": "payments/templates/pages/stripe_checkout.py",
+     "symbol": "make_payment",
+     "start": 87,
+     "end": 91,
+     "anchors": [
+      "create_subscription",
+      "create_request"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "P-GATEWAYS-105",
+   "package": "P-GATEWAYS",
+   "title": "GoCardless webhook endpoint authenticates and processes events",
+   "kind": "integration",
+   "applies_to": [
+    "GoCardless Mandate"
+   ],
+   "trigger": "api:payments.payment_gateways.doctype.gocardless_settings.webhooks (guests allowed)",
+   "statement": "The GoCardless webhook does nothing when there is no HTTP request. A request whose signature cannot be verified is rejected with an authentication error. Otherwise the JSON body is read and every entry of its `events` list is processed in order; the endpoint returns 200.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The signature check fails; an authentication error is raised and no event is processed."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A body without an `events` list raises an error.",
+    "Events are not checked for duplicates."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "payments",
+     "path": "payments/payment_gateways/doctype/gocardless_settings/__init__.py",
+     "symbol": "webhooks",
+     "start": 13,
+     "end": 25,
+     "anchors": [
+      "authenticate_signature",
+      "gocardless_events",
+      "get_data"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "P-GATEWAYS-130",
+   "package": "P-GATEWAYS",
+   "title": "Mpesa express payment password and timestamp",
+   "kind": "calculation",
+   "applies_to": [
+    "Mpesa Settings"
+   ],
+   "trigger": "called-by:MpesaConnector.stk_push",
+   "statement": "The timestamp is the current local date and time written as digits only, from year down to second. The request password is the Base64 encoding of the business shortcode, the pass key and that timestamp joined together.",
+   "conditions": [],
+   "steps": [],
+   "formula": "password = base64(shortcode + passkey + timestamp)",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "payments",
+     "path": "payments/payment_gateways/doctype/mpesa_settings/mpesa_connector.py",
+     "symbol": "MpesaConnector.stk_push",
+     "start": 122,
+     "end": 124,
+     "anchors": [
+      "business_shortcode",
+      "datetime",
+      "split"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "P-GATEWAYS-096",
+   "package": "P-GATEWAYS",
+   "title": "Braintree refuses unsupported currencies",
+   "kind": "validation",
+   "applies_to": [
+    "Braintree Settings",
+    "Payment Request"
+   ],
+   "trigger": "called-by:erpnext Payment Request get_payment_url",
+   "statement": "A currency that is not in the Braintree `supported_currencies` list is refused. Membership is an exact match on the currency code.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The currency is not supported; the user is asked to choose another payment method (the message wrongly names Stripe)."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "payments",
+     "path": "payments/payment_gateways/doctype/braintree_settings/braintree_settings.py",
+     "symbol": "BraintreeSettings.validate_transaction_currency",
+     "start": 180,
+     "end": 186,
+     "anchors": [
+      "validate_transaction_currency",
+      "supported_currencies",
+      "currency"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "P-GATEWAYS-034",
+   "package": "P-GATEWAYS",
+   "title": "PayPal callback address prefix",
+   "kind": "integration",
+   "applies_to": [
+    "PayPal Settings"
+   ],
+   "trigger": "called-by:PayPal callbacks",
+   "statement": "PayPal callback methods are addressed under a fixed API path (`api_path`) that points at the PayPal settings module under `/api/method/`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "payments",
+     "path": "payments/payment_gateways/doctype/paypal_settings/paypal_settings.py",
+     "symbol": "<module>",
+     "start": 78,
+     "end": 78,
+     "anchors": [
+      "api_path"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "P-GATEWAYS-216",
+   "package": "P-GATEWAYS",
+   "title": "Paytm configuration and environment",
+   "kind": "defaulting",
+   "applies_to": [
+    "Paytm Settings"
+   ],
+   "trigger": "called-by:paytm_checkout page, verify_transaction",
+   "statement": "The configuration is the Paytm Settings values with the decrypted `merchant_key`. With `staging` set, website WEBSTAGING, industry RETAIL and the staging order and status addresses are used; otherwise the live addresses are used and website and industry type come from the stored settings.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Paytm Settings `staging` selects the staging service."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "payments",
+     "path": "payments/payment_gateways/doctype/paytm_settings/paytm_settings.py",
+     "symbol": "get_paytm_config",
+     "start": 50,
+     "end": 74,
+     "anchors": [
+      "get_paytm_config",
+      "paytm_config",
+      "get_singles_dict"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "P-GATEWAYS-246",
+   "package": "P-GATEWAYS",
+   "title": "Subscription notifications are not de-duplicated",
+   "kind": "integration",
+   "applies_to": [
+    "Integration Request"
+   ],
+   "trigger": "api:ipn_handler (PayPal) and razorpay_subscription_callback (Razorpay), guests allowed",
+   "statement": "Neither subscription notification intake looks for an earlier copy of the same message. Every delivery that passes validation inserts a new Integration Request with status Queued and enqueues its own job, so a repeated delivery calls the application hook again.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "payments",
+     "path": "payments/payment_gateways/doctype/paypal_settings/paypal_settings.py",
+     "symbol": "ipn_handler",
+     "start": 458,
+     "end": 481,
+     "anchors": [
+      "validate_ipn_request",
+      "Queued",
+      "enqueue"
+     ]
+    },
+    {
+     "source": "payments",
+     "path": "payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.py",
+     "symbol": "razorpay_subscription_callback",
+     "start": 628,
+     "end": 651,
+     "anchors": [
+      "validate_payment_callback",
+      "Queued",
+      "enqueue"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "P-GATEWAYS-027",
+   "package": "P-GATEWAYS",
+   "title": "GoCardless supported currencies",
+   "kind": "validation",
+   "applies_to": [
+    "GoCardless Settings"
+   ],
+   "trigger": "called-by:validate_transaction_currency",
+   "statement": "The only transaction currencies (`supported_currencies`) for GoCardless are EUR, DKK, GBP, SEK, AUD, NZD, CAD, USD. The list is held in code and is not configurable.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "payments",
+     "path": "payments/payment_gateways/doctype/gocardless_settings/gocardless_settings.py",
+     "symbol": "<module>",
+     "start": 16,
+     "end": 16,
+     "anchors": [
+      "supported_currencies"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "P-GATEWAYS-024",
+   "package": "P-GATEWAYS",
+   "title": "PayPal supported currencies",
+   "kind": "validation",
+   "applies_to": [
+    "PayPal Settings"
+   ],
+   "trigger": "called-by:validate_transaction_currency",
+   "statement": "The fixed list of transaction currencies (`supported_currencies`) for PayPal consists of: AUD, BRL, CAD, CZK, DKK, EUR, HKD, HUF, ILS, JPY, MYR, MXN, TWD, NZD, NOK, PHP, PLN, GBP, RUB, SGD, SEK, CHF, THB, TRY, USD. The list is held in code and cannot be changed by configuration.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "How a currency outside the list is refused is described by the currency validation rule of this gateway."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "payments",
+     "path": "payments/payment_gateways/doctype/paypal_settings/paypal_settings.py",
+     "symbol": "<module>",
+     "start": 82,
+     "end": 108,
+     "anchors": [
+      "supported_currencies"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "P-GATEWAYS-115",
+   "package": "P-GATEWAYS",
+   "title": "GoCardless refuses unsupported currencies",
+   "kind": "validation",
+   "applies_to": [
+    "GoCardless Settings",
+    "Payment Request"
+   ],
+   "trigger": "called-by:erpnext Payment Request get_payment_url",
+   "statement": "A currency outside the GoCardless `supported_currencies` list is refused by exact code match.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The currency is not supported; the user is asked to choose another payment method."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "payments",
+     "path": "payments/payment_gateways/doctype/gocardless_settings/gocardless_settings.py",
+     "symbol": "GoCardlessSettings.validate_transaction_currency",
+     "start": 91,
+     "end": 97,
+     "anchors": [
+      "validate_transaction_currency",
+      "supported_currencies",
+      "currency"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "P-GATEWAYS-139",
+   "package": "P-GATEWAYS",
+   "title": "Express push uses the account named by the gateway",
+   "kind": "integration",
+   "applies_to": [
+    "Mpesa Settings"
+   ],
+   "trigger": "called-by:MpesaSettings.request_for_payment",
+   "statement": "The Mpesa Settings record is the gateway name without its first six characters (the Mpesa- prefix). Environment is production when `sandbox` is unset. The business shortcode is `business_shortcode` in production and `till_number` in the sandbox. The till number is also the reference code, the description is POS Payment, the pass key is the decrypted `online_passkey` and the amount is `request_amount`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "`sandbox` selects the environment."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The number charged is taken from the `sender` value (the Payment Request recipient field), not from `phone_number`."
+   ],
+   "porting_notes": [
+    "The callback address is the site address followed by the verify_transaction method path and the callback token as a query value."
+   ],
+   "sources": [
+    {
+     "source": "payments",
+     "path": "payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py",
+     "symbol": "generate_stk_push",
+     "start": 115,
+     "end": 148,
+     "anchors": [
+      "generate_stk_push",
+      "_dict",
+      "callback_url"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "P-GATEWAYS-258",
+   "package": "P-GATEWAYS",
+   "title": "Payment success page message",
+   "kind": "integration",
+   "applies_to": [
+    "reference document"
+   ],
+   "trigger": "called-by:page payment_success",
+   "statement": "The payment success page loads the document named by the `doctype` and `docname` request parameters. If that document defines `get_payment_success_message`, the returned text becomes the page message (`payment_message`); otherwise the message is empty and the page shows its default success wording (see P-GATEWAYS-277). Nothing is written and no payment state is checked.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The page does not verify that a payment succeeded, and it makes no permission check before loading the named document.",
+    "Missing parameters or an unknown document raise an ordinary error.",
+    "The page is marked not to be cached."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "payments",
+     "path": "payments/templates/pages/payment_success.py",
+     "symbol": "get_context",
+     "start": 9,
+     "end": 14,
+     "anchors": [
+      "get_doc",
+      "get_payment_success_message",
+      "payment_message"
+     ]
+    },
+    {
+     "source": "payments",
+     "path": "payments/templates/pages/payment_success.py",
+     "symbol": "<module>",
+     "start": 6,
+     "end": 6,
+     "anchors": [
+      "no_cache"
+     ]
+    },
+    {
+     "source": "payments",
+     "path": "payments/templates/pages/payment-success.html",
+     "symbol": "<module>",
+     "start": 11,
+     "end": 11,
+     "anchors": [
+      "payment_message"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "P-GATEWAYS-058",
+   "package": "P-GATEWAYS",
+   "title": "Braintree payment submission",
+   "kind": "integration",
+   "applies_to": [
+    "Payment page"
+   ],
+   "trigger": "client",
+   "statement": "On submit the page requests the payment method; on error it only logs it. Otherwise it calls `make_payment` with the `payload_nonce`, the page parameters and the reference document. When the reply status is Completed or Error the browser goes to `redirect_to`; other replies do nothing.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "payments",
+     "path": "payments/templates/includes/braintree_checkout.js",
+     "symbol": "<module>",
+     "start": 16,
+     "end": 41,
+     "anchors": [
+      "requestPaymentMethod",
+      "payload_nonce",
+      "redirect_to",
+      "reference_docname"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "P-GATEWAYS-264",
+   "package": "P-GATEWAYS",
+   "title": "Stripe checkout header image",
+   "kind": "defaulting",
+   "applies_to": [
+    "Stripe Settings"
+   ],
+   "trigger": "called-by:stripe_checkout.get_context",
+   "statement": "The header image shown on the Stripe checkout page is the `header_img` of the Stripe Settings account resolved for the gateway; the page shows no image when it is empty. The reference document argument is not used.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "payments",
+     "path": "payments/templates/pages/stripe_checkout.py",
+     "symbol": "get_header_image",
+     "start": 68,
+     "end": 69,
+     "anchors": [
+      "get_header_image",
+      "header_img"
+     ]
+    },
+    {
+     "source": "payments",
+     "path": "payments/templates/pages/stripe_checkout.html",
+     "symbol": "<module>",
+     "start": 16,
+     "end": 18,
+     "anchors": [
+      "image"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "P-GATEWAYS-251",
+   "package": "P-GATEWAYS",
+   "title": "Stripe subscription items and creation",
+   "kind": "integration",
+   "applies_to": [
+    "Subscription Plan",
+    "Integration Request"
+   ],
+   "trigger": "called-by:create_stripe_subscription",
+   "statement": "Each plan row becomes one Stripe subscription item: its price is the `product_price_id` of the Subscription Plan named in the row's `plan`, and its quantity is the row's `qty`. A new Stripe customer is then created with the card token (`stripe_token_id`) as payment source, the payer name (`payer_name`) as description and the payer e-mail (`payer_email`), and one subscription is created for that customer with all the items. No amount or currency from the checkout request is sent, so what is charged is decided by the Stripe price objects.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The items are built before the inner error guard, so an error while reading a plan is handled by the outer subscription setup handler and no status is written here.",
+    "A plan with no `product_price_id` yields an empty price, which is left to Stripe to reject.",
+    "Nothing here looks for an existing customer or passes an idempotency key, so a second submission creates a second customer and subscription."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "payments",
+     "path": "payments/payment_gateways/stripe_integration.py",
+     "symbol": "create_subscription_on_stripe",
+     "start": 37,
+     "end": 50,
+     "anchors": [
+      "payment_plans",
+      "product_price_id",
+      "stripe_token_id"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "P-GATEWAYS-247",
+   "package": "P-GATEWAYS",
+   "title": "PayPal return steps do not check the state of the request",
+   "kind": "state",
+   "applies_to": [
+    "Integration Request"
+   ],
+   "trigger": "api:get_express_checkout_details and confirm_payment of the PayPal settings module (guests allowed)",
+   "statement": "Neither the approval return nor the capture step reads the current status of the Integration Request named by the token before acting, and neither refuses a Cancelled token. A payer who cancelled and then follows a saved return address is processed as usual if PayPal still accepts the token. The error page of the approval return is sent with the HTTP status of a validation error.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "payments",
+     "path": "payments/payment_gateways/doctype/paypal_settings/paypal_settings.py",
+     "symbol": "get_express_checkout_details",
+     "start": 267,
+     "end": 295,
+     "anchors": [
+      "token",
+      "Authorized",
+      "http_status_code"
+     ]
+    },
+    {
+     "source": "payments",
+     "path": "payments/payment_gateways/doctype/paypal_settings/paypal_settings.py",
+     "symbol": "confirm_payment",
+     "start": 305,
+     "end": 331,
+     "anchors": [
+      "token",
+      "DoExpressCheckoutPayment",
+      "Completed"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "P-GATEWAYS-203",
+   "package": "P-GATEWAYS",
+   "title": "PayPal context for a returning token",
+   "kind": "integration",
+   "applies_to": [
+    "PayPal Settings",
+    "Integration Request"
+   ],
+   "trigger": "called-by:confirm_payment, create_recurring_profile",
+   "statement": "For a token the settings are loaded with the sandbox mode of the request, and the stored request data, API parameters and address are returned.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "payments",
+     "path": "payments/payment_gateways/doctype/paypal_settings/paypal_settings.py",
+     "symbol": "get_paypal_and_transaction_details",
+     "start": 237,
+     "end": 245,
+     "anchors": [
+      "get_paypal_and_transaction_details",
+      "get_doc",
+      "setup_sandbox_env"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "P-GATEWAYS-215",
+   "package": "P-GATEWAYS",
+   "title": "Paytm payment address creates the order reference",
+   "kind": "integration",
+   "applies_to": [
+    "Integration Request"
+   ],
+   "trigger": "called-by:ERPNext PaymentRequest.get_payment_url, PaymentWebForm.get_payment_gateway_url and other reference documents",
+   "statement": "An Integration Request for service Paytm is created from the values, and its name is used as `order_id` in the paytm_checkout page address, which carries all values as query.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "The stored request data is written before `order_id` is replaced."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "payments",
+     "path": "payments/payment_gateways/doctype/paytm_settings/paytm_settings.py",
+     "symbol": "PaytmSettings.get_payment_url",
+     "start": 41,
+     "end": 47,
+     "anchors": [
+      "get_payment_url",
+      "integration_request",
+      "create_request_log"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "P-GATEWAYS-010",
+   "package": "P-GATEWAYS",
+   "title": "PayPal Settings record",
+   "kind": "data-model",
+   "applies_to": [
+    "PayPal Settings"
+   ],
+   "trigger": "validate",
+   "statement": "PayPal Settings is a single settings record with changes tracked, flagged `in_create` and `read_only` at document type level. `api_username` (data), `api_password` (password) and `signature` (data) are mandatory. `paypal_sandbox` marks use of the sandbox API and `redirect_to` is the optional page to open after a completed transaction.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "payments",
+     "path": "payments/payment_gateways/doctype/paypal_settings/paypal_settings.json",
+     "symbol": "<module>",
+     "start": 13,
+     "end": 154,
+     "anchors": [
+      "api_username",
+      "api_password",
+      "signature",
+      "fieldname"
+     ]
+    },
+    {
+     "source": "payments",
+     "path": "payments/payment_gateways/doctype/paypal_settings/paypal_settings.json",
+     "symbol": "<module>",
+     "start": 163,
+     "end": 163,
+     "anchors": [
+      "issingle"
+     ]
+    },
+    {
+     "source": "payments",
+     "path": "payments/payment_gateways/doctype/paypal_settings/paypal_settings.json",
+     "symbol": "<module>",
+     "start": 160,
+     "end": 160,
+     "anchors": [
+      "in_create"
+     ]
+    },
+    {
+     "source": "payments",
+     "path": "payments/payment_gateways/doctype/paypal_settings/paypal_settings.json",
+     "symbol": "<module>",
+     "start": 196,
+     "end": 196,
+     "anchors": [
+      "read_only"
+     ]
+    },
+    {
+     "source": "payments",
+     "path": "payments/payment_gateways/doctype/paypal_settings/paypal_settings.json",
+     "symbol": "<module>",
+     "start": 200,
+     "end": 200,
+     "anchors": [
+      "track_changes"
+     ]
+    },
+    {
+     "source": "payments",
+     "path": "payments/payment_gateways/doctype/paypal_settings/paypal_settings.py",
+     "symbol": "<module>",
+     "start": 81,
+     "end": 81,
+     "anchors": [
+      "PayPalSettings"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "P-GATEWAYS-253",
+   "package": "P-GATEWAYS",
+   "title": "Braintree checkout page context",
+   "kind": "validation",
+   "applies_to": [
+    "Braintree Settings",
+    "Payment Request"
+   ],
+   "trigger": "called-by:page braintree_checkout",
+   "statement": "The Braintree checkout page is served uncached and only when all of `amount`, `title`, `description`, `reference_doctype`, `reference_docname`, `payer_name`, `payer_email`, `order_id` and `currency` are present among the request parameters; only presence is tested, so empty values pass. The values are copied to the page, a Braintree client token is obtained for the Payment Request named by `reference_docname`, the amount is converted to a number (text that is not a number becomes 0) and the `header_img` of the Braintree Settings account of that Payment Request's gateway is added. Otherwise no token is requested and the page redirects to a message about an incomplete address. The page module marks the page `no_cache` and names the required parameters in `expected_keys`; the client token is newly generated on each page load.",
+   "conditions": [],
+   "steps": [
+    "Check that the nine parameters are present.",
+    "Copy them to the page.",
+    "Resolve the Braintree account through the Payment Request and its Payment Gateway, configure Braintree and generate a client token.",
+    "Convert the amount and add the header image."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A required parameter is missing. It is told to the visitor as an incomplete address, and the visitor is redirected to that message."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "`reference_doctype` is not used: the reference name is always read as a Payment Request.",
+    "An unknown Payment Request or an account that cannot be configured raises an ordinary error, which this page does not handle."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "payments",
+     "path": "payments/templates/pages/braintree_checkout.py",
+     "symbol": "get_context",
+     "start": 30,
+     "end": 51,
+     "anchors": [
+      "get_client_token",
+      "client_token",
+      "header_img"
+     ]
+    },
+    {
+     "source": "payments",
+     "path": "payments/templates/pages/braintree_checkout.py",
+     "symbol": "<module>",
+     "start": 17,
+     "end": 27,
+     "anchors": [
+      "expected_keys",
+      "reference_docname"
+     ]
+    },
+    {
+     "source": "payments",
+     "path": "payments/payment_gateways/doctype/braintree_settings/braintree_settings.py",
+     "symbol": "get_client_token",
+     "start": 280,
+     "end": 290,
+     "anchors": [
+      "gateway_controller",
+      "configure_braintree",
+      "ClientToken"
+     ]
+    },
+    {
+     "source": "payments",
+     "path": "payments/templates/pages/braintree_checkout.py",
+     "symbol": "<module>",
+     "start": 15,
+     "end": 15,
+     "anchors": [
+      "no_cache"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "P-GATEWAYS-102",
+   "package": "P-GATEWAYS",
+   "title": "Braintree result address and returned status",
+   "kind": "integration",
+   "applies_to": [
+    "Integration Request"
+   ],
+   "trigger": "called-by:BraintreeSettings.create_charge_on_braintree",
+   "statement": "The returned status is Completed with page payment-success for a successful sale, and Error with page payment-failed otherwise. The page address carries `doctype` and `docname` from the data, then `redirect_to` and `redirect_message` when they are non-empty, all URL encoded after a question mark. The result is returned as `redirect_to` and `status`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "payments",
+     "path": "payments/payment_gateways/doctype/braintree_settings/braintree_settings.py",
+     "symbol": "BraintreeSettings.create_charge_on_braintree",
+     "start": 262,
+     "end": 277,
+     "anchors": [
+      "custom_redirect_to",
+      "redirect_to",
+      "redirect_url"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "P-GATEWAYS-256",
+   "package": "P-GATEWAYS",
+   "title": "GoCardless mandate record creation",
+   "kind": "automation",
+   "applies_to": [
+    "GoCardless Mandate"
+   ],
+   "trigger": "called-by:gocardless_confirmation.confirm_payment",
+   "statement": "Before the first charge, a GoCardless Mandate record is kept for the mandate returned by GoCardless. If a record with that mandate id already exists, nothing is read or changed. Otherwise the reference document (normally a Payment Request) is read for its own `reference_doctype` and `reference_name`, that second document is read for its `customer_name`, and a GoCardless Mandate is inserted, ignoring permissions, with `mandate`, `customer` set to that customer name and `gocardless_customer` set to the GoCardless customer id. An error during the insert is logged and not raised.",
+   "conditions": [
+    "Called after the GoCardless redirect flow has been completed."
+   ],
+   "steps": [
+    "Return if the mandate exists.",
+    "Read the referenced document and then its customer name.",
+    "Insert the mandate, logging a failure."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The `customer` value is the referenced document's customer name text, not its `customer` id, so where the two differ the link may not resolve and the insert is only logged.",
+    "Errors while reading the two documents are not handled here; the caller logs them and still goes on to charge.",
+    "An existing mandate is not updated when the customer differs."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "payments",
+     "path": "payments/templates/pages/gocardless_confirmation.py",
+     "symbol": "create_mandate",
+     "start": 74,
+     "end": 105,
+     "anchors": [
+      "reference_name",
+      "customer_name",
+      "gocardless_customer"
+     ]
+    },
+    {
+     "source": "payments",
+     "path": "payments/templates/pages/gocardless_confirmation.py",
+     "symbol": "confirm_payment",
+     "start": 59,
+     "end": 65,
+     "anchors": [
+      "create_mandate",
+      "log_error",
+      "create_payment_request"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "P-GATEWAYS-205",
+   "package": "P-GATEWAYS",
+   "title": "PayPal recurring profile terms and start",
+   "kind": "calculation",
+   "applies_to": [
+    "Integration Request"
+   ],
+   "trigger": "api:payments.payment_gateways.doctype.paypal_settings.paypal_settings.create_recurring_profile",
+   "statement": "The profile is created with the description, `billing_period`, `billing_frequency`, `subscription_amount` as recurring amount, upper-cased currency and `upfront_amount` as initial amount. The start is `start_date` or else now, read as system time zone, converted to UTC and sent in ISO form. The outcome status is Completed when `starting_immediately` is set or this is an update, otherwise Verified.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The amounts are sent as stored, without rounding."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "payments",
+     "path": "payments/payment_gateways/doctype/paypal_settings/paypal_settings.py",
+     "symbol": "create_recurring_profile",
+     "start": 366,
+     "end": 388,
+     "anchors": [
+      "subscription_details",
+      "billing_period",
+      "billing_frequency"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "P-GATEWAYS-281",
+   "package": "P-GATEWAYS",
+   "title": "Installation is skipped on a framework without custom modules",
+   "kind": "validation",
+   "applies_to": [
+    "Module Def"
+   ],
+   "trigger": "called-by:before_install hook",
+   "statement": "Before the app is installed, the Module Def document type is checked for a field `custom`. When it is missing the hook returns false, and the framework installer then stops installing this app without raising an error. When the field exists nothing is returned and installation continues.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "payments",
+     "path": "payments/utils/utils.py",
+     "symbol": "before_install",
+     "start": 194,
+     "end": 204,
+     "anchors": [
+      "before_install",
+      "Module Def",
+      "has_field"
+     ]
+    },
+    {
+     "source": "payments",
+     "path": "payments/hooks.py",
+     "symbol": "<module>",
+     "start": 66,
+     "end": 66,
+     "anchors": [
+      "before_install"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/installer.py",
+     "symbol": "install_app",
+     "start": 338,
+     "end": 341,
+     "anchors": [
+      "before_install",
+      "False"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "P-GATEWAYS-244",
+   "package": "P-GATEWAYS",
+   "title": "Contract of the order returned to the popup checkout",
+   "kind": "integration",
+   "applies_to": [
+    "all transactions"
+   ],
+   "trigger": "api:payments.payment_gateways.doctype.razorpay_settings.razorpay_settings.get_order",
+   "statement": "The reference document method `get_razorpay_order` must return an order object that the browser can use: its `id`, `amount_due`, `currency` and `integration_request` are read by the popup checkout. The controller order method supplies `integration_request` by adding the name of the log it wrote to the Razorpay answer. The server passes the returned object on without checking these entries.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The reference document type has no `get_razorpay_order` method (an attribute error); the user is told the Razorpay order could not be created."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "payments",
+     "path": "payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.py",
+     "symbol": "get_order",
+     "start": 564,
+     "end": 573,
+     "anchors": [
+      "get_razorpay_order",
+      "doctype"
+     ]
+    },
+    {
+     "source": "payments",
+     "path": "payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.py",
+     "symbol": "RazorpaySettings.create_order",
+     "start": 355,
+     "end": 364,
+     "anchors": [
+      "make_post_request",
+      "integration_request"
+     ]
+    },
+    {
+     "source": "payments",
+     "path": "payments/public/js/razorpay.js",
+     "symbol": "<module>",
+     "start": 136,
+     "end": 148,
+     "anchors": [
+      "amount_due",
+      "currency",
+      "order_id"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "P-GATEWAYS-177",
+   "package": "P-GATEWAYS",
+   "title": "The Paymob controller has no currency check and registers no Payment Gateway",
+   "kind": "integration",
+   "applies_to": [
+    "Paymob Settings",
+    "Payment Request"
+   ],
+   "trigger": "called-by:ERPNext PaymentRequest.get_payment_url",
+   "statement": "The Paymob Settings class defines token, payment address and order methods only: it has no `validate_transaction_currency` method, no list of supported currencies and no save handler that creates a Payment Gateway record or announces that the gateway is enabled. The ERPNext Payment Request calls `validate_transaction_currency` on every controller before asking for an address, so that standard flow cannot complete with this controller as written.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A Payment Gateway record for Paymob has to be created by other means."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "payments",
+     "path": "payments/payment_gateways/doctype/paymob_settings/paymob_settings.py",
+     "symbol": "PaymobSettings",
+     "start": 19,
+     "end": 66,
+     "anchors": [
+      "PaymobSettings",
+      "get_valid_token",
+      "get_payment_url"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_request/payment_request.py",
+     "symbol": "PaymentRequest.get_payment_url",
+     "start": 428,
+     "end": 431,
+     "anchors": [
+      "_get_payment_gateway_controller",
+      "validate_transaction_currency"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "medium",
+   "open_questions": [
+    "Whether an application outside these sources adds the missing method or gateway record."
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "P-GATEWAYS-118",
+   "package": "P-GATEWAYS",
+   "title": "Test for a usable GoCardless mandate",
+   "kind": "validation",
+   "applies_to": [
+    "GoCardless Mandate"
+   ],
+   "trigger": "called-by:on_payment_request_submission",
+   "statement": "A mandate is looked for among GoCardless Mandate records with `customer` equal to the payer name and `disabled` 0. One such record is read, without a stated order, and its mandate is fetched from GoCardless. It is usable when the provider status is pending_customer_approval, pending_submission, submitted or active; then the identifier and `next_possible_charge_date` are returned. Otherwise, or with no record, two empty values are returned.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Only one enabled mandate is checked even when the customer has several.",
+    "The local `disabled` value is not changed when the provider reports an unusable status."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "payments",
+     "path": "payments/payment_gateways/doctype/gocardless_settings/gocardless_settings.py",
+     "symbol": "GoCardlessSettings.check_mandate_validity",
+     "start": 65,
+     "end": 83,
+     "anchors": [
+      "check_mandate_validity",
+      "payer_name",
+      "registered_mandate"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "P-GATEWAYS-032",
+   "package": "P-GATEWAYS",
+   "title": "Web Form is extended for payments",
+   "kind": "automation",
+   "applies_to": [
+    "Web Form"
+   ],
+   "trigger": "all Web Form events",
+   "statement": "The application extends the Web Form document type with the payment behaviour of `PaymentWebForm`, and replaces the public web form submission method (`web_form.accept`) with its own.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "payments",
+     "path": "payments/hooks.py",
+     "symbol": "<module>",
+     "start": 97,
+     "end": 97,
+     "anchors": [
+      "extend_doctype_class"
+     ]
+    },
+    {
+     "source": "payments",
+     "path": "payments/hooks.py",
+     "symbol": "<module>",
+     "start": 126,
+     "end": 128,
+     "anchors": [
+      "override_whitelisted_methods"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "P-GATEWAYS-143",
+   "package": "P-GATEWAYS",
+   "title": "Successful phone payment totals the parts and authorizes the request",
+   "kind": "state",
+   "applies_to": [
+    "Integration Request",
+    "Payment Request",
+    "POS Invoice"
+   ],
+   "trigger": "api:payments.payment_gateways.doctype.mpesa_settings.mpesa_settings.verify_transaction",
+   "statement": "For result code 0 with a reference document, the paid amount and receipt number are read from the callback items. They are added to the amounts and receipts of the other Completed requests for the same reference. When the total is greater than or equal to the reference `grand_total`, the reference `on_payment_authorized` method is run with Completed and the outcome counts as success. In every case the joined receipt numbers (separated by comma and space) are written to `mpesa_receipt_number` of the POS Invoice named by `reference_name`, and the request is marked Completed with the callback stored.",
+   "conditions": [
+    "`ResultCode` equals 0.",
+    "The request has a reference document type and name."
+   ],
+   "steps": [],
+   "formula": "total_paid = amount + sum(amounts of other completed requests)",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A part payment is marked Completed and its receipt saved without authorizing the document.",
+    "Without a reference document nothing changes and the request stays Queued."
+   ],
+   "porting_notes": [
+    "The total is computed from other requests already Completed, without a lock. Callbacks for two parts that are processed at the same time may each miss the other, so that neither reaches the total."
+   ],
+   "sources": [
+    {
+     "source": "payments",
+     "path": "payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py",
+     "symbol": "verify_transaction",
+     "start": 179,
+     "end": 204,
+     "anchors": [
+      "total_paid",
+      "transaction_response",
+      "integration_request"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/integrations/doctype/integration_request/integration_request.py",
+     "symbol": "IntegrationRequest.handle_success",
+     "start": 55,
+     "end": 60,
+     "anchors": [
+      "handle_success",
+      "db_set",
+      "json_handler"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "P-GATEWAYS-271",
+   "package": "P-GATEWAYS",
+   "title": "GoCardless mandate gets a customer link with ERPNext",
+   "kind": "data-model",
+   "applies_to": [
+    "GoCardless Mandate"
+   ],
+   "trigger": "called-by:after_install hook",
+   "statement": "Whether or not the Web Form fields were just added, when the app erpnext is installed a mandatory `customer` link to Customer, shown in the list view, is added to GoCardless Mandate after `disabled`.",
+   "conditions": [
+    "erpnext is among the installed apps."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Installing erpnext after this app does not add the field through this function by itself."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "payments",
+     "path": "payments/utils/utils.py",
+     "symbol": "make_custom_fields",
+     "start": 146,
+     "end": 161,
+     "anchors": [
+      "get_installed_apps",
+      "custom_fields",
+      "in_list_view"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "payments/templates/pages/gocardless_confirmation.py",
+   "symbol": "create_mandate",
+   "start": 74,
+   "end": 105,
+   "rule_ids": [
+    "P-GATEWAYS-256"
+   ]
+  },
+  {
+   "path": "payments/payment_gateways/doctype/paymob_settings/paymob_settings.py",
+   "symbol": "PaymobSettings.get_payment_url",
+   "start": 64,
+   "end": 112,
+   "rule_ids": [
+    "P-GATEWAYS-155",
+    "P-GATEWAYS-156",
+    "P-GATEWAYS-157",
+    "P-GATEWAYS-158"
+   ]
+  },
+  {
+   "path": "payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.py",
+   "symbol": "capture_payment",
+   "start": 510,
+   "end": 555,
+   "rule_ids": [
+    "P-GATEWAYS-237"
+   ]
+  },
+  {
+   "path": "payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.py",
+   "symbol": "RazorpaySettings.create_order",
+   "start": 337,
+   "end": 367,
+   "rule_ids": [
+    "P-GATEWAYS-230",
+    "P-GATEWAYS-244"
+   ]
+  }
+ ]
+}

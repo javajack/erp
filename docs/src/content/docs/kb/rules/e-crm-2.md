@@ -56,7 +56,7 @@ Opening the verification link finds the appointment by the hash of the key; no k
 
 `state` · trigger `api: /book_appointment/verify page` · applies to Appointment · confidence high
 
-A successful verification sets `email_verified` and status Open and saves ignoring permissions, which re-runs the status and capacity validations and then links the party, assigns an agent, creates the event and sends the confirmation mail.
+A successful verification sets `email_verified` and status Open and saves ignoring permissions, which re-runs the status and capacity validations and then links the party, assigns an agent, creates the event and sends the confirmation mail. The linking, assignment and event step is described in [E-CRM-125](/kb/rules/e-crm-2/#e-crm-125), and the confirmation mail in [E-CRM-121](/kb/rules/e-crm-2/#e-crm-121).
 
 **Evidence** [index.py L60–65](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/book_appointment/verify/index.py#L60-L65) `verify_appointment`; [appointment.py L197–208](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.py#L197-L208) `Appointment.on_update`
 
@@ -68,9 +68,9 @@ A successful verification sets `email_verified` and status Open and saves ignori
 
 `automation` · trigger `on_update` · applies to Appointment · confidence high
 
-Nothing happens for a new record, or for a portal booking whose e-mail is not verified. Otherwise, if there is no `calendar_event` yet, the party is linked, an agent is assigned and the event is created. In all remaining cases the event time is synchronised and the agent is reconsidered if the time changed.
+This step does nothing while the framework reports the record as new, or for a portal booking whose e-mail is not verified. The record is no longer marked as new once its row is inserted, so the step also runs during the update hooks of an insert. When there is no `calendar_event` yet, the party is linked, an agent is assigned and the event is created. In all these cases the event time is then synchronised and the agent reconsidered if the time changed.
 
-**Evidence** [appointment.py L249–260](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.py#L249-L260) `Appointment.link_auto_assign_and_create_calendar_event`
+**Evidence** [appointment.py L249–260](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.py#L249-L260) `Appointment.link_auto_assign_and_create_calendar_event`; [document.py L2956–2956](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2956-L2956) `<module>`
 
 ---
 
@@ -96,6 +96,8 @@ When the appointment has a calendar event and `scheduled_time` changed, the even
 
 **Evidence** [appointment.py L279–285](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.py#L279-L285) `Appointment.sync_calendar_event`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-crm-128"></a>
@@ -106,7 +108,11 @@ When the appointment has a calendar event and `scheduled_time` changed, the even
 
 For a status change to anything other than Unverified, the target status is Closed when the appointment is Closed and Open otherwise. The linked Event takes that status. To-dos of the appointment are moved only between Open and Closed (those currently in the opposite status); Cancelled to-dos are never touched.
 
-**Evidence** [appointment.py L287–304](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.py#L287-L304) `Appointment.update_event_and_assignments_status`
+**Edge cases**
+
+- A staff-created appointment saved directly as Closed gets an Open event and Open assignment. Its nested save replaces the stored snapshot, so the status appears unchanged afterwards and they appear not to be closed by the insert.
+
+**Evidence** [appointment.py L287–304](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.py#L287-L304) `Appointment.update_event_and_assignments_status`; [appointment.py L412–425](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.py#L412-L425) `Appointment.create_calendar_event`; [appointment.py L200–211](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.py#L200-L211) `Appointment.on_update`
 
 ---
 
@@ -116,7 +122,7 @@ For a status change to anything other than Unverified, the target status is Clos
 
 `defaulting` · trigger `before_insert (staff) or on_update (first materialisation)` · applies to Appointment, Customer, Lead · confidence high
 
-If `party` is empty, the system searches for a Customer by the customer e-mail; `appointment_with` becomes Customer if one is found and Lead otherwise, and `party` is the customer or, failing that, a Lead found by the same e-mail. If still no party exists a Lead is created. A party already chosen is kept unchanged.
+If `party` is empty, the system searches for a Customer by the customer e-mail; `appointment_with` becomes Customer if one is found and Lead otherwise, and `party` is the customer or, failing that, a Lead found by the same e-mail. If still no party exists a Lead is created. A party already chosen is kept unchanged. When the search runs, it also overwrites any `appointment_with` the user had chosen without a party.
 
 **Edge cases**
 
@@ -144,7 +150,7 @@ For a party type, the first record whose `email_id` equals the appointment `cust
 
 `automation` · trigger `called-by: link_customer_lead` · applies to Appointment, Lead · confidence high
 
-When there is no party, a Lead is inserted ignoring permissions with `lead_name` from the customer name, `email_id` from the e-mail and `phone` from the phone number. If `customer_details` is filled it is added as an HTML-escaped note with the current user and time. The new lead becomes the appointment party.
+When there is no party, a Lead is inserted ignoring permissions with `lead_name` from the customer name, `email_id` from the e-mail and `phone` from the phone number. If `customer_details` is filled it is added as an HTML-escaped note with the current user and time. The new lead becomes the appointment party. The lead goes through its normal insert rules, so an error there stops the appointment save.
 
 **Evidence** [appointment.py L335–359](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.py#L335-L359) `Appointment.create_lead_and_link`
 
@@ -180,13 +186,13 @@ If the appointment already has any assignee nothing happens. Otherwise a free ag
 
 `calculation` · trigger `called-by: auto_assign, reassign_if_agent_busy` · applies to Appointment · confidence high
 
-The preferred agent is the assignee of the latest opportunity of the party, if that user is not busy. Otherwise the agents are taken from least to most loaded on the date of the appointment and the first one not busy is returned; none if all are busy.
+The preferred agent is the assignee of the latest opportunity of the party, if that user is not busy. Otherwise the agents are taken from least to most loaded on the date of the appointment and the first one not busy is returned; none if all are busy. The opportunity preference applies only when the party is an existing Lead and the user may read Opportunity ([E-CRM-135](/kb/rules/e-crm-2/#e-crm-135)); otherwise the workload order is used directly.
 
 **Edge cases**
 
 - The preferred assignee need not be in the configured agent list.
 
-**Evidence** [appointment.py L374–381](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.py#L374-L381) `Appointment.get_free_agent`
+**Evidence** [appointment.py L374–381](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.py#L374-L381) `Appointment.get_free_agent`; [appointment.py L383–397](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.py#L383-L397) `Appointment.get_assignee_from_latest_opportunity`
 
 ---
 
@@ -207,6 +213,8 @@ This applies only when the party is an existing Lead and the current user may re
 - Guest permissions on Opportunity are configuration dependent.
 
 **Evidence** [appointment.py L383–397](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.py#L383-L397) `Appointment.get_assignee_from_latest_opportunity`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -263,6 +271,8 @@ The event participants are the appointment party (with `appointment_with` as its
 The verification link expiry window in minutes is `verification_link_expiry_duration` and the appointment duration in minutes is `appointment_duration`, both read from the cached booking settings and coerced to integers, so a missing value is 0.
 
 **Evidence** [appointment.py L462–464](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.py#L462-L464) `get_verification_link_expiry`; [appointment.py L564–565](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.py#L564-L565) `_get_appointment_duration`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -344,7 +354,7 @@ The booked times are the `scheduled_time` values of appointments strictly betwee
 
 `calculation` · trigger `api: erpnext.www.book_appointment.index.get_appointment_slots (guest, 60 requests per 60 seconds)` · applies to Appointment, Appointment Booking Settings · confidence high
 
-For a requested date in the visitor time zone, the server converts the day to system time and builds slot start times every appointment duration inside each availability row of the relevant weekdays while the whole slot fits. A slot on a full-day holiday is unavailable (half days are bookable). Otherwise it is available when fewer overlapping booked times exist than the number of agents (unlimited when 0) and it is not in the past. Only slots falling on the requested date in the visitor time zone are returned.
+For a requested date in the visitor time zone, the server converts the day to system time and builds slot start times every appointment duration inside each availability row of the relevant weekdays while the whole slot fits. A slot on a full-day holiday is unavailable (half days are bookable). Otherwise it is available when fewer overlapping booked times exist than the number of agents (unlimited when 0) and it is not in the past. Only slots falling on the requested date in the visitor time zone are returned. The named Holiday List is loaded unconditionally, so the listing fails when none is configured. Both the start and the end of the requested day are converted, and rows of either system weekday are used.
 
 **Evidence** [index.py L54–93](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/book_appointment/index.py#L54-L93) `get_appointment_slots`; [index.py L96–111](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/book_appointment/index.py#L96-L111) `get_available_slots_between`; [index.py L187–197](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/book_appointment/index.py#L187-L197) `is_slot_available`; [index.py L200–202](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/book_appointment/index.py#L200-L202) `_is_holiday`; [index.py L11–11](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/book_appointment/index.py#L11-L11) `<module>`; [appointment.py L551–561](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.py#L551-L561) `get_booked_slot_times`
 
@@ -366,8 +376,9 @@ The portal must be enabled and the time zone valid. The given date and time are 
 
 - The booking portal is disabled: the visitor is redirected with a disabled notice.
 - The time zone name is not valid: refused.
+- The submitted date and time do not parse in the year-month-day hour:minute:second form: refused.
 
-**Evidence** [index.py L114–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/book_appointment/index.py#L114-L136) `create_appointment`; [index.py L139–143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/book_appointment/index.py#L139-L143) `validate_timezone`; [index.py L23–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/book_appointment/index.py#L23-L32) `handle_appointment_booking_disabled`; [appointment.py L180–184](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.py#L180-L184) `Appointment.before_insert`
+**Evidence** [index.py L114–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/book_appointment/index.py#L114-L136) `create_appointment`; [index.py L139–143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/book_appointment/index.py#L139-L143) `validate_timezone`; [index.py L23–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/book_appointment/index.py#L23-L32) `handle_appointment_booking_disabled`; [appointment.py L180–184](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/appointment/appointment.py#L180-L184) `Appointment.before_insert`; [index.py L146–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/book_appointment/index.py#L146-L150) `parse_datetime`
 
 ---
 
@@ -674,6 +685,8 @@ Unless permissions are being ignored, the user must have permission on the templ
 
 **Evidence** [contract.py L79–95](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract/contract.py#L79-L95) `Contract.set_template_details`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-crm-168"></a>
@@ -818,7 +831,7 @@ When both dates are set, `end_date` earlier than `start_date` is refused; equal 
 
 `state` · trigger `validate, before_update_after_submit` · applies to Contract · confidence high
 
-An unsigned contract has status Unsigned. A signed one takes the status computed from its start and end dates.
+An unsigned contract has status Unsigned. A signed one takes the status computed from its start and end dates. The date comparison is given in [E-CRM-178](/kb/rules/e-crm-2/#e-crm-178).
 
 **Evidence** [contract.py L176–180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract/contract.py#L176-L180) `Contract.update_contract_status`
 
@@ -934,7 +947,7 @@ No filter is added when the user sees all party types and has no party restricti
 
 `automation` · trigger `scheduler: daily_maintenance` · applies to Contract · confidence high
 
-For every submitted and signed contract the status is recomputed from its dates and written directly, without document hooks. Lapsed fulfilment is then marked.
+For every submitted and signed contract the status is recomputed from its dates and written directly, without document hooks. Lapsed fulfilment is then marked. Which contracts become Lapsed is given in [E-CRM-187](/kb/rules/e-crm-2/#e-crm-187).
 
 **Evidence** [contract.py L289–306](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/contract/contract.py#L289-L306) `update_status_for_contracts`; [hooks.py L569–581](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L569-L581) `<module>`
 
@@ -1093,11 +1106,11 @@ After saving with synchronisation enabled, the custom fields are created (or upd
 
 ### E-CRM-198 · Definition of the deal reference fields
 
-`data-model` · trigger `called-by: custom_fields_for_frappe_crm_data_sync` · applies to Quotation, Customer · confidence high
+`data-model` · trigger `called-by: custom_fields_for_frappe_crm_data_sync, the v16_0 patch remove_frappe_crm_custom_fields` · applies to Quotation, Customer · confidence high
 
-Both Quotation and Customer get a text field `crm_deal` labelled as the Frappe CRM deal, placed after `party_name` on Quotation and after `prospect_name` on Customer.
+Both Quotation and Customer get a text field `crm_deal` labelled as the Frappe CRM deal, placed after `party_name` on Quotation and after `prospect_name` on Customer. A migration patch deletes these two fields again when synchronisation is off and no Quotation or Customer holds a `crm_deal` value.
 
-**Evidence** [crm_settings.py L83–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/crm_settings/crm_settings.py#L83-L103) `CRMSettings.get_frappe_crm_custom_fields`
+**Evidence** [crm_settings.py L83–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/crm_settings/crm_settings.py#L83-L103) `CRMSettings.get_frappe_crm_custom_fields`; [remove_frappe_crm_custom_fields.py L7–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/patches/v16_0/remove_frappe_crm_custom_fields.py#L7-L28) `execute`
 
 ---
 
@@ -1168,6 +1181,8 @@ When a `recipient` is set, the Lead check applies if `email_campaign_for` is Lea
 
 **Evidence** [email_campaign.py L37–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/email_campaign/email_campaign.py#L37-L44) `EmailCampaign.validate_recipient_email`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-crm-204"></a>
@@ -1176,7 +1191,7 @@ When a `recipient` is set, the Lead check applies if `email_campaign_for` is Lea
 
 `validation` · trigger `validate` · applies to Email Campaign, Lead · confidence high
 
-The recipient lead must have an `email_id`; the unsubscribe rule is then applied.
+The recipient lead must have an `email_id`; the unsubscribe rule is then applied. The unsubscribe refusal applies only to a new campaign ([E-CRM-206](/kb/rules/e-crm-2/#e-crm-206)).
 
 **Refused when**
 
@@ -1192,7 +1207,7 @@ The recipient lead must have an `email_id`; the unsubscribe rule is then applied
 
 `validation` · trigger `validate` · applies to Email Campaign, Contact · confidence high
 
-If the recipient contact exists it must have a primary `email_id`; the unsubscribe rule is then applied.
+If the recipient contact exists it must have a primary `email_id`; the unsubscribe rule is then applied. The unsubscribe refusal applies only to a new campaign ([E-CRM-206](/kb/rules/e-crm-2/#e-crm-206)).
 
 **Refused when**
 
@@ -1252,7 +1267,7 @@ Unsubscribed is final and never recomputed. Otherwise the status is Scheduled wh
 
 `automation` · trigger `scheduler: daily_maintenance` · applies to Email Campaign · confidence high
 
-The job first refreshes end dates and statuses, then takes all campaigns not Unsubscribed whose `start_date` is today or earlier and `end_date` today or later. A missing Campaign is logged and skipped. For each schedule row whose date (start date plus `send_after_days`) is today and that was not already sent, a mail is sent; a failure is logged and the run continues.
+The job first refreshes end dates and statuses, then takes all campaigns not Unsubscribed whose `start_date` is today or earlier and `end_date` today or later. A missing Campaign is logged and skipped. For each schedule row whose date (start date plus `send_after_days`) is today and that was not already sent, a mail is sent; a failure is logged and the run continues. Sending can still be skipped for a recipient without an e-mail, an unsubscribed one or an empty list ([E-CRM-211](/kb/rules/e-crm-2/#e-crm-211), [E-CRM-212](/kb/rules/e-crm-2/#e-crm-212)); the already-sent test is [E-CRM-210](/kb/rules/e-crm-2/#e-crm-210).
 
 **Edge cases**
 
@@ -1336,7 +1351,7 @@ For every campaign not Unsubscribed the end date is refreshed from the schedule 
 
 `report` · trigger `called-by: helper with no caller found` · applies to Issue, Customer · confidence high
 
-Returns the name, subject and customer of the most recently created Issue of a customer, or nothing.
+The helper returns the `name`, `subject` and `customer` of one Issue: among the Issues whose `customer` equals the given customer name, the one with the latest `creation`. It returns nothing when the customer has no Issue. No status filter and no permission filter is applied.
 
 **Evidence** [utils.py L8–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/utils.py#L8-L17) `get_last_issue_from_customer`
 
@@ -1346,15 +1361,16 @@ Returns the name, subject and customer of the most recently created Issue of a c
 
 ### E-CRM-216 · Employees to notify of an incoming call
 
-`calculation` · trigger `called-by: Call Log (telephony)` · applies to Communication Medium, Employee Group, Employee · confidence high
+`calculation` · trigger `called-by: CallLog.trigger_call_popup (incoming calls only)` · applies to Communication Medium, Employee Group, Employee · confidence high
 
-With no medium, or a disabled medium, nobody is returned. Otherwise the employee groups of the medium timeslots for today whose `from_time` &lt;= now &lt;= `to_time` are taken; if none, the medium `catch_all` group is used. The result is the set of user ids of Active employees in those groups that have a user id.
+The helper returns the users who are on duty for a Communication Medium. With no medium given, or a medium that is `disabled`, nobody is returned. Otherwise it takes the `employee_group` of every timeslot of the medium whose `day_of_week` is today and whose `from_time` &lt;= current time &lt;= `to_time`; when there is none, the `catch_all` group of the medium is used. The result is the set of `user_id` values of employees of those groups whose `status` is Active and whose user id is not empty. The call popup is then shown only to users in this set who also belong to an employee matching the called number.
 
 **Edge cases**
 
-- With no group at all an empty set is returned.
+- With no medium or a disabled medium an empty list is returned; with no group at all an empty set is returned.
+- A medium name that has no Communication Medium record is not treated as disabled; its timeslots are still searched and there is no catch-all group.
 
-**Evidence** [utils.py L20–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/utils.py#L20-L61) `get_scheduled_employees_for_popup`
+**Evidence** [utils.py L20–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/utils.py#L20-L61) `get_scheduled_employees_for_popup`; [call_log.py L119–128](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/call_log/call_log.py#L119-L128) `CallLog.trigger_call_popup`
 
 ---
 
@@ -1364,7 +1380,7 @@ With no medium, or a disabled medium, nobody is returned. Otherwise the employee
 
 `calculation` · trigger `called-by: phone matching` · applies to Lead, Contact, Call Log · confidence high
 
-A number is reduced to its digits and leading zeros are removed; an empty input gives nothing.
+A phone number is normalised by keeping only its digit characters and then removing leading zeros. A missing or empty number gives nothing; a number with no digits, or only zeros, gives an empty string.
 
 **Evidence** [utils.py L64–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/utils.py#L64-L71) `strip_number`
 
@@ -1390,11 +1406,11 @@ key = last 10 digits of the number; pattern = the last 7 digits of the key separ
 
 ### E-CRM-219 · Contacts with a phone number
 
-`calculation` · trigger `called-by: Call Log (telephony)` · applies to Contact · confidence high
+`calculation` · trigger `called-by: CallLog.before_insert` · applies to Contact · confidence high
 
-Contact phone rows matching the broad pattern are fetched and only those whose key equals the searched key are kept; each contact is returned once, in first-found order.
+To find contacts for a number, the number is turned into its comparison key ([E-CRM-218](/kb/rules/e-crm-2/#e-crm-218)); without a key the result is empty. Contact Phone rows of Contacts whose `phone` matches the broad pattern are fetched, and only rows whose own key equals the searched key are kept. Each parent contact is returned once, in the order first found. No ordering or permission filter is set on the query.
 
-**Evidence** [utils.py L87–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/utils.py#L87-L97) `get_contacts_with_phone_number`
+**Evidence** [utils.py L87–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/utils.py#L87-L97) `get_contacts_with_phone_number`; [call_log.py L60–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/call_log/call_log.py#L60-L66) `CallLog.before_insert`
 
 ---
 
@@ -1404,11 +1420,12 @@ Contact phone rows matching the broad pattern are fetched and only those whose k
 
 `integration` · trigger `api: erpnext.crm.frappe_crm_api.create_prospect_against_crm_deal` · applies to Prospect · confidence high
 
-After the synchronisation permission check, a prospect is built from the request: company name is the organisation or else the lead name, with employee count, owner, company, deal reference, territory, industry, website and annual revenue. A prospect with the same `company_name` is reused, otherwise it is inserted with normal permissions; an insert error is logged and swallowed. Contacts (JSON) are then created and linked, the address is created, and the prospect name is returned.
+After the synchronisation check `validate_frappe_crm_sync` passes, a new prospect is built from the request values: `company_name` is `organization` or else `lead_name`, `prospect_owner` is `deal_owner`, `company` is `erpnext_company`, and `no_of_employees`, `crm_deal`, `territory`, `industry`, `website` and `annual_revenue` are copied. If a Prospect with that `company_name` exists it is reused unchanged; otherwise the new one is inserted with the caller's normal permissions. An error in the lookup or insert is logged and swallowed. The `contacts` JSON, when present and not empty, is then processed ([E-CRM-221](/kb/rules/e-crm-2/#e-crm-221)) with link type Prospect, the address is processed ([E-CRM-223](/kb/rules/e-crm-2/#e-crm-223)), and the prospect name is put in the response message.
 
 **Edge cases**
 
-- An existing prospect is not updated with the new values. If the insert failed, contacts and address are processed with an empty link name.
+- An existing prospect is not updated with the new values.
+- If the insert failed, contacts and address are processed with an empty link name. An error in the contacts or address step outside their own handling is not caught here.
 
 **Evidence** [frappe_crm_api.py L8–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/frappe_crm_api.py#L8-L39) `create_prospect_against_crm_deal`
 
@@ -1420,9 +1437,9 @@ After the synchronisation permission check, a prospect is built from the request
 
 `integration` · trigger `called-by: create_prospect_against_crm_deal, create_customer` · applies to Contact · confidence high
 
-Write permission on the target is checked first. For each supplied contact an existing one is found by e-mail or mobile; otherwise a new contact is built with the full name as first name, gender, organisation, primary e-mail and primary mobile. It is linked to the prospect or customer and saved, ignoring permissions only when the CRM application is not installed.
+The caller's write access to the target is checked first ([E-CRM-224](/kb/rules/e-crm-2/#e-crm-224)). For each supplied contact an existing Contact is looked for by `email` or `mobile_no` ([E-CRM-222](/kb/rules/e-crm-2/#e-crm-222)) and loaded; otherwise a new Contact is built with `full_name` as `first_name`, the given `gender`, the organisation as `company_name`, the e-mail as the primary e-mail and the mobile as the primary mobile number, the last two only when supplied. The contact is linked to the prospect or customer ([E-CRM-225](/kb/rules/e-crm-2/#e-crm-225)) and saved; permissions are ignored only when the `crm` application is not installed on the site. An existing contact gets only the link; its other values are not updated.
 
-**Evidence** [frappe_crm_api.py L42–67](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/frappe_crm_api.py#L42-L67) `create_contacts`
+**Evidence** [frappe_crm_api.py L42–67](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/frappe_crm_api.py#L42-L67) `create_contacts`; [frappe_crm_api.py L199–200](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/frappe_crm_api.py#L199-L200) `is_crm_installed`
 
 ---
 
@@ -1432,11 +1449,16 @@ Write permission on the target is checked first. For each supplied contact an ex
 
 `calculation` · trigger `called-by: create_contacts` · applies to Contact · confidence high
 
-An e-mail match in Contact Email takes precedence over a mobile match in Contact Phone; the parent contact of the matched row is returned, else none.
+An existing contact is searched by exact e-mail in Contact Email and by exact mobile number in Contact Phone. The e-mail match wins over the mobile match, and the parent contact of the matched row is returned; with no match the result is false.
 
 **Edge cases**
 
-- Matching is exact, without number normalisation.
+- Matching is exact, without phone number normalisation.
+- Both lookups run even when the value passed is missing.
+
+**Open questions**
+
+- What a lookup with a missing e-mail or mobile number matches depends on the database layer and was not established.
 
 **Evidence** [frappe_crm_api.py L122–132](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/frappe_crm_api.py#L122-L132) `contact_exists`
 
@@ -1448,13 +1470,18 @@ An e-mail match in Contact Email takes precedence over a mobile match in Contact
 
 `integration` · trigger `called-by: create_prospect_against_crm_deal, create_customer` · applies to Address · confidence high
 
-With no address data nothing happens. After the write permission check, an address is looked up by the supplied name; a new one copies title, type, lines, city, county, state, pincode and country where given, links it to the party and is inserted skipping mandatory checks. An existing one is linked and saved. Errors are logged and swallowed.
+With no address data nothing happens. A text value is read as JSON, and the caller's write access to the party is checked ([E-CRM-224](/kb/rules/e-crm-2/#e-crm-224)). An Address is then looked up by the supplied `name`. If none is found, a new one takes `address_title`, `address_type`, `address_line1`, `address_line2`, `city`, `county`, `state`, `pincode` and `country` where given, is linked to the party and is inserted without mandatory checks, under the caller's normal permissions. An existing address is linked to the party ([E-CRM-225](/kb/rules/e-crm-2/#e-crm-225)) and saved, ignoring permissions only when the `crm` application is not installed. The address name is returned; errors in lookup, insert or save are logged and swallowed.
 
 **Edge cases**
 
-- A newly inserted address uses the normal permissions of the caller.
+- The JSON reading and the permission check are outside the error handling, so their errors reach the caller.
+- The other fields of an existing address are not updated.
 
-**Evidence** [frappe_crm_api.py L70–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/frappe_crm_api.py#L70-L103) `create_address`
+**Open questions**
+
+- What the lookup returns when the data has no address name depends on the database layer and was not established.
+
+**Evidence** [frappe_crm_api.py L70–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/frappe_crm_api.py#L70-L103) `create_address`; [frappe_crm_api.py L199–200](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/frappe_crm_api.py#L199-L200) `is_crm_installed`
 
 ---
 
@@ -1464,13 +1491,13 @@ With no address data nothing happens. After the write permission check, an addre
 
 `permission` · trigger `called-by: create_contacts, create_address, create_customer` · applies to Customer, Prospect · confidence high
 
-When the CRM application is installed on the site and a target name exists, the caller must have write permission on that document. With a separate CRM site this check is skipped.
+When the `crm` application is installed on the site and a target name exists, the caller must have `write` permission on that Prospect or Customer. When `crm` is not installed (the CRM runs on another site), or there is no target name, nothing is checked here.
 
 **Refused when**
 
 - The caller lacks write permission on the target record: permission error.
 
-**Evidence** [frappe_crm_api.py L106–109](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/frappe_crm_api.py#L106-L109) `check_link_permission`
+**Evidence** [frappe_crm_api.py L106–109](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/frappe_crm_api.py#L106-L109) `check_link_permission`; [frappe_crm_api.py L199–200](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/frappe_crm_api.py#L199-L200) `is_crm_installed`
 
 ---
 
@@ -1490,15 +1517,17 @@ A link row to the party is appended only if the document does not already link t
 
 ### E-CRM-226 · Creating a customer from a Frappe CRM deal
 
-`integration` · trigger `api: erpnext.crm.frappe_crm_api.create_customer` · applies to Customer · confidence medium
+`integration` · trigger `api: erpnext.crm.frappe_crm_api.create_customer` · applies to Customer · confidence high
 
-After the synchronisation check, a customer with the same `customer_name` is looked for and write permission on it checked. If none exists, one is created from only the allowed fields (name, group, type, territory, default currency, industry, website, deal reference) that are supplied, ignoring permissions only when CRM is not installed. Contacts and address are then added and the customer name returned. Any error in these steps is logged and the call returns nothing.
+The request data is the given `customer_data`, else the request form values. After the synchronisation check ([E-CRM-227](/kb/rules/e-crm-2/#e-crm-227)), a Customer with the same `customer_name` is looked for and write access on it is checked ([E-CRM-224](/kb/rules/e-crm-2/#e-crm-224)). If none exists, a new one is created from only the allowed fields `customer_name`, `customer_group`, `customer_type`, `territory`, `default_currency`, `industry`, `website` and `crm_deal` whose supplied value is not null, ignoring permissions only when the `crm` application is not installed. The `contacts` JSON is then processed ([E-CRM-221](/kb/rules/e-crm-2/#e-crm-221)) and the `address` ([E-CRM-223](/kb/rules/e-crm-2/#e-crm-223)), also for a customer that already existed, and the customer name is returned. Any error from creation onwards is logged and swallowed, and the call returns nothing.
 
 **Edge cases**
 
-- Missing `contacts` data makes JSON parsing fail after the customer was inserted; the error is swallowed.
+- Missing `contacts` data makes the JSON parsing fail after the customer was inserted; the error is swallowed and no name or address is processed further.
+- An existing customer's fields are not updated.
+- The check and permission test before creation are outside the error handling, so their refusals reach the caller.
 
-**Evidence** [frappe_crm_api.py L148–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/frappe_crm_api.py#L148-L174) `create_customer`; [frappe_crm_api.py L135–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/frappe_crm_api.py#L135-L144) `<module>`
+**Evidence** [frappe_crm_api.py L148–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/frappe_crm_api.py#L148-L174) `create_customer`; [frappe_crm_api.py L135–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/frappe_crm_api.py#L135-L144) `<module>`; [frappe_crm_api.py L199–200](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/frappe_crm_api.py#L199-L200) `is_crm_installed`
 
 ---
 
@@ -1535,11 +1564,11 @@ Frappe CRM counts as installed when the app crm is among the installed applicati
 
 ### E-CRM-229 · Installing CRM clears allowed users
 
-`automation` · trigger `after_app_install (app crm)` · applies to CRM Settings · confidence high
+`automation` · trigger `after_app_install (app crm); upgrade patch crm_settings_handle_allowed_users_for_frappe_crm when crm is installed` · applies to CRM Settings · confidence high
 
 When the CRM application is installed and synchronisation is enabled, the allowed users list is emptied and the settings saved; a failure only prints a message.
 
-**Evidence** [frappe_crm_api.py L203–216](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/frappe_crm_api.py#L203-L216) `remove_allowed_users_on_crm_install`; [install.py L514–518](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/install.py#L514-L518) `after_app_install`
+**Evidence** [frappe_crm_api.py L203–216](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/frappe_crm_api.py#L203-L216) `remove_allowed_users_on_crm_install`; [install.py L514–518](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/install.py#L514-L518) `after_app_install`; [crm_settings_handle_allowed_users_for_frappe_crm.py L4–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/patches/v16_0/crm_settings_handle_allowed_users_for_frappe_crm.py#L4-L10) `execute`
 
 ---
 
@@ -1581,13 +1610,13 @@ A lead owner of Guest is cleared. Then the full name, fallback lead name, title 
 
 <a id="e-crm-233"></a>
 
-### E-CRM-233 · Do Not Contact is never overwritten
+### E-CRM-233 · Do Not Contact is kept by the automatic status calculation
 
-`state` · trigger `validate, status updates from other documents` · applies to Lead · confidence high
+`state` · trigger `validate; set_status(update) from Quotation and Opportunity` · applies to Lead · confidence high
 
-When the lead status is Do Not Contact the automatic status calculation is skipped. Otherwise the standard status calculation runs, and when the caller asks for the change to be stored the linked prospect row is updated as well.
+The lead's own status calculation does nothing when the status is Do Not Contact, both on save and when quotations or opportunities ask for a refresh. Otherwise the standard calculation runs, and when the caller asks for the result to be stored the linked prospect row is updated as well. The protection does not cover direct writes: creating a Customer from the lead stores status Converted on the lead even if it was Do Not Contact.
 
-**Evidence** [lead.py L106–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L106-L112) `Lead.set_status`
+**Evidence** [lead.py L106–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L106-L112) `Lead.set_status`; [customer.py L404–414](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L404-L414) `Customer.update_lead_status`; [quotation.py L268–270](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L268-L270) `Quotation.update_lead`; [opportunity.py L175–177](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L175-L177) `Opportunity.update_lead_status`
 
 ---
 
@@ -1597,13 +1626,13 @@ When the lead status is Do Not Contact the automatic status calculation is skipp
 
 `state` · trigger `validate, set_status called by linked documents` · applies to Lead · confidence high
 
-For an existing lead the conditions are tried in this order and the first true one wins: a Customer made from the lead gives Converted; a submitted quotation not Lost gives Quotation; an opportunity not Lost gives Opportunity; a submitted Lost quotation gives Lost Quotation; a current status of Opportunity, Quotation or Lost Quotation with none of the above returns to Open. Otherwise the status is kept. A new record is not evaluated unless amended. A change adds a label comment.
+For an existing lead the conditions are tried in this order and the first true one wins: a Customer made from the lead gives Converted; a submitted quotation not Lost gives Quotation; an opportunity not Lost gives Opportunity; a submitted Lost quotation gives Lost Quotation; a current status of Opportunity, Quotation or Lost Quotation with none of the above returns to Open. Otherwise the status is kept. A new record is not evaluated unless amended. A change adds a label comment. An opportunity counts when its status is not Lost, and quotations count only when submitted.
 
 **Edge cases**
 
 - A manually chosen status such as Interested is kept as long as no linked document condition applies.
 
-**Evidence** [status_updater.py L215–234](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L215-L234) `StatusUpdater.set_status`; [status_updater.py L252–268](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L252-L268) `StatusUpdater.get_status`; [status_updater.py L25–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L25-L31) `<module>`; [lead.py L106–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L106-L112) `Lead.set_status`
+**Evidence** [status_updater.py L215–234](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L215-L234) `StatusUpdater.set_status`; [status_updater.py L252–268](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L252-L268) `StatusUpdater.get_status`; [status_updater.py L25–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L25-L31) `<module>`; [lead.py L106–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L106-L112) `Lead.set_status`; [lead.py L250–262](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L250-L262) `Lead.has_customer`
 
 ---
 
@@ -1625,7 +1654,7 @@ A lead counts as converted when a Customer whose `lead_name` is this lead exists
 
 `calculation` · trigger `called-by: lead status` · applies to Lead, Opportunity · confidence high
 
-True when an opportunity with `party_name` equal to the lead has a status other than Lost.
+The test returns an Opportunity whose `party_name` equals the lead name and whose `status` is not Lost; a non-empty result counts as true. The kind of party the opportunity was raised from is not filtered, so Open, Replied, Quotation, Converted and Closed opportunities all count.
 
 **Evidence** [lead.py L253–254](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L253-L254) `Lead.has_opportunity`
 
@@ -1637,7 +1666,7 @@ True when an opportunity with `party_name` equal to the lead has a status other 
 
 `calculation` · trigger `called-by: lead status` · applies to Lead, Quotation · confidence high
 
-True when a submitted quotation for the lead has a status other than Lost.
+The test returns a submitted Quotation (`docstatus` 1) whose `party_name` equals the lead name and whose `status` is not Lost. The kind of party quoted is not filtered, and draft and cancelled quotations do not count.
 
 **Evidence** [lead.py L256–259](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L256-L259) `Lead.has_quotation`
 
@@ -1649,7 +1678,7 @@ True when a submitted quotation for the lead has a status other than Lost.
 
 `calculation` · trigger `called-by: lead status` · applies to Lead, Quotation · confidence high
 
-True when a submitted quotation for the lead has status Lost.
+The test returns a submitted Quotation (`docstatus` 1) whose `party_name` equals the lead name and whose `status` is Lost. The kind of party quoted is not filtered.
 
 **Evidence** [lead.py L261–262](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L261-L262) `Lead.has_lost_quotation`
 
@@ -1661,13 +1690,13 @@ True when a submitted quotation for the lead has status Lost.
 
 `automation` · trigger `before_insert` · applies to Lead, Contact · confidence high
 
-Only when CRM Settings `auto_creation_of_contact` is on: if `utm_source` is Existing Customer and a `customer` is chosen and that customer has a linked contact, the first such contact is reused. Otherwise a new contact is created from the lead.
+Only when CRM Settings `auto_creation_of_contact` is on: if `utm_source` is Existing Customer and a `customer` is chosen and that customer has a linked contact, the first such contact is reused. Otherwise a new contact is created from the lead. This runs before the lead is validated, and building a new contact first fills the lead name if it is missing, which can itself refuse the insert.
 
 **Settings**
 
 - CRM Settings `auto_creation_of_contact`.
 
-**Evidence** [lead.py L114–126](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L114-L126) `Lead.before_insert`
+**Evidence** [lead.py L114–126](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L114-L126) `Lead.before_insert`; [lead.py L277–280](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L277-L280) `Lead.create_contact`; [document.py L733–739](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L733-L739) `Document.insert`
 
 ---
 
@@ -1677,8 +1706,8 @@ Only when CRM Settings `auto_creation_of_contact` is on: if `utm_source` is Exis
 
 `defaulting` · trigger `before_insert` · applies to Lead · confidence high
 
-When `lead_name` is set but first, middle and last name are all empty (for example a lead created from the e-mail inbox), the full name is parsed into the three parts.
+Before insert, when `lead_name` is set but first, middle and last name are all empty, the full name is parsed into the three parts. This happens after contact handling, and it is skipped when an existing customer contact was found and reused, because the hook returns at that point. The name is split on whitespace: the first word is the first name, the last word is the last name when there are at least two words, and any words between form the middle name.
 
-**Evidence** [lead.py L128–130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L128-L130) `Lead.before_insert`
+**Evidence** [lead.py L114–130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L114-L130) `Lead.before_insert`; [customer.py L1223–1230](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L1223-L1230) `parse_full_name`
 
 ---

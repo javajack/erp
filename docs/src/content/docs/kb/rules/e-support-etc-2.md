@@ -1,5 +1,5 @@
 ---
-title: "E-SUPPORT-ETC: rules 121 to 240"
+title: "E-SUPPORT-ETC: rules 121 to 242"
 description: "Rule catalogue for Support, maintenance, quality and telephony, part 2 of 4."
 sidebar:
   hidden: true
@@ -28,7 +28,7 @@ Voice Call Settings has these fields: `user` (link to User; mandatory; unique; p
 
 `permission` · trigger `every access (document type definition)` · applies to Voice Call Settings · confidence high
 
-Access to Voice Call Settings is granted by role: Desk User may read, write, create, report, export, print, email; System Manager may read, write, create, delete, report, export, print, email; System Manager at permission level 1 may read, write, delete, report, export, print, email; System Manager at permission level 2 may read, write, delete, report, export, print, email; Desk User at permission level 2 may read, report, export, print, email. A role that is not listed gets no access from this table.
+Access to Voice Call Settings is granted by role: Desk User may read, write, create, report, export, print, email; System Manager may read, write, create, delete, report, export, print, email; System Manager at permission level 1 may read, write, delete, report, export, share, print, email; System Manager at permission level 2 may read, write, delete, report, export, share, print, email; Desk User at permission level 2 may read, report, export, print, email. A role that is not listed gets no access from this table.
 
 **Evidence** [voice_call_settings.json L63–116](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/voice_call_settings/voice_call_settings.json#L63-L116) `<module>`; [voice_call_settings.py L11–11](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/voice_call_settings/voice_call_settings.py#L11-L11) `VoiceCallSettings`
 
@@ -55,6 +55,8 @@ Warranty Claim: Records are named from the series chosen in `naming_series`. In 
 Warranty Claim has these fields: `naming_series` (choice of SER-WRN-.YYYY.-; mandatory; can be set only once; not copied to duplicates), `status` (choice of blank, Open, Closed, Work In Progress, Cancelled; mandatory; default Open; not copied to duplicates), `complaint_date` (Date; mandatory; default Today), `serial_no` (link to Serial No), `customer` (link to Customer; mandatory), `complaint` (Text Editor; mandatory; not copied to duplicates), `item_code` (link to Item; copied from `serial_no.item_code` only when empty).
 
 **Evidence** [warranty_claim.json L52–145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/warranty_claim/warranty_claim.json#L52-L145) `<module>`; [warranty_claim.py L12–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/warranty_claim/warranty_claim.py#L12-L12) `WarrantyClaim`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -140,6 +142,8 @@ The contact, address and customer pickers use the standard party queries. On ite
 
 **Evidence** [maintenance_schedule.js L6–23](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.js#L6-L23) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-support-etc-132"></a>
@@ -198,6 +202,10 @@ A submitted schedule with at least one schedule row whose `completion_status` is
 
 For a Scheduled visit with an item on the first purpose row, the serial numbers of that item on the linked schedule are fetched; the `serial_no` picker is limited to them when any exist, else to the item. For other maintenance types the picker is limited to the item of the row.
 
+**Edge cases**
+
+- The load handler reads the first row of `purposes` for a Scheduled visit without checking that any row exists, so a Scheduled visit with an empty table raises a browser error.
+
 **Evidence** [maintenance_visit.js L11–53](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_visit/maintenance_visit.js#L11-L53) `<module>`
 
 ---
@@ -220,21 +228,9 @@ An empty `status` becomes Draft and a new visit gets today as `mntc_date`. The c
 
 `integration` · trigger `form or list events (client script)` · applies to Maintenance Visit, Maintenance Schedule · confidence high
 
-A draft visit offers items from a Maintenance Schedule. A customer must be chosen first; only submitted schedules of that customer and company are offered.
+A draft visit offers items from a Maintenance Schedule. A customer must be chosen first; only submitted schedules of that customer and company are offered. The chosen schedules are mapped one after another into the current visit by `make_maintenance_visit`, with no row id or item name, so every row of each schedule that is not Fully Completed is added ([E-SUPPORT-ETC-198](/kb/rules/e-support-etc-2/#e-support-etc-198), [E-SUPPORT-ETC-199](/kb/rules/e-support-etc-2/#e-support-etc-199)). Each call receives the visit returned by the one before, so the header values of the last schedule, including `maintenance_schedule`, win.
 
-**Evidence** [maintenance_visit.js L79–101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_visit/maintenance_visit.js#L79-L101) `<module>`
-
----
-
-<a id="e-support-etc-139"></a>
-
-### E-SUPPORT-ETC-139 · Pulling a warranty claim into a visit
-
-`integration` · trigger `form or list events (client script)` · applies to Maintenance Visit, Warranty Claim · confidence high
-
-A draft visit offers items from a Warranty Claim. Claims of the company are offered with status in the list Open and Work in Progress, preset to the customer when chosen, filtered by `complaint_date`.
-
-**Evidence** [maintenance_visit.js L102–120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_visit/maintenance_visit.js#L102-L120) `<module>`
+**Evidence** [maintenance_visit.js L79–101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_visit/maintenance_visit.js#L79-L101) `<module>`; [utils.js L1169–1182](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L1169-L1182) `<module>`; [mapper.py L52–55](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L52-L55) `map_docs`; [maintenance_schedule.py L546–551](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py#L546-L551) `make_maintenance_visit`; [maintenance_schedule.py L572–575](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py#L572-L575) `make_maintenance_visit`; [mapper.py L225–233](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L225-L233) `map_fields`
 
 ---
 
@@ -246,7 +242,11 @@ A draft visit offers items from a Warranty Claim. Claims of the company are offe
 
 A draft visit offers items from a Sales Order. A customer must be chosen first; only submitted orders of that customer and company with the same `order_type` as the visit are offered.
 
-**Evidence** [maintenance_visit.js L121–143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_visit/maintenance_visit.js#L121-L143) `<module>`
+**Edge cases**
+
+- Maintenance Visit has no `order_type` field in its definition, so the order type filter is sent with no value.
+
+**Evidence** [maintenance_visit.js L121–143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_visit/maintenance_visit.js#L121-L143) `<module>`; [maintenance_visit.json L162–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_visit/maintenance_visit.json#L162-L172) `<module>`
 
 ---
 
@@ -282,7 +282,11 @@ Choosing a feedback `template` calls the server method `set_parameters` to fill 
 
 Meetings are shown red when `status` is Open and green when it is Close.
 
-**Evidence** [quality_meeting_list.js L1–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/quality_management/doctype/quality_meeting/quality_meeting_list.js#L1-L10) `<module>`
+**Edge cases**
+
+- The status choices of a meeting are Open and Closed, but the list tests for Close, so a Closed meeting gets no indicator from this script.
+
+**Evidence** [quality_meeting_list.js L1–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/quality_management/doctype/quality_meeting/quality_meeting_list.js#L1-L10) `<module>`; [quality_meeting.json L19–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/quality_management/doctype/quality_meeting/quality_meeting.json#L19-L29) `<module>`
 
 ---
 
@@ -330,7 +334,11 @@ Choosing a `goal` on a review clears the review rows and adds one per objective 
 
 Reviews are shown green when `action` is No Action and red when it is Action Initialised.
 
-**Evidence** [quality_review_list.js L1–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/quality_management/doctype/quality_review/quality_review_list.js#L1-L10) `<module>`
+**Edge cases**
+
+- Quality Review has no `action` field in its definition (it has `status`), so neither indicator is expected to appear.
+
+**Evidence** [quality_review_list.js L1–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/quality_management/doctype/quality_review/quality_review_list.js#L1-L10) `<module>`; [quality_review.json L64–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/quality_management/doctype/quality_review/quality_review.json#L64-L74) `<module>`
 
 ---
 
@@ -438,7 +446,13 @@ The form explains whether the agreement is the default for every record of `docu
 
 The status options come from the status field of the chosen document type. Pause statuses exclude Open and Closed; fulfilment statuses exclude only Open. Both lists start with a blank entry.
 
+**Edge cases**
+
+- A document type without a `status` field is not guarded against: the script reads the options of the missing field and fails.
+
 **Evidence** [service_level_agreement.js L64–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.js#L64-L97) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -508,7 +522,7 @@ Filters are company (optional), and mandatory from and to dates defaulting to 30
 
 `report` · trigger `form or list events (client script)` · applies to Issue Analytics · confidence high
 
-Company, grouping (Customer, Issue Type, Issue Priority or Assigned To, default Customer), from and to dates (default the fiscal year start and end) and period range (Weekly, Monthly, Quarterly, Yearly, default Monthly) are mandatory. Status, priority, customer, project and assignee are optional.
+Company, grouping (Customer, Issue Type, Issue Priority or Assigned To, default Customer), from and to dates (default the fiscal year start and end) and period range (Weekly, Monthly, Quarterly, Yearly, default Monthly) are mandatory. Status, priority, customer, project and assignee are optional. The status choices are blank, Open, Replied, Resolved and Closed; On Hold is not offered. Company defaults to the user default company.
 
 **Evidence** [issue_analytics.js L5–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_analytics/issue_analytics.js#L5-L85) `<module>`
 
@@ -550,31 +564,19 @@ From and to dates are mandatory and default to today; company is optional.
 
 ---
 
-<a id="e-support-etc-166"></a>
-
-### E-SUPPORT-ETC-166 · Call log form actions
-
-`integration` · trigger `form or list events (client script)` · applies to Call Log · confidence high
-
-The form offers Callback for an incoming call (dialling `from`) and Call Again otherwise (dialling `to`). An audio player is shown only when `recording_url` has a value other than the text null.
-
-**Evidence** [call_log.js L5–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/call_log/call_log.js#L5-L21) `<module>`
-
----
-
 <a id="e-support-etc-167"></a>
 
 ### E-SUPPORT-ETC-167 · Call handling schedule validation on save
 
 `validation` · trigger `form or list events (client script)` · applies to Incoming Call Settings · confidence high
 
-Before saving, every row of `call_handling_schedule` must have a from time strictly earlier than its to time (compared in seconds), and then the rows of each day must not overlap. These checks exist in the browser code.
+Before saving, every row of `call_handling_schedule` must have a from time strictly earlier than its to time (compared in seconds), and then the rows of each day must not overlap. The browser lists bad rows by their zero-based position in the table. The server validation of Incoming Call Settings repeats both checks on save.
 
 **Refused when**
 
 - A row ends at or before its start: the rows are listed and the save is stopped.
 
-**Evidence** [incoming_call_settings.js L43–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/incoming_call_settings/incoming_call_settings.js#L43-L66) `<module>`; [incoming_call_settings.js L99–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/incoming_call_settings/incoming_call_settings.js#L99-L103) `<module>`
+**Evidence** [incoming_call_settings.js L43–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/incoming_call_settings/incoming_call_settings.js#L43-L66) `<module>`; [incoming_call_settings.js L99–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/incoming_call_settings/incoming_call_settings.js#L99-L103) `<module>`; [incoming_call_settings.py L33–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/incoming_call_settings/incoming_call_settings.py#L33-L39) `IncomingCallSettings.validate`
 
 ---
 
@@ -612,6 +614,8 @@ The customer portal web form for issues has a ready handler with no behaviour of
 
 **Evidence** [issues.js L1–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/web_form/issues/issues.js#L1-L3) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-support-etc-170"></a>
@@ -647,6 +651,8 @@ Issues count as resolved in the statuses Resolved and Closed.
 The Support Hour Distribution report divides a day into eight fixed three hour bands, held in the module table `time_slots` with the start time of each: 00:00, 03:00, 06:00, 09:00, 12:00, 15:00, 18:00 and 21:00.
 
 **Evidence** [support_hour_distribution.py L12–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/support_hour_distribution/support_hour_distribution.py#L12-L21) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -704,17 +710,17 @@ On every validation of a Maintenance Schedule the controller runs, in order: cus
 
 <a id="e-support-etc-177"></a>
 
-### E-SUPPORT-ETC-177 · Customer details defaulted on a maintenance document when the customer changes
+### E-SUPPORT-ETC-177 · Customer details defaulted on a maintenance document
 
 `defaulting` · trigger `validate` · applies to Maintenance Schedule, Maintenance Visit · confidence high
 
-When a Maintenance Schedule or Maintenance Visit has a customer whose value has changed, the customer name, territory and customer group are taken from the Customer record, without overwriting values the caller sent. The same step then defaults the address and contact of the customer (`set_party_address_and_contact`).
+On validation of a Maintenance Schedule or Maintenance Visit, when the customer is set and has changed, the customer name, territory and customer group are read from the Customer record and written only into fields the caller did not send. Whether or not the customer changed, the address and contact step (`set_party_address_and_contact`) then runs; it is described by [E-SUPPORT-ETC-366](/kb/rules/e-support-etc-3/#e-support-etc-366).
 
 **Conditions**
 
-- The customer is set and differs from the saved value.
+- The name, territory and group step needs a customer that is set and changed; the address and contact step is always called.
 
-**Evidence** [transaction_base.py L316–325](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L316-L325) `TransactionBase.set_customer_details`; [maintenance_schedule.py L268–268](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py#L268-L268) `MaintenanceSchedule.validate`; [maintenance_visit.py L174–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_visit/maintenance_visit.py#L174-L174) `MaintenanceVisit.validate`
+**Evidence** [transaction_base.py L316–325](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L316-L325) `TransactionBase.set_customer_details`; [maintenance_schedule.py L268–268](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py#L268-L268) `MaintenanceSchedule.validate`; [maintenance_visit.py L174–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_visit/maintenance_visit.py#L174-L174) `MaintenanceVisit.validate`; [transaction_base.py L302–314](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L302-L314) `TransactionBase.set_values_not_sent`
 
 ---
 
@@ -761,6 +767,10 @@ A schedule needs at least one item row. Every row needs an item code, both a sta
 - A row has no number of visits.
 - The start date is not before the end date.
 - The number of visits exceeds the days between start and end date.
+
+**Edge cases**
+
+- A negative `no_of_visits` is not zero and does not exceed the day count, so these checks let it pass.
 
 **Evidence** [maintenance_schedule.py L210–230](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py#L210-L230) `MaintenanceSchedule.validate_maintenance_detail`
 
@@ -858,18 +868,18 @@ The interval between visits is the number of days from start to end divided by t
 
 **Edge cases**
 
-- How a fractional interval is truncated by the date addition is decided by the framework date helper.
+- The framework helper `add_days` passes the possibly fractional interval as `days` to a `relativedelta` shift. When the running date is held as text, the helper returns a date-only text, so no time of day is carried to the next step. How `relativedelta` treats a fraction of a day is decided by a third-party library.
 - The running date keeps its unadjusted value; holiday shifts do not carry into the next visit.
 
 **Open questions**
 
-- Rounding of fractional day intervals is inside the framework function `add_days`.
+- The treatment of a fractional number of days inside the third-party `relativedelta` class, whose source is not in the repository.
 
 **Formula**
 
 interval = (end - start, in days) / number of visits; each running date = previous running date + interval
 
-**Evidence** [maintenance_schedule.py L163–186](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py#L163-L186) `MaintenanceSchedule.create_schedule_list`
+**Evidence** [maintenance_schedule.py L163–186](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py#L163-L186) `MaintenanceSchedule.create_schedule_list`; [data.py L297–322](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L297-L322) `add_to_date`; [data.py L325–327](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L325-L327) `add_days`
 
 ---
 
@@ -897,7 +907,7 @@ After the holiday adjustment, a visit date later than the end date is accepted o
 
 `calculation` · trigger `called-by: create_schedule_list` · applies to Maintenance Schedule · confidence high
 
-The holiday list is that of the Employee linked to the sales person (resolved by `get_holiday_list_for_employee` without raising when none exists), or, when the sales person has no employee, the `default_holiday_list` of the company. All dates of that list count, weekly offs included. A visit date on a holiday moves back one day at a time until a working day; if that goes before the start date, it instead moves forward from the original date until a working day.
+The holiday list is that of the Employee linked to the sales person (`get_holiday_list_for_employee`: the list of the employee, else the `default_holiday_list` of the employee company, with no error when both are empty), or, when the sales person has no employee, the `default_holiday_list` of the company. All dates of that list count, weekly offs included. A visit date on a holiday moves back one day at a time until a working day; if that goes before the start date, it instead moves forward from the original date until a working day.
 
 **Edge cases**
 
@@ -994,7 +1004,7 @@ The delivery date of each serial is the latest posting time of a submitted, not 
 
 `automation` · trigger `on_submit` · applies to Maintenance Schedule, Event, Sales Person · confidence high
 
-On submit, for every item row and every schedule row linked to it, a private Event is created at 10:00:00 on the scheduled date. Its subject and description name the schedule, item code and customer; the schedule is a participant, and the sales person is added as a participant with an e-mail address when one could be resolved. Events are inserted without permission checks, and the schedule status is then set to Submitted.
+On submit, for every item row and every schedule row linked to it, a private Event is created at 10:00:00 on the scheduled date. Its subject and description name the schedule, item code and customer; the schedule is a participant, and the sales person of the item row (not the one on the schedule row) is added as a participant with an e-mail address when one could be resolved. Events are inserted without permission checks, and the schedule status is then set to Submitted.
 
 **Edge cases**
 
@@ -1015,6 +1025,7 @@ The e-mail of a sales person is that of the user of the linked Employee, falling
 **Edge cases**
 
 - The code does not itself assign the events to the owner; they are simply created without the sales person participant.
+- A sales person whose lookup failed is not remembered, so the lookup and the message repeat for each further item row with that person.
 
 **Evidence** [maintenance_schedule.py L114–127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py#L114-L127) `MaintenanceSchedule.on_submit`; [sales_person.py L135–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/sales_person/sales_person.py#L135-L141) `SalesPerson.get_email_id`
 
@@ -1073,13 +1084,9 @@ The method returns one of three things from the schedule rows with completion st
 **Edge cases**
 
 - Two item rows with the same item name are both listed.
-- The date list and the date match use differently capitalised month patterns; they agree only if the framework formatter treats them alike.
+- The date list and the date match are written with differently capitalised month patterns, but the framework formatter turns `mm` into `MM` before formatting, so both give the same text.
 
-**Open questions**
-
-- Behaviour of `formatdate` with the two patterns is inside the framework.
-
-**Evidence** [maintenance_schedule.py L460–483](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py#L460-L483) `MaintenanceSchedule.get_pending_data`
+**Evidence** [maintenance_schedule.py L460–483](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py#L460-L483) `MaintenanceSchedule.get_pending_data`; [data.py L727–742](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L727-L742) `format_date`
 
 ---
 
@@ -1109,7 +1116,7 @@ Given a schedule and an item code, the caller must have read access to that sche
 
 `integration` · trigger `api: make_maintenance_visit` · applies to Maintenance Schedule, Maintenance Visit · confidence high
 
-A visit is mapped from a submitted schedule: the schedule name becomes `maintenance_schedule`, the visit type is set to Scheduled, and schedule rows become purpose rows with the sales person as `service_person` and the row name as `maintenance_schedule_detail`. When a row id (`s_id`) is given only that row is taken, whatever its status; otherwise rows not Fully Completed are taken, limited to the chosen item name when given.
+A visit is mapped from a submitted schedule: the schedule name becomes `maintenance_schedule`, the visit type is set to Scheduled, and schedule rows become purpose rows with the sales person as `service_person` and the row name as `maintenance_schedule_detail`. When a row id (`s_id`) is given only that row is taken, whatever its status; otherwise rows not Fully Completed are taken, limited to the chosen item name when given. The framework mapper also copies every same-named, non-empty field: from the schedule header to the visit (for example `customer`, `customer_name`, `company`, `customer_address`, `address_display`, `contact_person`, `contact_display`, `contact_mobile`, `contact_email`, `territory` and `customer_group`), and from each schedule row to its purpose row (`item_code`, `item_name` and `serial_no`). Fields marked `no_copy` in the source, such as the schedule `status` and `naming_series`, are not copied. When the caller passes `target_doc`, the schedule is mapped into that visit instead of a new one.
 
 **Conditions**
 
@@ -1118,12 +1125,16 @@ A visit is mapped from a submitted schedule: the schedule name becomes `maintena
 **Refused when**
 
 - The source schedule is not submitted (enforced by the mapper).
+- Refused by the framework when the user may not create the Maintenance Visit.
+- Refused by the framework when the user may not read the Maintenance Schedule.
 
 **Edge cases**
 
 - The new visit is returned unsaved.
+- When an existing visit is the target, non-empty schedule values overwrite its header fields and the new purpose rows are appended after its existing ones, without a duplicate check.
+- Fields declared as fetched from a linked record, such as the purpose row `description` from `item_code`, are then filled when empty.
 
-**Evidence** [maintenance_schedule.py L542–554](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py#L542-L554) `make_maintenance_visit`; [maintenance_schedule.py L568–591](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py#L568-L591) `make_maintenance_visit`; [maintenance_schedule.py L546–551](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py#L546-L551) `make_maintenance_visit.condition`
+**Evidence** [maintenance_schedule.py L542–554](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py#L542-L554) `make_maintenance_visit`; [maintenance_schedule.py L568–591](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py#L568-L591) `make_maintenance_visit`; [maintenance_schedule.py L546–551](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py#L546-L551) `make_maintenance_visit.condition`; [mapper.py L70–101](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L70-L101) `get_mapped_doc`; [mapper.py L193–243](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L193-L243) `map_fields`; [mapper.py L246–265](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L246-L265) `map_fetch_fields`; [mapper.py L268–277](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L268-L277) `map_child_doc`; [maintenance_visit.json L67–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_visit/maintenance_visit.json#L67-L115) `<module>`; [maintenance_visit.json L232–280](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_visit/maintenance_visit.json#L232-L280) `<module>`; [maintenance_visit_purpose.json L25–56](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_visit_purpose/maintenance_visit_purpose.json#L25-L56) `<module>`; [maintenance_schedule.json L44–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.json#L44-L75) `<module>`
 
 ---
 
@@ -1133,9 +1144,13 @@ A visit is mapped from a submitted schedule: the schedule name becomes `maintena
 
 `defaulting` · trigger `called-by: make_maintenance_visit` · applies to Maintenance Visit · confidence high
 
-When the schedule row refers to an item row that has a serial and batch bundle, the purpose row gets that serial if the bundle holds exactly one serial number, and a blank serial number otherwise.
+When the schedule row refers to an item row that has a serial and batch bundle, the purpose row gets that serial if the bundle holds exactly one serial number, and a blank serial number otherwise. When the schedule row has no such item row or the item row has no bundle, the serial field is not touched by this step, so the non-empty `serial_no` text that the framework mapper copied from the schedule row stays on the visit row.
 
-**Evidence** [maintenance_schedule.py L556–566](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py#L556-L566) `make_maintenance_visit`; [maintenance_schedule.py L556–566](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py#L556-L566) `make_maintenance_visit.update_serial`
+**Edge cases**
+
+- The copied text may hold several serial numbers, although `serial_no` on the visit row is a link to a single Serial No.
+
+**Evidence** [maintenance_schedule.py L556–566](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py#L556-L566) `make_maintenance_visit`; [maintenance_schedule.py L556–566](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py#L556-L566) `make_maintenance_visit.update_serial`; [mapper.py L193–243](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L193-L243) `map_fields`; [maintenance_schedule_detail.json L81–89](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_schedule_detail/maintenance_schedule_detail.json#L81-L89) `<module>`; [maintenance_visit_purpose.json L45–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_visit_purpose/maintenance_visit_purpose.json#L45-L50) `<module>`
 
 ---
 
@@ -1193,6 +1208,8 @@ A Maintenance Visit with an empty `purposes` table cannot be saved.
 - The purpose table is empty.
 
 **Evidence** [maintenance_visit.py L69–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_visit/maintenance_visit.py#L69-L71) `MaintenanceVisit.validate_purpose_table`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1386,6 +1403,7 @@ For the warranty claim referenced by the visit (the last such purpose row if sev
 
 - Only one claim of the visit is checked and, because the rollback runs only when a claim row exists, it then covers all claim rows.
 - A comparison of an empty visit time never counts as later.
+- The later-visit check also runs for visits linked to a maintenance schedule that carry a warranty claim row, although the rollback itself does nothing for them.
 
 **Evidence** [maintenance_visit.py L307–330](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_visit/maintenance_visit.py#L307-L330) `MaintenanceVisit.check_if_last_visit`
 
@@ -1437,6 +1455,8 @@ When a template is set, the parameter rows of a Quality Feedback are replaced by
 
 **Evidence** [quality_feedback.py L29–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/quality_management/doctype/quality_feedback/quality_feedback.py#L29-L36) `QualityFeedback.set_parameters`; [quality_feedback.py L43–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/quality_management/doctype/quality_feedback/quality_feedback.py#L43-L44) `QualityFeedback.validate`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-support-etc-219"></a>
@@ -1446,6 +1466,10 @@ When a template is set, the parameter rows of a Quality Feedback are replaced by
 `defaulting` · trigger `validate` · applies to Quality Feedback · confidence high
 
 A feedback saved without a `document_name` is attributed to the current session user, with `document_type` User.
+
+**Edge cases**
+
+- A feedback saved with `document_type` Customer but no name is silently changed to the session user.
 
 **Evidence** [quality_feedback.py L38–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/quality_management/doctype/quality_feedback/quality_feedback.py#L38-L41) `QualityFeedback.validate`
 
@@ -1559,6 +1583,8 @@ For a named node the caller must have read permission on that procedure, and the
 
 **Evidence** [quality_procedure.py L133–156](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/quality_management/doctype/quality_procedure/quality_procedure.py#L133-L156) `get_children`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-support-etc-227"></a>
@@ -1570,6 +1596,8 @@ For a named node the caller must have read permission on that procedure, and the
 The tree form arguments are converted to document values; the root label All Quality Procedures means no parent; the new record is inserted with the normal permission checks.
 
 **Evidence** [quality_procedure.py L159–169](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/quality_management/doctype/quality_procedure/quality_procedure.py#L159-L169) `add_node`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1703,11 +1731,11 @@ When the saver is a website user or the save comes from a web form, the customer
 
 `defaulting` · trigger `validate` · applies to Issue, Lead, Contact · confidence high
 
-The address part of `raised_by` is used. When it is present: an empty `lead` takes the Lead with that e-mail; when both contact and customer are empty, the contact is found through the Contact e-mail rows, and a found contact supplies its linked customer; an empty company takes the lead company or else the default company. An unparsable address changes nothing.
+The address part of `raised_by` is used, and nothing is derived when it is empty. An empty `lead` takes the Lead with that e-mail. Only when both `contact` and `customer` are empty is the contact looked up through the Contact e-mail rows, and a found contact then supplies its linked customer. An empty `company` takes the company of the lead, or else the default company.
 
 **Edge cases**
 
-- A contact already set and a customer already set are never overwritten by the lookup, but when only the contact is set and the customer is empty, the customer is re-read from that contact.
+- When either `contact` or `customer` is already set, neither of the two is looked up or changed; an Issue with a contact but no customer keeps an empty customer.
 
 **Evidence** [issue.py L126–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.py#L126-L146) `Issue.set_lead_contact`; [issue.py L87–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.py#L87-L90) `Issue.validate`
 
@@ -1746,5 +1774,33 @@ When an issue has no service level agreement after the agreement hook has run, t
 A new issue flagged as created through the customer portal gets, after saving, a received e-mail Communication on its timeline with the issue subject, its `raised_by` as sender and its description as content, marked Linked and saved without permission or mandatory checks.
 
 **Evidence** [issue.py L78–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.py#L78-L79) `Issue.validate`; [issue.py L98–102](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.py#L98-L102) `Issue.on_update`; [issue.py L148–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.py#L148-L166) `Issue.create_communication`
+
+---
+
+<a id="e-support-etc-241"></a>
+
+### E-SUPPORT-ETC-241 · Resolving or closing an issue closes its assignments
+
+`automation` · trigger `on_change` · applies to Issue, ToDo · confidence high
+
+When the status changes to Resolved or Closed, all assignments of the issue are closed without permission checks. It runs after the update hooks so that assignment rules cannot reopen them.
+
+**Evidence** [issue.py L104–107](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.py#L104-L107) `Issue.on_change`
+
+---
+
+<a id="e-support-etc-242"></a>
+
+### E-SUPPORT-ETC-242 · Which messages count as the timeline of an issue
+
+`data-model` · trigger `called-by: split_issue` · applies to Issue, Communication · confidence high
+
+The timeline consists of Communications that reference the issue and Communications joined to it only by a Communication Link row. When a split point is given, only those whose communication date and name, compared as a pair, are at or after it are selected, so that messages of the same second are separated deterministically.
+
+**Edge cases**
+
+- Without a split point name, everything with a date at or after the given one is selected; without a date, everything.
+
+**Evidence** [issue.py L168–212](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.py#L168-L212) `Issue.get_timeline_communications`; [issue.py L182–185](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.py#L182-L185) `Issue.get_timeline_communications.at_or_after`
 
 ---

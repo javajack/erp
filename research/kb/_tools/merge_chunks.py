@@ -9,6 +9,9 @@ sequential ids. Temporary ids are scoped to their chunk, so two chunks that happ
 temporary id do not collide. References to temporary or dropped ids are rewritten, including in the chapter.
 The rule file as it stood before the first merge is kept under research/kb/extracted/backup/ and is always
 the starting point, so the merge can be repeated safely.
+Before a NEW round of re-reading a package, copy its current rule file over that backup. If the backup is
+stale or empty, every rule is treated as new and renumbered, and references between chunks go stale.
+The pass that redirects dropped ids never changes a rule's own id.
 """
 import json, os, re, sys, glob, shutil
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
@@ -63,7 +66,7 @@ def main():
     fix = rewriter(redirect); seen = set(); out_rules = []
     for r in final:
         if r["id"] in seen: continue
-        seen.add(r["id"]); r = fix(r); r["package"] = pkg; r.pop("stratum", None); out_rules.append(r)
+        seen.add(r["id"]); rid = r["id"]; r = fix(r); r["id"] = rid; r["package"] = pkg; r.pop("stratum", None); out_rules.append(r)
     out_rules.sort(key=lambda r: int(r["id"].rsplit("-", 1)[1]))
     os.makedirs(os.path.join(KB, "rules"), exist_ok=True)
     with open(rpath, "w") as fh:

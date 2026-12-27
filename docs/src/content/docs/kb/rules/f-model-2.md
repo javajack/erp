@@ -1,6 +1,6 @@
 ---
-title: "F-MODEL: rules 121 to 240"
-description: "Rule catalogue for Framework document model: lifecycle, naming, mapping, rename and delete, part 2 of 5."
+title: "F-MODEL: rules 124 to 248"
+description: "Rule catalogue for Framework document model: lifecycle, naming, mapping, rename and delete, part 2 of 4."
 sidebar:
   hidden: true
 tableOfContents: false
@@ -8,11 +8,216 @@ pagefind: true
 ---
 
 
-Part 2 of 5 for [Framework document model: lifecycle, naming, mapping, rename and delete](/kb/framework/f-model/). Source: `frappe/frappe` at `1e59ebb81219`.
+Part 2 of 4 for [Framework document model: lifecycle, naming, mapping, rename and delete](/kb/framework/f-model/). Source: `frappe/frappe` at `1e59ebb81219`.
 
-<a id="f-model-121"></a>
+<a id="f-model-124"></a>
 
-### F-MODEL-121 · Child rows are selected by parent, parent type and table field in row order
+### F-MODEL-124 · Removing child table rows
+
+`data-model` · trigger `called-by: delete_doc` · applies to all documents · confidence high
+
+After the main record, child rows are deleted from every child table of the type where the parent type and parent name match the document. For a loaded document the child tables are its non-computed table fields, leaving out virtual child types; when a `DocType` is deleted they are read from the stored field definitions of kind Table or Table MultiSelect of the deleted type. Each child type is handled once, and types in `ignore_doctypes` are left untouched.
+
+**Edge cases**
+
+- Custom fields are not read by the stored-definition lookup used for a `DocType`, which reads `DocField` only.
+
+**Evidence** [delete_doc.py L278–293](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L278-L293) `delete_from_table`; [meta.py L244–245](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L244-L245) `Meta.get_table_fields`; [__init__.py L103–103](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/__init__.py#L103-L103) `<module>`
+
+---
+
+<a id="f-model-125"></a>
+
+### F-MODEL-125 · After-delete hook and attachments
+
+`automation` · trigger `after_delete` · applies to all documents · confidence high
+
+After an ordinary document's rows are removed, the `after_delete` method and hooks run (also on reload, and even with `ignore_on_trash`). Then every `File` attached to the document is deleted through the normal delete routine with permissions ignored, passing on the caller's `delete_permanently` choice. A database error with code 1054 (unknown column) while doing so is ignored; any other error stops the deletion.
+
+**Edge cases**
+
+- On reload, attachments are removed too, and the caller's `delete_permanently` value (not yet forced on at this point) decides whether the file records go to the recycle bin.
+
+**Evidence** [delete_doc.py L204–209](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L204-L209) `delete_doc`; [file_manager.py L256–276](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/file_manager.py#L256-L276) `remove_all`; [delete_doc.py L185–185](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L185-L185) `delete_doc`
+
+---
+
+<a id="f-model-126"></a>
+
+### F-MODEL-126 · Dynamic-link cleanup is queued
+
+`automation` · trigger `called-by: delete_doc` · applies to all documents · confidence high
+
+Outside a reload, a background job to clean up records that refer to the deleted document is queued to start only after the transaction commits. It runs immediately instead during tests, installation, migration or the setup wizard. It is queued even when `force` or `ignore_on_trash` is used.
+
+**Porting notes**
+
+- If the job fails after the deletion has committed, dangling references remain.
+
+**Evidence** [delete_doc.py L211–225](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L211-L225) `delete_doc`; [delete_doc.py L185–185](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L185-L185) `delete_doc`
+
+---
+
+<a id="f-model-127"></a>
+
+### F-MODEL-127 · Records deleted along with a document
+
+`data-model` · trigger `called-by: delete_dynamic_links` · applies to all documents · confidence high
+
+The cleanup job deletes, without running any hooks, every record that refers to the deleted type and name in: `Submission Queue`, `ToDo`, `Email Unsubscribe`, `DocShare`, `Version`, `Comment`, `View Log`, `Document Follow` and `Notification Log`. Each uses that table's own reference type and name columns.
+
+**Evidence** [delete_doc.py L542–551](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L542-L551) `delete_dynamic_links`; [delete_doc.py L561–570](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L561-L570) `delete_references`
+
+**Tests cited** `TestDynamicLinks.test_delete_with_comment`
+
+---
+
+<a id="f-model-128"></a>
+
+### F-MODEL-128 · Communications and activity logs are kept but unlinked
+
+`data-model` · trigger `called-by: delete_dynamic_links` · applies to all documents · confidence high
+
+The cleanup job deletes the `Communication Link` rows pointing at the deleted document, then keeps `Communication` records but empties their reference type and name, and does the same for `Activity Log` records, both for the reference columns and separately for the timeline columns. The empties are direct updates that run no hooks and do not change modification stamps.
+
+**Evidence** [delete_doc.py L553–558](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L553-L558) `delete_dynamic_links`; [delete_doc.py L573–588](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L573-L588) `clear_references`; [delete_doc.py L591–592](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L591-L592) `clear_timeline_references`
+
+---
+
+<a id="f-model-129"></a>
+
+### F-MODEL-129 · Passwords, cache, search entry and tags are removed
+
+`data-model` · trigger `called-by: delete_doc` · applies to all documents · confidence high
+
+For every non-virtual deletion, including type definitions and reloads, the document's stored secrets are deleted (a missing-column database error is ignored), its cache is cleared, its global search entry is deleted and its tag links are deleted (skipped if the tag link table does not exist).
+
+**Evidence** [delete_doc.py L227–235](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L227-L235) `delete_doc`; [password.py L180–185](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/password.py#L180-L185) `delete_all_passwords_for`; [global_search.py L500–506](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/global_search.py#L500-L506) `delete_for_document`; [tag.py L285–293](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/desk/doctype/tag/tag.py#L285-L293) `delete_tags_for_document`
+
+**Tests cited** `TestPassword.test_password_on_delete`
+
+---
+
+<a id="f-model-130"></a>
+
+### F-MODEL-130 · Recycle bin copy of a deleted document
+
+`data-model` · trigger `called-by: delete_doc, Workspace` · applies to all documents · confidence high
+
+Unless the deletion is permanent, a `Deleted Document` record is written holding the deleted type, name, a JSON copy of the document and the session user as owner. It is inserted directly, without validation or hooks. Nothing is written when the deleted record is itself a `Deleted Document` or while the framework application is being installed. A reload is always treated as permanent.
+
+**Porting notes**
+
+- The copy is taken from the in-memory document after its rows were removed, so it includes child rows as loaded and any changes made by hooks. The workspace controller also calls this routine to keep a copy of a workspace.
+
+**Evidence** [delete_doc.py L237–241](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L237-L241) `delete_doc`; [delete_doc.py L252–261](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L252-L261) `add_to_deleted_document`; [workspace.py L449–457](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/desk/doctype/workspace/workspace.py#L449-L457) `Workspace`
+
+---
+
+<a id="f-model-131"></a>
+
+### F-MODEL-131 · Realtime notice and feed entry after deletion
+
+`automation` · trigger `called-by: delete_doc` · applies to all documents · confidence high
+
+Outside reloads and patches, the deletion is announced after commit: a document-update event and, for types that are not read-only, single or child tables, a list-update event; then a feed entry is recorded. Nothing is announced while importing, migrating or installing. An `ImportError` from either step is ignored.
+
+**Evidence** [delete_doc.py L243–249](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L243-L249) `delete_doc`; [document.py L1837–1857](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1837-L1857) `Document.notify_update`
+
+---
+
+<a id="f-model-132"></a>
+
+### F-MODEL-132 · Deletion feed comment
+
+`automation` · trigger `called-by: delete_doc` · applies to all documents · confidence high
+
+A `Comment` of kind `Deleted` is inserted, ignoring permissions, with the deleted document's type, a subject of type and name, and the full name of the document's owner (not of the person deleting); no reference name is set. None is written during installation, uninstallation or import, or for types that declare `no_feed_on_delete`.
+
+**Porting notes**
+
+- The framework types that declare the switch are File, DocShare, Deleted Document, Data Import Log, Comment and Communication.
+
+**Evidence** [delete_doc.py L595–614](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L595-L614) `insert_feed`
+
+---
+
+<a id="f-model-133"></a>
+
+### F-MODEL-133 · Calendar ranges of named relative periods
+
+`calculation` · trigger `called-by:get_date_range` · applies to all document types · confidence high
+
+A named period is turned into a start and end date from today. `yesterday`, `today` and `tomorrow` give that single day twice. `last 7 days`, `last 14 days`, `last 30 days` and `last 90 days` run from that many days back to today, and `next 7 days`, `next 14 days` and `next 30 days` from today to that many days ahead. `this`, `last` and `next` forms of week, month, quarter and year give the first and last day of that calendar week, month, quarter or year. Any other name gives no range.
+
+**Steps**
+
+1. `last 6 months` runs from the start of the quarter containing the date 6 months back to the end of the quarter containing the date 3 months back.
+2. `next 6 months` runs from the start of the quarter containing the date 3 months ahead to the end of the quarter containing the date 6 months ahead.
+
+**Edge cases**
+
+- The six month periods are aligned to quarters, not counted from today.
+- There is no `this` form for six months.
+
+**Evidence** [db_query.py L1482–1482](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L1482-L1482) `get_date_range`; [data.py L914–949](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L914-L949) `get_timespan_date_range`; [data.py L951–1006](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L951-L1006) `get_timespan_date_range`
+
+---
+
+<a id="f-model-134"></a>
+
+### F-MODEL-134 · Load a Single document from stored values or defaults
+
+`data-model` · trigger `called-by: Document.load_from_db (document fetch or reload)` · applies to Single document types other than DocType · confidence high
+
+When a Single document (a type with one record, `issingle`) is loaded, its stored field values are read from the singles store, taking a row lock when the `for_update` flag is set. If nothing is stored yet, a fresh default document is built with `frappe.new_doc`, its name is set to the document type name and the unsaved marker `__islocal` is removed. The values are applied to the object, the valid columns are initialised and numeric fields are coerced to their numeric types. A missing Single is therefore never a not-found error.
+
+**Conditions**
+
+- The document type is not DocType and its metadata says `issingle`.
+
+**Evidence** [document.py L509–521](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L509-L521) `Document.load_from_db`
+
+---
+
+<a id="f-model-135"></a>
+
+### F-MODEL-135 · Load a normal document row and refuse a missing one
+
+`data-model` · trigger `called-by: Document.load_from_db (document fetch or reload)` · applies to all non-Single documents · confidence high
+
+For a non-Single document, the parent row is read by name and children are not processed yet (flag `ignore_children`). If the type is not DocType and the name is a string or integer, a direct select of all columns of the row with that `name` is run, with a `FOR UPDATE` row lock when the `for_update` flag is set and the database is not sqlite. In every other case (the DocType type, or a name that is a filter rather than a string or integer) the generic value query is used with all fields and the same `for_update` flag. If no row is found the load is refused.
+
+**Steps**
+
+1. Set `ignore_children`.
+2. Read the row by the fast query or the generic query.
+3. Refuse if empty, otherwise apply the row to the object.
+4. Remove `ignore_children`.
+
+**Refused when**
+
+- No row matches the name: a does-not-exist error naming the document type and name is raised.
+
+**Evidence** [document.py L511–554](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L511-L554) `Document.load_from_db`
+
+---
+
+<a id="f-model-136"></a>
+
+### F-MODEL-136 · Load child tables and re-run setup after a document load
+
+`data-model` · trigger `called-by: Document.load_from_db; api: Document.reload` · applies to all documents · confidence high
+
+After the parent values are loaded, every table field is filled from the database and, if the controller defines a `__setup__` hook, that hook is run again so that it can depend on child rows. `reload` performs exactly this whole load again on the same object, replacing its field values and child rows.
+
+**Evidence** [document.py L556–562](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L556-L562) `Document.load_from_db`; [document.py L640–642](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L640-L642) `Document.reload`
+
+---
+
+<a id="f-model-137"></a>
+
+### F-MODEL-137 · Child rows are selected by parent, parent type and table field in row order
 
 `data-model` · trigger `called-by: Document.load_from_db` · applies to all documents · confidence high
 
@@ -22,9 +227,9 @@ For each table field of a document, the child rows are those whose `parent` equa
 
 ---
 
-<a id="f-model-122"></a>
+<a id="f-model-138"></a>
 
-### F-MODEL-122 · Virtual and DocType child tables are loaded differently
+### F-MODEL-138 · Virtual and DocType child tables are loaded differently
 
 `data-model` · trigger `called-by: Document.load_children_from_db` · applies to all documents · confidence high
 
@@ -32,11 +237,13 @@ A table whose child type is virtual (not stored in the database) is not queried:
 
 **Evidence** [document.py L591–611](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L591-L611) `Document.load_children_from_db`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
-<a id="f-model-123"></a>
+<a id="f-model-139"></a>
 
-### F-MODEL-123 · Latest saved copy used for comparisons is loaded once
+### F-MODEL-139 · Latest saved copy used for comparisons is loaded once
 
 `data-model` · trigger `called-by: permission-level value reset (Document.get_latest)` · applies to all documents · confidence high
 
@@ -46,9 +253,9 @@ A table whose child type is virtual (not stored in the database) is not queried:
 
 ---
 
-<a id="f-model-124"></a>
+<a id="f-model-140"></a>
 
-### F-MODEL-124 · Masked field values are replaced on parent and child rows
+### F-MODEL-140 · Masked field values are replaced on parent and child rows
 
 `permission` · trigger `called-by: Document.apply_fieldlevel_read_permissions` · applies to all documents · confidence high
 
@@ -58,33 +265,9 @@ Fields that the current user may only see masked are overwritten in memory with 
 
 ---
 
-<a id="f-model-125"></a>
+<a id="f-model-141"></a>
 
-### F-MODEL-125 · Which fields count as masked for a user
-
-`permission` · trigger `called-by: Document.mask_fields, masked-value restore` · applies to all documents · confidence high
-
-A field is masked for a user when its definition has `mask` set and the user's roles do not grant the `mask` permission at that field's permission level (`permlevel`). The Administrator never has masked fields. The list is cached per document type, parent type and user, and each returned field definition is a copy marked `mask_readonly`.
-
-**Evidence** [meta.py L195–214](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L195-L214) `Meta.get_masked_fields`
-
----
-
-<a id="f-model-126"></a>
-
-### F-MODEL-126 · Masking patterns by field type
-
-`calculation` · trigger `called-by: Document.mask_fields` · applies to all documents · confidence high
-
-An empty value (including zero) is returned unmasked. A Data field with option Phone keeps its first 3 characters followed by six X characters if longer than 3, otherwise every character becomes X. A Data field with option Email keeps only the part after the at sign, prefixed by six X characters, or is just six X characters when there is no at sign. Date, Time and Datetime values become fixed X patterns shaped like a date, a time or both. Every other type becomes eight X characters.
-
-**Evidence** [mask.py L24–42](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/utils/mask.py#L24-L42) `mask_field_value`
-
----
-
-<a id="f-model-127"></a>
-
-### F-MODEL-127 · Permission check on a document object
+### F-MODEL-141 · Permission check on a document object
 
 `permission` · trigger `called-by: Document.insert, Document._save and controller code (check_permission)` · applies to all documents · confidence high
 
@@ -98,9 +281,9 @@ A document permits any permission type (read by default) without further checks 
 
 ---
 
-<a id="f-model-128"></a>
+<a id="f-model-142"></a>
 
-### F-MODEL-128 · Permission failure names the parent for child rows
+### F-MODEL-142 · Permission failure names the parent for child rows
 
 `permission` · trigger `called-by: Document.check_permission` · applies to all documents · confidence high
 
@@ -115,9 +298,9 @@ On a failed permission check, a check is first made at document type level (igno
 
 ---
 
-<a id="f-model-129"></a>
+<a id="f-model-143"></a>
 
-### F-MODEL-129 · Insert flags and early exit while printing
+### F-MODEL-143 · Insert flags and early exit while printing
 
 `state` · trigger `called-by: Document.insert (API create, desk first save, server code)` · applies to all documents · confidence high
 
@@ -127,9 +310,9 @@ On a failed permission check, a check is first made at document type level (igno
 
 ---
 
-<a id="f-model-130"></a>
+<a id="f-model-144"></a>
 
-### F-MODEL-130 · Order of steps before an inserted row is written
+### F-MODEL-144 · Order of steps before an inserted row is written
 
 `state` · trigger `called-by: Document.insert` · applies to all documents · confidence high
 
@@ -154,9 +337,9 @@ Insert runs in a fixed order, and any refusal stops it before the row is written
 
 ---
 
-<a id="f-model-131"></a>
+<a id="f-model-145"></a>
 
-### F-MODEL-131 · Writing the new document and its children
+### F-MODEL-145 · Writing the new document and its children
 
 `data-model` · trigger `called-by: Document.insert` · applies to all documents · confidence high
 
@@ -166,21 +349,9 @@ A Single document is written to the singles store; any other document is inserte
 
 ---
 
-<a id="f-model-132"></a>
+<a id="f-model-146"></a>
 
-### F-MODEL-132 · Child rows are inserted one by one or in bulk
-
-`automation` · trigger `called-by: Document.insert` · applies to all documents · confidence high
-
-Child rows are grouped by child type when their controller allows `insert_in_bulk` and does not override `db_insert`; other rows are inserted individually first. A group with fewer than 5 rows, or any group while the database is set to auto-commit on many writes, is also inserted row by row. Otherwise names and owners are set and the group is inserted in one statement inside a savepoint; if that fails on a primary-key or unique-key violation the savepoint is rolled back and the rows are inserted one at a time, and any other error propagates. After a successful bulk insert each row is marked as saved.
-
-**Evidence** [document.py L3858–3866](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3858-L3866) `db_insert_children`; [document.py L3869–3871](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3869-L3871) `_can_insert_in_bulk`; [document.py L3874–3900](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3874-L3900) `db_insert_in_bulk`; [document.py L3853–3854](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3853-L3854) `<module>`
-
----
-
-<a id="f-model-133"></a>
-
-### F-MODEL-133 · After-insert events, amendment handling and file relinking
+### F-MODEL-146 · After-insert events, amendment handling and file relinking
 
 `automation` · trigger `called-by: Document.insert` · applies to all documents · confidence high
 
@@ -194,9 +365,9 @@ After the rows are written the `after_insert` event runs, then the flag `in_inse
 
 ---
 
-<a id="f-model-134"></a>
+<a id="f-model-147"></a>
 
-### F-MODEL-134 · Creator follows the new document if the user preference is on
+### F-MODEL-147 · Creator follows the new document if the user preference is on
 
 `automation` · trigger `called-by: Document.insert` · applies to all documents · confidence high
 
@@ -211,9 +382,9 @@ Unless the system is migrating, installing or running the setup wizard, a user w
 
 ---
 
-<a id="f-model-135"></a>
+<a id="f-model-148"></a>
 
-### F-MODEL-135 · Files attached to an unsaved document are moved to its real name
+### F-MODEL-148 · Files attached to an unsaved document are moved to its real name
 
 `automation` · trigger `called-by: Document.insert` · applies to documents with Attach fields first saved from the desk · confidence medium
 
@@ -227,9 +398,9 @@ If the document carries a temporary name (`__temporary_name`), each filled Attac
 
 ---
 
-<a id="f-model-136"></a>
+<a id="f-model-149"></a>
 
-### F-MODEL-136 · An amendment may only be created from a cancelled document
+### F-MODEL-149 · An amendment may only be created from a cancelled document
 
 `validation` · trigger `called-by: Document.insert` · applies to documents with amended_from set · confidence high
 
@@ -243,25 +414,29 @@ When a new document names a source in `amended_from`, the stored document status
 
 ---
 
-<a id="f-model-137"></a>
+<a id="f-model-150"></a>
 
-### F-MODEL-137 · Attachments are copied to an amendment
+### F-MODEL-150 · Attachments are copied to an amendment
 
 `automation` · trigger `called-by: Document.insert` · applies to documents with amended_from set · confidence high
 
 Every attachment of the amended-from document is duplicated as a new File record pointing at the new document, keeping the file address, file name, attached field and privacy flag; a missing folder defaults to Home/Attachments. The file content itself is referenced by address, not re-uploaded here.
 
+**Edge cases**
+
+- Each copy is saved normally, so the File record's own permission and validation checks apply to the current user and a refusal stops the insert.
+
 **Evidence** [document.py L886–900](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L886-L900) `Document.copy_attachments_from_amended_from`
 
 ---
 
-<a id="f-model-138"></a>
+<a id="f-model-151"></a>
 
-### F-MODEL-138 · A locked document cannot be saved or queued
+### F-MODEL-151 · A locked document cannot be saved or queued
 
 `validation` · trigger `called-by: Document._save, Document.discard, Document.queue_action` · applies to all documents · confidence high
 
-If the document has a creation time and is currently locked, the operation is refused. When the lock is older than 30 minutes the refusal also offers a Force Unlock action that calls the unlock endpoint for this document. A document without a creation time, or not locked, passes.
+If the document has a creation time and is currently locked, saving it (including submit and cancel, which save), discarding it or queuing an action on it is refused. When the lock is older than 30 minutes the refusal also offers a Force Unlock action that calls the unlock endpoint for this document. A document without a creation time, or not locked, passes.
 
 **Conditions**
 
@@ -275,113 +450,9 @@ If the document has a creation time and is currently locked, the operation is re
 
 ---
 
-<a id="f-model-139"></a>
+<a id="f-model-153"></a>
 
-### F-MODEL-139 · A document lock expires after three hours
-
-`state` · trigger `called-by: Document.check_if_locked` · applies to all documents · confidence high
-
-A document counts as locked when a lock file for its signature exists and the file is not older than 3 hours (`DOCUMENT_LOCK_EXPIRY`); an older lock is treated as absent.
-
-**Evidence** [document.py L495–503](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L495-L503) `Document.is_locked`; [document.py L275–275](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L275-L275) `<module>`
-
----
-
-<a id="f-model-140"></a>
-
-### F-MODEL-140 · Document signature identifies locks and private links
-
-`data-model` · trigger `called-by: lock, unlock, is_locked, check_if_locked` · applies to all documents · confidence high
-
-The signature of a document is the SHA-224 hex digest of its document type and name joined by a colon. It names the lock file, which is created in the site's locks folder with the signature lower-cased.
-
-**Evidence** [document.py L2165–2167](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2165-L2167) `Document.get_signature`; [file_lock.py L67–68](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/file_lock.py#L67-L68) `get_lock_path`
-
----
-
-<a id="f-model-141"></a>
-
-### F-MODEL-141 · Acquiring a document lock
-
-`state` · trigger `called-by: Document.queue_action and controller code` · applies to all documents · confidence high
-
-To lock a document, an existing lock older than 3 hours is deleted and ignored. If a live lock exists and a timeout in seconds was given, the caller waits, checking once a second for up to that many times; if the lock still exists the attempt is refused. Otherwise the lock file is created and the document is remembered in the request's list of locked documents.
-
-**Refused when**
-
-- A live lock exists and was not released within the timeout (immediately when no timeout is given): a document-locked error is raised.
-
-**Porting notes**
-
-- The lock is a file on the application host, explicitly weak and race prone; a port needs a shared, atomic lock.
-
-**Evidence** [document.py L2249–2264](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2249-L2264) `Document.lock`; [document.py L275–275](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L275-L275) `<module>`
-
----
-
-<a id="f-model-142"></a>
-
-### F-MODEL-142 · Releasing a document lock
-
-`state` · trigger `called-by: execute_action, unlock endpoint, transaction rollback callback` · applies to all documents · confidence high
-
-Unlocking deletes the lock file (a missing file is not an error) and removes the document from the request's list of locked documents.
-
-**Evidence** [document.py L2268–2270](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2268-L2270) `Document.unlock`; [file_lock.py L59–64](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/file_lock.py#L59-L64) `delete_lock`
-
----
-
-<a id="f-model-143"></a>
-
-### F-MODEL-143 · Force unlock endpoint requires write permission
-
-`permission` · trigger `api: frappe.model.document.unlock_document (POST)` · applies to all documents · confidence high
-
-The unlock endpoint loads the document, requires write permission on it, removes its lock and confirms to the user. It does not check how old the lock is; the 30-minute limit only controls whether the button is offered.
-
-**Refused when**
-
-- The user has no write permission on the document: refused.
-
-**Evidence** [document.py L3926–3931](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3926-L3931) `unlock_document`; [document.py L787–791](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L787-L791) `Document.check_if_locked`; [document.py L276–276](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L276-L276) `<module>`
-
----
-
-<a id="f-model-144"></a>
-
-### F-MODEL-144 · Queueing a document action for background execution
-
-`automation` · trigger `called-by: controller code (queue_action), submission queue` · applies to all documents · confidence high
-
-To run an action in the background, the underscored form of the method (for example `_submit` for `submit`) is used when it exists. The document is refused if already locked, then locked. Unless `enqueue_after_commit` is passed as false, the job is enqueued only after the current transaction commits (it defaults to true) and a rollback releases the lock. The job receives the document type, name, action and remaining arguments.
-
-**Refused when**
-
-- The document is already locked: refused.
-
-**Evidence** [document.py L2223–2242](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2223-L2242) `Document.queue_action`
-
----
-
-<a id="f-model-145"></a>
-
-### F-MODEL-145 · Background worker runs a queued document action
-
-`automation` · trigger `scheduler: background job queued by Document.queue_action` · applies to all documents · confidence high
-
-The worker loads the document fresh, releases its lock, then calls the named action with the queued arguments. If the action raises, the transaction is rolled back and a comment saying the action failed is added to the document, containing the last user message or else the error traceback. In both outcomes clients are then told the document changed.
-
-**Porting notes**
-
-- The lock is released before the action runs, so the action itself is not protected by the lock.
-
-**Evidence** [document.py L3785–3801](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3785-L3801) `execute_action`
-
----
-
-<a id="f-model-146"></a>
-
-### F-MODEL-146 · Save routes new documents to insert and resets per-save flags
+### F-MODEL-153 · Save routes new documents to insert and resets per-save flags
 
 `state` · trigger `api: Document.save (desk save, REST update, submit, cancel, server code)` · applies to all documents · confidence high
 
@@ -391,9 +462,9 @@ The worker loads the document fresh, releases its lock, then calls the named act
 
 ---
 
-<a id="f-model-147"></a>
+<a id="f-model-154"></a>
 
-### F-MODEL-147 · Order of steps when saving an existing document
+### F-MODEL-154 · Order of steps when saving an existing document
 
 `state` · trigger `called-by: Document._save` · applies to all documents · confidence high
 
@@ -421,9 +492,9 @@ Saving an existing document follows a fixed order, and a refusal at any step sto
 
 ---
 
-<a id="f-model-148"></a>
+<a id="f-model-155"></a>
 
-### F-MODEL-148 · Field validations are skipped on cancel and change checks apply after submit
+### F-MODEL-155 · Field validations are skipped on cancel and change checks apply after submit
 
 `state` · trigger `called-by: Document._save` · applies to all documents · confidence high
 
@@ -431,11 +502,13 @@ After the before-save events, the full field validation runs for every action ex
 
 **Evidence** [document.py L848–872](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L848-L872) `Document._save`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
-<a id="f-model-149"></a>
+<a id="f-model-156"></a>
 
-### F-MODEL-149 · Child table synchronisation on save
+### F-MODEL-156 · Child table synchronisation on save
 
 `data-model` · trigger `called-by: Document.update_children from Document._save` · applies to all documents · confidence high
 
@@ -445,9 +518,9 @@ For every table field of a non-virtual document type, rows stored in the databas
 
 ---
 
-<a id="f-model-150"></a>
+<a id="f-model-157"></a>
 
-### F-MODEL-150 · Child tables excluded from row deletion or syncing
+### F-MODEL-157 · Child tables excluded from row deletion or syncing
 
 `data-model` · trigger `called-by: Document.update_child_table` · applies to all documents · confidence high
 
@@ -457,9 +530,9 @@ A virtual table field is skipped completely. Rows are not deleted (but the rows 
 
 ---
 
-<a id="f-model-151"></a>
+<a id="f-model-158"></a>
 
-### F-MODEL-151 · Computed child tables are recomputed after a write
+### F-MODEL-158 · Computed child tables are recomputed after a write
 
 `data-model` · trigger `called-by: Document.insert, Document._save` · applies to all documents · confidence high
 
@@ -469,9 +542,9 @@ After a document is written, the cached values of all virtual (computed) table f
 
 ---
 
-<a id="f-model-152"></a>
+<a id="f-model-159"></a>
 
-### F-MODEL-152 · Access to the previous values of a saved document
+### F-MODEL-159 · Access to the previous values of a saved document
 
 `data-model` · trigger `called-by: controller and hook code during save` · applies to all documents · confidence high
 
@@ -481,21 +554,26 @@ After a document is written, the cached values of all virtual (computed) table f
 
 ---
 
-<a id="f-model-153"></a>
+<a id="f-model-160"></a>
 
-### F-MODEL-153 · Deciding whether a field value changed
+### F-MODEL-160 · Deciding whether a field value changed
 
 `calculation` · trigger `called-by: controller code (has_value_changed)` · applies to all documents · confidence high
 
-A field counts as changed when there is no previous copy (so every field is changed on a new document). Otherwise the previous and current values are compared for inequality, after converting the current value to the previous value's kind when that is a date-time, a date or a time span, so that a string and a stored date of the same moment compare equal.
+A field counts as changed when there is no previous copy (so every field is changed on a new document). Otherwise the previous and current values are compared for inequality, after converting the current value according to the previous value's kind: a date-time, a date or a time span, so that a string and a stored value of the same moment compare equal.
 
-**Evidence** [document.py L958–973](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L958-L973) `Document.has_value_changed`
+**Edge cases**
+
+- An empty current value is converted before comparison: for a stored date it becomes today's date, so clearing a date that held today's date is reported as unchanged.
+- For a stored date-time a missing (None) current value becomes the current moment, and for a stored time span an empty value becomes zero, so clearing a stored zero time is reported as unchanged.
+
+**Evidence** [document.py L958–973](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L958-L973) `Document.has_value_changed`; [data.py L126–127](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L126-L127) `getdate`; [data.py L165–166](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L165-L166) `get_datetime`; [data.py L205–205](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L205-L205) `get_timedelta`
 
 ---
 
-<a id="f-model-154"></a>
+<a id="f-model-161"></a>
 
-### F-MODEL-154 · Choosing the name of a new document
+### F-MODEL-161 · Choosing the name of a new document
 
 `naming` · trigger `called-by: Document.insert` · applies to all documents · confidence high
 
@@ -509,9 +587,9 @@ A name already marked as assigned (flag `name_set`) is kept unless forced. If th
 
 ---
 
-<a id="f-model-155"></a>
+<a id="f-model-162"></a>
 
-### F-MODEL-155 · Display title of a document
+### F-MODEL-162 · Display title of a document
 
 `data-model` · trigger `called-by: controller and UI code (get_title)` · applies to all documents · confidence high
 
@@ -521,21 +599,31 @@ The display title is the value of the type's title field, or an empty string whe
 
 ---
 
-<a id="f-model-156"></a>
+<a id="f-model-163"></a>
 
-### F-MODEL-156 · Title templates are filled before saving
+### F-MODEL-163 · Title templates are filled before saving
 
 `defaulting` · trigger `called-by: Document.run_before_save_methods (validate, before_submit, before_cancel, update after submit)` · applies to types whose title field is named title · confidence high
 
-Only when the type's title field is the field `title`: if that field's options hold a template, the title is rebuilt from the document's values on every save, overwriting what was there. Otherwise, only for a new document with an empty title and a field default, the default is used as the template. Missing values are substituted as empty strings.
+Only when the type's title field is the field `title`: if that field's `options` hold a template, the title is rebuilt from the document's values each time the before-save step reaches it, overwriting what was there. Otherwise, only for a new document with an empty title and a field `default`, the default is used as the template. Missing (None) values are substituted as empty strings.
 
-**Evidence** [document.py L1026–1033](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1026-L1033) `Document.set_title_field`; [document.py L1018–1024](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1018-L1024) `Document.set_title_field.get_values`
+**Conditions**
+
+- The type's `title_field` is `title`.
+- The before-save step was not cut short by the `ignore_validate` flag.
+
+**Edge cases**
+
+- A template that names a key the document does not have fails the save with a lookup error.
+- The template is applied for every save action, including cancel and update after submit.
+
+**Evidence** [document.py L1026–1033](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1026-L1033) `Document.set_title_field`; [document.py L1018–1024](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1018-L1024) `Document.set_title_field.get_values`; [document.py L1749–1763](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1749-L1763) `Document.run_before_save_methods`
 
 ---
 
-<a id="f-model-157"></a>
+<a id="f-model-164"></a>
 
-### F-MODEL-157 · Storage of Single documents
+### F-MODEL-164 · Storage of Single documents
 
 `data-model` · trigger `called-by: Document.insert, Document._save` · applies to Single document types · confidence high
 
@@ -545,9 +633,9 @@ Saving a non-virtual Single replaces all of its stored values: every row for tha
 
 ---
 
-<a id="f-model-158"></a>
+<a id="f-model-165"></a>
 
-### F-MODEL-158 · Stamping modified and creation details
+### F-MODEL-165 · Stamping modified and creation details
 
 `defaulting` · trigger `called-by: Document.insert, Document._save, Document.discard, Document.deferred_insert` · applies to all documents · confidence high
 
@@ -557,21 +645,25 @@ Before writing, the incoming `modified` value is remembered for the concurrency 
 
 ---
 
-<a id="f-model-159"></a>
+<a id="f-model-166"></a>
 
-### F-MODEL-159 · Child rows inherit timestamps and the document is marked as being saved
+### F-MODEL-166 · Child rows inherit timestamps and the document is marked as being saved
 
 `defaulting` · trigger `called-by: Document.set_user_and_timestamp` · applies to all documents · confidence high
 
-Every child row receives the parent's `modified` and `modified_by`; a row without an owner or creation time takes the parent's. The document type and name are added to the list of documents currently being saved, which stops later direct field writes from bumping the modification time.
+Every child row receives the parent's `modified` and `modified_by`; a row without an `owner` or `creation` takes the parent's. The document type and name are then added to the list of documents currently being saved (`currently_saving`), and while they are on it a direct field write (`db_set`) does not stamp a new modification time or user.
 
-**Evidence** [document.py L1070–1078](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1070-L1078) `Document.set_user_and_timestamp`
+**Edge cases**
+
+- The entry is removed only when the post-save step completes, so after a failed save or a discard it stays for the rest of the request.
+
+**Evidence** [document.py L1070–1078](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1070-L1078) `Document.set_user_and_timestamp`; [document.py L1859–1880](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1859-L1880) `Document.db_set`; [document.py L1820–1821](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1820-L1821) `Document.run_post_save_methods`
 
 ---
 
-<a id="f-model-160"></a>
+<a id="f-model-167"></a>
 
-### F-MODEL-160 · Child rows take the parent document status
+### F-MODEL-167 · Child rows take the parent document status
 
 `state` · trigger `called-by: Document.insert, Document._save` · applies to all documents · confidence high
 
@@ -581,9 +673,9 @@ The document status (draft, submitted or cancelled) of the parent is written ont
 
 ---
 
-<a id="f-model-161"></a>
+<a id="f-model-168"></a>
 
-### F-MODEL-161 · Field validation sequence for the parent
+### F-MODEL-168 · Field validation sequence for the parent
 
 `validation` · trigger `called-by: Document.insert, Document._save` · applies to all documents · confidence high
 
@@ -593,9 +685,9 @@ The parent is validated in this order: mandatory fields, data-field formats, sel
 
 ---
 
-<a id="f-model-162"></a>
+<a id="f-model-169"></a>
 
-### F-MODEL-162 · Field validations for child rows and new-versus-existing handling
+### F-MODEL-169 · Field validations for child rows and new-versus-existing handling
 
 `validation` · trigger `called-by: Document._validate` · applies to all documents · confidence high
 
@@ -603,11 +695,13 @@ Each child row then runs the data format, select, non-negative, rating, code, na
 
 **Evidence** [document.py L1101–1117](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1101-L1117) `Document._validate`; [__init__.py L100–100](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/__init__.py#L100-L100) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
-<a id="f-model-163"></a>
+<a id="f-model-170"></a>
 
-### F-MODEL-163 · Negative values are refused in non-negative numeric fields
+### F-MODEL-170 · Negative values are refused in non-negative numeric fields
 
 `validation` · trigger `called-by: Document._validate (parent and child rows)` · applies to all documents · confidence high
 
@@ -621,9 +715,9 @@ For every field marked `non_negative` of type Int, Float, Currency or Percent, a
 
 ---
 
-<a id="f-model-164"></a>
+<a id="f-model-171"></a>
 
-### F-MODEL-164 · Rating values are clamped to between 0 and 1
+### F-MODEL-171 · Rating values are clamped to between 0 and 1
 
 `calculation` · trigger `called-by: Document._validate (parent and child rows)` · applies to all documents · confidence high
 
@@ -637,9 +731,9 @@ rating = max(0, min(value, 1))
 
 ---
 
-<a id="f-model-165"></a>
+<a id="f-model-172"></a>
 
-### F-MODEL-165 · Workflow transition is validated and the state follows the action
+### F-MODEL-172 · Workflow transition is validated and the state follows the action
 
 `state` · trigger `called-by: Document._validate` · applies to document types with an active workflow · confidence high
 
@@ -652,23 +746,13 @@ Except while installing the framework itself, a document whose type has a workfl
 
 **Evidence** [document.py L1154–1160](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1154-L1160) `Document.validate_workflow`
 
----
-
-<a id="f-model-166"></a>
-
-### F-MODEL-166 · Cancelling moves the workflow state to a cancelled state
-
-`state` · trigger `called-by: Document._save when the action is cancel` · applies to document types with an active workflow · confidence high
-
-On cancel, if the current workflow state already matches the document status nothing changes; otherwise the workflow state field is set to the first workflow state whose document status is 2 (cancelled). If the workflow has no such state the field is left unchanged.
-
-**Evidence** [document.py L1163–1166](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1163-L1166) `Document.set_workflow_state_on_cancel`; [workflow.py L447–460](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/workflow.py#L447-L460) `set_workflow_state_on_action`
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
-<a id="f-model-167"></a>
+<a id="f-model-174"></a>
 
-### F-MODEL-167 · Set-once fields cannot change after creation
+### F-MODEL-174 · Set-once fields cannot change after creation
 
 `validation` · trigger `called-by: Document._validate for existing documents` · applies to all documents · confidence high
 
@@ -678,25 +762,17 @@ When a stored copy exists, each field flagged set-once is compared with its stor
 
 - A set-once field differs from the stored value: a cannot-change-constant error names the field label.
 
+**Edge cases**
+
+- For Date and Time fields, and for a Datetime field with one side empty, a missing value and an empty string differ in string form and are treated as a change.
+
 **Evidence** [document.py L1170–1196](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1170-L1196) `Document.validate_set_only_once`
 
 ---
 
-<a id="f-model-168"></a>
+<a id="f-model-175"></a>
 
-### F-MODEL-168 · Which fields are set-once
-
-`data-model` · trigger `called-by: Document.validate_set_only_once` · applies to all documents · confidence high
-
-The set-once fields are those defined with `set_only_once` plus the standard set-once fields of the framework that are not already listed.
-
-**Evidence** [meta.py L235–240](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L235-L240) `Meta._set_only_once_fields`
-
----
-
-<a id="f-model-169"></a>
-
-### F-MODEL-169 · Whether a child table is unchanged
+### F-MODEL-175 · Whether a child table is unchanged
 
 `calculation` · trigger `called-by: Document.validate_set_only_once` · applies to all documents · confidence high
 
@@ -706,9 +782,9 @@ A child table is unchanged only when the document is not new, it has the same nu
 
 ---
 
-<a id="f-model-170"></a>
+<a id="f-model-176"></a>
 
-### F-MODEL-170 · Fields above the user read level are removed from a document
+### F-MODEL-176 · Fields above the user read level are removed from a document
 
 `permission` · trigger `called-by: desk form load, REST read and method responses, Document.copy_with_fieldlevel_read_permissions` · applies to all documents · confidence high
 
@@ -718,9 +794,9 @@ For any user other than Administrator, fields with a permission level (`permleve
 
 ---
 
-<a id="f-model-171"></a>
+<a id="f-model-177"></a>
 
-### F-MODEL-171 · A restricted copy is returned when the original must stay complete
+### F-MODEL-177 · A restricted copy is returned when the original must stay complete
 
 `permission` · trigger `called-by: REST create and update responses, client and workflow APIs` · applies to all documents · confidence high
 
@@ -730,9 +806,9 @@ Where the caller still needs the whole document (for queued webhooks or jobs), a
 
 ---
 
-<a id="f-model-172"></a>
+<a id="f-model-178"></a>
 
-### F-MODEL-172 · Detecting whether read restrictions apply
+### F-MODEL-178 · Detecting whether read restrictions apply
 
 `permission` · trigger `called-by: Document.copy_with_fieldlevel_read_permissions` · applies to all documents · confidence high
 
@@ -742,9 +818,9 @@ Restrictions apply if the type or any child type (computed tables included) has 
 
 ---
 
-<a id="f-model-173"></a>
+<a id="f-model-179"></a>
 
-### F-MODEL-173 · Masked placeholders are replaced by stored values before saving
+### F-MODEL-179 · Masked placeholders are replaced by stored values before saving
 
 `permission` · trigger `called-by: Document._save` · applies to all documents · confidence high
 
@@ -752,39 +828,13 @@ So that a placeholder sent back by the client is not treated as real data, the r
 
 **Evidence** [document.py L1286–1313](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1286-L1313) `Document._restore_masked_fields_from_db`
 
----
-
-<a id="f-model-174"></a>
-
-### F-MODEL-174 · Writes to fields above the user write level are reverted
-
-`permission` · trigger `called-by: Document.insert, Document._save` · applies to all documents · confidence high
-
-Unless the flag `ignore_permissions` is set, the system is installing, or the user is Administrator, parent fields with a permission level above 0 that the user cannot write are reset (see the reset rule). For an existing document the same is done for the high-level fields of each child row; for a new document child rows are not checked.
-
-**Porting notes**
-
-- On insert, restricted fields in child rows are not reverted.
-
-**Evidence** [document.py L1317–1338](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1317-L1338) `Document.validate_higher_perm_levels`
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
-<a id="f-model-175"></a>
+<a id="f-model-181"></a>
 
-### F-MODEL-175 · What a reverted restricted field is reset to
-
-`permission` · trigger `called-by: Document.validate_higher_perm_levels` · applies to all documents · confidence high
-
-Display-only field types and fields listed in the flag `ignore_permlevel_for_fields` are never reset. On a new document a restricted field takes the value of a fresh default document; on an existing one it takes the previously stored value, found for a child row by matching its name in the stored parent's table (a row not found there is left as sent). A field marked `mask_readonly` on an existing document is instead restored from the stored database value.
-
-**Evidence** [document.py L3655–3697](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3655-L3697) `Document.reset_values_if_no_permlevel_access`
-
----
-
-<a id="f-model-176"></a>
-
-### F-MODEL-176 · Permission levels granted by the user roles
+### F-MODEL-181 · Permission levels granted by the user roles
 
 `permission` · trigger `called-by: read and write restriction checks` · applies to all documents · confidence high
 
@@ -794,9 +844,9 @@ The levels a user has for a permission type (write by default) are the distinct 
 
 ---
 
-<a id="f-model-177"></a>
+<a id="f-model-182"></a>
 
-### F-MODEL-177 · Read access to one field
+### F-MODEL-182 · Read access to one field
 
 `permission` · trigger `called-by: print view and print format generation` · applies to all documents · confidence high
 
@@ -806,9 +856,9 @@ A user may access a field, for read by default, when the field's permission leve
 
 ---
 
-<a id="f-model-178"></a>
+<a id="f-model-183"></a>
 
-### F-MODEL-178 · Default values on save and insert
+### F-MODEL-183 · Default values on save and insert
 
 `defaulting` · trigger `called-by: Document.insert, Document._save` · applies to all documents · confidence high
 
@@ -818,21 +868,9 @@ Except during data import, a new document receives, for every field that is stil
 
 ---
 
-<a id="f-model-179"></a>
+<a id="f-model-184"></a>
 
-### F-MODEL-179 · Filling only missing values
-
-`defaulting` · trigger `called-by: Document._set_defaults and controller code` · applies to all documents · confidence high
-
-Values from a source document or mapping are copied only when the source value is not None, the current value is None and the field is not listed in `dont_update_if_missing` (emptied when a document is initialised from data). Zero and empty string therefore count as present and are not overwritten.
-
-**Evidence** [document.py L2432–2443](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2432-L2443) `Document.update_if_missing`; [document.py L488–489](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L488-L489) `Document.init_from_dict`
-
----
-
-<a id="f-model-180"></a>
-
-### F-MODEL-180 · Concurrent modification is refused
+### F-MODEL-184 · Concurrent modification is refused
 
 `validation` · trigger `called-by: Document.insert, Document._save, Document.discard, run_doc_method` · applies to all documents · confidence high
 
@@ -843,13 +881,17 @@ The stored copy is loaded with a row lock (a missing document is an error here) 
 - The stored `modified` time differs from the one the caller opened: a timestamp-mismatch error asks the user to refresh.
 - The document to be updated does not exist: the does-not-exist error is raised.
 
-**Evidence** [document.py L1391–1410](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1391-L1410) `Document.check_if_latest`
+**Edge cases**
+
+- A new document may be inserted directly as submitted: it is checked as a change from draft, so the action becomes `submit` and submit permission is required.
+
+**Evidence** [document.py L1391–1410](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1391-L1410) `Document.check_if_latest`; [document.py L1428–1430](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1428-L1430) `Document.check_docstatus_transition`
 
 ---
 
-<a id="f-model-181"></a>
+<a id="f-model-185"></a>
 
-### F-MODEL-181 · Status transition is checked against the stored status
+### F-MODEL-185 · Status transition is checked against the stored status
 
 `state` · trigger `called-by: Document.check_if_latest` · applies to all documents · confidence high
 
@@ -859,9 +901,9 @@ For an existing document that is not a Single and not being discarded, the new s
 
 ---
 
-<a id="f-model-182"></a>
+<a id="f-model-186"></a>
 
-### F-MODEL-182 · Allowed transitions from draft
+### F-MODEL-186 · Allowed transitions from draft
 
 `state` · trigger `called-by: Document.check_if_latest` · applies to all documents · confidence high
 
@@ -876,9 +918,9 @@ From stored status draft, keeping draft gives action `save`; moving to submitted
 
 ---
 
-<a id="f-model-183"></a>
+<a id="f-model-187"></a>
 
-### F-MODEL-183 · Allowed transitions from submitted and cancelled
+### F-MODEL-187 · Allowed transitions from submitted and cancelled
 
 `state` · trigger `called-by: Document.check_if_latest` · applies to all documents · confidence high
 
@@ -894,9 +936,9 @@ From stored status submitted, staying submitted gives action `update_after_submi
 
 ---
 
-<a id="f-model-184"></a>
+<a id="f-model-188"></a>
 
-### F-MODEL-184 · Transition permission is checked on new and stored values
+### F-MODEL-188 · Transition permission is checked on new and stored values
 
 `permission` · trigger `called-by: Document.check_docstatus_transition` · applies to all documents · confidence high
 
@@ -910,9 +952,9 @@ Submit, update-after-submit and cancel require that permission type on the docum
 
 ---
 
-<a id="f-model-185"></a>
+<a id="f-model-189"></a>
 
-### F-MODEL-185 · Children are linked to their parent and named
+### F-MODEL-189 · Children are linked to their parent and named
 
 `data-model` · trigger `called-by: Document.insert, Document._save` · applies to all documents · confidence high
 
@@ -922,37 +964,9 @@ Before writing, each non-computed child row gets the parent's name as `parent` a
 
 ---
 
-<a id="f-model-186"></a>
+<a id="f-model-191"></a>
 
-### F-MODEL-186 · Which rows are checked for changes after submit
-
-`validation` · trigger `called-by: Document._save when the action is update_after_submit` · applies to all documents · confidence high
-
-When a submitted document is saved, the parent and then each child row are checked for forbidden changes, unless the flag `ignore_validate_update_after_submit` is set. A newly added row is exempt when its table field has `allow_on_submit`.
-
-**Evidence** [document.py L1473–1482](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1473-L1482) `Document.validate_update_after_submit`
-
----
-
-<a id="f-model-187"></a>
-
-### F-MODEL-187 · Fields that may not change after submit
-
-`validation` · trigger `called-by: Document.validate_update_after_submit` · applies to all documents · confidence high
-
-Each field that is not marked `allow_on_submit` and not virtual, and that has a truthy value either now or in the stored document, must equal the stored value. For table fields only the number of rows is compared. A stored clock time is converted to a time span before comparing when the current value is a time span.
-
-**Refused when**
-
-- A protected field (or the row count of a protected table) differs: an update-after-submit error names the field, row number for child rows, old value and new value.
-
-**Evidence** [document.py L3436–3469](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3436-L3469) `Document._validate_update_after_submit`
-
----
-
-<a id="f-model-188"></a>
-
-### F-MODEL-188 · Mandatory field enforcement
+### F-MODEL-191 · Mandatory field enforcement
 
 `validation` · trigger `called-by: Document._validate` · applies to all documents · confidence high
 
@@ -966,21 +980,9 @@ Unless the flag `ignore_mandatory` is set, missing mandatory values are collecte
 
 ---
 
-<a id="f-model-189"></a>
+<a id="f-model-192"></a>
 
-### F-MODEL-189 · When a mandatory value counts as missing
-
-`validation` · trigger `called-by: Document._validate_mandatory` · applies to all documents · confidence high
-
-A required (`reqd`) field is missing when its value is None or an empty list, or has no text after HTML is stripped. A Text Editor or HTML Code field also counts as filled when it contains an image tag, and a Check field is never missing. A child row additionally requires non-empty `parent` and `parenttype`.
-
-**Evidence** [document.py L3110–3137](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3110-L3137) `Document._get_missing_mandatory_fields`
-
----
-
-<a id="f-model-190"></a>
-
-### F-MODEL-190 · Link validation refuses missing and cancelled targets
+### F-MODEL-192 · Link validation refuses missing and cancelled targets
 
 `validation` · trigger `called-by: Document.insert, Document._save` · applies to all documents · confidence high
 
@@ -995,9 +997,9 @@ Unless the flag `ignore_links` is set or the action is `cancel`, link values of 
 
 ---
 
-<a id="f-model-191"></a>
+<a id="f-model-193"></a>
 
-### F-MODEL-191 · Link values are read in batches
+### F-MODEL-193 · Link values are read in batches
 
 `data-model` · trigger `called-by: Document._validate_links` · applies to all documents · confidence high
 
@@ -1007,9 +1009,9 @@ To avoid one query per link, the targets of all Link fields that have a string v
 
 ---
 
-<a id="f-model-192"></a>
+<a id="f-model-194"></a>
 
-### F-MODEL-192 · Listing all child rows
+### F-MODEL-194 · Listing all child rows
 
 `data-model` · trigger `called-by: save, validation and naming steps` · applies to all documents · confidence high
 
@@ -1019,9 +1021,9 @@ The child rows of a document are gathered table by table from all non-computed t
 
 ---
 
-<a id="f-model-193"></a>
+<a id="f-model-195"></a>
 
-### F-MODEL-193 · Lifecycle events run controller code then every extension
+### F-MODEL-195 · Lifecycle events run controller code then every extension
 
 `automation` · trigger `called-by: all lifecycle steps (run_method)` · applies to all documents · confidence high
 
@@ -1035,57 +1037,9 @@ Running an event method calls the controller method if the document has one (if 
 
 ---
 
-<a id="f-model-194"></a>
-
-### F-MODEL-194 · Hooked handlers: order, signature and transaction control
-
-`automation` · trigger `called-by: Document.run_method` · applies to all documents · confidence high
-
-Handlers configured for the document type run before those configured for all types (`*`), after the controller method. A handler that accepts only the document is called without the event name when there are no extra arguments. While an application handler runs, committing and rolling back the database transaction is disabled.
-
-**Evidence** [document.py L1996–2005](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1996-L2005) `Document.hook.composer`; [document.py L1979–1991](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1979-L1991) `Document.hook.compose.runner`; [document.py L1977–1993](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1977-L1993) `Document.hook.compose`
-
----
-
-<a id="f-model-195"></a>
-
-### F-MODEL-195 · Handler return values are combined
-
-`automation` · trigger `called-by: Document.run_method` · applies to all documents · confidence high
-
-Return values of the controller method and handlers are combined: None is ignored, dictionaries are merged with later keys winning, and any other value replaces what was collected. The result is returned and the temporary store removed.
-
-**Evidence** [document.py L1966–1975](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1966-L1975) `Document.hook.add_to_return_value`; [document.py L1958–2007](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1958-L2007) `Document.hook`
-
----
-
 <a id="f-model-196"></a>
 
-### F-MODEL-196 · When a handler receives the event name
-
-`automation` · trigger `called-by: Document.hook` · applies to all documents · confidence high
-
-A handler is considered to accept the event name when it takes a variable number of positional arguments or more than one positional parameter.
-
-**Evidence** [document.py L285–293](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L285-L293) `_accepts_method_argument`
-
----
-
-<a id="f-model-197"></a>
-
-### F-MODEL-197 · How event handler registrations are collected
-
-`integration` · trigger `called-by: Document.hook` · applies to all documents · confidence high
-
-The `doc_events` hooks of installed applications are collected per document type; a registration keyed by a tuple of types applies to each. The result is cached for the request.
-
-**Evidence** [__init__.py L970–982](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L970-L982) `get_doc_hooks`; [document.py L1998–1998](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1998-L1998) `Document.hook.composer`
-
----
-
-<a id="f-model-198"></a>
-
-### F-MODEL-198 · When notifications are evaluated
+### F-MODEL-196 · When notifications are evaluated
 
 `automation` · trigger `called-by: Document.run_method` · applies to all documents · confidence high
 
@@ -1099,9 +1053,9 @@ Notifications are not evaluated for `onload`, during a patch or install, or duri
 
 ---
 
-<a id="f-model-199"></a>
+<a id="f-model-197"></a>
 
-### F-MODEL-199 · Which notification event fires for which document event
+### F-MODEL-197 · Which notification event fires for which document event
 
 `automation` · trigger `called-by: Document.run_method` · applies to all documents · confidence high
 
@@ -1111,9 +1065,9 @@ Notifications are not evaluated for `onload`, during a patch or install, or duri
 
 ---
 
-<a id="f-model-200"></a>
+<a id="f-model-198"></a>
 
-### F-MODEL-200 · Submit and cancel set the status and save
+### F-MODEL-198 · Submit and cancel set the status and save
 
 `state` · trigger `api: Document.submit, Document.cancel (whitelisted); desk save and cancel; submission queue` · applies to submittable documents · confidence high
 
@@ -1123,9 +1077,9 @@ Submitting sets the document status to submitted (1) and saves; cancelling sets 
 
 ---
 
-<a id="f-model-201"></a>
+<a id="f-model-199"></a>
 
-### F-MODEL-201 · Desk save action maps to a document status
+### F-MODEL-199 · Desk save action maps to a document status
 
 `state` · trigger `api: frappe.desk.form.save.savedocs, cancel, discard` · applies to all documents · confidence high
 
@@ -1139,9 +1093,9 @@ The desk sends the action Save, Submit, Update or Cancel, which sets status draf
 
 ---
 
-<a id="f-model-202"></a>
+<a id="f-model-200"></a>
 
-### F-MODEL-202 · Discarding a draft marks it cancelled without save validations
+### F-MODEL-200 · Discarding a draft marks it cancelled without save validations
 
 `state` · trigger `api: Document.discard (whitelisted), frappe.desk.form.save.discard` · applies to draft documents · confidence high
 
@@ -1161,17 +1115,22 @@ Discard refuses a locked document, stamps the user and time, and applies the con
 - The user lacks write permission: refused.
 - The document is locked or was modified meanwhile: refused by those checks.
 
-**Evidence** [document.py L1698–1713](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1698-L1713) `Document.discard`
+**Edge cases**
+
+- The status is written by a direct field write, which still runs the `before_change` and `on_change` events and stores the modification time stamped at the start of the discard.
+- Discarding a document that was never saved fails, because there is no stored copy to compare with.
+
+**Evidence** [document.py L1698–1713](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1698-L1713) `Document.discard`; [document.py L1883–1912](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1883-L1912) `Document.db_set`; [document.py L1398–1403](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1398-L1403) `Document.check_if_latest`
 
 ---
 
-<a id="f-model-203"></a>
+<a id="f-model-201"></a>
 
-### F-MODEL-203 · Renaming a document from its own object
+### F-MODEL-201 · Renaming a document from its own object
 
 `state` · trigger `api: Document.rename (whitelisted)` · applies to all documents · confidence high
 
-Rename requires write permission on the document unless `ignore_permissions` is set, then calls the rename engine with the new name and the `merge`, `force` and `validate_rename` options, stores the resulting name and reloads the document. The public method does not forward `validate_rename` to the internal one, so validation is always on there.
+The public rename of a document object requires write permission on the document unless `ignore_permissions` is set. It then calls the internal rename with the new name, `merge` and `force`; the internal step calls the rename engine, stores the resulting name on the object and reloads it from the database. The public method accepts `validate_rename` but does not pass it on, so validation is always on there.
 
 **Refused when**
 
@@ -1181,21 +1140,9 @@ Rename requires write permission on the document unless `ignore_permissions` is 
 
 ---
 
-<a id="f-model-204"></a>
+<a id="f-model-202"></a>
 
-### F-MODEL-204 · Deleting a document from its own object
-
-`state` · trigger `called-by: controller code (delete)` · applies to all documents · confidence high
-
-`delete` hands the document type and name to the delete engine together with `ignore_permissions`, the document's flags, `force` and `delete_permanently`; its rules govern what happens.
-
-**Evidence** [document.py L1722–1731](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1722-L1731) `Document.delete`
-
----
-
-<a id="f-model-205"></a>
-
-### F-MODEL-205 · Before-save events per action
+### F-MODEL-202 · Before-save events per action
 
 `state` · trigger `called-by: Document.insert, Document._save` · applies to all documents · confidence high
 
@@ -1205,9 +1152,9 @@ First the current user is recorded as the only viewer. `before_validate` runs fo
 
 ---
 
-<a id="f-model-206"></a>
+<a id="f-model-203"></a>
 
-### F-MODEL-206 · Loading the stored copy before saving
+### F-MODEL-203 · Loading the stored copy before saving
 
 `data-model` · trigger `called-by: check_if_latest, get_latest, db_set` · applies to all documents · confidence high
 
@@ -1221,9 +1168,9 @@ For a document that is not new, the stored version is loaded with a row lock int
 
 ---
 
-<a id="f-model-207"></a>
+<a id="f-model-204"></a>
 
-### F-MODEL-207 · Post-save events per action
+### F-MODEL-204 · Post-save events per action
 
 `state` · trigger `called-by: Document.insert, Document._save` · applies to all documents · confidence high
 
@@ -1233,9 +1180,9 @@ After writing, save runs `on_update`; submit runs `on_update` then `on_submit`; 
 
 ---
 
-<a id="f-model-208"></a>
+<a id="f-model-205"></a>
 
-### F-MODEL-208 · Housekeeping after every save
+### F-MODEL-205 · Housekeeping after every save
 
 `automation` · trigger `called-by: Document.run_post_save_methods` · applies to all documents · confidence high
 
@@ -1245,21 +1192,9 @@ Then the document cache is cleared (except for new documents during import), cli
 
 ---
 
-<a id="f-model-209"></a>
+<a id="f-model-207"></a>
 
-### F-MODEL-209 · Document cache invalidation
-
-`automation` · trigger `called-by: Document.run_post_save_methods` · applies to all documents · confidence high
-
-Clearing a document's cache removes the cached values of its type and its cached document, defers a second unique clear, and for System Settings or Website Settings also drops the per-request copy.
-
-**Evidence** [document.py L1823–1824](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1823-L1824) `Document.clear_cache`; [document.py L4185–4200](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L4185-L4200) `clear_document_cache`
-
----
-
-<a id="f-model-210"></a>
-
-### F-MODEL-210 · Saving resets who has seen the document
+### F-MODEL-207 · Saving resets who has seen the document
 
 `automation` · trigger `called-by: Document.run_before_save_methods` · applies to types that track seen · confidence high
 
@@ -1269,9 +1204,9 @@ For an existing, non-Single document of a type with `track_seen`, the `_seen` li
 
 ---
 
-<a id="f-model-211"></a>
+<a id="f-model-208"></a>
 
-### F-MODEL-211 · Realtime notifications of a change
+### F-MODEL-208 · Realtime notifications of a change
 
 `integration` · trigger `called-by: post-save, db_set with notify, delete, background actions` · applies to all documents · confidence high
 
@@ -1281,9 +1216,173 @@ Unless importing, patching, migrating or installing, a document-updated event wi
 
 ---
 
+<a id="f-model-209"></a>
+
+### F-MODEL-209 · All entry points share the same delete routine
+
+`integration` · trigger `called-by: frappe.delete_doc, Document.delete` · applies to all documents · confidence high
+
+The public helper `frappe.delete_doc` hands every argument unchanged to the delete routine. Deleting a loaded document object calls that helper with the document's own type and name, its current flags, and the caller's `ignore_permissions`, `force` and `delete_permanently` choices, all off by default; `for_reload`, `ignore_on_trash` and `ignore_missing` cannot be set this way.
+
+**Edge cases**
+
+- The delete routine's own rules govern what happens after the hand-over.
+
+**Evidence** [__init__.py L770–795](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L770-L795) `delete_doc`; [document.py L1722–1731](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1722-L1731) `Document.delete`; [delete_doc.py L24–35](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L24-L35) `delete_doc`
+
+---
+
+<a id="f-model-210"></a>
+
+### F-MODEL-210 · Standard columns of every record
+
+`data-model` · trigger `called-by:Meta._valid_columns; called-by:Document.as_dict` · applies to all document types · confidence high
+
+Every record has the standard fields `doctype`, `name`, `owner`, `creation`, `modified`, `modified_by`, `docstatus` and `idx`; the metadata keeps the same list without `doctype` as its columns. Child table rows also have `parent`, `parentfield` and `parenttype`. When a document is exported as data, the caller can ask to remove the standard fields or the child-table fields.
+
+**Evidence** [__init__.py L86–98](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/__init__.py#L86-L98) `<module>`; [meta.py L128–128](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L128-L128) `Meta`; [document.py L2810–2818](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2810-L2818) `Document.as_dict`; [meta.py L270–272](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L270-L272) `Meta._valid_columns`
+
+---
+
+<a id="f-model-211"></a>
+
+### F-MODEL-211 · Reserved attribute names
+
+`validation` · trigger `validate` · applies to DocType · confidence high
+
+The names `doctype`, `flags`, `_parent_doc`, `_doc_before_save`, `_action`, `dont_update_if_missing` and the names of the computed cached attributes of a document are reserved. Setting such a key on a document is silently ignored, and a document type cannot define a field with a reserved name.
+
+**Refused when**
+
+- A field name is a reserved name.
+
+**Evidence** [document.py L3756–3777](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3756-L3777) `<module>`; [document.py L2469–2471](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2469-L2471) `Document.set`; [document.py L2410–2413](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2410-L2413) `Document.update`; [doctype.py L1400–1406](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/doctype/doctype.py#L1400-L1406) `validate_fields.check_invalid_fieldnames`
+
+---
+
 <a id="f-model-212"></a>
 
-### F-MODEL-212 · Direct field write bypasses validation
+### F-MODEL-212 · Document signature names the lock file
+
+`data-model` · trigger `called-by: lock, unlock, is_locked, check_if_locked` · applies to all documents · confidence high
+
+The signature of a document is the SHA-224 hex digest of its document type and name joined by a colon. It names the lock file, which is created in the site's locks folder with the signature lower-cased. The signature is used for document locking; the framework does not build private links from it, although the method is described as doing so.
+
+**Evidence** [document.py L2165–2167](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2165-L2167) `Document.get_signature`; [file_lock.py L67–68](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/file_lock.py#L67-L68) `get_lock_path`
+
+**Audit** round 3 (after the re-read): inaccurate, then corrected
+
+---
+
+<a id="f-model-213"></a>
+
+### F-MODEL-213 · Acquiring a document lock
+
+`state` · trigger `called-by: Document.queue_action and controller code` · applies to all documents · confidence high
+
+To lock a document, an existing lock older than 3 hours is deleted and ignored. If a live lock exists and a timeout in seconds was given, the caller waits, checking once a second for up to that many times; if the lock still exists the attempt is refused. Otherwise the lock file is created and the document is remembered in the request's list of locked documents.
+
+**Refused when**
+
+- A live lock exists and was not released within the timeout (immediately when no timeout is given): a document-locked error is raised.
+
+**Porting notes**
+
+- The lock is a file on the application host, explicitly weak and race prone; a port needs a shared, atomic lock.
+
+**Evidence** [document.py L2249–2264](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2249-L2264) `Document.lock`; [document.py L275–275](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L275-L275) `<module>`
+
+---
+
+<a id="f-model-214"></a>
+
+### F-MODEL-214 · Releasing a document lock
+
+`state` · trigger `called-by: execute_action, unlock endpoint, transaction rollback callback` · applies to all documents · confidence high
+
+Unlocking deletes the lock file (a missing file is not an error) and removes the document from the request's list of locked documents.
+
+**Evidence** [document.py L2268–2270](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2268-L2270) `Document.unlock`; [file_lock.py L59–64](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/file_lock.py#L59-L64) `delete_lock`
+
+---
+
+<a id="f-model-215"></a>
+
+### F-MODEL-215 · Queueing a document action for background execution
+
+`automation` · trigger `called-by: controller code (queue_action), submission queue` · applies to all documents · confidence high
+
+To run an action in the background, the underscored form of the method (for example `_submit` for `submit`) is used when it exists. The document is refused if already locked, then locked. Unless `enqueue_after_commit` is passed as false, the job is enqueued only after the current transaction commits (it defaults to true) and a rollback releases the lock. The job receives the document type, name, action and remaining arguments.
+
+**Refused when**
+
+- The document is already locked: refused.
+
+**Evidence** [document.py L2223–2242](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2223-L2242) `Document.queue_action`
+
+---
+
+<a id="f-model-216"></a>
+
+### F-MODEL-216 · Filling only missing values
+
+`defaulting` · trigger `called-by: Document._set_defaults and controller code` · applies to all documents · confidence high
+
+Values from a source document or mapping are copied only when the source value is not None, the current value is None and the field is not listed in `dont_update_if_missing` (emptied when a document is initialised from data). Zero and empty string therefore count as present and are not overwritten.
+
+**Evidence** [document.py L2432–2443](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2432-L2443) `Document.update_if_missing`; [document.py L488–489](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L488-L489) `Document.init_from_dict`
+
+**Audit** round 3 (after the re-read): faithful
+
+---
+
+<a id="f-model-217"></a>
+
+### F-MODEL-217 · Hooked handlers: order, signature and transaction control
+
+`automation` · trigger `called-by: Document.run_method` · applies to all documents · confidence high
+
+Running a hookable method calls the controller method first, then the handlers configured for the document type, then those configured for all types (`*`). A handler is called without the event name only if there are no extra positional arguments and its signature does not accept it, that is, it takes neither variable positional arguments nor more than one positional parameter; otherwise it receives the document, the event name and the arguments. Keyword arguments are always passed. While an application handler runs, committing and rolling back the database transaction is disabled.
+
+**Evidence** [document.py L1996–2005](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1996-L2005) `Document.hook.composer`; [document.py L1979–1991](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1979-L1991) `Document.hook.compose.runner`; [document.py L1977–1993](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1977-L1993) `Document.hook.compose`; [document.py L285–293](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L285-L293) `_accepts_method_argument`; [document.py L1978–1989](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1978-L1989) `Document.hook.compose.runner`
+
+**Tests cited** `TestDocEventHandlerDispatch.test_doc_method_default_handler_called_with_method`
+
+**Audit** round 3 (after the re-read): faithful
+
+---
+
+<a id="f-model-218"></a>
+
+### F-MODEL-218 · Handler return values are combined
+
+`automation` · trigger `called-by: Document.run_method` · applies to all documents · confidence high
+
+Return values of the controller method and handlers are combined: None is ignored, dictionaries are merged with later keys winning, and any other value replaces what was collected. The result is returned and the temporary store removed.
+
+**Edge cases**
+
+- If a value that is not a dictionary has already been collected and a later handler returns a dictionary, merging it fails.
+
+**Evidence** [document.py L1966–1975](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1966-L1975) `Document.hook.add_to_return_value`; [document.py L1958–2007](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1958-L2007) `Document.hook`
+
+---
+
+<a id="f-model-219"></a>
+
+### F-MODEL-219 · How event handler registrations are collected
+
+`integration` · trigger `called-by: Document.hook` · applies to all documents · confidence high
+
+The `doc_events` hooks of installed applications are collected per document type; a registration keyed by a tuple of types applies to each. The result is cached for the request.
+
+**Evidence** [__init__.py L970–982](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L970-L982) `get_doc_hooks`; [document.py L1998–1998](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1998-L1998) `Document.hook.composer`
+
+---
+
+<a id="f-model-220"></a>
+
+### F-MODEL-220 · Direct field write bypasses validation
 
 `state` · trigger `called-by: controller and server code (db_set)` · applies to all documents · confidence high
 
@@ -1293,9 +1392,9 @@ Unless importing, patching, migrating or installing, a document-updated event wi
 
 ---
 
-<a id="f-model-213"></a>
+<a id="f-model-221"></a>
 
-### F-MODEL-213 · Direct field write: storage, events and options
+### F-MODEL-221 · Direct field write: storage, events and options
 
 `data-model` · trigger `called-by: Document.db_set` · applies to all documents · confidence high
 
@@ -1309,9 +1408,9 @@ The value is written to the singles store for Single types or to the document's 
 
 ---
 
-<a id="f-model-214"></a>
+<a id="f-model-222"></a>
 
-### F-MODEL-214 · Reading a stored field value
+### F-MODEL-222 · Reading a stored field value
 
 `data-model` · trigger `called-by: controller code (db_get, get_db_value)` · applies to all documents · confidence high
 
@@ -1321,9 +1420,9 @@ Both readers query the database for the given field of this document, bypassing 
 
 ---
 
-<a id="f-model-215"></a>
+<a id="f-model-223"></a>
 
-### F-MODEL-215 · Cancel is refused while submitted documents link to it
+### F-MODEL-223 · Cancel is refused while submitted documents link to it
 
 `validation` · trigger `called-by: Document.run_post_save_methods on cancel` · applies to all documents · confidence high
 
@@ -1337,9 +1436,9 @@ Unless the flag `ignore_links` is set, after `on_cancel` the direct and dynamic 
 
 ---
 
-<a id="f-model-216"></a>
+<a id="f-model-224"></a>
 
-### F-MODEL-216 · When a version record is skipped
+### F-MODEL-224 · When a version record is skipped
 
 `automation` · trigger `called-by: Document.run_post_save_methods` · applies to all documents · confidence high
 
@@ -1349,9 +1448,9 @@ No version record is kept when the type does not have `track_changes`, the docum
 
 ---
 
-<a id="f-model-217"></a>
+<a id="f-model-225"></a>
 
-### F-MODEL-217 · What a version record compares
+### F-MODEL-225 · What a version record compares
 
 `automation` · trigger `called-by: Document.save_version` · applies to all documents · confidence high
 
@@ -1361,9 +1460,9 @@ The new state is compared with the stored copy, or for a new amendment with the 
 
 ---
 
-<a id="f-model-218"></a>
+<a id="f-model-226"></a>
 
-### F-MODEL-218 · Only whitelisted controller methods may be called remotely
+### F-MODEL-226 · Only whitelisted controller methods may be called remotely
 
 `permission` · trigger `api: REST document method execution` · applies to all documents · confidence high
 
@@ -1379,9 +1478,9 @@ Before a remote call of a document method, the method must exist on the document
 
 ---
 
-<a id="f-model-219"></a>
+<a id="f-model-227"></a>
 
-### F-MODEL-219 · Running a document method from the desk
+### F-MODEL-227 · Running a document method from the desk
 
 `permission` · trigger `api: frappe.handler run_doc_method` · applies to all documents · confidence high
 
@@ -1397,25 +1496,25 @@ A method run by type and name loads the stored document with a permission check.
 
 ---
 
-<a id="f-model-220"></a>
+<a id="f-model-228"></a>
 
-### F-MODEL-220 · Conditional check of one field value
+### F-MODEL-228 · Conditional check of one field value
 
 `validation` · trigger `called-by: data import and grid import` · applies to all documents · confidence high
 
-`validate_value` takes a field of the given document (or this one), converts the comparison value to the field's type and tests the stated operator. On failure a message states the field and requirement (with the row number for child rows) and raises, by default as a generic exception unless another is passed. Wording differs for `in`, `not in`, prefix, equality and other operators.
+`validate_value` reads a field of the given document (or of this one), converts both it and the comparison value to the field's type and tests the stated operator. On failure a message states the field label and the requirement, prefixed with the row number for child rows, and raises the passed exception, or a general validation error when none is passed. The wording differs for `in`, `not in`, the prefix operator `^`, equality and other operators.
 
 **Refused when**
 
 - The comparison is false: refused with the value requirement.
 
-**Evidence** [document.py L2019–2046](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2019-L2046) `Document.validate_value`; [document.py L2016–2016](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2016-L2016) `Document.validate_value`
+**Evidence** [document.py L2019–2046](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2019-L2046) `Document.validate_value`; [document.py L2016–2016](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2016-L2016) `Document.validate_value`; [document.py L3699–3706](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3699-L3706) `Document.get_value`; [messages.py L48–59](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/messages.py#L48-L59) `msgprint`
 
 ---
 
-<a id="f-model-221"></a>
+<a id="f-model-229"></a>
 
-### F-MODEL-221 · A table that must have rows
+### F-MODEL-229 · A table that must have rows
 
 `validation` · trigger `called-by: controller code (validate_table_has_rows)` · applies to all documents · confidence high
 
@@ -1429,29 +1528,33 @@ The check refuses when the named table field is not a list with at least one row
 
 ---
 
-<a id="f-model-222"></a>
+<a id="f-model-230"></a>
 
-### F-MODEL-222 · Rounding numeric fields to their precision
+### F-MODEL-230 · Rounding numeric fields to their precision
 
 `calculation` · trigger `called-by: controller code (round_floats_in)` · applies to all documents · confidence high
 
-Each listed field (by default every Currency, Float and Percent field of the given document) is rounded to its configured precision, looked up with the row's table field, using the system rounding method. Fields listed in `do_not_round_fields` are skipped. Empty values become 0.
+Each listed field (by default every Currency, Float and Percent field of the given document) is converted to a decimal and rounded to the field's precision. Listed fields in `do_not_round_fields` are skipped. The precision is taken from the field of the given row's table (or of this document) and exists only for Currency, Float and Percent fields; other fields are converted without rounding. The rounding method is the system setting `rounding_method`, or `Banker's Rounding (legacy)` when unset. A missing or non-numeric value becomes 0, and thousands separators in text are ignored.
 
 **Settings**
 
-- System Settings `rounding_method`: selects how halves are rounded.
+- System Settings `rounding_method`: Banker's Rounding, Banker's Rounding (legacy) (default) or Commercial Rounding.
+
+**Refused when**
+
+- The configured rounding method is not one of the three known ones: the rounding is refused as an unknown method.
 
 **Porting notes**
 
 - Precision is looked up on the object the method is called on, with the child table field of the rounded row.
 
-**Evidence** [document.py L2061–2080](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2061-L2080) `Document.round_floats_in`
+**Evidence** [document.py L2061–2080](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2061-L2080) `Document.round_floats_in`; [document.py L3566–3578](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3566-L3578) `Document.precision`; [data.py L1148–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1148-L1163) `flt`; [data.py L1244–1260](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1244-L1260) `rounded`
 
 ---
 
-<a id="f-model-223"></a>
+<a id="f-model-231"></a>
 
-### F-MODEL-223 · Desk URL of a document
+### F-MODEL-231 · Desk URL of a document
 
 `data-model` · trigger `called-by: controller and template code` · applies to all documents · confidence high
 
@@ -1461,21 +1564,9 @@ The desk address of a document is built from its type and name.
 
 ---
 
-<a id="f-model-224"></a>
+<a id="f-model-232"></a>
 
-### F-MODEL-224 · Adding a comment to a document
-
-`automation` · trigger `api: Document.add_comment (whitelisted); called-by: background actions, rename, workflow` · applies to all documents · confidence high
-
-A Comment record is created for the document with the given type (default Comment), optional email and author, and content equal to the text or, if empty, the comment type. It is inserted ignoring permissions.
-
-**Evidence** [document.py L2086–2108](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2086-L2108) `Document.add_comment`
-
----
-
-<a id="f-model-225"></a>
-
-### F-MODEL-225 · Recording that a user has seen a document
+### F-MODEL-232 · Recording that a user has seen a document
 
 `automation` · trigger `called-by: desk form load, inbox, web form` · applies to all documents · confidence high
 
@@ -1485,9 +1576,9 @@ For a type with `track_seen` that is not Single, and when the database is writab
 
 ---
 
-<a id="f-model-226"></a>
+<a id="f-model-233"></a>
 
-### F-MODEL-226 · Recording a view of a document
+### F-MODEL-233 · Recording a view of a document
 
 `automation` · trigger `called-by: desk form load` · applies to all documents · confidence high
 
@@ -1497,9 +1588,9 @@ A View Log is created when the type has `track_views` or the caller forces it. W
 
 ---
 
-<a id="f-model-227"></a>
+<a id="f-model-234"></a>
 
-### F-MODEL-227 · Running work after the response
+### F-MODEL-234 · Running work after the response
 
 `automation` · trigger `called-by: add_seen, add_viewed` · applies to all documents · confidence high
 
@@ -1509,9 +1600,9 @@ Outside a web request, or in tests, the function runs immediately; in a request 
 
 ---
 
-<a id="f-model-228"></a>
+<a id="f-model-235"></a>
 
-### F-MODEL-228 · Attaching an error log to a document
+### F-MODEL-235 · Attaching an error log to a document
 
 `automation` · trigger `called-by: controller code (log_error)` · applies to all documents · confidence high
 
@@ -1521,21 +1612,30 @@ Outside a web request, or in tests, the function runs immediately; in a request 
 
 ---
 
-<a id="f-model-229"></a>
+<a id="f-model-236"></a>
 
-### F-MODEL-229 · Share key for a document
+### F-MODEL-236 · Share key for a document
 
 `permission` · trigger `called-by: email link generation` · applies to all documents · confidence high
 
-A share key is reused when a Document Share Key already exists for the same document type, name and expiry value; `no_expiry` forces the expiry to empty. Otherwise a new one is created with that expiry, ignoring permissions, and its key returned.
+Asking for a share key first looks for a `Document Share Key` with the same document type, name and expiry value; `no_expiry` forces the expiry to empty. If one exists its key is returned. Otherwise a new one is created ignoring permissions, with a random key whose length is chosen at random from 25 up to, not including, 35. When no expiry was given and `no_expiry` is off, the new record gets an expiry of today plus the system setting `document_share_key_expiry` days, or 90 when unset.
 
-**Evidence** [document.py L2170–2191](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2170-L2191) `Document.get_document_share_key`
+**Settings**
+
+- System Settings `document_share_key_expiry`: lifetime in days of a key created without an expiry (default 90).
+
+**Edge cases**
+
+- A call without an expiry and without `no_expiry` looks for a key with an empty expiry, which the keys it creates do not have, so it creates a new key each time unless a never-expiring key exists.
+- The lookup does not test whether the found key has expired.
+
+**Evidence** [document.py L2170–2191](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2170-L2191) `Document.get_document_share_key`; [document_share_key.py L25–30](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/document_share_key/document_share_key.py#L25-L30) `DocumentShareKey.before_insert`
 
 ---
 
-<a id="f-model-230"></a>
+<a id="f-model-237"></a>
 
-### F-MODEL-230 · Users who liked a document
+### F-MODEL-237 · Users who liked a document
 
 `data-model` · trigger `called-by: controller code (get_liked_by)` · applies to all documents · confidence high
 
@@ -1545,9 +1645,9 @@ The liked-by list is the parsed `_liked_by` value, or empty.
 
 ---
 
-<a id="f-model-231"></a>
+<a id="f-model-238"></a>
 
-### F-MODEL-231 · Extra data sent to the form on load
+### F-MODEL-238 · Extra data sent to the form on load
 
 `integration` · trigger `called-by: onload hooks and mapping` · applies to all documents · confidence high
 
@@ -1555,11 +1655,13 @@ A per-document dictionary (`__onload`) is created on first use. `set_onload` sto
 
 **Evidence** [document.py L2201–2207](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2201-L2207) `Document.__onload`; [document.py L2209–2210](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2209-L2210) `Document.set_onload`; [document.py L2212–2213](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2212-L2213) `Document.get_onload`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
-<a id="f-model-232"></a>
+<a id="f-model-239"></a>
 
-### F-MODEL-232 · End date must not precede start date
+### F-MODEL-239 · End date must not precede start date
 
 `validation` · trigger `called-by: controller code (validate_from_to_dates)` · applies to all documents · confidence high
 
@@ -1573,9 +1675,9 @@ When both named date fields have values, the second must not be earlier than the
 
 ---
 
-<a id="f-model-233"></a>
+<a id="f-model-240"></a>
 
-### F-MODEL-233 · Users assigned to a document
+### F-MODEL-240 · Users assigned to a document
 
 `data-model` · trigger `called-by: controller code (get_assigned_users)` · applies to all documents · confidence high
 
@@ -1583,11 +1685,13 @@ The assigned users are the distinct `allocated_to` values of ToDo records refere
 
 **Evidence** [document.py L2301–2311](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2301-L2311) `Document.get_assigned_users`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
-<a id="f-model-234"></a>
+<a id="f-model-241"></a>
 
-### F-MODEL-234 · Tagging a document
+### F-MODEL-241 · Tagging a document
 
 `data-model` · trigger `called-by: controller code` · applies to all documents · confidence high
 
@@ -1597,33 +1701,37 @@ A tag can be added (optionally with a colour, attributed to the given applicatio
 
 ---
 
-<a id="f-model-235"></a>
+<a id="f-model-242"></a>
 
-### F-MODEL-235 · Insert deferred through the cache
+### F-MODEL-242 · Insert deferred through the cache
 
 `automation` · trigger `called-by: view logging on read-only databases and log writers` · applies to all documents · confidence high
 
 A deferred insert stamps the document (keeping any existing creation and owner), converts its non-virtual values and queues them for later insertion. No validations or events run, and the record can be lost if the cache restarts.
 
+**Edge cases**
+
+- Only the parent's own values are queued; child rows are not part of the queued record.
+
 **Evidence** [document.py L2342–2350](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2342-L2350) `Document.deferred_insert`
 
 ---
 
-<a id="f-model-236"></a>
+<a id="f-model-243"></a>
 
-### F-MODEL-236 · Text and JSON representations
+### F-MODEL-243 · Text and JSON representations
 
 `data-model` · trigger `called-by: logging and response serialisation` · applies to all documents · confidence high
 
-A document prints as its type and name (or `unsaved`), its debug form also shows status when not draft and the parent when set, and its JSON form is all values with empty ones omitted.
+A document prints as its type and name (or `unsaved`); its debug form also shows the class, the status when not draft and the parent when set; its JSON form is its dictionary form with None values omitted.
 
 **Evidence** [document.py L2352–2353](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2352-L2353) `Document.__str__`; [document.py L2355–2361](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2355-L2361) `Document.__repr__`; [document.py L2363–2364](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2363-L2364) `Document.__json__`
 
 ---
 
-<a id="f-model-237"></a>
+<a id="f-model-244"></a>
 
-### F-MODEL-237 · Cached per-object attributes
+### F-MODEL-244 · Cached per-object attributes
 
 `data-model` · trigger `called-by: any document method` · applies to all documents · confidence high
 
@@ -1633,9 +1741,9 @@ Metadata of the type, the set of fields the user is permitted to see (for this t
 
 ---
 
-<a id="f-model-238"></a>
+<a id="f-model-245"></a>
 
-### F-MODEL-238 · Serialising a document object
+### F-MODEL-245 · Serialising a document object
 
 `data-model` · trigger `called-by: caching and job queues (pickling)` · applies to all documents · confidence high
 
@@ -1645,9 +1753,9 @@ When a document is pickled, a copy of its state is taken without the parent refe
 
 ---
 
-<a id="f-model-239"></a>
+<a id="f-model-246"></a>
 
-### F-MODEL-239 · Bulk assignment of values ignores reserved keys
+### F-MODEL-246 · Bulk assignment of values ignores reserved keys
 
 `data-model` · trigger `called-by: init_from_dict, REST update, db_set` · applies to all documents · confidence high
 
@@ -1657,14 +1765,26 @@ When a document is pickled, a copy of its state is taken without the parent refe
 
 ---
 
-<a id="f-model-240"></a>
+<a id="f-model-247"></a>
 
-### F-MODEL-240 · Reading values and filtering child rows
+### F-MODEL-247 · Reading values and filtering child rows
 
 `data-model` · trigger `called-by: all code reading document values` · applies to all documents · confidence high
 
 `get` with a dictionary filters all child rows; with a key and dictionary filters, filters that table; a non-dictionary second argument is treated as the default. A `limit` truncates a list. `getone` returns the first match and fails when there is none.
 
 **Evidence** [document.py L2449–2464](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2449-L2464) `Document.get`; [document.py L2466–2467](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2466-L2467) `Document.getone`
+
+---
+
+<a id="f-model-248"></a>
+
+### F-MODEL-248 · Assigning and deleting a single value
+
+`data-model` · trigger `called-by: all code writing document values` · applies to all documents · confidence high
+
+Setting a reserved key is silently ignored. Setting a table field (unless `as_value`) replaces the rows with ones built from the value, or an empty list for an empty value; any other key is stored as is. `delete_key` removes a key if present.
+
+**Evidence** [document.py L2470–2482](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2470-L2482) `Document.set`; [document.py L2484–2486](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2484-L2486) `Document.delete_key`
 
 ---

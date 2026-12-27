@@ -1,0 +1,15 @@
+{"ref":"F-MODEL-346","source":"audit","action":"corrected","severity":"medium","note":"Omitted client guards (create_new.js 347-359, 394-401) and run_link_triggers (403-405); the rule now states that a guard can stop the open and that a throwing guard is ignored."}
+{"ref":"F-MODEL-056","source":"audit","action":"corrected","severity":"low","note":"\"All other columns as numbers\" was wrong for like/not like on numeric columns (db_query.py 986-996); branch order of 986-1015 now stated."}
+{"ref":"F-MODEL-212","source":"audit","action":"corrected","severity":"low","note":"Title claimed the signature identifies private links, from the docstring at document.py 2166; the only callers are locking code (document.py 496, 787, 2249, 2268). Title and statement corrected."}
+{"ref":"F-MODEL-255","source":"audit","action":"corrected","severity":"low","note":"Missing the early exit at document.py 2650-2652, above the cited range; now stated with reference to F-MODEL-254."}
+{"ref":"F-MODEL-449","source":"audit","action":"corrected","severity":"low","note":"Alias parsing gaps (db_query.py 269-271) added as an edge case; upper-case failure referred to F-MODEL-033."}
+{"ref":"frappe/model/delete_doc.py:delete_doc","source":"audit","action":"added","severity":null,"note":"Type cache is cleared on reload too (delete_doc.py 162); added to F-MODEL-099."}
+{"ref":"F-MODEL-033","source":"pattern","action":"corrected","severity":null,"note":"Alias handling stripped only spaces and single quotes (db_query.py 269-271); backtick-quoted alias case was not stated."}
+{"ref":"F-MODEL-054","source":"pattern","action":"corrected","severity":null,"note":"Numeric/non-nullable exemption was stated without the in/not in branch (db_query.py 894-900) and the is-not-set override (969-971)."}
+{"ref":"F-MODEL-063","source":"pattern","action":"corrected","severity":null,"note":"Said a missing type never fails; data.py 2433-2436 raises for non-standard fieldnames, only 2443-2446 is guarded."}
+{"ref":"F-MODEL-287","source":"pattern","action":"corrected","severity":null,"note":"Omitted the import early return (document.py 3263-3264)."}
+{"ref":"F-MODEL-298","source":"pattern","action":"corrected","severity":null,"note":"Omitted the ignore_save_passwords exits (document.py 3522-3527)."}
+{"ref":"F-MODEL-100","source":"pattern","action":"corrected","severity":null,"note":"Listed notification as always running; delete_doc.py 243-249 skips it on reload and during a patch."}
+{"ref":"F-MODEL-114","source":"pattern","action":"corrected","severity":null,"note":"Omitted the virtual type and field exclusion of the standard query (dynamic_links.py 16)."}
+{"ref":"F-MODEL-118","source":"pattern","action":"corrected","severity":null,"note":"Omitted the ignored-type exception inside the branch (delete_doc.py 496-500); now refers to F-MODEL-115."}
+{"ref":"F-MODEL-331","source":"pattern","action":"corrected","severity":null,"note":"Order of mapping omitted the permission checks at mapper.py 100-101 and 172-173; now refers to F-MODEL-330."}

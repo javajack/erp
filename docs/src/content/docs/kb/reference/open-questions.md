@@ -6,7 +6,7 @@ sidebar:
 pagefind: true
 ---
 
-Each rule can carry open questions: points its author could not settle from the code alone, or behaviour of the source that looks unintended. They are listed here so that a decision is taken on each before it is built. There are **666 questions in 62 packages**.
+Each rule can carry open questions: points its author could not settle from the code alone, or behaviour of the source that looks unintended. They are listed here so that a decision is taken on each before it is built. There are **688 questions in 62 packages**.
 
 ## Accounts controller and tax totals
 
@@ -608,30 +608,42 @@ Each rule can carry open questions: points its author could not settle from the 
 
 | Rule | Subject | Open question |
 |---|---|---|
-| [E-CRM-111](/kb/rules/e-crm-1/#e-crm-111) | No appointment on a holiday | Half-day holidays are treated as bookable by the portal page (see the portal slot rule); the behaviour of the `is_holiday` helper itself for half days is defined outside this package. |
+| [E-CRM-005](/kb/rules/e-crm-1/#e-crm-005) | Booking settings: portal fields | No framework code enforcing the declared minimum and maximum was found; see the controller rules for any server check. |
 | [E-CRM-135](/kb/rules/e-crm-2/#e-crm-135) | Assignee of the latest opportunity | Guest permissions on Opportunity are configuration dependent. |
+| [E-CRM-222](/kb/rules/e-crm-2/#e-crm-222) | Matching an existing contact | What a lookup with a missing e-mail or mobile number matches depends on the database layer and was not established. |
+| [E-CRM-223](/kb/rules/e-crm-2/#e-crm-223) | Address created for a CRM party | What the lookup returns when the data has no address name depends on the database layer and was not established. |
+| [E-CRM-351](/kb/rules/e-crm-3/#e-crm-351) | Conversion figures of a lead | An opportunity without a contact e-mail is not skipped explicitly; what the lookups then match depends on the database layer. |
 
 ## Support, maintenance, quality and telephony
 
 | Rule | Subject | Open question |
 |---|---|---|
-| [E-SUPPORT-ETC-184](/kb/rules/e-support-etc-2/#e-support-etc-184) | Spacing of visit dates | Rounding of fractional day intervals is inside the framework function `add_days`. |
-| [E-SUPPORT-ETC-196](/kb/rules/e-support-etc-2/#e-support-etc-196) | Pending items, dates and row id for the visit dialog | Behaviour of `formatdate` with the two patterns is inside the framework. |
-| [E-SUPPORT-ETC-264](/kb/rules/e-support-etc-3/#e-support-etc-264) | Date range check of an agreement receives values instead of field names | The body of the framework helper is outside the repository. |
-| [E-SUPPORT-ETC-326](/kb/rules/e-support-etc-3/#e-support-etc-326) | Issue Summary: averages by Customer, Issue Type or Issue Priority | Whether an unset duration is stored as null or as 0 is decided by the framework schema; this changes whether unset values lower the averages. |
-| [E-SUPPORT-ETC-351](/kb/rules/e-support-etc-3/#e-support-etc-351) | Cache of employees by number is cleared with the unprocessed number | Whether another mechanism expires this cache was not established. |
-| [E-SUPPORT-ETC-365](/kb/rules/e-support-etc-4/#e-support-etc-365) | Maintenance Schedules report: planned visits of submitted schedules | Whether the framework restricts who may run a query report through the permissions of its reference document type was not established. |
+| [E-SUPPORT-ETC-184](/kb/rules/e-support-etc-2/#e-support-etc-184) | Spacing of visit dates | The treatment of a fractional number of days inside the third-party `relativedelta` class, whose source is not in the repository. |
 
 ## Regional, utilities, integrations, portal and root modules
 
 | Rule | Subject | Open question |
 |---|---|---|
+| [E-MISC-061](/kb/rules/e-misc-1/#e-misc-061) | Project portal page: load more and file sizes | Whether these script handlers match elements of the current page template was not established. |
 | [E-MISC-062](/kb/rules/e-misc-1/#e-misc-062) | Project portal page: unused close-item helper | Whether a template calls this helper is not visible here; it is declared inside a closure, so markup cannot reach it |
+| [E-MISC-125](/kb/rules/e-misc-2/#e-misc-125) | POS payment dialog: submit and payment rows | No caller of `make_payment` or `make_multimode_payment`, and no template file for the dialog, was found under sources; the dialog may be unused. The point of sale page has its own payment screen. |
+| [E-MISC-126](/kb/rules/e-misc-2/#e-misc-126) | POS payment dialog: prefill outstanding into a clicked mode | No caller of the dialog that hosts these controls was found under sources. |
+| [E-MISC-127](/kb/rules/e-misc-2/#e-misc-127) | POS payment dialog: write-off, change and paid amounts | The methods are named `write_off_amount` and `change_amount` and are inherited by the transaction controllers; some forms override them. Whether the inherited versions run on a form field change depends on framework behaviour outside the package. |
+| [E-MISC-144](/kb/rules/e-misc-2/#e-misc-144) | Legacy stock grid valuation: receipts | No script in the repository was found that includes or instantiates this legacy grid, so it appears unused. |
+| [E-MISC-145](/kb/rules/e-misc-2/#e-misc-145) | Legacy stock analytics grid: filters and columns | No script in the repository was found that instantiates `erpnext.StockAnalytics`, so it appears unused. |
+| [E-MISC-146](/kb/rules/e-misc-2/#e-misc-146) | Legacy stock analytics grid: period movements | Whether the parsed to date is midnight depends on framework date parsing outside the repository. |
+| [E-MISC-147](/kb/rules/e-misc-2/#e-misc-147) | Stock balance report filter definitions | No file in the repository calls `erpnext.get_stock_balance_report_settings` or imports this file, so whether these settings are in use is not established. |
+| [E-MISC-148](/kb/rules/e-misc-2/#e-misc-148) | Stock balance report formatting and ledger link | No file in the repository calls these settings, so whether they are in use is not established. |
 | [E-MISC-222](/kb/rules/e-misc-2/#e-misc-222) | Switching perpetual inventory on a company | Only tests appear to use this routine. |
-| [E-MISC-272](/kb/rules/e-misc-3/#e-misc-272) | Link token for a new bank link | Whether the framework requires read permission on the document for this form method is decided outside this code. |
 | [E-MISC-448](/kb/rules/e-misc-4/#e-misc-448) | Public attachments of a portal document | Which template calls this helper is not established. |
-| [E-MISC-470](/kb/rules/e-misc-4/#e-misc-470) | Portal time log page | No Time Log document type was found in the application, so the page appears to be obsolete. |
-| [E-MISC-577](/kb/rules/e-misc-5/#e-misc-577) | Certification page for signed-in members | The referenced document types belong to another application and may be absent. |
+| [E-MISC-470](/kb/rules/e-misc-4/#e-misc-470) | Portal time log page | No Time Log document type was found in the sources (only Job Card Time Log), so the page appears to be obsolete. |
+| [E-MISC-543](/kb/rules/e-misc-5/#e-misc-543) | Source document filters for linking | No document in this package tree sets `prev_link_mapper` and no caller of the method was found. |
+| [E-MISC-577](/kb/rules/e-misc-5/#e-misc-577) | Certification history and renewal page | The referenced document types belong to another application and may be absent. |
+| [E-MISC-587](/kb/rules/e-misc-5/#e-misc-587) | POS payment dialog: clicking the change field | The dialog template that decides which inputs carry the clickable class was not found under sources. |
+| [E-MISC-603](/kb/rules/e-misc-5/#e-misc-603) | Legacy stock analytics grid: cumulative balances and group totals | No script in the repository was found that instantiates this grid, so it appears unused. |
+| [E-MISC-607](/kb/rules/e-misc-5/#e-misc-607) | 3D viewer: capturing a picture of parts | The image saving step does not check for a missing picture before uploading it. |
+| [E-MISC-618](/kb/rules/e-misc-6/#e-misc-618) | Link token for a new bank link | Whether the framework requires read permission on the document for this form method is decided outside this code. |
+| [E-MISC-622](/kb/rules/e-misc-6/#e-misc-622) | Refresh Plaid Link button on the Bank form | The form requests the link token with the GET method while the server method accepts only POST, so the request appears to be refused; this was not run. |
 
 ## Leave management and holidays
 
@@ -875,16 +887,19 @@ Each rule can carry open questions: points its author could not settle from the 
 
 | Rule | Subject | Open question |
 |---|---|---|
-| [F-MODEL-053](/kb/rules/f-model-1/#f-model-053) | The legacy query builder is deprecated | Whether each behaviour here is identical in the newer query builder is not established by this chunk. |
-| [F-MODEL-058](/kb/rules/f-model-1/#f-model-058) | Post-processing of list results | The tests mention masking of plucked values; whether that path goes through the newer builder instead is not established here. |
-| [F-MODEL-059](/kb/rules/f-model-1/#f-model-059) | Masking of restricted field values in results | The list row alias detection tests the lower case text but splits on a lower case separator, so an upper case AS would appear to fail. |
-| [F-MODEL-081](/kb/rules/f-model-1/#f-model-081) | Between and set or not set filters | The between test is written as a substring test against the word between rather than a tuple membership test. |
-| [F-MODEL-081](/kb/rules/f-model-1/#f-model-081) | Between and set or not set filters | A between filter on any other field type is handled by the later type branches; the resulting SQL for a two value list is not established here. |
-| [F-MODEL-135](/kb/rules/f-model-2/#f-model-135) | Files attached to an unsaved document are moved to its real name | The relinking helper relink_files was not examined line by line here. |
-| [F-MODEL-279](/kb/rules/f-model-3/#f-model-279) | Stand-alone check of set-once fields against the database | No caller was found in the framework application. |
-| [F-MODEL-467](/kb/rules/f-model-4/#f-model-467) | Reload deletion of a type definition | If a reload finds that the definition cannot be loaded although the existence check passed, the later cache clearing is called on no document and would fail; whether this can occur was not established. |
-| [F-MODEL-469](/kb/rules/f-model-4/#f-model-469) | Type definitions skip the document delete lifecycle | The DocType class defines an `after_delete` method, which this path does not call; no other caller was established. |
-| [F-MODEL-485](/kb/rules/f-model-5/#f-model-485) | Dynamic links held in single settings records | The status is read from the single record's stored `docstatus` value; behaviour when no such value is stored could not be established. |
+| [F-MODEL-026](/kb/rules/f-model-1/#f-model-026) | Default fetched from a linked record | What the database lookup returns when no record name is found is not established by these lines. |
+| [F-MODEL-027](/kb/rules/f-model-1/#f-model-027) | The legacy query builder is deprecated | Whether each behaviour here is identical in the newer query builder is not established by this chunk. |
+| [F-MODEL-098](/kb/rules/f-model-1/#f-model-098) | Reload deletion of a type definition | If a reload finds that the definition cannot be loaded although the existence check passed, the later cache clearing is called on no document and would fail; whether this can occur was not established. |
+| [F-MODEL-100](/kb/rules/f-model-1/#f-model-100) | Type definitions skip the document delete lifecycle | The DocType class defines an `after_delete` method, which this path does not call; no other caller was established. |
+| [F-MODEL-116](/kb/rules/f-model-1/#f-model-116) | Dynamic links held in single settings records | The status is read from the single record's stored `docstatus` value; behaviour when no such value is stored could not be established. |
+| [F-MODEL-148](/kb/rules/f-model-2/#f-model-148) | Files attached to an unsaved document are moved to its real name | The relinking helper relink_files was not examined line by line here. |
+| [F-MODEL-290](/kb/rules/f-model-3/#f-model-290) | Stand-alone check of set-once fields against the database | No caller exists in the framework application; the set-once enforcement used on save is a separate rule. |
+| [F-MODEL-294](/kb/rules/f-model-3/#f-model-294) | Python code fields must compile | Acceptance of incomplete code rests on standard-library behaviour not contained in the repository. |
+| [F-MODEL-303](/kb/rules/f-model-3/#f-model-303) | Fields covered by a custom print layout | Whether ignoring the map for top-level documents is intended. |
+| [F-MODEL-422](/kb/rules/f-model-4/#f-model-422) | Updating saved list settings on rename | Whether the missing wildcards are intended. |
+| [F-MODEL-448](/kb/rules/f-model-4/#f-model-448) | Masking plucked query values | If one expression references several masked fields, which pattern is used depends on the iteration order of the references returned by `fields_`. |
+| [F-MODEL-450](/kb/rules/f-model-4/#f-model-450) | Propagating a changed master value to linked records | Whether the database layer updates the modification timestamp of these rows depends on the `set_value` defaults outside the cited lines. |
+| [F-MODEL-461](/kb/rules/f-model-4/#f-model-461) | Persisting cached user settings | Whether the data column accepts the empty value in the case above depends on the database schema. |
 
 ## Framework permissions, workflow, numeric helpers, trees and recurrence
 
@@ -893,9 +908,14 @@ Each rule can carry open questions: points its author could not settle from the 
 | [F-PERM-FLOW-048](/kb/rules/f-perm-flow-1/#f-perm-flow-048) | Workflow Action: desk users may read and delete | The list filtering of actions per user is implemented in the controller, not in the definition. |
 | [F-PERM-FLOW-098](/kb/rules/f-perm-flow-1/#f-perm-flow-098) | Workflow form: orphaned state table and navigation | The second removal handler is registered on the transition child type under the name `states_remove`; whether it ever fires for transition rows is not established from this file. |
 | [F-PERM-FLOW-123](/kb/rules/f-perm-flow-2/#f-perm-flow-123) | Standard roles that are protected | How the list is applied is described by the rules for the `Role` controller, not by this constant. |
-| [F-PERM-FLOW-188](/kb/rules/f-perm-flow-2/#f-perm-flow-188) | List of document types that have enabled rules | No caller of this helper was found in the framework. |
-| [F-PERM-FLOW-225](/kb/rules/f-perm-flow-2/#f-perm-flow-225) | Purging old deleted documents | Deleted Document is not in the default retention list, so it is purged only if an administrator registers it. |
-| [F-PERM-FLOW-546](/kb/rules/f-perm-flow-5/#f-perm-flow-546) | Choosing approvers to email | Whether omitting `send_email_to_creator` from the queried fields is intended. |
+| [F-PERM-FLOW-170](/kb/rules/f-perm-flow-2/#f-perm-flow-170) | Role permission dialog: which rights are offered | Whether the form framework returns the value of a hidden check on save was not traced. |
+| [F-PERM-FLOW-193](/kb/rules/f-perm-flow-2/#f-perm-flow-193) | List of document types that have enabled rules | No caller of this helper was found in the framework. |
+| [F-PERM-FLOW-230](/kb/rules/f-perm-flow-2/#f-perm-flow-230) | Purging old deleted documents | Deleted Document is not in the default retention list, so it is purged only if an administrator registers it. |
+| [F-PERM-FLOW-372](/kb/rules/f-perm-flow-4/#f-perm-flow-372) | Right to import records of a type | No server caller of this function was found in the searched sources; the client has its own list-based test. |
+| [F-PERM-FLOW-395](/kb/rules/f-perm-flow-4/#f-perm-flow-395) | Removing a share | Whether passing an empty user would match the share with everyone depends on the database filter layer and was not established. |
+| [F-PERM-FLOW-430](/kb/rules/f-perm-flow-4/#f-perm-flow-430) | Formatting a date for display | A zero date converts to nothing before formatting; what the formatting library then prints was not established. |
+| [F-PERM-FLOW-497](/kb/rules/f-perm-flow-5/#f-perm-flow-497) | Markdown conversion | The exception class caught by the HTML to markdown helper is not known to exist on the current parser. |
+| [F-PERM-FLOW-565](/kb/rules/f-perm-flow-5/#f-perm-flow-565) | Excluding the creator and collecting each user actions | Whether leaving `send_email_to_creator` out of the queried transition fields is intended. |
 
 ## Loan repayment, schedules and repayment reposting
 
@@ -975,11 +995,13 @@ Each rule can carry open questions: points its author could not settle from the 
 
 | Rule | Subject | Open question |
 |---|---|---|
-| [P-GATEWAYS-085](/kb/rules/p-gateways-1/#p-gateways-085) | Webhook secrets are gathered from all accounts and cached | No automatic caller of the cache clearing function was found in the package, so a changed secret may not take effect until the cache is cleared. |
-| [P-GATEWAYS-086](/kb/rules/p-gateways-1/#p-gateways-086) | Webhook secret cache clearing | No caller was found in the package. |
-| [P-GATEWAYS-093](/kb/rules/p-gateways-1/#p-gateways-093) | A valid existing mandate is charged instead of sending a payment link | The two dates come from different sources (a document date and a provider value); whether their types always compare was not established. |
-| [P-GATEWAYS-114](/kb/rules/p-gateways-1/#p-gateways-114) | Manual account balance enquiry | Which record attributes end up in the logged `doc_details` depends on the framework object. |
-| [P-GATEWAYS-136](/kb/rules/p-gateways-2/#p-gateways-136) | Paymob payment key and iframe address | The order identifier sent here is the caller value; no Paymob order is created by this path and no Integration Request is written, so the callback may not find a record. |
-| [P-GATEWAYS-138](/kb/rules/p-gateways-2/#p-gateways-138) | Paymob order request is logged and prepared | Who calls this method in an installation is not shown by the package. |
-| [P-GATEWAYS-198](/kb/rules/p-gateways-2/#p-gateways-198) | PayPal notification is handed to apps | No app in the available sources was seen registering this hook. |
-| [P-GATEWAYS-255](/kb/rules/p-gateways-3/#p-gateways-255) | Generic checkout URL endpoint | No caller was found in the available sources. |
+| [P-GATEWAYS-063](/kb/rules/p-gateways-1/#p-gateways-063) | Manual account balance enquiry | Which record attributes end up in the logged `doc_details` depends on the framework object. |
+| [P-GATEWAYS-109](/kb/rules/p-gateways-1/#p-gateways-109) | Webhook secrets are gathered from all accounts and cached | No automatic caller of the cache clearing function was found in the package, so a changed secret may not take effect until the cache is cleared. |
+| [P-GATEWAYS-110](/kb/rules/p-gateways-1/#p-gateways-110) | Webhook secret cache clearing | No caller was found in the package. |
+| [P-GATEWAYS-117](/kb/rules/p-gateways-1/#p-gateways-117) | A valid existing mandate is charged instead of sending a payment link | The stored type of the transaction date at the moment of submission decides whether the date comparison succeeds. |
+| [P-GATEWAYS-157](/kb/rules/p-gateways-2/#p-gateways-157) | Paymob payment key and iframe address | The order identifier sent here is the caller value; no Paymob order is created by this path and no Integration Request is written, so the callback may not find a record. |
+| [P-GATEWAYS-159](/kb/rules/p-gateways-2/#p-gateways-159) | Paymob order request is logged and prepared | Who calls this method in an installation is not shown by the package. |
+| [P-GATEWAYS-177](/kb/rules/p-gateways-2/#p-gateways-177) | The Paymob controller has no currency check and registers no Payment Gateway | Whether an application outside these sources adds the missing method or gateway record. |
+| [P-GATEWAYS-212](/kb/rules/p-gateways-2/#p-gateways-212) | PayPal notification is handed to apps | No app in the available sources was seen registering this hook. |
+| [P-GATEWAYS-262](/kb/rules/p-gateways-3/#p-gateways-262) | Stripe checkout page context | No `payment_plan` field on ERPNext Payment Request and no Payment Plan document type was found in the available sources, so for an ERPNext subscription reference this lookup appears likely to fail. |
+| [P-GATEWAYS-268](/kb/rules/p-gateways-3/#p-gateways-268) | Generic checkout URL endpoint | No caller was found in the available sources. |

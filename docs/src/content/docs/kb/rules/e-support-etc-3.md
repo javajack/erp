@@ -1,5 +1,5 @@
 ---
-title: "E-SUPPORT-ETC: rules 241 to 360"
+title: "E-SUPPORT-ETC: rules 243 to 368"
 description: "Rule catalogue for Support, maintenance, quality and telephony, part 3 of 4."
 sidebar:
   hidden: true
@@ -9,34 +9,6 @@ pagefind: true
 
 
 Part 3 of 4 for [Support, maintenance, quality and telephony](/kb/setup-crm/e-support-etc/). Source: `frappe/erpnext` at `3eb2a9435466`.
-
-<a id="e-support-etc-241"></a>
-
-### E-SUPPORT-ETC-241 · Resolving or closing an issue closes its assignments
-
-`automation` · trigger `on_change` · applies to Issue, ToDo · confidence high
-
-When the status changes to Resolved or Closed, all assignments of the issue are closed without permission checks. It runs after the update hooks so that assignment rules cannot reopen them.
-
-**Evidence** [issue.py L104–107](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.py#L104-L107) `Issue.on_change`
-
----
-
-<a id="e-support-etc-242"></a>
-
-### E-SUPPORT-ETC-242 · Which messages count as the timeline of an issue
-
-`data-model` · trigger `called-by: split_issue` · applies to Issue, Communication · confidence high
-
-The timeline consists of Communications that reference the issue and Communications joined to it only by a Communication Link row. When a split point is given, only those whose communication date and name, compared as a pair, are at or after it are selected, so that messages of the same second are separated deterministically.
-
-**Edge cases**
-
-- Without a split point name, everything with a date at or after the given one is selected; without a date, everything.
-
-**Evidence** [issue.py L168–212](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.py#L168-L212) `Issue.get_timeline_communications`; [issue.py L182–185](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.py#L182-L185) `Issue.get_timeline_communications.at_or_after`
-
----
 
 <a id="e-support-etc-243"></a>
 
@@ -67,6 +39,7 @@ The new issue is a copy of the original with the entered subject and `issue_spli
 
 - Fields not listed, such as customer, priority, resolution details and average response time, are carried over.
 - An issue without an agreement keeps its agreement fields as copied.
+- The opening time cleared on the copy is filled again on insert by the normal issue validation.
 
 **Evidence** [issue.py L230–255](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.py#L230-L255) `Issue.split_issue`
 
@@ -159,9 +132,19 @@ When a Contact is deleted, the contact field of every issue that names it is bla
 
 `integration` · trigger `api: make_task (form button)` · applies to Issue, Task · confidence high
 
-A new unsaved Task is mapped from the Issue using the matching fields.
+The method `make_task` maps the Issue into a new, unsaved Task, or into `target_doc` when the caller passes one. The framework mapper copies every non-empty field that has the same name in both, such as `subject`, `description`, `priority`, `project` and `company`, and skips fields marked `no_copy`, such as the Issue `status`. It also sets the Task field `issue`, a link to Issue, to the name of the Issue, so the Task refers back to it. The status of the Issue is not tested.
 
-**Evidence** [issue.py L388–390](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.py#L388-L390) `make_task`
+**Refused when**
+
+- Refused by the framework when the user may not create the Task.
+- Refused by the framework when the user may not read the Issue.
+
+**Edge cases**
+
+- The Issue `priority` is a link to Issue Priority and is copied as text into the Task `priority`, whose choices are Low, Medium, High and Urgent.
+- `issue_type` is not copied to the Task field `type`, because the names differ.
+
+**Evidence** [issue.py L388–390](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.py#L388-L390) `make_task`; [mapper.py L70–101](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L70-L101) `get_mapped_doc`; [mapper.py L193–243](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L193-L243) `map_fields`; [task.json L67–100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.json#L67-L100) `<module>`; [task.json L132–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.json#L132-L140) `<module>`; [task.json L225–229](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.json#L225-L229) `<module>`; [task.json L348–352](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.json#L348-L352) `<module>`; [issue.json L116–139](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.json#L116-L139) `<module>`
 
 ---
 
@@ -192,8 +175,9 @@ The caller must have permission on the Communication. An Issue is inserted with 
 **Edge cases**
 
 - A sent message without recipients gives an empty address, which validation then replaces with the session user only if it stays empty.
+- The `communication_medium` and `raised_by_phone` values are passed to the new Issue, but the Issue definition has no fields of those names.
 
-**Evidence** [issue.py L393–415](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.py#L393-L415) `make_issue_from_communication`; [issue.py L418–423](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.py#L418-L423) `get_customer_email`
+**Evidence** [issue.py L393–415](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.py#L393-L415) `make_issue_from_communication`; [issue.py L418–423](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.py#L418-L423) `get_customer_email`; [issue.json L1–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.json#L1-L61) `<module>`
 
 ---
 
@@ -208,6 +192,7 @@ When a saved Communication references an Issue, exactly one sent Communication r
 **Edge cases**
 
 - After a second sent message the value is no longer recalculated by this hook.
+- Sent messages are counted by `reference_name` and direction only, without filtering on the reference document type.
 
 **Evidence** [issue.py L433–438](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.py#L433-L438) `set_first_response_time`; [issue.py L459–465](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.py#L459-L465) `is_first_response`; [hooks.py L459–459](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L459-L459) `<module>`
 
@@ -331,7 +316,7 @@ The `document_type` must be a document type that is not single, not a child tabl
 
 `validation` · trigger `validate` · applies to Service Level Agreement · confidence high
 
-The covered document type must have a field named status. The result is used only inside the refusal message for a duplicate priority or workday.
+The covered document type must have a field named status; otherwise the agreement is refused.
 
 **Refused when**
 
@@ -347,7 +332,7 @@ The covered document type must have a field named status. The result is used onl
 
 `validation` · trigger `validate` · applies to Service Level Agreement, Support Settings · confidence high
 
-An enabled agreement requires `track_service_level_agreement` in Support Settings. Only one agreement per document type may be the default, counting disabled ones. When both entity type and entity are given, no other agreement may use the same pair, whatever its document type. When both a start and an end date are given, a date order check is requested from the framework.
+An enabled agreement requires `track_service_level_agreement` in Support Settings. Only one agreement per document type may be the default, counting disabled ones. When both entity type and entity are given, no other agreement may use the same pair, whatever its document type. When both a start and an end date are given, a date order check is requested from the framework, but it never refuses anything ([E-SUPPORT-ETC-264](/kb/rules/e-support-etc-3/#e-support-etc-264)).
 
 **Refused when**
 
@@ -361,21 +346,27 @@ An enabled agreement requires `track_service_level_agreement` in Support Setting
 
 <a id="e-support-etc-264"></a>
 
-### E-SUPPORT-ETC-264 · Date range check of an agreement receives values instead of field names
+### E-SUPPORT-ETC-264 · Agreement date order is never checked
 
-`validation` · trigger `validate` · applies to Service Level Agreement · confidence medium
+`validation` · trigger `validate` · applies to Service Level Agreement · confidence high
 
-The agreement passes the values of `start_date` and `end_date` to the framework helper `validate_from_to_dates`, whereas other callers in the code base pass field names. If the helper reads its arguments as field names, the order of the two dates is not actually checked.
+When a Service Level Agreement has both `start_date` and `end_date`, the agreement passes the two date values to the framework helper `validate_from_to_dates`, which expects two field names. The helper looks each argument up as a field name with `get`, finds nothing, and returns without raising. An agreement whose start date is later than its end date is therefore accepted: the order of the two dates is never checked.
+
+**Conditions**
+
+- Both `start_date` and `end_date` are set.
+
+**Edge cases**
+
+- The helper would refuse a later start date only if it were given the field names.
 
 **Porting notes**
 
-- Enforce start date not after end date explicitly.
+- Decide whether to reproduce this or to enforce that the start date is not after the end date.
 
-**Open questions**
+**Evidence** [service_level_agreement.py L164–165](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.py#L164-L165) `ServiceLevelAgreement.validate_doc`; [document.py L2272–2281](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2272-L2281) `Document.validate_from_to_dates`; [document.py L2448–2464](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2448-L2464) `Document.get`
 
-- The body of the framework helper is outside the repository.
-
-**Evidence** [service_level_agreement.py L164–165](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.py#L164-L165) `ServiceLevelAgreement.validate_doc`; [supplier_scorecard_period.py L46–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_period/supplier_scorecard_period.py#L46-L46) `<module>`
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -394,6 +385,10 @@ Every priority row needs a response time. When `apply_sla_for_resolution` is set
 - The response time is greater than the resolution time.
 - A priority is listed twice.
 - No row is marked as the default.
+
+**Edge cases**
+
+- Several rows may be marked as default without error; the first marked row gives `default_priority`.
 
 **Evidence** [service_level_agreement.py L77–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.py#L77-L117) `ServiceLevelAgreement.check_priorities`
 
@@ -469,7 +464,11 @@ Creating an agreement for a document type other than Issue adds the service leve
 
 The added fields are a collapsible Service Level section, the agreement link restricted to agreements of that type, priority (link to Issue Priority), response deadline, first response time stamp, hidden hold start, total hold duration, agreement status (First Response Due, Resolution Due, Fulfilled or Failed, default First Response Due), resolution deadline, hidden agreement creation time and resolution date; the outcome fields are read only.
 
-**Evidence** [service_level_agreement.py L1035–1104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.py#L1035-L1104) `get_service_level_agreement_fields`
+**Edge cases**
+
+- No `first_response_time`, `resolution_time` or `user_resolution_time` field is added, so on other document types those durations are recorded only if the type already has such fields.
+
+**Evidence** [service_level_agreement.py L1035–1104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.py#L1035-L1104) `get_service_level_agreement_fields`; [service_level_agreement.py L799–804](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.py#L799-L804) `set_resolution_time`; [service_level_agreement.py L606–607](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.py#L606-L607) `handle_status_change.set_first_response`
 
 ---
 
@@ -495,7 +494,7 @@ The set of document types that have any agreement, enabled or not, is cached und
 
 `integration` · trigger `api: get_sla_doctypes; extend_bootinfo` · applies to Service Level Agreement · confidence high
 
-The list of distinct document types of enabled agreements is cached and sent to every session in the boot information as `service_level_agreement_doctypes`.
+The list of distinct document types of enabled agreements is cached and sent to every session in the boot information as `service_level_agreement_doctypes`. The method that returns the list is whitelisted and makes no permission check.
 
 **Evidence** [service_level_agreement.py L1222–1231](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.py#L1222-L1231) `get_sla_doctypes`; [service_level_agreement.py L1234–1235](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.py#L1234-L1235) `add_sla_doctypes`; [hooks.py L786–789](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L786-L789) `<module>`
 
@@ -520,6 +519,10 @@ Every enabled agreement whose `end_date` is earlier than today is disabled direc
 `calculation` · trigger `called-by: apply` · applies to Service Level Agreement, Issue · confidence high
 
 With tracking off there is none. Candidates are enabled agreements of the document type; when the document has a priority, they must list that priority. Non-default candidates must have no entity type, or name the customer of the document, its customer group or an ancestor, or its territory or an ancestor; they must be valid today and their condition, if any, must be true for the document. Default agreements of the type only need the priority and date validity: neither entity nor condition is checked.
+
+**Edge cases**
+
+- Only the `customer` of the document is used to find entities. An error raised while a condition is evaluated is not caught, so it stops the save.
 
 **Evidence** [service_level_agreement.py L344–389](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.py#L344-L389) `get_active_service_level_agreement_for`; [service_level_agreement.py L402–406](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.py#L402-L406) `is_valid_today`; [service_level_agreement.py L409–412](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.py#L409-L412) `get_sla_entities`; [service_level_agreement.py L431–438](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.py#L431-L438) `get_customer_group`; [service_level_agreement.py L441–448](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.py#L441-L448) `get_customer_territory`
 
@@ -552,7 +555,11 @@ Non-default candidates are ordered by how specific their entity is (customer, th
 
 On validation of any document the agreement is applied unless a patch, migration, installation or setup wizard is running, the type has no agreement, or the document stays resolved. When no agreement qualifies, the agreement, response deadline, resolution deadline and agreement status are cleared.
 
-**Evidence** [service_level_agreement.py L523–543](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.py#L523-L543) `apply`; [service_level_agreement.py L561–565](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.py#L561-L565) `remove_sla_if_applied`; [hooks.py L430–436](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L430-L436) `<module>`
+**Edge cases**
+
+- With tracking switched off no agreement qualifies, so saving a document of a type that has an agreement clears these four fields on it.
+
+**Evidence** [service_level_agreement.py L523–543](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.py#L523-L543) `apply`; [service_level_agreement.py L561–565](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.py#L561-L565) `remove_sla_if_applied`; [hooks.py L430–436](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L430-L436) `<module>`; [service_level_agreement.py L345–346](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.py#L345-L346) `get_active_service_level_agreement_for`
 
 ---
 
@@ -605,8 +612,9 @@ When a document with an agreement leaves an open status, or the first reply flag
 **Edge cases**
 
 - Without an agreement no first response is recorded.
+- Status handling runs before the deadlines are calculated, so on a new document `response_by` may still be empty when it is compared.
 
-**Evidence** [service_level_agreement.py L600–609](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.py#L600-L609) `handle_status_change`; [service_level_agreement.py L621–622](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.py#L621-L622) `handle_status_change`; [service_level_agreement.py L1025–1032](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.py#L1025-L1032) `record_assigned_users_on_failure`; [service_level_agreement.py L600–609](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.py#L600-L609) `handle_status_change.set_first_response`
+**Evidence** [service_level_agreement.py L600–609](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.py#L600-L609) `handle_status_change`; [service_level_agreement.py L621–622](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.py#L621-L622) `handle_status_change`; [service_level_agreement.py L1025–1032](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.py#L1025-L1032) `record_assigned_users_on_failure`; [service_level_agreement.py L600–609](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.py#L600-L609) `handle_status_change.set_first_response`; [service_level_agreement.py L577–581](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/service_level_agreement/service_level_agreement.py#L577-L581) `process_sla`
 
 ---
 
@@ -659,6 +667,7 @@ The resolution time is the elapsed seconds from the agreement creation time, or 
 
 - Both are wall clock seconds, not working hours.
 - Documents lacking the fields are skipped.
+- The first message in the list is compared with the last one; a negative gap from that comparison is discarded.
 
 **Formula**
 
@@ -937,9 +946,15 @@ A claim that changes to Closed without a resolution date gets the current time. 
 
 `calculation` · trigger `validate` · applies to Warranty Claim · confidence high
 
-When the claim has a warranty expiry date or a contract expiry date, the status on the complaint date is: Under Warranty if the warranty expiry is on or after it; else, if a contract expiry exists, Under AMC when on or after it and Out of AMC when earlier; else Out of Warranty. Without either date the entered value is kept.
+On every validation of a Warranty Claim that has a warranty expiry date (`warranty_expiry_date`) or a contract expiry date (`amc_expiry_date`), `warranty_amc_status` is recalculated as of the complaint date (`complaint_date`). It is Under Warranty if the warranty expiry is on or after the complaint date. Otherwise, if a contract expiry exists, it is Under AMC when that date is on or after the complaint date and Out of AMC when earlier. Otherwise (only an expired warranty date) it is Out of Warranty.
 
-**Evidence** [warranty_claim.py L71–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/warranty_claim/warranty_claim.py#L71-L85) `WarrantyClaim.set_warranty_amc_status`
+**Edge cases**
+
+- Without either expiry date the value already on the claim is kept.
+- With either date present, a value chosen by the user is overwritten.
+- A missing complaint date is read as the current date.
+
+**Evidence** [warranty_claim.py L71–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/warranty_claim/warranty_claim.py#L71-L85) `WarrantyClaim.set_warranty_amc_status`; [warranty_claim.py L52–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/warranty_claim/warranty_claim.py#L52-L61) `WarrantyClaim.validate`; [data.py L119–127](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L119-L127) `getdate`
 
 **Tests cited** `TestWarrantyClaim.test_warranty_status_is_taken_on_the_complaint_date`
 
@@ -951,9 +966,17 @@ When the claim has a warranty expiry date or a contract expiry date, the status 
 
 `validation` · trigger `validate` · applies to Warranty Claim, Serial No · confidence high
 
-When a claim has a serial number and a customer and either changed, a warning (never a refusal) is shown if the serial belongs to another customer, or has no customer and is still in a warehouse. Unknown serials give no warning.
+On validation, a claim that has both a serial number (`serial_no`) and a `customer`, and on which either of the two has changed, is checked against the Serial No record; on a new claim both count as changed. If the serial is delivered to a different customer, a warning names the serial and both customers. Otherwise, if the serial has no customer but has a `warehouse`, a warning says it is still in stock in that warehouse. The warning is shown in orange and never refuses the save.
 
-**Evidence** [warranty_claim.py L87–95](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/warranty_claim/warranty_claim.py#L87-L95) `WarrantyClaim.warn_if_serial_no_not_delivered_to_customer`; [warranty_claim.py L97–111](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/warranty_claim/warranty_claim.py#L97-L111) `WarrantyClaim.get_serial_no_ownership_warning`
+**Edge cases**
+
+- An unknown serial number gives no warning.
+- A serial whose customer equals the claim customer gives no warning even if it has a warehouse, and so does a serial with neither customer nor warehouse.
+- A claim without serial number or customer, or with neither changed, is not checked.
+
+**Evidence** [warranty_claim.py L87–95](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/warranty_claim/warranty_claim.py#L87-L95) `WarrantyClaim.warn_if_serial_no_not_delivered_to_customer`; [warranty_claim.py L97–111](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/warranty_claim/warranty_claim.py#L97-L111) `WarrantyClaim.get_serial_no_ownership_warning`; [document.py L954–961](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L954-L961) `Document.has_value_changed`
+
+**Tests cited** `TestWarrantyClaim.test_warns_when_serial_no_is_not_delivered_to_the_claim_customer`
 
 ---
 
@@ -977,29 +1000,37 @@ Changing the status to Cancelled is refused while any draft or submitted Mainten
 
 <a id="e-support-etc-305"></a>
 
-### E-SUPPORT-ETC-305 · Maintenance visit from a warranty claim
+### E-SUPPORT-ETC-305 · Maintenance visit from a warranty claim: blocked once fully completed
 
-`integration` · trigger `api: make_maintenance_visit` · applies to Warranty Claim, Maintenance Visit · confidence high
+`integration` · trigger `api:erpnext.support.doctype.warranty_claim.warranty_claim.make_maintenance_visit` · applies to Warranty Claim, Maintenance Visit · confidence high
 
-A visit is mapped from the claim only when no submitted Fully Completed visit refers to it; otherwise nothing is returned. When the claim has an item code, a purpose row is mapped from the claim with references to the claim type and name.
+The callable method `make_maintenance_visit` creates a Maintenance Visit from a Warranty Claim only when no submitted visit with `completion_status` Fully Completed has a purpose row whose `prevdoc_docname` is the claim name. When such a visit exists the method returns nothing and raises no message. Draft, cancelled or not fully completed visits do not block. The method does not check the claim status.
 
-**Evidence** [warranty_claim.py L128–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/warranty_claim/warranty_claim.py#L128-L157) `make_maintenance_visit`; [warranty_claim.py L132–134](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/warranty_claim/warranty_claim.py#L132-L134) `make_maintenance_visit._update_links`
+**Conditions**
+
+- No submitted, Fully Completed visit refers to the claim.
+
+**Edge cases**
+
+- The lookup matches the purpose row by document name only, not by `prevdoc_doctype`.
+
+**Evidence** [warranty_claim.py L128–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/warranty_claim/warranty_claim.py#L128-L157) `make_maintenance_visit`
 
 ---
 
 <a id="e-support-etc-306"></a>
 
-### E-SUPPORT-ETC-306 · Report date range check
+### E-SUPPORT-ETC-306 · Support report date range check
 
 `validation` · trigger `report execution` · applies to First Response Time for Issues, Issue Analytics, Issue Summary · confidence high
 
-The issue reports refuse to run when both dates are given and the from date is after the to date.
+The First Response Time for Issues, Issue Analytics, Issue Summary and Support Hour Distribution reports refuse to run when both `from_date` and `to_date` are given and `from_date` is later than `to_date`. Equal dates are accepted, and the comparison is skipped when either date is missing or no filters are passed.
 
 **Refused when**
 
-- The from date is later than the to date.
+- The report is refused when the from date is after the to date; the user is told the from date must come before the to date.
 
-**Evidence** [first_response_time_for_issues.py L13–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/first_response_time_for_issues/first_response_time_for_issues.py#L13-L14) `execute`; [issue_analytics.py L16–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_analytics/issue_analytics.py#L16-L19) `execute`; [issue_summary.py L14–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_summary/issue_summary.py#L14-L17) `execute`; [utils.py L35–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L35-L43) `validate_date_range`
+**Evidence** [first_response_time_for_issues.py L13–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/first_response_time_for_issues/first_response_time_for_issues.py#L13-L14) `execute`; [issue_analytics.py L16–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_analytics/issue_analytics.py#L16-L19) `execute`; [issue_summary.py L14–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_summary/issue_summary.py#L14-L17) `execute`; [utils.py L35–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L35-L43) `validate_date_range`; [support_hour_distribution.py L24–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/support_hour_distribution/support_hour_distribution.py#L24-L25) `execute`
 
 ---
 
@@ -1009,7 +1040,12 @@ The issue reports refuse to run when both dates are given and the from date is a
 
 `report` · trigger `report: First Response Time for Issues` · applies to First Response Time for Issues · confidence high
 
-For issues created between the two dates, inclusive, the report averages the calendar seconds from creation to `first_responded_on`, each timestamp floored to whole seconds, keeping only positive differences. Rows are one per creation date, newest first. Only issues the user may read are included, limited to the company when chosen. It deliberately ignores the stored working-time response field.
+For issues created between the two dates, inclusive, the report averages the calendar seconds from creation to `first_responded_on`, each timestamp floored to whole seconds, keeping only positive differences. Rows are one per creation date, newest first. Only issues the user may read are included, limited to the company when chosen. It deliberately ignores the stored working-time response field. The two columns are the creation date and the average, a duration, and the average is not rounded by the report.
+
+**Edge cases**
+
+- An issue without `first_responded_on` has no difference and is left out, as is one whose difference is zero or negative.
+- A date with no qualifying issue has no row.
 
 **Formula**
 
@@ -1017,7 +1053,7 @@ average(floor(first response time) - floor(creation time)) per creation date
 
 **Evidence** [first_response_time_for_issues.py L13–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/first_response_time_for_issues/first_response_time_for_issues.py#L13-L45) `execute`; [first_response_time_for_issues.py L48–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/first_response_time_for_issues/first_response_time_for_issues.py#L48-L50) `get_epoch_seconds`; [first_response_time_for_issues.py L53–55](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/first_response_time_for_issues/first_response_time_for_issues.py#L53-L55) `get_permitted_issues`
 
-**Tests cited** `TestFirstResponseTimeForIssues.test_average_uses_calendar_time_for_issues_with_and_without_sla`
+**Tests cited** `TestFirstResponseTimeForIssues.test_average_uses_calendar_time_for_issues_with_and_without_sla`, `TestFirstResponseTimeForIssues.test_average_covers_only_permitted_issues_of_the_company`, `TestFirstResponseTimeForIssues.test_average_ignores_fractional_seconds_on_every_database`
 
 ---
 
@@ -1027,9 +1063,27 @@ average(floor(first response time) - floor(creation time)) per creation date
 
 `calculation` · trigger `report: Issue Analytics` · applies to Issue Analytics · confidence high
 
-The start date is moved back to the start of the month, quarter or fiscal year, or to the Monday of its week for weekly ranges. Periods are then consecutive weeks of 7 days, months, quarters or years, the last one cut at the to date.
+The period ends of Issue Analytics are built from `from_date` and `to_date`. The start is first moved back: to the first day of its month for Monthly, of its calendar quarter for Quarterly, to the start of its fiscal year for Yearly, and otherwise to the Monday on or before it. Weekly periods are 7 days long; other periods are 1, 3, 6 or 12 months long for Monthly, Quarterly, Half-Yearly and Yearly. Periods follow each other without gaps, and the one that would pass `to_date` is cut at it.
 
-**Evidence** [issue_analytics.py L23–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_analytics/issue_analytics.py#L23-L26) `IssueAnalytics.__init__`; [issue_analytics.py L123–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_analytics/issue_analytics.py#L123-L155) `IssueAnalytics.get_period_date_ranges`
+**Steps**
+
+1. Move the start date back according to `range`.
+2. Take the period end as start plus 6 days (Weekly) or start plus the month increment minus one day.
+3. Cap the end at `to_date`, record it, and continue from the next day until the recorded end equals `to_date`.
+
+**Refused when**
+
+- With the Yearly range the report is refused when no fiscal year contains `from_date`.
+
+**Edge cases**
+
+- Half-Yearly is not one of the range choices in the browser; when passed it starts on a Monday and runs in blocks of 6 months.
+- The quarter is the calendar quarter, not the fiscal one.
+- Issues are still read from `from_date`, so moving the start back does not add earlier issues to the first period.
+
+**Evidence** [issue_analytics.py L23–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_analytics/issue_analytics.py#L23-L26) `IssueAnalytics.__init__`; [issue_analytics.py L123–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_analytics/issue_analytics.py#L123-L155) `IssueAnalytics.get_period_date_ranges`; [issue_analytics.py L172–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_analytics/issue_analytics.py#L172-L174) `IssueAnalytics.get_common_filters`; [utils.py L121–143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L121-L143) `get_fiscal_years`; [issue_analytics.js L36–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_analytics/issue_analytics.js#L36-L47) `<module>`
+
+**Tests cited** `TestIssueAnalytics.test_quarterly_issue_count_from_mid_quarter`
 
 ---
 
@@ -1039,9 +1093,19 @@ The start date is moved back to the start of the month, quarter or fiscal year, 
 
 `report` · trigger `report: Issue Analytics` · applies to Issue Analytics · confidence high
 
-Weekly periods are labelled with the ISO week number (adding the ISO year when periods span several), monthly with the month name, quarterly with the quarter number and yearly with the fiscal year name. Month and quarter labels add the calendar year when the two filter dates lie in different years.
+Each period is labelled from its end date. Weekly labels are the word Week and the ISO week number, followed by the ISO week-year when the period end dates fall in more than one ISO year. Monthly labels are the three-letter month name, Quarterly labels the word Quarter and the calendar quarter number, and any other range uses the fiscal year name. For every range except Weekly and Yearly the calendar year of the end date is appended when `from_date` and `to_date` lie in different calendar years.
 
-**Evidence** [issue_analytics.py L94–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_analytics/issue_analytics.py#L94-L114) `IssueAnalytics.get_period`; [issue_analytics.py L116–121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_analytics/issue_analytics.py#L116-L121) `IssueAnalytics.get_week`; [issue_analytics.py L155–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_analytics/issue_analytics.py#L155-L155) `IssueAnalytics.get_period_date_ranges`
+**Refused when**
+
+- A yearly or half-yearly label is refused when no fiscal year contains the period end date.
+
+**Edge cases**
+
+- The fiscal year used in a label is found by date only: the company filter is passed in the position of a fiscal year name, so it does not restrict the fiscal years to that company.
+
+**Evidence** [issue_analytics.py L94–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_analytics/issue_analytics.py#L94-L114) `IssueAnalytics.get_period`; [issue_analytics.py L116–121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_analytics/issue_analytics.py#L116-L121) `IssueAnalytics.get_week`; [issue_analytics.py L155–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_analytics/issue_analytics.py#L155-L155) `IssueAnalytics.get_period_date_ranges`; [utils.py L66–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L66-L88) `get_fiscal_year`; [utils.py L115–143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L115-L143) `get_fiscal_years`
+
+**Tests cited** `TestIssueAnalytics.test_weekly_periods_of_a_year_ending_in_next_iso_year`, `TestIssueAnalytics.test_weekly_issue_count_across_year_end`
 
 ---
 
@@ -1059,6 +1123,8 @@ Issues the user may list whose opening date lies between the two dates are read,
 
 **Evidence** [issue_analytics.py L90–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_analytics/issue_analytics.py#L90-L92) `IssueAnalytics.get_data`; [issue_analytics.py L157–170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_analytics/issue_analytics.py#L157-L170) `IssueAnalytics.get_issues`; [issue_analytics.py L172–183](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_analytics/issue_analytics.py#L172-L183) `IssueAnalytics.get_common_filters`
 
+**Tests cited** `TestIssueAnalytics.test_issue_count_respects_user_permissions`
+
 ---
 
 <a id="e-support-etc-311"></a>
@@ -1067,14 +1133,23 @@ Issues the user may list whose opening date lies between the two dates are read,
 
 `calculation` · trigger `report: Issue Analytics` · applies to Issue Analytics · confidence high
 
-Each issue counts once in the period containing its opening date, under the grouped value or Not Specified. Grouped by assignee it counts once for every assignee, or under Not Assigned. Rows hold one count per period and their total; the columns are the grouping entity, each period and Total.
+Issue Analytics counts each issue once in the first period whose end date is on or after its opening date, under its value of the grouping field, an empty value becoming Not Specified. Grouped by Assigned To, the assignment list `_assign` is parsed and the issue counts once for every assignee, or under Not Assigned when the list is empty. Rows appear in the order in which their group was first met, hold one count per period (0 when none) and a total of those counts. Columns are the grouping entity (Customer, User, Issue Type or Issue Priority), one integer column per period and Total. A Not Assigned row carries no `user_doctype`, so it shows as plain text instead of a user link.
 
 **Edge cases**
 
 - With assignee grouping the column totals can exceed the number of issues.
-- Periods with the same label share one count.
+- Periods with the same label share one count, one column name and are added to the total once per period end.
+- A `based_on` value other than the four gets no entity column, and the report fails when it has issues to show.
+
+**Formula**
+
+row total = sum over the period columns of the count stored under each period label
 
 **Evidence** [issue_analytics.py L211–229](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_analytics/issue_analytics.py#L211-L229) `IssueAnalytics.get_periodic_data`; [issue_analytics.py L231–234](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_analytics/issue_analytics.py#L231-L234) `IssueAnalytics.get_period_of`; [issue_analytics.py L185–209](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_analytics/issue_analytics.py#L185-L209) `IssueAnalytics.get_rows`; [issue_analytics.py L35–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_analytics/issue_analytics.py#L35-L88) `IssueAnalytics.get_columns`
+
+**Tests cited** `TestIssueAnalytics.test_assigned_to_matches_whole_user_and_lists_unassigned`, `TestIssueAnalytics.test_issue_count_over_a_long_weekly_range`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1084,95 +1159,25 @@ Each issue counts once in the period containing its opening date, under the grou
 
 `report` · trigger `report: Issue Analytics` · applies to Issue Analytics · confidence high
 
-The report returns columns, rows and a line chart labelled with the period columns and starting with no series; series are added when rows are ticked in the browser.
+The Issue Analytics report returns its columns, rows, no message and a line chart. The chart labels are the labels of all columns except the first and the last, which are the period columns, and the chart starts with no data series; series are added when rows are ticked in the browser.
 
 **Evidence** [issue_analytics.py L28–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_analytics/issue_analytics.py#L28-L33) `IssueAnalytics.run`; [issue_analytics.py L236–239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_analytics/issue_analytics.py#L236-L239) `IssueAnalytics.get_chart_data`
 
 ---
 
-<a id="e-support-etc-313"></a>
-
-### E-SUPPORT-ETC-313 · Issue summary: columns and result
-
-`report` · trigger `report: Issue Summary` · applies to Issue Summary · confidence high
-
-Grouped by customer, assignee, issue type or priority, the report shows counts for Open, Replied, On Hold, Resolved and Closed, the total, counts of agreement statuses (failed, fulfilled, first response due, resolution due) and average first response, response, hold, resolution and user resolution times.
-
-**Evidence** [issue_summary.py L24–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_summary/issue_summary.py#L24-L30) `IssueSummary.run`; [issue_summary.py L32–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_summary/issue_summary.py#L32-L110) `IssueSummary.get_columns`; [issue_summary.py L112–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_summary/issue_summary.py#L112-L114) `IssueSummary.get_data`; [issue_summary.py L157–185](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_summary/issue_summary.py#L157-L185) `IssueSummary.get_rows`
-
----
-
-<a id="e-support-etc-314"></a>
-
-### E-SUPPORT-ETC-314 · Issue summary: issues included
-
-`report` · trigger `report: Issue Summary` · applies to Issue Summary · confidence high
-
-Issues the user may list with an opening date in the range are read, filtered by company, status, priority, customer, project and assignee; pattern characters in the assignee are escaped.
-
-**Evidence** [issue_summary.py L116–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_summary/issue_summary.py#L116-L141) `IssueSummary.get_issues`; [issue_summary.py L143–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_summary/issue_summary.py#L143-L155) `IssueSummary.get_common_filters`
-
----
-
-<a id="e-support-etc-315"></a>
-
-### E-SUPPORT-ETC-315 · Issue summary: counting
-
-`calculation` · trigger `report: Issue Summary` · applies to Issue Summary · confidence high
-
-Each issue adds to its status count and the total of its group (Not Specified when empty), and to its agreement status count only when it has a service level agreement. Grouped by assignee it is added for each assignee, and unassigned issues are left out entirely.
-
-**Evidence** [issue_summary.py L187–222](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_summary/issue_summary.py#L187-L222) `IssueSummary.get_summary_data`
-
-**Tests cited** `TestIssueSummary.test_sla_statuses_count_only_issues_with_an_sla`
-
----
-
-<a id="e-support-etc-316"></a>
-
-### E-SUPPORT-ETC-316 · Issue summary: average times
-
-`calculation` · trigger `report: Issue Summary` · applies to Issue Summary · confidence high
-
-Average times ignore empty values. For customer, type or priority grouping the database averages the stored fields per group, empty group values becoming Not Specified. For assignee grouping each issue value counts once for every assignee. A missing average shows as zero.
-
-**Edge cases**
-
-- Empty text and missing group values are separate database groups mapped to one label, so one can overwrite the other.
-
-**Evidence** [issue_summary.py L224–278](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_summary/issue_summary.py#L224-L278) `IssueSummary.get_metrics_data`; [issue_summary.py L280–297](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_summary/issue_summary.py#L280-L297) `IssueSummary.set_metrics_by_assignee`; [issue_summary.py L181–183](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_summary/issue_summary.py#L181-L183) `IssueSummary.get_rows`
-
----
-
-<a id="e-support-etc-317"></a>
-
-### E-SUPPORT-ETC-317 · Issue summary: chart and totals
-
-`report` · trigger `report: Issue Summary` · applies to Issue Summary · confidence high
-
-A stacked bar chart shows the five status counts for the first 30 rows, in row order. The summary cards total each status over all rows, so with assignee grouping an issue is counted once per assignee.
-
-**Evidence** [issue_summary.py L299–335](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_summary/issue_summary.py#L299-L335) `IssueSummary.get_chart_data`; [issue_summary.py L337–384](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_summary/issue_summary.py#L337-L384) `IssueSummary.get_report_summary`
-
----
-
 <a id="e-support-etc-318"></a>
 
-### E-SUPPORT-ETC-318 · Issue Summary: run order, filters offered and date range check
+### E-SUPPORT-ETC-318 · Issue Summary: run order and filters offered
 
 `report` · trigger `report:Issue Summary` · applies to Issue · confidence high
 
-The Issue Summary report first compares the two dates of its filters and refuses to run when `from_date` is later than `to_date`; equal dates are accepted, and the comparison is skipped when either date is missing. It then builds, in order, the columns, the data rows, the chart and the summary figures, and returns no message. In the browser the filters `company`, `based_on`, `from_date` and `to_date` are required: `based_on` offers Customer, Issue Type, Issue Priority and Assigned To and defaults to Customer, the company defaults to the user default and the dates default to the global `year_start_date` and `year_end_date`.
-
-**Refused when**
-
-- The report is refused when the from date is after the to date; the user is told the from date must come before the to date.
+The Issue Summary report, after the date check of [E-SUPPORT-ETC-306](/kb/rules/e-support-etc-3/#e-support-etc-306), builds in order the columns, the data rows, the chart and the summary figures, and returns no message. In the browser the filters `company`, `based_on`, `from_date` and `to_date` are required: `based_on` offers Customer, Issue Type, Issue Priority and Assigned To and defaults to Customer, the company defaults to the user default and the dates default to the global `year_start_date` and `year_end_date`.
 
 **Edge cases**
 
 - The server does not require the browser-required filters; a call without them reaches the query with empty values.
 
-**Evidence** [issue_summary.py L14–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_summary/issue_summary.py#L14-L17) `execute`; [issue_summary.py L24–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_summary/issue_summary.py#L24-L30) `IssueSummary.run`; [utils.py L35–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L35-L43) `validate_date_range`; [issue_summary.js L4–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_summary/issue_summary.js#L4-L36) `<module>`
+**Evidence** [issue_summary.py L14–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_summary/issue_summary.py#L14-L17) `execute`; [issue_summary.py L24–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_summary/issue_summary.py#L24-L30) `IssueSummary.run`; [issue_summary.js L4–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_summary/issue_summary.js#L4-L36) `<module>`
 
 ---
 
@@ -1187,8 +1192,9 @@ The first column depends on the `based_on` filter: Customer (link to Customer, f
 **Edge cases**
 
 - A status outside the five fixed ones has no column, although such issues still count in the total.
+- With such a value and at least one issue read, building the rows fails because no row is started for an unknown grouping.
 
-**Evidence** [issue_summary.py L32–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_summary/issue_summary.py#L32-L110) `IssueSummary.get_columns`
+**Evidence** [issue_summary.py L32–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_summary/issue_summary.py#L32-L110) `IssueSummary.get_columns`; [issue_summary.py L161–173](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_summary/issue_summary.py#L161-L173) `IssueSummary.get_rows`
 
 ---
 
@@ -1252,9 +1258,13 @@ When `based_on` is Assigned To, the assignment list `_assign` of each issue is p
 
 ### E-SUPPORT-ETC-324 · Issue Summary: SLA status counts only for issues under an agreement
 
-`calculation` · trigger `report:Issue Summary` · applies to Issue · confidence high
+`calculation` · trigger `report:Issue Summary` · applies to Issue · confidence medium
 
 An issue adds to an SLA status column only when it has a `service_level_agreement`. Its `agreement_status` is then converted to a field name (lower case with underscores) and counted under it, which feeds the columns `first_response_due`, `resolution_due`, `fulfilled` and `failed`. An issue without an agreement is counted by status and in the total but in no SLA column, even if it carries a default agreement status.
+
+**Edge cases**
+
+- An issue with an agreement but an empty `agreement_status` makes the field name conversion fail, so the report errors.
 
 **Evidence** [issue_summary.py L191–194](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_summary/issue_summary.py#L191-L194) `IssueSummary.get_summary_data`; [issue_summary.py L217–219](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_summary/issue_summary.py#L217-L219) `IssueSummary.get_summary_data`; [issue_summary.py L89–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_summary/issue_summary.py#L89-L97) `IssueSummary.get_columns`
 
@@ -1284,7 +1294,7 @@ One row is produced per group. Each of the five status counts is converted to a 
 
 `calculation` · trigger `report:Issue Summary` · applies to Issue · confidence high
 
-When at least one issue was read and `based_on` is not Assigned To, a second database query over exactly those issue names groups them by the grouping field and takes the database average of `first_response_time`, `avg_response_time`, `total_hold_time`, `resolution_time` and `user_resolution_time`. A database average ignores unset (null) values and includes zeros. A null average is stored as 0, and a group with an empty value is renamed Not Specified. With no issues the query is not run.
+When at least one issue was read and `based_on` is not Assigned To, a second database query over exactly those issue names groups them by the grouping field and takes the database average of `first_response_time`, `avg_response_time`, `total_hold_time`, `resolution_time` and `user_resolution_time`. A database average ignores unset (null) values and includes zeros. The five fields are of type Duration, which the framework does not force to be non-null, and they declare no default, so a field that was never set is stored as null and does not lower the average. A null average is stored as 0, and a group with an empty value is renamed Not Specified. With no issues the query is not run.
 
 **Edge cases**
 
@@ -1294,11 +1304,7 @@ When at least one issue was read and `based_on` is not Assigned To, a second dat
 
 - The second query applies no permission check of its own; it relies on the names returned by the first, permission-checked query. The grouping column name is inserted into the query text.
 
-**Open questions**
-
-- Whether an unset duration is stored as null or as 0 is decided by the framework schema; this changes whether unset values lower the averages.
-
-**Evidence** [issue_summary.py L224–278](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_summary/issue_summary.py#L224-L278) `IssueSummary.get_metrics_data`
+**Evidence** [issue_summary.py L224–278](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_summary/issue_summary.py#L224-L278) `IssueSummary.get_metrics_data`; [schema.py L183–183](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/schema.py#L183-L183) `<module>`; [schema.py L223–255](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/schema.py#L223-L255) `DbColumn.get_definition`; [document.py L2708–2714](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2708-L2714) `Document.get_valid_dict`; [issue.json L336–381](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.json#L336-L381) `<module>`
 
 ---
 
@@ -1350,29 +1356,25 @@ Above the table the report shows five integer totals, the sums over all data row
 
 <a id="e-support-etc-330"></a>
 
-### E-SUPPORT-ETC-330 · Issue Summary: role that may open the report
+### E-SUPPORT-ETC-330 · Support reports: roles that may open them
 
 `permission` · trigger `report:Issue Summary` · applies to Issue · confidence high
 
-The report definition is attached to the Issue document type and lists one role, Support Team.
+All four support reports are attached to the Issue document type. First Response Time for Issues, Issue Analytics and Issue Summary list one role, Support Team. Support Hour Distribution lists Support Team and System Manager.
 
-**Evidence** [issue_summary.json L18–27](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_summary/issue_summary.json#L18-L27) `<module>`; [issue_summary.py L14–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_summary/issue_summary.py#L14-L17) `execute`
+**Evidence** [issue_summary.json L18–27](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_summary/issue_summary.json#L18-L27) `<module>`; [issue_summary.py L14–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_summary/issue_summary.py#L14-L17) `execute`; [first_response_time_for_issues.json L19–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/first_response_time_for_issues/first_response_time_for_issues.json#L19-L26) `<module>`; [issue_analytics.json L19–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/issue_analytics/issue_analytics.json#L19-L26) `<module>`; [support_hour_distribution.json L17–27](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/support_hour_distribution/support_hour_distribution.json#L17-L27) `<module>`
 
 ---
 
 <a id="e-support-etc-331"></a>
 
-### E-SUPPORT-ETC-331 · Support Hour Distribution: filters, defaults and date check
+### E-SUPPORT-ETC-331 · Support Hour Distribution: filters and defaults
 
 `report` · trigger `report:Support Hour Distribution` · applies to Issue · confidence high
 
-The Support Hour Distribution report refuses a `from_date` later than `to_date`. An empty `periodicity` filter is set to Daily, but nothing else reads it. In the browser `from_date` and `to_date` are required and default to today, and `company` is optional. The report returns the date and time-slot columns, one row per date, and a chart.
+The Support Hour Distribution report, after the date check of [E-SUPPORT-ETC-306](/kb/rules/e-support-etc-3/#e-support-etc-306), sets an empty `periodicity` filter to Daily, which nothing else reads. In the browser `from_date` and `to_date` are required and default to today, and `company` is optional. The report returns the date and time-slot columns, one row per date, no message and a chart.
 
-**Refused when**
-
-- The report is refused when the from date is after the to date; the user is told the from date must come before the to date.
-
-**Evidence** [support_hour_distribution.py L24–34](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/support_hour_distribution/support_hour_distribution.py#L24-L34) `execute`; [utils.py L35–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L35-L43) `validate_date_range`; [support_hour_distribution.js L4–27](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/support_hour_distribution/support_hour_distribution.js#L4-L27) `<module>`
+**Evidence** [support_hour_distribution.py L24–34](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/support_hour_distribution/support_hour_distribution.py#L24-L34) `execute`; [support_hour_distribution.js L4–27](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/support_hour_distribution/support_hour_distribution.js#L4-L27) `<module>`
 
 ---
 
@@ -1382,7 +1384,7 @@ The Support Hour Distribution report refuses a `from_date` later than `to_date`.
 
 `calculation` · trigger `report:Support Hour Distribution` · applies to Issue · confidence high
 
-For every calendar date from `from_date` to `to_date`, both included, the report counts issues created in each of eight slots starting at 00:00, 03:00, 06:00, 09:00, 12:00, 15:00, 18:00 and 21:00. Each slot ends 3 hours after it starts, so the last one ends at midnight. A date with no issues still gets a row of zeros. Each slot count is also added to a running total for that slot over the whole period.
+For every calendar date from `from_date` to `to_date`, both included, the report counts issues created in each of eight slots starting at 00:00, 03:00, 06:00, 09:00, 12:00, 15:00, 18:00 and 21:00. Each slot ends 3 hours after it starts, so the last one ends at midnight. A date with no issues still gets a row of zeros. Each slot count is also added to a running total for that slot over the whole period. How one slot is counted, including its boundaries, the `company` filter and the restriction to issues the user may read, is defined in [E-SUPPORT-ETC-333](/kb/rules/e-support-etc-3/#e-support-etc-333).
 
 **Porting notes**
 
@@ -1391,6 +1393,8 @@ For every calendar date from `from_date` to `to_date`, both included, the report
 **Evidence** [support_hour_distribution.py L12–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/support_hour_distribution/support_hour_distribution.py#L12-L21) `<module>`; [support_hour_distribution.py L37–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/report/support_hour_distribution/support_hour_distribution.py#L37-L54) `get_data`
 
 **Tests cited** `TestSupportHourDistribution.test_late_evening_issues_count_in_the_last_slot`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -1514,6 +1518,7 @@ With no communication medium, or a medium marked `disabled`, nobody is scheduled
 
 - Both ends of a timeslot are inclusive.
 - The times and weekday are those of the site clock.
+- When no Communication Medium record of that name exists, the timeslots are still read but there is no `catch_all` fallback.
 
 **Evidence** [utils.py L20–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/utils.py#L20-L61) `get_scheduled_employees_for_popup`; [call_log.py L118–127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/call_log/call_log.py#L118-L127) `CallLog.trigger_call_popup`
 
@@ -1525,9 +1530,9 @@ With no communication medium, or a medium marked `disabled`, nobody is scheduled
 
 `integration` · trigger `client` · applies to Call Log · confidence medium
 
-On the show popup event the browser updates and shows the open popup when it is for the same call, and otherwise creates a new one. The title follows the call status: Ringing or empty shows an incoming call, In Progress shows connected, No Answer or missed shows missed, and Completed, Busy or Failed show ended. When the ended or missed event arrives the popup updates and closes itself after 60000 milliseconds unless a summary has been typed. Saving needs a non-empty summary; the call type list offers only submitted call types.
+On the event `show_call_popup` the browser updates and shows the open popup when it is for the same call record, and otherwise creates a new one, which plays the incoming call sound. The title follows the call status: Ringing or empty shows an incoming call from the linked contact or else the caller number, In Progress shows connected, No Answer or Missed shows missed, Completed, Busy or Failed shows ended, and any other status is shown as is. When the ended or missed event arrives, the popup plays a disconnect sound, updates, stops listening, and after 60000 milliseconds closes itself unless a summary has been typed. Saving does nothing without a summary; the call type list offers only submitted call types, and a successful save closes the popup.
 
-**Evidence** [call_popup.js L36–100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/call_popup/call_popup.js#L36-L100) `CallPopup`; [call_popup.js L151–182](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/call_popup/call_popup.js#L151-L182) `CallPopup`; [call_popup.js L228–237](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/call_popup/call_popup.js#L228-L237) `<module>`; [call_log.py L141–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/call_log/call_log.py#L141-L142) `CallLog.trigger_call_popup`
+**Evidence** [call_popup.js L8–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/call_popup/call_popup.js#L8-L108) `CallPopup`; [call_popup.js L150–204](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/call_popup/call_popup.js#L150-L204) `CallPopup`; [call_popup.js L228–237](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/call_popup/call_popup.js#L228-L237) `<module>`; [call_log.py L141–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/call_log/call_log.py#L141-L142) `CallLog.trigger_call_popup`
 
 ---
 
@@ -1558,6 +1563,8 @@ When the status before the save was not one of No Answer, Completed, Busy or Fai
 **Evidence** [call_log.py L86–95](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/call_log/call_log.py#L86-L95) `CallLog.on_update`; [call_log.py L83–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/call_log/call_log.py#L83-L84) `CallLog.on_update._is_call_ended`; [call_log.py L21–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/call_log/call_log.py#L21-L21) `<module>`
 
 **Tests cited** `TestCallLog.test_call_status_events_go_only_to_agents_of_the_call`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1626,9 +1633,9 @@ A call type passed with a summary must be a Telephony Call Type whose document s
 
 `permission` · trigger `called-by: framework permission check on Call Log` · applies to Call Log · confidence high
 
-A user may access a Call Log when the user is its `employee_user_id`, or holds read permission on Call Log through a role other than Employee. Otherwise access is allowed by this check only when the call has a `call_received_by` employee and the user has at least one Employee user permission that applies to Call Log; the framework's own user permission filtering then decides which employees those are.
+A user may access a Call Log when the user is its `employee_user_id`, or holds read permission on Call Log through a role other than Employee. Otherwise access is allowed by this check only when the call has a `call_received_by` employee and the user has at least one Employee user permission that applies to Call Log; the framework's own user permission filtering then decides which employees those are. The kind of access asked for is not looked at, so the same test applies to every action.
 
-**Evidence** [call_log.py L172–179](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/call_log/call_log.py#L172-L179) `has_permission`; [hooks.py L371–372](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L371-L372) `<module>`
+**Evidence** [call_log.py L172–179](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/call_log/call_log.py#L172-L179) `has_permission`; [hooks.py L371–372](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L371-L372) `<module>`; [call_log.py L172–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/call_log/call_log.py#L172-L172) `has_permission`
 
 **Tests cited** `TestCallLog.test_unassigned_call_is_visible_only_to_its_agent_and_privileged_roles`
 
@@ -1685,17 +1692,13 @@ A number is reduced to its matching key; with no key the result is empty. A non-
 
 `automation` · trigger `on_update of Employee` · applies to Employee · confidence high
 
-When an Employee is updated and either `cell_number` or `user_id` changed, the cache entries stored under the old and the new `cell_number` text are removed. The entries are stored under the reduced matching key, so a number written with a country prefix, spaces or punctuation does not clear its entry, and a stale employee list can keep being used.
+When an Employee is updated and either `cell_number` or `user_id` changed, the cache entries stored under the old and the new `cell_number` text are removed. The entries are stored under the reduced matching key, so a number written with a country prefix, spaces or punctuation does not clear its entry, and a stale employee list can keep being used. The entries are written without an expiry time. Apart from this removal, a clearing of the whole site cache deletes them, because their key is not among the keys kept by `persistent_cache_keys`.
 
 **Porting notes**
 
 - A re-implementation should invalidate by the same reduced key that it caches under.
 
-**Open questions**
-
-- Whether another mechanism expires this cache was not established.
-
-**Evidence** [employee.py L384–390](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L384-L390) `Employee.reset_employee_emails_cache`; [call_log.py L213–232](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/call_log/call_log.py#L213-L232) `get_employees_with_number`
+**Evidence** [employee.py L384–390](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L384-L390) `Employee.reset_employee_emails_cache`; [call_log.py L213–232](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/call_log/call_log.py#L213-L232) `get_employees_with_number`; [redis_wrapper.py L220–241](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/redis_wrapper.py#L220-L241) `RedisWrapper.hset`; [cache_manager.py L329–360](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/cache_manager.py#L329-L360) `clear_cache`; [hooks.py L622–633](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/hooks.py#L622-L633) `<module>`
 
 ---
 
@@ -1736,8 +1739,9 @@ After a Contact or Lead is saved, past calls of each newly added number are link
 **Edge cases**
 
 - A call that already has a customer gets no Customer link from the new contact.
+- For a Lead reached through the phone number copy, the Lead is loaded fresh and has no earlier version, so all of its phone and mobile numbers count as new.
 
-**Evidence** [call_log.py L237–257](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/call_log/call_log.py#L237-L257) `link_existing_conversations`; [hooks.py L499–506](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L499-L506) `<module>`; [utils.py L27–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/utils.py#L27-L28) `update_lead_phone_numbers`; [utils.py L45–49](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/utils.py#L45-L49) `link_existing_conversations_of_lead`
+**Evidence** [call_log.py L237–257](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/call_log/call_log.py#L237-L257) `link_existing_conversations`; [hooks.py L499–506](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L499-L506) `<module>`; [utils.py L27–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/utils.py#L27-L28) `update_lead_phone_numbers`; [utils.py L45–49](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/utils.py#L45-L49) `link_existing_conversations_of_lead`; [call_log.py L290–294](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/call_log/call_log.py#L290-L294) `get_new_phone_numbers`
 
 **Tests cited** `TestCallLog.test_past_calls_are_linked_to_new_lead_and_new_contact_number`, `TestCallLog.test_new_contact_number_links_past_calls_to_customer_and_lead_of_contact`, `TestCallLog.test_linking_does_not_commit`
 
@@ -1844,5 +1848,158 @@ For each weekday (`day_of_week`) with at least two slots, the slots are sorted b
 - When several days overlap, which one is reported is not fixed, since the days are held in an unordered set.
 
 **Evidence** [incoming_call_settings.py L57–73](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/incoming_call_settings/incoming_call_settings.py#L57-L73) `IncomingCallSettings.validate_call_schedule_overlaps`; [incoming_call_settings.py L76–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/incoming_call_settings/incoming_call_settings.py#L76-L79) `IncomingCallSettings.check_timeslots_overlap`
+
+---
+
+<a id="e-support-etc-362"></a>
+
+### E-SUPPORT-ETC-362 · Voice Call Settings: the creator is the owner of the settings
+
+`defaulting` · trigger `before_insert` · applies to Voice Call Settings · confidence high
+
+Before a Voice Call Settings record is inserted, a caller who ignores permissions or may write the `user` field at its permission level keeps the user they chose. For anyone else the `user` field is overwritten with the session user, and the field-level permission for `user` is ignored so that this value is accepted.
+
+**Evidence** [voice_call_settings.py L27–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/voice_call_settings/voice_call_settings.py#L27-L28) `VoiceCallSettings.before_insert`; [voice_call_settings.py L30–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/voice_call_settings/voice_call_settings.py#L30-L36) `VoiceCallSettings.set_user_for_restricted_creator`
+
+**Tests cited** `TestVoiceCallSettings.test_user_creates_own_settings`
+
+---
+
+<a id="e-support-etc-363"></a>
+
+### E-SUPPORT-ETC-363 · Voice Call Settings: access to one record
+
+`permission` · trigger `called-by: framework permission check on Voice Call Settings` · applies to Voice Call Settings · confidence high
+
+This check allows any user to create settings. For every other action it allows users with the role System Manager, and otherwise only the user named in the record's `user` field.
+
+**Evidence** [voice_call_settings.py L39–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/voice_call_settings/voice_call_settings.py#L39-L44) `has_permission`; [voice_call_settings.py L56–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/voice_call_settings/voice_call_settings.py#L56-L57) `is_admin`; [voice_call_settings.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/voice_call_settings/voice_call_settings.py#L8-L8) `<module>`; [hooks.py L373–374](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L373-L374) `<module>`
+
+**Tests cited** `TestVoiceCallSettings.test_settings_are_limited_to_their_user`
+
+---
+
+<a id="e-support-etc-364"></a>
+
+### E-SUPPORT-ETC-364 · Voice Call Settings: list restriction
+
+`permission` · trigger `called-by: framework list queries on Voice Call Settings` · applies to Voice Call Settings · confidence high
+
+List queries of users with the role System Manager are not restricted. Every other user sees only records whose `user` is themselves.
+
+**Evidence** [voice_call_settings.py L47–53](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/voice_call_settings/voice_call_settings.py#L47-L53) `get_permission_query_conditions`; [voice_call_settings.py L56–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/voice_call_settings/voice_call_settings.py#L56-L57) `is_admin`; [voice_call_settings.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/telephony/doctype/voice_call_settings/voice_call_settings.py#L8-L8) `<module>`; [hooks.py L353–354](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L353-L354) `<module>`
+
+**Tests cited** `TestVoiceCallSettings.test_settings_are_limited_to_their_user`
+
+---
+
+<a id="e-support-etc-365"></a>
+
+### E-SUPPORT-ETC-365 · Maintenance Schedules report: planned visits of submitted schedules
+
+`report` · trigger `report:Maintenance Schedules` · applies to Maintenance Schedule, Maintenance Schedule Detail, Maintenance Schedule Item · confidence high
+
+The Maintenance Schedules query report lists one line for each scheduled visit row of every submitted Maintenance Schedule, so drafts and cancelled schedules are left out. The columns are the scheduled date, item code, item name, serial number text, sales person, customer, customer name, customer address, sales order and company. The sales order comes from the item row of the same schedule that the visit row refers to through `item_reference`; a visit row without that reference is matched to item rows by item code. Lines are ordered by scheduled date and then item code, both ascending.
+
+**Conditions**
+
+- Only schedules with `docstatus` 1 are read.
+- The report defines no filters and adds no total row.
+
+**Refused when**
+
+- Refused by the framework when the report has a role list and the user has none of those roles.
+- Refused by the framework when the user has no `report` permission on Maintenance Schedule.
+
+**Edge cases**
+
+- An item row match is optional, so a visit row with no matching item row is still listed with an empty sales order.
+- When a visit row has no `item_reference` and several item rows carry the same item code, the visit row is repeated once per matching item row.
+
+**Porting notes**
+
+- The report definition lists no roles of its own in `roles`, so the framework role test on the report passes for any role unless custom roles are configured for it. Running the report still requires the `report` permission on its reference document type, `ref_doctype`, which is Maintenance Schedule.
+- The query applies no record-level permission filter.
+
+**Evidence** [maintenance_schedules.json L2–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/report/maintenance_schedules/maintenance_schedules.json#L2-L25) `<module>`; [maintenance_schedule.py L52–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py#L52-L71) `MaintenanceSchedule.generate_schedule`; [report.py L151–166](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/report/report.py#L151-L166) `Report.is_permitted`; [query_report.py L49–59](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/desk/query_report.py#L49-L59) `get_report_doc`; [query_report.py L311–318](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/desk/query_report.py#L311-L318) `_run`
+
+---
+
+<a id="e-support-etc-366"></a>
+
+### E-SUPPORT-ETC-366 · Address and contact defaulted on a maintenance document
+
+`defaulting` · trigger `validate` · applies to Maintenance Schedule, Maintenance Visit · confidence high
+
+When the `customer` has changed, the default address of the customer (skipped when the user may not read it, unless the document ignores permissions) and the default contact are offered for `customer_address` and `contact_person`. When the customer or `customer_address` changed and the caller did not send `address_display`, the display is rebuilt from the address, or emptied when there is none. When `contact_person` changed, the contact detail fields are filled from that Contact. A value is written only into a field the document has and the caller did not send: on an existing record a field the caller changed counts as sent, and on a new record a non-empty value that differs from the blank-document default counts as sent.
+
+**Conditions**
+
+- Called on every validation through `set_customer_details`; each step depends on the change tests above.
+
+**Steps**
+
+1. Default address and contact when the customer changed.
+2. Rebuild the address display when the customer or address changed.
+3. Fill contact name, e-mail, mobile, phone, designation and department when the contact person changed, as far as the document has those fields.
+
+**Edge cases**
+
+- A fetched default never replaces an address or contact the caller sent.
+
+**Porting notes**
+
+- Relies on the framework change detection against the saved version and on the default address and contact lookups of the framework and party module.
+
+**Evidence** [maintenance_schedule.py L268–268](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py#L268-L268) `MaintenanceSchedule.validate`; [transaction_base.py L327–346](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L327-L346) `TransactionBase.set_party_address_and_contact`; [transaction_base.py L302–314](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L302-L314) `TransactionBase.set_values_not_sent`; [transaction_base.py L348–352](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L348-L352) `TransactionBase.get_readable_default_address`; [transaction_base.py L354–361](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L354-L361) `TransactionBase.set_contact_details`; [party.py L357–385](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L357-L385) `complete_contact_details`
+
+---
+
+<a id="e-support-etc-367"></a>
+
+### E-SUPPORT-ETC-367 · Visit header mapped from a warranty claim
+
+`integration` · trigger `api:erpnext.support.doctype.warranty_claim.warranty_claim.make_maintenance_visit` · applies to Warranty Claim, Maintenance Visit · confidence high
+
+When creating the visit is not blocked, the claim is mapped into the Maintenance Visit passed by the caller (`target_doc`), or into a new one when none is passed. The user needs permission to create the target and to read the claim. Every visit field with the same name as a claim field receives the claim value when that value is neither null nor empty text, overwriting what the target already held. Table fields, standard system fields and fields marked not to be copied (`no_copy`, for example the claim `status` and `naming_series`) are skipped.
+
+**Conditions**
+
+- No submitted, Fully Completed visit refers to the claim.
+
+**Refused when**
+
+- Refused by the framework when the user may not create the Maintenance Visit.
+- Refused by the framework when the user may not read the Warranty Claim.
+
+**Edge cases**
+
+- The claim document status and its `status` value are not tested.
+- After the values are set, fields that are declared as fetched from a linked record are filled from that record when they are still empty or are of the read-only field type.
+
+**Evidence** [warranty_claim.py L144–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/warranty_claim/warranty_claim.py#L144-L157) `make_maintenance_visit`; [mapper.py L70–101](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L70-L101) `get_mapped_doc`; [mapper.py L193–210](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L193-L210) `map_fields`; [warranty_claim.json L50–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/warranty_claim/warranty_claim.json#L50-L71) `<module>`; [mapper.py L240–265](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L240-L265) `map_fetch_fields`
+
+**Audit** round 3 (after the re-read): faithful, then no-change-needed
+
+---
+
+<a id="e-support-etc-368"></a>
+
+### E-SUPPORT-ETC-368 · Visit purpose row mapped from a warranty claim
+
+`integration` · trigger `api:erpnext.support.doctype.warranty_claim.warranty_claim.make_maintenance_visit` · applies to Warranty Claim, Maintenance Visit · confidence high
+
+After the header is mapped, a claim that has an item (`item_code`) adds one row to the Maintenance Visit Purpose table of the visit. The claim itself is the source of the row, so fields with the same name, such as `item_code`, `item_name`, `serial_no` and `description`, are copied when not empty. The row then gets `prevdoc_doctype` set to the claim document type and `prevdoc_docname` set to the claim name. A claim without an item adds no row, so the visit then carries no reference back to the claim.
+
+**Conditions**
+
+- No submitted, Fully Completed visit refers to the claim.
+- The claim has an `item_code`.
+
+**Edge cases**
+
+- Calling the method again for a visit that already holds the claim appends another row; no duplicate check is made.
+
+**Evidence** [warranty_claim.py L152–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/warranty_claim/warranty_claim.py#L152-L155) `make_maintenance_visit`; [warranty_claim.py L132–134](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/warranty_claim/warranty_claim.py#L132-L134) `make_maintenance_visit._update_links`; [mapper.py L268–277](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L268-L277) `map_child_doc`; [mapper.py L205–210](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L205-L210) `map_fields`; [maintenance_visit_purpose.json L9–22](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/maintenance/doctype/maintenance_visit_purpose/maintenance_visit_purpose.json#L9-L22) `<module>`
 
 ---

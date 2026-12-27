@@ -1,0 +1,1517 @@
+{
+ "package": "E-MISC",
+ "round": 3,
+ "population": {
+  "rules": 615,
+  "money_rules": 93,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "E-MISC-066",
+   "package": "E-MISC",
+   "title": "Client checks for perpetual inventory and stale exchange rates",
+   "kind": "defaulting",
+   "applies_to": [
+    "all transactions"
+   ],
+   "trigger": "client",
+   "statement": "Perpetual inventory is considered enabled for a company when the company's `enable_perpetual_inventory` flag is set; with no company or no loaded company record the check gives no value. Stale exchange rates are allowed when the system default `allow_stale` is set.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/utils.js",
+     "symbol": "<module>",
+     "start": 135,
+     "end": 146,
+     "anchors": [
+      "enable_perpetual_inventory",
+      "allow_stale"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MISC-359",
+   "package": "E-MISC",
+   "title": "Italian e-invoice checks: customer data",
+   "kind": "validation",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "regional override of validate_regional",
+   "statement": "After the company checks, a customer of type Individual needs a `fiscal_code`, a public administration customer needs a `fiscal_code`, and any other customer needs a `tax_id`. The fiscal code is copied to `customer_fiscal_code`, or the tax id overwrites `tax_id` on the invoice. `customer_address` must then be set and have postal code, city and country code.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Refused when an individual has no fiscal code.",
+    "Refused when a public administration has no fiscal code.",
+    "Refused when a company customer has no tax id.",
+    "Refused when the customer address is missing.",
+    "Refused when the customer address lacks a required part."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/regional/italy/utils.py",
+     "symbol": "sales_invoice_validate",
+     "start": 253,
+     "end": 282,
+     "anchors": [
+      "customer_type",
+      "is_public_administration",
+      "customer_address"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/regional/italy/utils.py",
+     "symbol": "validate_address",
+     "start": 439,
+     "end": 448,
+     "anchors": [
+      "country_code",
+      "pincode"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MISC-109",
+   "package": "E-MISC",
+   "title": "Dependent pickers require their parent value",
+   "kind": "validation",
+   "applies_to": [
+    "all transactions"
+   ],
+   "trigger": "client",
+   "statement": "Pickers filtered by customer, supplier or lead, and the contact and address pickers for a dynamically linked party, show an alert and scroll to the missing field when the parent value is empty. The company contact picker refuses outright without a company. Otherwise results are limited to records linked to that parent.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Company is not set when choosing a company contact"
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/queries.js",
+     "symbol": "<module>",
+     "start": 44,
+     "end": 111,
+     "anchors": [
+      "customer_filter",
+      "contact_query",
+      "address_query"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/queries.js",
+     "symbol": "<module>",
+     "start": 144,
+     "end": 170,
+     "anchors": [
+      "supplier_filter",
+      "lead_filter"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MISC-523",
+   "package": "E-MISC",
+   "title": "Primary address of an imported party",
+   "kind": "state",
+   "applies_to": [
+    "Customer",
+    "Supplier",
+    "Contact",
+    "Address"
+   ],
+   "trigger": "data import of a party",
+   "statement": "The primary address is chosen like the primary contact. It is saved as primary, which clears the flag on other addresses of the party, and the party primary address link and formatted `primary_address` text are written.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/utilities/party_import_provider.py",
+     "symbol": "PartyImportProvider._create_addresses",
+     "start": 186,
+     "end": 194,
+     "anchors": [
+      "is_primary_address",
+      "primary_address",
+      "get_address_display"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MISC-032",
+   "package": "E-MISC",
+   "title": "Rename Tool: single tool record and fields",
+   "kind": "data-model",
+   "applies_to": [
+    "Rename Tool"
+   ],
+   "trigger": "client",
+   "statement": "`Rename Tool` is a single record used only to start bulk renames; the toolbar is hidden and it keeps at most 1 attachment. `select_doctype` is a link to DocType restricted to document types that allow renaming and whose module is not Core. `file_to_rename` is an attachment meant to be a comma-separated file with two columns, old name and new name. `rename_log` is a display area. None of the fields is mandatory in the definition.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/utilities/doctype/rename_tool/rename_tool.json",
+     "symbol": "<module>",
+     "start": 12,
+     "end": 53,
+     "anchors": [
+      "select_doctype",
+      "file_to_rename",
+      "rename_log",
+      "max_attachments"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/utilities/doctype/rename_tool/rename_tool.py",
+     "symbol": "RenameTool",
+     "start": 16,
+     "end": 29,
+     "anchors": [
+      "RenameTool",
+      "select_doctype"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MISC-617",
+   "package": "E-MISC",
+   "title": "Starting the import of common codes",
+   "kind": "permission",
+   "applies_to": [
+    "Common Code",
+    "Code List"
+   ],
+   "trigger": "api:erpnext.edi.doctype.code_list.code_list_import.process_genericode_import",
+   "statement": "The POST method requires create permission on Common Code and permission on the named Code List. The chosen code, title and description column names and the filter columns and values arrive HTML escaped from the dialog and are unescaped before matching the raw file. A missing title or description column stays unset and missing filters mean no filtering. The number of imported rows is returned.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Refused when the user may not create Common Codes.",
+    "Refused when the user has no permission on the Code List."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/edi/doctype/code_list/code_list_import.py",
+     "symbol": "process_genericode_import",
+     "start": 160,
+     "end": 185,
+     "anchors": [
+      "column_map",
+      "unescape",
+      "has_permission"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/edi/doctype/code_list/test_code_list_import.py",
+     "symbol": "TestCodeListImport.test_process_genericode_import_filters_on_values_with_special_characters"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MISC-535",
+   "package": "E-MISC",
+   "title": "YouTube report chart and total",
+   "kind": "report",
+   "applies_to": [
+    "YouTube Interactions"
+   ],
+   "trigger": "report:YouTube Interactions",
+   "statement": "A stacked bar chart shows likes and views per video title, and the summary gives the total views with missing values counted as 0.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/utilities/report/youtube_interactions/youtube_interactions.py",
+     "symbol": "get_chart_summary_data",
+     "start": 61,
+     "end": 88,
+     "anchors": [
+      "total_views",
+      "stacked"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MISC-598",
+   "package": "E-MISC",
+   "title": "Party items tab: restriction list display",
+   "kind": "report",
+   "applies_to": [
+    "Customer",
+    "Supplier",
+    "Party Specific Item"
+   ],
+   "trigger": "client",
+   "statement": "The restriction list takes `get_party_specific_items` for the party type and party, 10 per page, and offers search only when there are more rules than one page holds. Each rule shows its value linked to the item, item group or brand (an item rule shows the item name with the code as tooltip), its type, and the number of items covered. A rule whose row carries a `party` is inherited and is marked with a badge naming the source party type and party.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The covers cell is blank when the count is missing and reads No items when it is 0; item rules always read 1 item when the count is non-zero."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/party_items.js",
+     "symbol": "<module>",
+     "start": 54,
+     "end": 127,
+     "anchors": [
+      "get_party_specific_items",
+      "item_count",
+      "is_inherited"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MISC-416",
+   "package": "E-MISC",
+   "title": "UAE item tax rate and amount",
+   "kind": "calculation",
+   "applies_to": [
+    "transaction documents of UAE and Saudi companies"
+   ],
+   "trigger": "regional override of update_itemised_tax_data",
+   "statement": "For each item row of a UAE or Saudi Arabian document, the tax entries are looked up by `item_code`, or by item name when there is no code. Each rate is rounded to the `tax_rate` precision, its amount is `net_amount` times that rate divided by 100 rounded to the `tax_amount` precision, and rates and amounts are summed. `tax_rate`, `tax_amount` and `total_amount` (net amount plus tax amount) are then written at their field precision; a row with no entry gets 0.",
+   "conditions": [],
+   "steps": [],
+   "formula": "tax_amount = sum(round(net_amount x rate / 100)); total_amount = net_amount + tax_amount",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Entries are grouped by item and tax description, so tax rows sharing a description count one rate, and rows of the same item share the same rates."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/regional/united_arab_emirates/utils.py",
+     "symbol": "update_itemised_tax_data",
+     "start": 42,
+     "end": 57,
+     "anchors": [
+      "tax_amount",
+      "total_amount",
+      "net_amount"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/taxes_and_totals.py",
+     "symbol": "get_itemised_tax",
+     "start": 1522,
+     "end": 1554,
+     "anchors": [
+      "item_code",
+      "Valuation"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MISC-407",
+   "package": "E-MISC",
+   "title": "South African setup permissions",
+   "kind": "permission",
+   "applies_to": [
+    "South Africa VAT Settings",
+    "South Africa VAT Account",
+    "VAT Audit Report"
+   ],
+   "trigger": "country fixtures installation",
+   "statement": "Accounts Manager, Accounts User and System Manager may read, write and create the South African VAT settings and accounts. When the VAT Audit Report has no custom role yet it is given to Accounts User, Accounts Manager and Auditor.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/regional/south_africa/setup.py",
+     "symbol": "add_permissions",
+     "start": 41,
+     "end": 55,
+     "anchors": [
+      "add_permission",
+      "Auditor"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MISC-393",
+   "package": "E-MISC",
+   "title": "Recoverable VAT on expenses, box 9 tax",
+   "kind": "calculation",
+   "applies_to": [
+    "UAE VAT 201"
+   ],
+   "trigger": "called-by:append_vat_on_expenses",
+   "statement": "The VAT is the sum of the header field `recoverable_standard_rated_expenses` of submitted Purchase Invoices where it is not 0, or 0 when there is none.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/regional/report/uae_vat_201/uae_vat_201.py",
+     "symbol": "get_standard_rated_expenses_tax",
+     "start": 393,
+     "end": 410,
+     "anchors": [
+      "recoverable_standard_rated_expenses"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MISC-282",
+   "package": "E-MISC",
+   "title": "Token and account used for a sync",
+   "kind": "integration",
+   "applies_to": [
+    "Bank",
+    "Bank Account"
+   ],
+   "trigger": "called-by:sync_transactions",
+   "statement": "With a Bank Account, the access token is that of its Bank and the request is limited to its `integration_id`; without one, the token of the named Bank is used for all accounts. A missing token is not an error here. When the provider reports ITEM_LOGIN_REQUIRED an error log asks to refresh the link of the bank; other item errors are silently ignored. In both cases an empty list is returned.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Nothing is refused to the caller: the linked item error that the connector raises again at these lines is caught by this routine."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Any other failure of the provider call is caught inside the connector, which returns no value, so this routine then returns nothing rather than an empty list."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/erpnext_integrations/doctype/plaid_settings/plaid_settings.py",
+     "symbol": "get_transactions",
+     "start": 257,
+     "end": 285,
+     "anchors": [
+      "plaid_access_token",
+      "integration_id",
+      "ITEM_LOGIN_REQUIRED"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/erpnext_integrations/doctype/plaid_settings/plaid_connector.py",
+     "symbol": "PlaidConnector.get_transactions",
+     "start": 89,
+     "end": 92,
+     "anchors": [
+      "ItemError",
+      "log_error"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MISC-231",
+   "package": "E-MISC",
+   "title": "Permission to use a party named by the client",
+   "kind": "permission",
+   "applies_to": [
+    "Party Type",
+    "bank reconciliation",
+    "Tax Rule"
+   ],
+   "trigger": "called-by:require_party_permission",
+   "statement": "When a client passes a party, the caller must be allowed to see it. An empty party passes without any check. The party type must be an existing Party Type record, otherwise the request is refused. The caller needs select permission on that record when the role grants only select on the party type, and read permission otherwise. It is used by the bank reconciliation tool and the Tax Rule party lookup.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Refused with a generic permission error when the party type is not a Party Type.",
+    "Refused with a generic permission error when the user may not select or read the party."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/__init__.py",
+     "symbol": "require_party_permission",
+     "start": 204,
+     "end": 213,
+     "anchors": [
+      "only_has_select_perm",
+      "has_permission"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py",
+     "symbol": "create_journal_entry_bts",
+     "start": 185,
+     "end": 190,
+     "anchors": [
+      "require_party_permission"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/__init__.py",
+     "symbol": "_refuse",
+     "start": 256,
+     "end": 258,
+     "anchors": [
+      "throw_permission_error"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/tests/test_init.py",
+     "symbol": "TestInit.test_require_party_permission_refuses_bad_types_missing_and_forbidden_parties"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MISC-607",
+   "package": "E-MISC",
+   "title": "3D viewer: capturing a picture of parts",
+   "kind": "calculation",
+   "applies_to": [
+    "BOM Creator"
+   ],
+   "trigger": "client",
+   "statement": "An item picture is rendered from the chosen meshes alone, in their original colours, on a white 512 by 512 image with the camera fitted to their bounding box. The drawn area, meaning pixels whose darkest colour channel is not above 245, is then scaled so that its longer side fills the image less a 0.1 margin on each side and is centred. An image with nothing drawn is used as rendered.",
+   "conditions": [],
+   "steps": [],
+   "formula": "scale = size * (1 - 2 * 0.1) / max(drawn width, drawn height)",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "With no meshes to draw, no picture is produced."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/bom_creator/model_viewer.js",
+     "symbol": "<module>",
+     "start": 61,
+     "end": 91,
+     "anchors": [
+      "capture_meshes",
+      "size = 512",
+      "setClearColor"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/bom_creator/model_viewer.js",
+     "symbol": "<module>",
+     "start": 178,
+     "end": 219,
+     "anchors": [
+      "get_centered_image",
+      "245",
+      "margin"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/bom_creator/design_view.js",
+     "symbol": "<module>",
+     "start": 456,
+     "end": 458,
+     "anchors": [
+      "save_item_image",
+      "data_url"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [
+    "The image saving step does not check for a missing picture before uploading it."
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MISC-334",
+   "package": "E-MISC",
+   "title": "No overlapping certificates",
+   "kind": "validation",
+   "applies_to": [
+    "Lower Deduction Certificate"
+   ],
+   "trigger": "validate",
+   "statement": "On save, one other certificate with the same `supplier`, `tax_withholding_category` and `company` is fetched. The save is refused when its period overlaps: this certificate starts inside the other period, ends inside it (ends included), or covers the other period completely.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Refused when the fetched certificate overlaps; the user is told a valid certificate already exists for the supplier and category, with a link to it."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [
+    "Only one other certificate is compared, with no chosen ordering, so an overlap with a second one can be missed. There is no database constraint or lock against two concurrent saves."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/regional/doctype/lower_deduction_certificate/lower_deduction_certificate.py",
+     "symbol": "LowerDeductionCertificate.validate_supplier_against_tax_category",
+     "start": 82,
+     "end": 102,
+     "anchors": [
+      "duplicate_certificate",
+      "tax_withholding_category"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/regional/doctype/lower_deduction_certificate/lower_deduction_certificate.py",
+     "symbol": "LowerDeductionCertificate.are_dates_overlapping",
+     "start": 104,
+     "end": 113,
+     "anchors": [
+      "valid_from",
+      "valid_upto"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MISC-293",
+   "package": "E-MISC",
+   "title": "Translatable unit of measure names",
+   "kind": "automation",
+   "applies_to": [
+    "translation build"
+   ],
+   "trigger": "translation extraction",
+   "statement": "The translation build reads the unit of measure JSON data file. It yields the `uom_name` of every entry, then every distinct non-empty `category` in sorted order. When the file content is not a list, nothing is yielded.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "An entry without `uom_name` yields an empty value, because the name is read without a check."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/gettext/extractors/uom_data.py",
+     "symbol": "extract",
+     "start": 4,
+     "end": 21,
+     "anchors": [
+      "uom_name",
+      "category"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MISC-606",
+   "package": "E-MISC",
+   "title": "BOM operations editor: step outputs and reuse in later steps",
+   "kind": "state",
+   "applies_to": [
+    "BOM Creator"
+   ],
+   "trigger": "client",
+   "statement": "The last operation of a BOM (or the raw material card when there are no operations) has an output row for the finished good or sub-assembly, with its quantity fixed at the BOM quantity. Every other operation of a semi-finished-goods BOM has an editable output: an item or design part, with `output_quantity` shown as stored value (blank or 0 as 1) times BOM quantity. A later step offers one button per earlier step whose output it does not yet consume, which adds a material with `from_operation_id`. Between two cards a note says the upper output is used in a later step when any material consumes it, else just that the next step follows.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The same earlier output can be consumed by several later steps, but only once by each.",
+    "The item shown for the last operation is always the BOM node's item; for other steps it is the item of the linked part, else `output_item`."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/bom_creator/operations_editor.js",
+     "symbol": "<module>",
+     "start": 96,
+     "end": 98,
+     "anchors": [
+      "is_last",
+      "get_output_row"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/bom_creator/operations_editor.js",
+     "symbol": "<module>",
+     "start": 198,
+     "end": 222,
+     "anchors": [
+      "from_operation_id",
+      "add-output"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/bom_creator/operations_editor.js",
+     "symbol": "<module>",
+     "start": 224,
+     "end": 306,
+     "anchors": [
+      "Semi-Finished",
+      "get_output_item",
+      "output_node_id",
+      "output_quantity"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MISC-403",
+   "package": "E-MISC",
+   "title": "Net amount of deducted tax lines",
+   "kind": "calculation",
+   "applies_to": [
+    "VAT Audit Report"
+   ],
+   "trigger": "called-by:add_item_tax",
+   "statement": "For a deducted tax the net amount is the absolute taxable amount with the sign of the item line `base_net_amount`, because stored deductions may be negated or not.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/regional/report/vat_audit_report/vat_audit_report.py",
+     "symbol": "VATAuditReport.get_deducted_net_amount",
+     "start": 153,
+     "end": 157,
+     "anchors": [
+      "item_net_amount",
+      "taxable_amount"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/regional/report/vat_audit_report/test_vat_audit_report.py",
+     "symbol": "TestVATAuditReport.test_reverse_charge_return_stays_negative"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/regional/report/vat_audit_report/test_vat_audit_report.py",
+     "symbol": "TestVATAuditReport.test_reverse_charge_credit_line_reduces_supplies"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MISC-524",
+   "package": "E-MISC",
+   "title": "Finding records linked to a party",
+   "kind": "calculation",
+   "applies_to": [
+    "Customer",
+    "Supplier",
+    "Contact",
+    "Address"
+   ],
+   "trigger": "called-by:import and export",
+   "statement": "Matching looks for a record linked to the party whose given fields equal the values. Export reads linked records the user may read, oldest first, one row per party and record even when linked twice.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/utilities/party_import_provider.py",
+     "symbol": "_find_linked",
+     "start": 197,
+     "end": 206,
+     "anchors": [
+      "Dynamic Link",
+      "link_name"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/utilities/party_import_provider.py",
+     "symbol": "_linked_records",
+     "start": 209,
+     "end": 234,
+     "anchors": [
+      "get_list",
+      "creation asc",
+      "parties_by_record"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MISC-031",
+   "package": "E-MISC",
+   "title": "Portal User: child table linking a portal login",
+   "kind": "data-model",
+   "applies_to": [
+    "Portal User",
+    "Customer",
+    "Supplier"
+   ],
+   "trigger": "client",
+   "statement": "`Portal User` is a child table with a single mandatory, indexed field `user` (link to `User`), shown in the list. Renaming is allowed. It has no controller logic of its own and no permission rows; access follows the parent document.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/utilities/doctype/portal_user/portal_user.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 34,
+     "anchors": [
+      "istable",
+      "user",
+      "search_index"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/utilities/doctype/portal_user/portal_user.py",
+     "symbol": "PortalUser",
+     "start": 8,
+     "end": 23,
+     "anchors": [
+      "PortalUser",
+      "parenttype"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MISC-105",
+   "package": "E-MISC",
+   "title": "Company shipping address default",
+   "kind": "defaulting",
+   "applies_to": [
+    "all transactions"
+   ],
+   "trigger": "client",
+   "statement": "The company shipping address is fetched with `get_shipping_address` for the company and current address and written with its display text. For inter-company or internally linked documents (any of `inter_company_order_reference`, `internal_invoice_reference`, `internal_order_reference`) the fetch is skipped only when the caller passed a callback, which is then run; without a callback the address is fetched as for any other document. Without a company the user is told to select one.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "No company selected"
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/utils/party.js",
+     "symbol": "<module>",
+     "start": 392,
+     "end": 424,
+     "anchors": [
+      "get_shipping_address",
+      "internal_order_reference",
+      "shipping_address_display"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MISC-366",
+   "package": "E-MISC",
+   "title": "Which attachments are e-invoices",
+   "kind": "calculation",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "called-by:export, cancel and replace",
+   "statement": "Among the Files attached to the given Sales Invoices, an e-invoice is one whose `file_name` ends in `.xml` and starts with the `company_tax_id` of the invoice it is attached to, prefixed with IT when it does not already start with it. A single invoice passed without a company tax id returns no value at all; a list is assumed to contain only invoices with one.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/regional/italy/utils.py",
+     "symbol": "get_e_invoice_attachments",
+     "start": 405,
+     "end": 436,
+     "anchors": [
+      "company_tax_id",
+      "tax_id_map",
+      "endswith"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/regional/italy/test_utils.py",
+     "symbol": "TestItalyUtils.test_get_e_invoice_attachments_finds_existing_xml"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MISC-102",
+   "package": "E-MISC",
+   "title": "Address display and contact details refresh",
+   "kind": "defaulting",
+   "applies_to": [
+    "all transactions"
+   ],
+   "trigger": "client",
+   "statement": "When an address field changes, its display field is filled from `get_address_display` or cleared when the address is empty; the field defaults to the customer address (not on Purchase Order) or supplier address. Contact fields come from `get_contact_details` for `contact_person`, and for Employee parties from the employee's contact details; with no contact or employee, all contact display, email, mobile, phone, designation and department fields are blanked. Nothing runs while party details are being applied.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/utils/party.js",
+     "symbol": "<module>",
+     "start": 176,
+     "end": 202,
+     "anchors": [
+      "address_display",
+      "get_address_display",
+      "updating_party_details"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/utils/party.js",
+     "symbol": "<module>",
+     "start": 344,
+     "end": 390,
+     "anchors": [
+      "get_contact_details",
+      "reset_contact_fields",
+      "contact_department"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MISC-155",
+   "package": "E-MISC",
+   "title": "Setup wizard: persona questions and module preselection",
+   "kind": "defaulting",
+   "applies_to": [
+    "Company"
+   ],
+   "trigger": "client",
+   "statement": "The persona slide requires the industry and optionally asks who the system is for, team size and current system, with module checkboxes for accounting, stock, manufacturing and projects. Each change of industry sets all four checkboxes, overwriting manual choices. Manufacturing and Food & Beverage tick accounting, stock and manufacturing; Retail, Wholesale / Distribution, E-commerce, Healthcare and Agriculture tick accounting and stock; Services / Consulting, Technology / Software, Education and Non Profit tick accounting and projects; Construction / Real Estate ticks accounting, stock and projects; Other or a blank choice ticks accounting only.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/setup_wizard.js",
+     "symbol": "<module>",
+     "start": 29,
+     "end": 119,
+     "anchors": [
+      "persona_industry",
+      "apply_industry_modules",
+      "module_projects"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/setup_wizard.js",
+     "symbol": "<module>",
+     "start": 344,
+     "end": 357,
+     "anchors": [
+      "industry_modules",
+      "Manufacturing",
+      "Construction / Real Estate"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MISC-292",
+   "package": "E-MISC",
+   "title": "Translatable lines from text data files",
+   "kind": "automation",
+   "applies_to": [
+    "translation build"
+   ],
+   "trigger": "translation extraction",
+   "statement": "The translation build reads a setup wizard text data file line by line and yields every line, with leading and trailing whitespace removed, as one translatable string numbered with its 1-based line number.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A blank line yields an empty string; the extractor does not filter it out."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/gettext/extractors/lines_from_txt_file.py",
+     "symbol": "extract",
+     "start": 1,
+     "end": 4,
+     "anchors": [
+      "readlines",
+      "strip"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MISC-553",
+   "package": "E-MISC",
+   "title": "Valuation rate for internal transfers on item selection",
+   "kind": "calculation",
+   "applies_to": [
+    "transaction documents"
+   ],
+   "trigger": "called-by:process_item_selection",
+   "statement": "For an internal customer or supplier with `fetch_valuation_rate_for_internal_transaction` on, the rate is the incoming rate times the conversion factor; a delivery to an internal customer asks with a negative quantity. Purchase receipts and invoices use `from_warehouse`, orders use the transaction date and time.",
+   "conditions": [],
+   "steps": [],
+   "formula": "rate = incoming rate x conversion_factor",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/utilities/transaction_base.py",
+     "symbol": "TransactionBase.handle_internal_parties",
+     "start": 536,
+     "end": 580,
+     "anchors": [
+      "fetch_valuation_rate_for_internal_transaction",
+      "from_warehouse",
+      "_get_incoming_rate"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MISC-483",
+   "package": "E-MISC",
+   "title": "Held and closed documents are skipped",
+   "kind": "validation",
+   "applies_to": [
+    "Bulk Transaction Log",
+    "bulk conversion"
+   ],
+   "trigger": "api:erpnext.utilities.bulk_transaction.transaction_processing",
+   "statement": "When the source type has a `status` field, the current status of each listed document is read from the database, and documents that are On Hold or Closed are removed from the batch; a status sent by the client is not used. A type without a status field skips nothing. The removed names are listed to the user. When no document remains, only that list is shown and no job is queued; otherwise the user is told that a background job was started for the remaining number, with the skipped list appended, and one job is queued.",
+   "conditions": [
+    "Before the statuses are read, the permission and name checks of rule E-MISC-482 have passed: read on the source type, create on the target type and read on each listed source document."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Refused when the user lacks read permission on the source type, create permission on the target type or read permission on a listed document.",
+    "Refused as not permitted when a listed row has no name or its name is not text."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/utilities/bulk_transaction.py",
+     "symbol": "transaction_processing",
+     "start": 31,
+     "end": 62,
+     "anchors": [
+      "skipped_records",
+      "On Hold",
+      "enqueue"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/utilities/bulk_transaction.py",
+     "symbol": "get_statuses",
+     "start": 65,
+     "end": 72,
+     "anchors": [
+      "has_field",
+      "status"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/utilities/bulk_transaction.py",
+     "symbol": "transaction_processing",
+     "start": 10,
+     "end": 29,
+     "anchors": [
+      "has_permission",
+      "source_name",
+      "PermissionError"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/bulk_transaction/doctype/bulk_transaction_log_detail/test_bulk_transaction_log_detail.py",
+     "symbol": "TestBulkTransactionLogDetail.test_held_and_closed_orders_are_skipped_without_a_client_status"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MISC-459",
+   "package": "E-MISC",
+   "title": "Only invited suppliers may see an RFQ",
+   "kind": "permission",
+   "applies_to": [
+    "Request for Quotation",
+    "Supplier Quotation"
+   ],
+   "trigger": "called-by:rfq page",
+   "statement": "A supplier has access when the request lists it in Request for Quotation Supplier; otherwise the page is refused.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Refused when the chosen supplier is not invited."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/templates/pages/rfq.py",
+     "symbol": "check_supplier_has_docname_access",
+     "start": 47,
+     "end": 55,
+     "anchors": [
+      "parent",
+      "supplier"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/templates/pages/rfq.py",
+     "symbol": "unauthorized_user",
+     "start": 58,
+     "end": 61,
+     "anchors": [
+      "PermissionError"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/templates/pages/rfq.py",
+     "symbol": "get_context",
+     "start": 22,
+     "end": 22,
+     "anchors": [
+      "unauthorized_user"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MISC-352",
+   "package": "E-MISC",
+   "title": "Downloading e-invoices as one archive",
+   "kind": "integration",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "called-by:export_invoices",
+   "statement": "The selected e-invoice attachments are written into one compressed zip held in memory, each read from the public or private file store according to its `is_private` flag and stored under its `file_name`. The response is a download named with the current date and time followed by `-einvoices.zip`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "When no attachment matches, an empty archive is still downloaded.",
+    "A File record whose file is missing on disk makes the export fail."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/regional/italy/utils.py",
+     "symbol": "download_zip",
+     "start": 128,
+     "end": 141,
+     "anchors": [
+      "ZipFile",
+      "get_files_path",
+      "is_private"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/regional/italy/utils.py",
+     "symbol": "export_invoices",
+     "start": 44,
+     "end": 46,
+     "anchors": [
+      "zip_filename"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MISC-565",
+   "package": "E-MISC",
+   "title": "Banking page access",
+   "kind": "permission",
+   "applies_to": [
+    "banking web app"
+   ],
+   "trigger": "website route /banking",
+   "statement": "A guest is told to log in and redirected to the login page with the address to return to, and a website user is refused; only desk users continue.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Refused for website users."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/www/banking.py",
+     "symbol": "validate_desk_user",
+     "start": 35,
+     "end": 42,
+     "anchors": [
+      "is_website_user",
+      "redirect-to"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "erpnext/utilities/bulk_transaction.py",
+   "symbol": "transaction_processing",
+   "start": 10,
+   "end": 62,
+   "rule_ids": [
+    "E-MISC-482",
+    "E-MISC-483"
+   ]
+  },
+  {
+   "path": "erpnext/erpnext_integrations/doctype/plaid_settings/plaid_settings.py",
+   "symbol": "new_bank_transaction",
+   "start": 288,
+   "end": 344,
+   "rule_ids": [
+    "E-MISC-283",
+    "E-MISC-284"
+   ]
+  },
+  {
+   "path": "erpnext/www/book_appointment/verify/index.py",
+   "symbol": "get_context",
+   "start": 9,
+   "end": 57,
+   "rule_ids": [
+    "E-MISC-575",
+    "E-MISC-576"
+   ]
+  },
+  {
+   "path": "erpnext/www/support/index.py",
+   "symbol": "get_context",
+   "start": 4,
+   "end": 29,
+   "rule_ids": [
+    "E-MISC-578"
+   ]
+  }
+ ]
+}

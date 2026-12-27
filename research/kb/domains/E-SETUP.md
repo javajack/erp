@@ -58,7 +58,7 @@ Naming, role permissions and field definitions are recorded per document type in
 - Most records here are plain masters with no submit step.
 - Employee status is Active, Inactive, Suspended or Left (E-SETUP-340). Only Active keeps the linked user enabled (E-SETUP-356). Left needs a relieving date and no active direct reports (E-SETUP-349).
 - Transaction Deletion Record is the one submittable type. Submitting moves it to Queued and then Running; it ends Completed or Failed, and cancelling or discarding gives Cancelled (E-SETUP-449, E-SETUP-458, E-SETUP-468, E-SETUP-473). A Failed record can be retried (E-SETUP-470). Each save of a draft clears status, summary and task flags (E-SETUP-457).
-- Hierarchies (Company, Customer Group, Supplier Group, Item Group, Territory, Sales Person, Department, Employee) are stored as trees with `lft` and `rgt` boundaries. An empty parent defaults to the root (E-SETUP-279, E-SETUP-287, E-SETUP-386, E-SETUP-528). Several of them refuse a second root (E-SETUP-283, E-SETUP-389, E-SETUP-404, E-SETUP-409, E-SETUP-445).
+- Hierarchies (Company, Customer Group, Supplier Group, Item Group, Territory, Sales Person, Department, Employee) are stored as trees with `lft` and `rgt` boundaries. An empty parent defaults to the root, except on the root itself (E-SETUP-279, E-SETUP-287, E-SETUP-386, E-SETUP-528). Several of them refuse a second root (E-SETUP-283, E-SETUP-389, E-SETUP-404, E-SETUP-409, E-SETUP-445).
 - Records that lock once used: company currency (E-SETUP-239), valuation method (E-SETUP-231), item-wise inventory accounting (E-SETUP-232), perpetual inventory when turned off (E-SETUP-247), party type account type (E-SETUP-392), department company (E-SETUP-287).
 
 ## Main flows

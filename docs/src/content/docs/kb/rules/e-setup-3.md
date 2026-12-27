@@ -20,6 +20,8 @@ The name is split at every occurrence of a space, hyphen, space. If the last par
 
 **Evidence** [company.py L955–962](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L955-L962) `get_name_with_abbr`; [cost_center.py L125–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center/cost_center.py#L125-L129) `CostCenter.before_rename`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-setup-265"></a>
@@ -89,6 +91,8 @@ The annual transaction counts of a company are recomputed and stored as JSON in 
 The daily maintenance job lists the companies and, for each, refreshes the monthly sales history and the annual transaction history, and also the current month total when the refresh condition on the sales update frequency holds. All changes are committed at the end of the run.
 
 **Evidence** [company.py L1039–1050](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L1039-L1050) `cache_companies_monthly_sales_history`; [hooks.py L569–577](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L569-L577) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -568,6 +572,8 @@ The content always holds the title, style and accounting cards and a random quot
 Daily digests are titled as daily reminders, Weekly as a summary of the week and Monthly as a summary of the month, each with a matching subtitle. Fixed colour and spacing styles are placed in the rendering context; they carry no business meaning.
 
 **Evidence** [email_digest.py L239–249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L239-L249) `EmailDigest.set_title`; [email_digest.py L251–261](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L251-L261) `EmailDigest.set_style`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1123,6 +1129,8 @@ The status must be Active, Inactive, Suspended or Left. Assigning a department t
 
 **Tests cited** `TestEmployee.test_disabled_department_cannot_be_assigned`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-setup-341"></a>
@@ -1449,6 +1457,8 @@ A helper returns the user id, else the personal email, else the company email.
 
 **Evidence** [employee.py L421–424](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L421-L424) `get_employee_email`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-setup-362"></a>
@@ -1703,6 +1713,8 @@ Two rows of a holiday list may not carry the same date, comparing calendar dates
 Rows are ordered by date ascending and renumbered starting at 1.
 
 **Evidence** [holiday_list.py L118–121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/holiday_list/holiday_list.py#L118-L121) `HolidayList.sort_holidays`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

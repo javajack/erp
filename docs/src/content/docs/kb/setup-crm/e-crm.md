@@ -7,9 +7,9 @@ pagefind: true
 ---
 
 :::note[Where this comes from]
-Digested from `frappe/erpnext` at commit `3eb2a9435466` (5,744 lines of logic in 82 files). **441 rules**, each citing the code it describes.
+Digested from `frappe/erpnext` at commit `3eb2a9435466` (5,744 lines of logic in 82 files). **450 rules**, each citing the code it describes.
 
-Mechanical check: **pass**. Line-by-line re-read: **single pass**. Independent audit: **not run** for this package. Treat every rule as a claim to confirm against the linked code before relying on it.
+Mechanical check: **pass**. Line-by-line re-read: **done**. Independent audit after the re-read: **25 of 30** sampled rules judged fully faithful, 0 high-severity findings; the findings were then corrected. Treat every rule as a claim to confirm against the linked code before relying on it.
 :::
 
 
@@ -19,7 +19,7 @@ Source: ERPNext, `erpnext/crm` and the files that feed it. Rules: `research/kb/r
 
 This area covers the work done before a sale: capturing leads, grouping them into prospects, tracking opportunities until they are won or lost, running e-mail campaigns, booking appointments (including a public booking page), keeping contracts, and reporting on the pipeline. It also covers the link with a separate Frappe CRM product, which creates prospects and customers here.
 
-None of these documents posts to the general, stock or any other ledger. Only Contract and Contract Fulfilment Checklist are marked submittable ([E-CRM-100](/kb/rules/e-crm-1/#e-crm-100)).
+None of these documents posts to the general, stock or any other ledger. Only Contract and Contract Fulfilment Checklist are marked submittable ([E-CRM-100](/kb/rules/e-crm-1/#e-crm-100)), although Opportunity also defines an `amended_from` field ([E-CRM-040](/kb/rules/e-crm-1/#e-crm-040)).
 
 Quotation, Sales Order, Sales Invoice, Customer, Contact, Address, Communication, Event, ToDo and Issue belong to other areas or to the framework. They appear here only where CRM reads or changes them.
 
@@ -64,7 +64,7 @@ Change tracking per document type is listed in [E-CRM-100](/kb/rules/e-crm-1/#e-
 
 Values: Lead, Open, Replied, Opportunity, Quotation, Lost Quotation, Interested, Converted, Do Not Contact ([E-CRM-035](/kb/rules/e-crm-1/#e-crm-035)).
 
-- Do Not Contact is never recalculated ([E-CRM-233](/kb/rules/e-crm-2/#e-crm-233)).
+- Do Not Contact is never recalculated ([E-CRM-233](/kb/rules/e-crm-2/#e-crm-233)). Direct writes are not protected: creating a Customer from the lead stores Converted even on a Do Not Contact lead.
 - Otherwise, for an existing (or amended) lead the first true condition wins ([E-CRM-234](/kb/rules/e-crm-2/#e-crm-234)): a customer made from the lead gives Converted ([E-CRM-235](/kb/rules/e-crm-2/#e-crm-235)); a submitted quotation that is not Lost gives Quotation ([E-CRM-237](/kb/rules/e-crm-2/#e-crm-237)); an opportunity that is not Lost gives Opportunity ([E-CRM-236](/kb/rules/e-crm-2/#e-crm-236)); a submitted Lost quotation gives Lost Quotation ([E-CRM-238](/kb/rules/e-crm-2/#e-crm-238)); a status of Opportunity, Quotation or Lost Quotation with none of these returns to Open. Other statuses stay.
 - An Open event starting today sets Open, only from Lead, Replied or Interested ([E-CRM-434](/kb/rules/e-crm-4/#e-crm-434)).
 - On the board, cards cannot be dragged into or out of the document-driven statuses ([E-CRM-076](/kb/rules/e-crm-1/#e-crm-076)).
@@ -82,7 +82,7 @@ Values: Open, Quotation, Converted, Lost, Replied, Closed ([E-CRM-040](/kb/rules
 | Daily job | Replied and untouched for too long becomes Closed | [E-CRM-320](/kb/rules/e-crm-3/#e-crm-320) |
 | Event starting today | Replied becomes Open | [E-CRM-434](/kb/rules/e-crm-4/#e-crm-434) |
 
-The lost date (`lost_on`) is today when the status becomes Lost and empty when it changes to anything else ([E-CRM-283](/kb/rules/e-crm-3/#e-crm-283), 284).
+The lost date (`lost_on`) is today when the status becomes Lost and empty when it changes to anything else ([E-CRM-283](/kb/rules/e-crm-3/#e-crm-283), 284). An unchanged status leaves the date alone. A new opportunity may be inserted with any status, competitor rows stay when an opportunity leaves Lost, and while an active (not yet ordered) quotation exists the statuses Open, Replied and Closed are still accepted by hand ([E-CRM-280](/kb/rules/e-crm-3/#e-crm-280), 281).
 
 ### Email Campaign status
 
@@ -109,7 +109,7 @@ Draft, then submitted, then possibly cancelled. Two hidden fields are derived:
 ### Lead capture
 
 1. A lead is entered by hand, created from an e-mail or call ([E-CRM-261](/kb/rules/e-crm-3/#e-crm-261)), from an appointment ([E-CRM-131](/kb/rules/e-crm-2/#e-crm-131)), or from a contact e-mail on an opportunity ([E-CRM-293](/kb/rules/e-crm-3/#e-crm-293), 294).
-2. Before insert, name parts are derived from a full name when needed ([E-CRM-240](/kb/rules/e-crm-2/#e-crm-240)) and, if auto creation is on, a contact is reused or created ([E-CRM-239](/kb/rules/e-crm-2/#e-crm-239), 252). It is linked after insert ([E-CRM-241](/kb/rules/e-crm-3/#e-crm-241)).
+2. Before insert, if auto creation is on, a contact is reused or created ([E-CRM-239](/kb/rules/e-crm-2/#e-crm-239), 252) and linked after insert ([E-CRM-241](/kb/rules/e-crm-3/#e-crm-241)). Name parts are then derived from a full name when needed; this is skipped when an existing customer contact was reused ([E-CRM-240](/kb/rules/e-crm-2/#e-crm-240)).
 3. On validation a Guest owner is cleared, names and title are built, status is set, e-mail is checked and notes are stamped ([E-CRM-232](/kb/rules/e-crm-2/#e-crm-232), 246 to 250, 438).
 4. Later changes are copied to the lead's Prospect Lead row ([E-CRM-242](/kb/rules/e-crm-3/#e-crm-242)). Contact phone numbers flow back to the lead and past calls are linked ([E-CRM-413](/kb/rules/e-crm-4/#e-crm-413) to 416).
 
@@ -117,16 +117,16 @@ Draft, then submitted, then possibly cancelled. Two hidden fields are derived:
 
 1. The lead form offers these actions for a saved lead ([E-CRM-070](/kb/rules/e-crm-1/#e-crm-070) to 075).
 2. A contact and prospect can be created from the lead ([E-CRM-251](/kb/rules/e-crm-3/#e-crm-251), 253), or the lead added to an existing prospect ([E-CRM-263](/kb/rules/e-crm-3/#e-crm-263)).
-3. Opportunity, Quotation and Customer are produced as unsaved mapped documents ([E-CRM-254](/kb/rules/e-crm-3/#e-crm-254) to 258). A disabled lead is refused ([E-CRM-259](/kb/rules/e-crm-3/#e-crm-259)).
-4. Selling documents can fetch lead details ([E-CRM-260](/kb/rules/e-crm-3/#e-crm-260)).
+3. Opportunity, Quotation and Customer are produced as unsaved mapped documents ([E-CRM-254](/kb/rules/e-crm-3/#e-crm-254) to 258). A disabled lead is refused ([E-CRM-259](/kb/rules/e-crm-3/#e-crm-259)). Making the Customer stores status Converted on the lead ([E-CRM-233](/kb/rules/e-crm-2/#e-crm-233), 242).
+4. Selling documents can fetch lead details ([E-CRM-260](/kb/rules/e-crm-3/#e-crm-260)), including a sales tax template chosen by the tax rules from the lead's addresses ([E-CRM-449](/kb/rules/e-crm-4/#e-crm-449)).
 
 ### Opportunity
 
-1. Created from a lead, prospect ([E-CRM-333](/kb/rules/e-crm-3/#e-crm-333), 334), e-mail ([E-CRM-321](/kb/rules/e-crm-3/#e-crm-321)) or typed in. The form loads party data and applies defaults and filters ([E-CRM-078](/kb/rules/e-crm-1/#e-crm-078), 084 to 086, 266, 267).
+1. Created from a lead, prospect ([E-CRM-333](/kb/rules/e-crm-3/#e-crm-333), 334), e-mail ([E-CRM-321](/kb/rules/e-crm-3/#e-crm-321)) or typed in. The form loads party data and applies defaults and filters ([E-CRM-078](/kb/rules/e-crm-1/#e-crm-078), 084 to 086, 266, 267, 445). A new record without a type gets Sales ([E-CRM-287](/kb/rules/e-crm-3/#e-crm-287)). On a party change the server sets the party's default address and contact and rebuilds the address text and contact details, keeping values the caller supplied ([E-CRM-447](/kb/rules/e-crm-4/#e-crm-447), 448).
 2. Validation runs in a fixed order ([E-CRM-270](/kb/rules/e-crm-3/#e-crm-270)): type, lead check, party creation, party type, item details, whole-number units, customer name, frozen or disabled party, contact and address, party field refresh, restricted items, party field copy, quantities, status, lost date, exchange rate, notes, title and totals.
-3. After insert, the source lead status is recalculated, its open tasks and events are linked, and history is carried forward ([E-CRM-268](/kb/rules/e-crm-3/#e-crm-268), 269, 424, 425).
+3. After insert of a Lead opportunity, the lead status is recalculated (refreshing its prospect row, [E-CRM-242](/kb/rules/e-crm-3/#e-crm-242)), its open tasks move to the opportunity and its open events gain it as a participant. For Lead and Prospect opportunities, comments and communications are carried forward if enabled. A Customer opportunity does none of this ([E-CRM-268](/kb/rules/e-crm-3/#e-crm-268), 269, 424, 425).
 4. On every update the Prospect Opportunity row is kept in step and removed from a previous prospect ([E-CRM-272](/kb/rules/e-crm-3/#e-crm-272), 291, 292, 309). Deleting removes the rows and recalculates the lead ([E-CRM-273](/kb/rules/e-crm-3/#e-crm-273), 275, 277).
-5. From it users create a Quotation ([E-CRM-312](/kb/rules/e-crm-3/#e-crm-312), 313), Request for Quotation ([E-CRM-314](/kb/rules/e-crm-3/#e-crm-314)), Supplier Quotation ([E-CRM-318](/kb/rules/e-crm-3/#e-crm-318)) or Customer ([E-CRM-315](/kb/rules/e-crm-3/#e-crm-315) to 317).
+5. From it users create a Quotation ([E-CRM-312](/kb/rules/e-crm-3/#e-crm-312), 313), Request for Quotation ([E-CRM-314](/kb/rules/e-crm-3/#e-crm-314)), Supplier Quotation ([E-CRM-318](/kb/rules/e-crm-3/#e-crm-318)) or Customer ([E-CRM-315](/kb/rules/e-crm-3/#e-crm-315) to 317). The mapped quotation gets its header link to the opportunity even when it has items ([E-CRM-312](/kb/rules/e-crm-3/#e-crm-312), 313). Declaring it lost goes through a dialog ([E-CRM-442](/kb/rules/e-crm-4/#e-crm-442)).
 
 ### Prospect
 
@@ -139,7 +139,7 @@ Draft, then submitted, then possibly cancelled. Two hidden fields are derived:
 
 - Comments are copied, communications gain an extra link, open events gain a participant and open tasks are moved, only when the source may be read ([E-CRM-417](/kb/rules/e-crm-4/#e-crm-417) to 419, 424, 425, 431). Opening tasks and events for a record uses [E-CRM-426](/kb/rules/e-crm-4/#e-crm-426) to 430, 432, 433.
 - New communications are also linked to the prospect, and received mail can refresh the lead or opportunity timestamp ([E-CRM-420](/kb/rules/e-crm-4/#e-crm-420) to 422). New events include the prospect ([E-CRM-423](/kb/rules/e-crm-4/#e-crm-423)).
-- Notes are added, edited and deleted through the document ([E-CRM-435](/kb/rules/e-crm-4/#e-crm-435) to 437). Author and time are set by the server, except for rows copied from source leads ([E-CRM-438](/kb/rules/e-crm-4/#e-crm-438) to 441, 274, 326, 428).
+- Notes are added, edited and deleted through the document ([E-CRM-435](/kb/rules/e-crm-4/#e-crm-435) to 437). Adding a note notifies mentioned users; editing one does not ([E-CRM-435](/kb/rules/e-crm-4/#e-crm-435), 436). Author and time are set by the server, except for rows copied from source leads ([E-CRM-438](/kb/rules/e-crm-4/#e-crm-438) to 441, 274, 326, 428).
 
 ### Campaigns
 
@@ -186,8 +186,8 @@ Staff-created appointments find the party before insert and are assigned right a
 ### Opportunity amounts
 
 - Per row: amount = rate x quantity; company-currency rate = conversion rate x rate; company-currency amount = conversion rate x amount ([E-CRM-290](/kb/rules/e-crm-3/#e-crm-290)). `total` and `base_total` are sums. `base_opportunity_amount` = `opportunity_amount` x conversion rate. The server applies no explicit rounding.
-- Exchange rate: 1 for the company currency; otherwise the selling rate on the transaction date is fetched when the rate is empty, equals 1, or the currency changed without a new rate. A typed rate is kept ([E-CRM-288](/kb/rules/e-crm-3/#e-crm-288), 289).
-- The form repeats this only when quantity or rate changes ([E-CRM-081](/kb/rules/e-crm-1/#e-crm-081) to 083).
+- Exchange rate: 1 for the company currency; otherwise the selling rate on the transaction date is fetched when the rate is empty or zero, equals 1, or the currency of an existing record changed without a new rate. Any other typed rate is kept ([E-CRM-288](/kb/rules/e-crm-3/#e-crm-288), 289). The fetch can return zero, which zeroes the company-currency amounts.
+- The form recalculates rows and totals only when quantity or rate changes, not on a currency or rate change ([E-CRM-083](/kb/rules/e-crm-1/#e-crm-083)). It separately recomputes the base opportunity amount when the currency or opportunity amount changes; on a currency change this happens before the fetched rate arrives, so the previous rate is used until the next recomputation or save ([E-CRM-081](/kb/rules/e-crm-1/#e-crm-081), 082, 290).
 
 ### Party values on an opportunity
 
@@ -263,6 +263,7 @@ One lead, one prospect, listed once ([E-CRM-324](/kb/rules/e-crm-3/#e-crm-324), 
 | Quantity above zero | [E-CRM-279](/kb/rules/e-crm-3/#e-crm-279) |
 | Status consistent with quotations; lost rules | [E-CRM-281](/kb/rules/e-crm-3/#e-crm-281), 295, 077 |
 | Frozen or disabled customer | [E-CRM-300](/kb/rules/e-crm-3/#e-crm-300) |
+| Fractional quantity for a whole-number unit, or a disabled unit | [E-CRM-270](/kb/rules/e-crm-3/#e-crm-270) |
 | Disabled lead on a new party link | [E-CRM-301](/kb/rules/e-crm-3/#e-crm-301) |
 | Contact and address belong to the party | [E-CRM-302](/kb/rules/e-crm-3/#e-crm-302), 303 |
 | Items restricted for the customer | [E-CRM-276](/kb/rules/e-crm-3/#e-crm-276) |
@@ -300,6 +301,8 @@ Role permissions per document type are [E-CRM-054](/kb/rules/e-crm-1/#e-crm-054)
 | Appointment Booking Settings `enable_scheduling` | advance, holiday and slot checks | [E-CRM-104](/kb/rules/e-crm-1/#e-crm-104), 149 |
 | `advance_booking_days` | how far ahead; zero disables the check | [E-CRM-110](/kb/rules/e-crm-1/#e-crm-110), 155 |
 | `holiday_list`, `availability_of_slots` | bookable days and hours | [E-CRM-111](/kb/rules/e-crm-1/#e-crm-111), 112, 154 |
+| `success_redirect_url` | where the portal goes after booking; read with the other portal settings | [E-CRM-005](/kb/rules/e-crm-1/#e-crm-005), 446 |
+| Company `role_allowed_for_frozen_entries` | who may use a frozen customer | [E-CRM-300](/kb/rules/e-crm-3/#e-crm-300) |
 | `appointment_duration` | slot length | [E-CRM-112](/kb/rules/e-crm-1/#e-crm-112) to 115, 148 |
 | `agent_list` (`number_of_agents`) | capacity and assignment | [E-CRM-102](/kb/rules/e-crm-1/#e-crm-102), 141, 147 |
 | `email_reminders` | reminder on the calendar event | [E-CRM-137](/kb/rules/e-crm-2/#e-crm-137) |
@@ -325,6 +328,7 @@ Event-driven automation: Contact validation ([E-CRM-413](/kb/rules/e-crm-4/#e-cr
 | Method | Purpose | Rules |
 |---|---|---|
 | `/book_appointment/verify` page | verify a portal booking | [E-CRM-123](/kb/rules/e-crm-2/#e-crm-123), 124 |
+| booking page settings and time zone lists (guest) | portal page data, refused when the portal is off | [E-CRM-446](/kb/rules/e-crm-4/#e-crm-446) |
 | `get_appointment_slots` (guest, rate limited) | list portal slots | [E-CRM-145](/kb/rules/e-crm-2/#e-crm-145) |
 | `create_appointment` (guest, rate limited) | book from the portal | [E-CRM-146](/kb/rules/e-crm-2/#e-crm-146) |
 | `get_utm_campaign` | mirror of a campaign | [E-CRM-163](/kb/rules/e-crm-2/#e-crm-163) |
@@ -345,13 +349,15 @@ Event-driven automation: Contact validation ([E-CRM-413](/kb/rules/e-crm-4/#e-cr
 | `get_open_activities` | tasks and events of a record | [E-CRM-426](/kb/rules/e-crm-4/#e-crm-426) |
 | `CRMNote.add_note`, `edit_note`, `delete_note` | notes | [E-CRM-435](/kb/rules/e-crm-4/#e-crm-435) to 437 |
 
-Form load hooks add related data: lead ([E-CRM-231](/kb/rules/e-crm-2/#e-crm-231)), opportunity ([E-CRM-266](/kb/rules/e-crm-3/#e-crm-266)), prospect ([E-CRM-322](/kb/rules/e-crm-3/#e-crm-322)). Dashboards: [E-CRM-264](/kb/rules/e-crm-3/#e-crm-264), 265. A helper for a customer's latest issue has no caller found ([E-CRM-215](/kb/rules/e-crm-2/#e-crm-215)). List and form behaviour that exists only in the browser: [E-CRM-025](/kb/rules/e-crm-1/#e-crm-025), 031, 079, 082, 088, 090.
+Form load hooks add related data: lead ([E-CRM-231](/kb/rules/e-crm-2/#e-crm-231)), opportunity ([E-CRM-266](/kb/rules/e-crm-3/#e-crm-266)), prospect ([E-CRM-322](/kb/rules/e-crm-3/#e-crm-322)). Dashboards: [E-CRM-264](/kb/rules/e-crm-3/#e-crm-264), 265. A helper for a customer's latest issue has no caller found ([E-CRM-215](/kb/rules/e-crm-2/#e-crm-215)). List and form behaviour that exists only in the browser: [E-CRM-025](/kb/rules/e-crm-1/#e-crm-025), 031, 079, 082, 088, 090, 442 to 445 (lost dialog, naming series visibility, lead list colour, opportunity panels).
 
 ## India-specific behaviour
 
 None found in this package.
 
 ## Reports
+
+The nine reports are given to Sales User and Sales Manager; the four Lead-based ones also to System Manager ([E-CRM-450](/kb/rules/e-crm-4/#e-crm-450)).
 
 ### Campaign Efficiency
 
@@ -373,8 +379,8 @@ None found in this package.
 
 - Answers: how long and how many interactions it took to invoice a lead.
 - Filters: from and to date, last 30 days ([E-CRM-094](/kb/rules/e-crm-1/#e-crm-094), 336).
-- Columns: customer, interactions, days, support tickets, then an Average row ([E-CRM-347](/kb/rules/e-crm-3/#e-crm-347), 348).
-- Figures: one row per lead from its Lead opportunities (349, 350). Needs a submitted Sales Invoice in the range with the contact e-mail, communications from that address up to its date, and a first contact date. Days run from first contact to invoice date (351 to 353).
+- Columns: customer, interactions, days, support tickets, then an unrounded Average row ([E-CRM-347](/kb/rules/e-crm-3/#e-crm-347), 348).
+- Figures: one row per lead from its Lead opportunities (349, 350). Needs a submitted Sales Invoice in the range with the contact e-mail, communications from that address up to its date (no earlier limit), and a first contact date. Support tickets are all Issues raised by the address, with no date limit. Days run from first contact to invoice date (351 to 353).
 
 ### Lead Details
 
@@ -405,7 +411,7 @@ None found in this package.
 ### Sales Pipeline Analytics
 
 - Answers: expected pipeline by month or quarter of expected closing.
-- Filters: by Owner or Sales Stage, Monthly or Quarterly, Number or Amount, dates (required), company (required for Amount), assignee, status (Lost and Closed excluded when none chosen), source, type ([E-CRM-099](/kb/rules/e-crm-1/#e-crm-099), 390, 391, 399).
+- Filters: by Owner or Sales Stage, Monthly or Quarterly, Number or Amount, from and to dates (mandatory on the server, though the form does not mark them), company (required for Amount), assignee, status (Lost and Closed excluded when none chosen), source, type ([E-CRM-099](/kb/rules/e-crm-1/#e-crm-099), 390, 391, 399).
 - Columns: pipeline value, then one per period (393 to 395, 404 to 406).
 - Figures: counts (397) or converted amounts (398, 410, 411), placed in periods (396, 407) and pivoted (401, 409). With several assignees each gets the full value; an assignee filter limits it to that user (402, 403). Chart: one series of period totals (400, 408). Sequence: 392.
 
@@ -421,10 +427,15 @@ All ids in this section are E-CRM rules.
 - **Database features.** Lost Opportunity relies on string aggregation ([E-CRM-363](/kb/rules/e-crm-4/#e-crm-363)).
 - **Client-only checks.** Opportunity lost reasons on plain save, first name on a lead and line recalculation exist in the form ([E-CRM-069](/kb/rules/e-crm-1/#e-crm-069), 077, 083).
 - **Fragile areas.** Frappe CRM calls log and swallow errors, so a partial result is possible ([E-CRM-220](/kb/rules/e-crm-2/#e-crm-220), 223, 226). The appointment form offers a button for a lead field that does not exist ([E-CRM-090](/kb/rules/e-crm-1/#e-crm-090)). Opportunity assignee grouping can make row totals exceed the true total ([E-CRM-374](/kb/rules/e-crm-4/#e-crm-374), 402).
+- **Lock order.** The capacity lock is taken before the appointment row on inserts as well as updates ([E-CRM-101](/kb/rules/e-crm-1/#e-crm-101)).
+- **Duplicate participants.** Events gain the prospect or opportunity without checking whether it already takes part ([E-CRM-423](/kb/rules/e-crm-4/#e-crm-423), 425, 433).
+- **Definition gaps.** Prospect `annual_revenue` names a currency field that the definition lacks ([E-CRM-049](/kb/rules/e-crm-1/#e-crm-049)).
 - **Framework assumptions.** Naming series, dynamic links, assignment lists stored on the record, sharing, communications and calendar events are all used.
 
 ## Open questions
 
+- A staff appointment inserted directly as Closed seems to keep an open event and assignment; this was inferred from framework behaviour, not run ([E-CRM-128](/kb/rules/e-crm-2/#e-crm-128)).
+- The settings definition declares 15 to 60 minutes for the link lifetime, but no framework enforcement of those limits was found; the check that was found applies only with the portal on ([E-CRM-005](/kb/rules/e-crm-1/#e-crm-005), 157).
 - How the holiday helper treats half days is decided outside this package; the portal treats them as bookable ([E-CRM-111](/kb/rules/e-crm-1/#e-crm-111), 145).
 - What a Guest may do on Opportunity depends on configuration, which affects the preferred-agent lookup ([E-CRM-135](/kb/rules/e-crm-2/#e-crm-135)).
 - A link lifetime of 0 makes every unverified link expired on the verification page while the cleanup job does nothing; settings validation only allows 15 to 60 when the portal is on ([E-CRM-123](/kb/rules/e-crm-2/#e-crm-123), 140, 157).
@@ -440,4 +451,4 @@ All ids in this section are E-CRM rules.
 | [Part 1](/kb/rules/e-crm-1/) | E-CRM-001 to E-CRM-120 |
 | [Part 2](/kb/rules/e-crm-2/) | E-CRM-121 to E-CRM-240 |
 | [Part 3](/kb/rules/e-crm-3/) | E-CRM-241 to E-CRM-360 |
-| [Part 4](/kb/rules/e-crm-4/) | E-CRM-361 to E-CRM-441 |
+| [Part 4](/kb/rules/e-crm-4/) | E-CRM-361 to E-CRM-450 |

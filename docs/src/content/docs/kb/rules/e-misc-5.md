@@ -1,6 +1,6 @@
 ---
-title: "E-MISC: rules 481 to 579"
-description: "Rule catalogue for Regional, utilities, integrations, portal and root modules, part 5 of 5."
+title: "E-MISC: rules 494 to 613"
+description: "Rule catalogue for Regional, utilities, integrations, portal and root modules, part 5 of 6."
 sidebar:
   hidden: true
 tableOfContents: false
@@ -8,196 +8,7 @@ pagefind: true
 ---
 
 
-Part 5 of 5 for [Regional, utilities, integrations, portal and root modules](/kb/setup-crm/e-misc/). Source: `frappe/erpnext` at `3eb2a9435466`.
-
-<a id="e-misc-481"></a>
-
-### E-MISC-481 · Onboarding help messages
-
-`report` · trigger `get_help_messages hook` · applies to desk · confidence medium
-
-Nothing is shown when the activation level is above 6. Otherwise, for Lead, Quotation, Sales Order, Purchase Order, User, Timesheet and Employee, a suggestion appears while the record count is below its target (3, or 5 for Timesheet) and the company domain fits; Employee has no domain limit and Timesheet only Services.
-
-**Porting notes**
-
-- The level function is called without its required argument, so this routine would fail when called.
-
-**Evidence** [activation.py L66–149](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/activation.py#L66-L149) `get_help_messages`; [hooks.py L117–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L117-L117) `<module>`
-
----
-
-<a id="e-misc-482"></a>
-
-### E-MISC-482 · Starting a bulk conversion: permissions
-
-`permission` · trigger `api:erpnext.utilities.bulk_transaction.transaction_processing` · applies to Bulk Transaction Log, bulk conversion · confidence high
-
-The POST method needs read permission on the source type, create permission on the target type and read permission on each listed source document. A row without a text name is refused. JSON strings are decoded.
-
-**Refused when**
-
-- Refused when the user lacks a doctype permission.
-- Refused when a row has no valid name.
-- Refused when the user may not read a source document.
-
-**Evidence** [bulk_transaction.py L9–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/bulk_transaction.py#L9-L29) `transaction_processing`
-
----
-
-<a id="e-misc-483"></a>
-
-### E-MISC-483 · Held and closed documents are skipped
-
-`validation` · trigger `api:transaction_processing` · applies to Bulk Transaction Log, bulk conversion · confidence high
-
-Source documents whose current status in the database is On Hold or Closed are removed and listed to the user; client supplied status is not trusted. When nothing remains only the message is shown; otherwise one background job is queued.
-
-**Evidence** [bulk_transaction.py L31–62](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/bulk_transaction.py#L31-L62) `transaction_processing`; [bulk_transaction.py L65–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/bulk_transaction.py#L65-L72) `get_statuses`
-
-**Tests cited** `TestBulkTransactionLogDetail.test_held_and_closed_orders_are_skipped_without_a_client_status`
-
----
-
-<a id="e-misc-484"></a>
-
-### E-MISC-484 · List view action for bulk conversion
-
-`integration` · trigger `client` · applies to Bulk Transaction Log, bulk conversion · confidence high
-
-From the list views the action asks for confirmation and sends the checked rows only when none of them is a draft (`docstatus` 0); otherwise it says the documents must be submitted.
-
-**Evidence** [bulk_transaction_processing.js L3–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bulk_transaction_processing.js#L3-L38) `<module>`; [bulk_transaction.py L9–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/bulk_transaction.py#L9-L29) `transaction_processing`
-
----
-
-<a id="e-misc-485"></a>
-
-### E-MISC-485 · Bulk conversion job
-
-`automation` · trigger `background job` · applies to Bulk Transaction Log, bulk conversion · confidence high
-
-Each source is converted inside a savepoint. A failure rolls back that document and writes a Failed log with the error; success writes a Success log. Optional arguments are passed through a request flag, and a summary is shown at the end.
-
-**Evidence** [bulk_transaction.py L141–167](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/bulk_transaction.py#L141-L167) `job`
-
----
-
-<a id="e-misc-486"></a>
-
-### E-MISC-486 · Supported conversions
-
-`automation` · trigger `called-by:job and retry` · applies to Bulk Transaction Log, bulk conversion · confidence high
-
-The converter for the pair of types is taken from a fixed map: Sales Order to invoice, delivery or payment; Sales Invoice to delivery or payment; Delivery Note to invoice or packing slip; Quotation to order or invoice; Supplier Quotation to order; Purchase Order to invoice, receipt or payment; Purchase Invoice to receipt or payment; Purchase Receipt to invoice. Apps may extend the map through the `bulk_transaction_task_mapper` hook.
-
-**Porting notes**
-
-- A hook entry replaces the whole map of its source type.
-- An unsupported pair fails with a lookup error that the job logs.
-
-**Evidence** [bulk_transaction.py L170–216](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/bulk_transaction.py#L170-L216) `task`
-
----
-
-<a id="e-misc-487"></a>
-
-### E-MISC-487 · Creating the target document of a bulk conversion
-
-`state` · trigger `called-by:task` · applies to Bulk Transaction Log, bulk conversion · confidence high
-
-A payment is built from the source type and name, other targets from the name. A produced document is inserted as a draft with validation skipped and mandatory fields ignored, after setting its title. The bulk flag is set during the conversion and removed afterwards.
-
-**Porting notes**
-
-- When conversion raises, the bulk flag stays set for the rest of the job until the next document.
-
-**Evidence** [bulk_transaction.py L218–230](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/bulk_transaction.py#L218-L230) `task`
-
----
-
-<a id="e-misc-488"></a>
-
-### E-MISC-488 · Log row of a bulk conversion
-
-`state` · trigger `called-by:job` · applies to Bulk Transaction Log, bulk conversion · confidence high
-
-A Bulk Transaction Log Detail records the source name, today, the time, the status, the error text, both types and the retried marker (0 by default), ignoring permissions.
-
-**Evidence** [bulk_transaction.py L233–244](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/bulk_transaction.py#L233-L244) `create_log`
-
----
-
-<a id="e-misc-489"></a>
-
-### E-MISC-489 · Bulk conversion result message
-
-`report` · trigger `called-by:job` · applies to Bulk Transaction Log, bulk conversion · confidence high
-
-The user is told in real time of success when nothing failed, partial success when some failed, and failure when all failed, with the failed names escaped and listed.
-
-**Evidence** [bulk_transaction.py L247–278](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/bulk_transaction.py#L247-L278) `show_job_status`; [bulk_transaction.py L281–283](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/bulk_transaction.py#L281-L283) `get_failed_list`
-
-**Tests cited** `TestBulkTransactionLogDetail.test_job_result_is_sent_to_the_user_with_the_failed_sources`
-
----
-
-<a id="e-misc-490"></a>
-
-### E-MISC-490 · Retrying failed conversions of a day
-
-`automation` · trigger `api:erpnext.utilities.bulk_transaction.retry and scheduler:hourly_maintenance` · applies to Bulk Transaction Log, bulk conversion · confidence high
-
-Only a System Manager may retry. For the given date, or today, the Failed log rows not yet retried are queued as one job; a message says when there are none.
-
-**Refused when**
-
-- Refused when the user is not a System Manager.
-
-**Evidence** [bulk_transaction.py L75–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/bulk_transaction.py#L75-L98) `retry`; [hooks.py L556–566](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L556-L566) `<module>`
-
----
-
-<a id="e-misc-491"></a>
-
-### E-MISC-491 · Processing a retry
-
-`state` · trigger `background job` · applies to Bulk Transaction Log, bulk conversion · confidence high
-
-A failed row whose source has since been converted successfully is only marked retried. Otherwise the conversion is run in a savepoint; the row becomes Success, or stays Failed with the new error, and is marked retried either way.
-
-**Evidence** [bulk_transaction.py L101–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/bulk_transaction.py#L101-L115) `retry_failed_transactions`; [bulk_transaction.py L134–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/bulk_transaction.py#L134-L138) `update_log`
-
-**Tests cited** `TestBulkTransactionLogDetail.test_retry_skips_sources_converted_by_a_later_run`
-
----
-
-<a id="e-misc-492"></a>
-
-### E-MISC-492 · Detecting a later successful conversion
-
-`calculation` · trigger `called-by:retry_failed_transactions` · applies to Bulk Transaction Log, bulk conversion · confidence high
-
-A source counts as already converted when a Success log with the same source name and type pair was modified after the failed row was created.
-
-**Evidence** [bulk_transaction.py L118–131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/bulk_transaction.py#L118-L131) `succeeded_since`
-
----
-
-<a id="e-misc-493"></a>
-
-### E-MISC-493 · Document types offered by the Rename Tool
-
-`permission` · trigger `api:erpnext.utilities.doctype.rename_tool.rename_tool.get_doctypes` · applies to Rename Tool · confidence high
-
-A deprecated method that requires permission on the Rename Tool and returns renameable document types outside the Core module, ordered by name.
-
-**Refused when**
-
-- Refused when the user may not access the Rename Tool.
-
-**Evidence** [rename_tool.py L32–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/doctype/rename_tool/rename_tool.py#L32-L41) `get_doctypes`
-
----
+Part 5 of 6 for [Regional, utilities, integrations, portal and root modules](/kb/setup-crm/e-misc/). Source: `frappe/erpnext` at `3eb2a9435466`.
 
 <a id="e-misc-494"></a>
 
@@ -205,7 +16,7 @@ A deprecated method that requires permission on the Rename Tool and returns rena
 
 `permission` · trigger `api:upload` · applies to Rename Tool · confidence high
 
-The user needs write permission on the Rename Tool and on the chosen type, which must exist, allow renaming and not belong to the Core module.
+The user needs write permission on the Rename Tool and on the chosen type, which must exist, allow renaming and not belong to the Core module. The deprecated listing method get_doctypes (rule [E-MISC-493](/kb/rules/e-misc-4/#e-misc-493)) returns the types that pass the same renaming and module filter, ordered by name.
 
 **Refused when**
 
@@ -213,7 +24,7 @@ The user needs write permission on the Rename Tool and on the chosen type, which
 - Refused when the type is missing or cannot be renamed.
 - Refused without write permission on the type.
 
-**Evidence** [rename_tool.py L66–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/doctype/rename_tool/rename_tool.py#L66-L74) `validate_access`
+**Evidence** [rename_tool.py L66–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/doctype/rename_tool/rename_tool.py#L66-L74) `validate_access`; [rename_tool.py L33–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/doctype/rename_tool/rename_tool.py#L33-L41) `get_doctypes`
 
 ---
 
@@ -251,9 +62,14 @@ The newest File attached to the Rename Tool is used, limited to the given addres
 
 `automation` · trigger `background job` · applies to Rename Tool · confidence high
 
-Rows are renamed with the bulk rename routine. Result lines starting with the failure prefix are collected and, if any, sent to the user as an alert notification giving the failed and total counts and the lines.
+Each queued batch is passed to the framework bulk rename. A row is processed only when it has at least two columns and both the old and the new name are filled; a third column equal to 1 or true asks for a merge. Each successful rename is committed on its own and each failed one is rolled back and reported as a failure line; a search index rebuild is queued afterwards. The Rename Tool keeps the lines that start with the translated failure prefix and, when there are any, creates an Alert notification for the session user, without permission checks, stating the number of failed rows, the number of rows in the batch and the document type, with the escaped lines as content. Successful rows produce no notification.
 
-**Evidence** [rename_tool.py L77–83](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/doctype/rename_tool/rename_tool.py#L77-L83) `rename_rows`; [rename_tool.py L86–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/doctype/rename_tool/rename_tool.py#L86-L98) `notify_failed_rows`
+**Refused when**
+
+- The framework refuses a batch that has no rows.
+- The framework refuses a batch of more than 500 rows.
+
+**Evidence** [rename_tool.py L77–83](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/doctype/rename_tool/rename_tool.py#L77-L83) `rename_rows`; [rename_tool.py L86–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/doctype/rename_tool/rename_tool.py#L86-L98) `notify_failed_rows`; [rename_doc.py L692–729](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/rename_doc.py#L692-L729) `bulk_rename`
 
 ---
 
@@ -275,9 +91,14 @@ When the tool setting still refers to the file it is cleared first, then the Fil
 
 `validation` · trigger `validate` · applies to Video · confidence high
 
-A video of a provider other than YouTube only needs a valid web address. A YouTube video gets its video id from the URL and, when tracking is enabled, its statistics.
+A video of a provider other than YouTube only needs a valid web address. For a YouTube video with a filled URL, the video id is read from the URL (rule [E-MISC-503](/kb/rules/e-misc-5/#e-misc-503)) and stored, and then, when tracking is enabled, the statistics are fetched. The id extraction refuses a URL that is not text and a URL from which no id can be read, so such a video cannot be saved.
 
-**Evidence** [video.py L42–49](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/doctype/video/video.py#L42-L49) `Video.validate`; [video.py L59–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/doctype/video/video.py#L59-L61) `Video.set_video_id`; [video.py L82–83](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/doctype/video/video.py#L82-L83) `is_tracking_enabled`
+**Refused when**
+
+- Refused when the URL of a YouTube video is not text.
+- Refused when no YouTube video id can be read from the URL.
+
+**Evidence** [video.py L42–49](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/doctype/video/video.py#L42-L49) `Video.validate`; [video.py L59–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/doctype/video/video.py#L59-L61) `Video.set_video_id`; [video.py L82–83](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/doctype/video/video.py#L82-L83) `is_tracking_enabled`; [video.py L126–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/doctype/video/video.py#L126-L138) `get_id_from_url`
 
 ---
 
@@ -303,7 +124,7 @@ An address must use http or https and have a host of letters, digits, dots and h
 
 `integration` · trigger `validate` · applies to Video · confidence high
 
-Likes, views, dislikes and comments are fetched with the key in Video Settings. Any failure is logged and does not block saving.
+For a YouTube video with tracking on, the statistics of the video id are requested with the `api_key` of Video Settings, and the like, view, dislike and comment counts of the first returned item are copied to the video as received. Any failure while requesting or copying, including an empty result, is logged against the video and the save continues with the earlier values.
 
 **Evidence** [video.py L63–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/doctype/video/video.py#L63-L79) `Video.set_youtube_statistics`
 
@@ -332,7 +153,7 @@ The method that extracts a video id accepts only a text URL from which a YouTube
 
 `calculation` · trigger `called-by:get_id_from_url` · applies to Video · confidence high
 
-Without a scheme https is assumed. The host must be youtube.com, youtu.be or youtube-nocookie.com or a subdomain. For youtu.be the id is the first path segment, for embed, shorts, live and v paths the second, otherwise the v parameter. The id must be exactly 11 letters, digits, underscores or hyphens.
+The URL is trimmed, and https is assumed when it contains no scheme. The host must equal youtube.com, youtu.be or youtube-nocookie.com or be a subdomain of one of them. For a youtu.be host the id is the first non-empty path segment. Otherwise, when there are at least two segments and the first is embed, shorts, live or v, the id is the second segment; in all other cases it is the `v` query parameter. The id is accepted only when it is exactly 11 letters, digits, underscores or hyphens, and in every other case there is no id.
 
 **Evidence** [video.py L141–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/doctype/video/video.py#L141-L155) `parse_youtube_video_id`; [video.py L14–16](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/doctype/video/video.py#L14-L16) `<module>`
 
@@ -344,7 +165,7 @@ Without a scheme https is assumed. The host must be youtube.com, youtu.be or you
 
 `automation` · trigger `scheduler:hourly_maintenance` · applies to Video · confidence high
 
-When tracking is enabled and an update is due, all statistics are refreshed and the time of the update is stored.
+The hourly job does nothing unless YouTube tracking is enabled and an update is due. Otherwise it runs the batch refresh (rule [E-MISC-506](/kb/rules/e-misc-5/#e-misc-506)) and then stores the current time in `last_youtube_update`, also when the refresh logged API errors for some or all batches.
 
 **Evidence** [video.py L86–93](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/doctype/video/video.py#L86-L93) `update_youtube_data`; [hooks.py L556–566](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L556-L566) `<module>`
 
@@ -370,15 +191,15 @@ due = hour(now) - hour(last) &gt;= frequency hours
 
 ### E-MISC-506 · Batch refresh of video statistics
 
-`integration` · trigger `api:erpnext.utilities.doctype.video.video.batch_update_youtube_data and scheduler` · applies to Video · confidence high
+`integration` · trigger `api:erpnext.utilities.doctype.video.video.batch_update_youtube_data and called-by:update_youtube_data` · applies to Video · confidence high
 
-The method requires write permission on Video Settings. All YouTube videos with an id are processed in batches of 50.
+The refresh requires write permission on Video Settings, also when the hourly job calls it. It reads every Video whose provider is YouTube and whose video id is filled. When there are more than 50 they are processed in consecutive batches of 50, otherwise in a single batch, which may be empty; the ids of a batch are joined with commas into one request.
 
 **Refused when**
 
 - Refused without write permission on Video Settings.
 
-**Evidence** [video.py L158–160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/doctype/video/video.py#L158-L160) `batch_update_youtube_data`; [video.py L192–206](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/doctype/video/video.py#L192-L206) `batch_update_youtube_data`; [video.py L174–178](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/doctype/video/video.py#L174-L178) `batch_update_youtube_data.prepare_and_set_data`; [video.py L116–122](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/doctype/video/video.py#L116-L122) `get_formatted_ids`
+**Evidence** [video.py L158–160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/doctype/video/video.py#L158-L160) `batch_update_youtube_data`; [video.py L192–206](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/doctype/video/video.py#L192-L206) `batch_update_youtube_data`; [video.py L174–178](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/doctype/video/video.py#L174-L178) `batch_update_youtube_data.prepare_and_set_data`; [video.py L116–122](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/doctype/video/video.py#L116-L122) `get_formatted_ids`; [video.py L86–93](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/doctype/video/video.py#L86-L93) `update_youtube_data`
 
 ---
 
@@ -388,7 +209,7 @@ The method requires write permission on Video Settings. All YouTube videos with 
 
 `state` · trigger `called-by:batch refresh` · applies to Video · confidence high
 
-Statistics of a batch are requested with the stored key; an API error is logged and the batch skipped. Each returned video updates the records with that id, with the four counts as whole numbers.
+The statistics of a batch are requested with the stored `api_key`. An error in the request itself is logged and the batch is skipped; an error while setting up the API client is outside that guard and stops the refresh. For each returned item, every Video with that video id, whatever its provider, has its like, view, dislike and comment counts overwritten with whole numbers, a missing count becoming 0. Videos for which nothing is returned keep their values.
 
 **Evidence** [video.py L162–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/doctype/video/video.py#L162-L172) `batch_update_youtube_data.get_youtube_statistics`; [video.py L180–190](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/doctype/video/video.py#L180-L190) `batch_update_youtube_data.set_youtube_data`
 
@@ -442,11 +263,15 @@ With tracking on and a key present, a test call is made to YouTube; a failure is
 
 ### E-MISC-511 · Email subject and message from a template
 
-`defaulting` · trigger `called-by:get_email_subject_and_message` · applies to Proforma Invoice, emails · confidence high
+`defaulting` · trigger `called-by:ProformaInvoice.get_email_content` · applies to Proforma Invoice · confidence high
 
-Without a template name the supplied default subject and message are used. Otherwise the subject and body of the Email Template are rendered with the context under restricted globals.
+When no Email Template name is configured, the default subject and message supplied by the caller are returned. Otherwise the subject and the response body of the template are each rendered with the caller context under restricted globals. For a Proforma Invoice the template name is the `proforma_email_template` of Selling Settings, the context holds the invoice as `doc`, and the default subject and message name the invoice.
 
-**Evidence** [email_template.py L4–16](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/email_template.py#L4-L16) `get_email_subject_and_message`
+**Settings**
+
+- Selling Settings `proforma_email_template` chooses the template; empty means the built-in default text.
+
+**Evidence** [email_template.py L4–16](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/email_template.py#L4-L16) `get_email_subject_and_message`; [proforma_invoice.py L179–185](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/proforma_invoice/proforma_invoice.py#L179-L185) `ProformaInvoice.get_email_content`
 
 ---
 
@@ -456,13 +281,15 @@ Without a template name the supplied default subject and message are used. Other
 
 `naming` · trigger `called-by:Selling, Buying and Stock Settings save` · applies to Customer, Supplier, Item · confidence high
 
-When naming series is chosen, the series field is shown and made mandatory as requested (not for Item) and existing records without a series get the default one, ignoring the case that none is configured. The manual name field is hidden only when the caller asks, as for Item.
+When the settings record is saved with naming by series chosen, the series field of the type is shown and its mandatory flag is set as the caller asks: mandatory for Customer and Supplier, not mandatory for Item. Every existing record with an empty series is then given the first non-empty series option of the type, directly in the table; when no option exists the value written is empty, and the guard for a missing series does not come into play. Only when the caller asks to hide the manual name field, which is the default and is kept for Item but switched off for Customer and Supplier, is that field made optional and hidden.
 
 **Settings**
 
-- Selling Settings `cust_master_name`, Buying Settings `supp_master_name`, Stock Settings `item_naming_by`.
+- Selling Settings `cust_master_name` equal to Naming Series for Customer.
+- Buying Settings `supp_master_name` equal to Naming Series for Supplier.
+- Stock Settings `item_naming_by` equal to Naming Series for Item.
 
-**Evidence** [naming.py L9–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/naming.py#L9-L33) `set_by_naming_series`; [stock_settings.py L92–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.py#L92-L98) `StockSettings.validate`; [selling_settings.py L98–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/selling_settings/selling_settings.py#L98-L103) `SellingSettings.validate`; [buying_settings.py L59–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/buying_settings/buying_settings.py#L59-L64) `BuyingSettings.validate`
+**Evidence** [naming.py L9–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/naming.py#L9-L33) `set_by_naming_series`; [stock_settings.py L92–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.py#L92-L98) `StockSettings.validate`; [selling_settings.py L98–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/selling_settings/selling_settings.py#L98-L103) `SellingSettings.validate`; [buying_settings.py L59–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/buying_settings/buying_settings.py#L59-L64) `BuyingSettings.validate`; [naming.py L493–501](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L493-L501) `get_default_naming_series`
 
 ---
 
@@ -472,13 +299,9 @@ When naming series is chosen, the series field is shown and made mandatory as re
 
 `naming` · trigger `called-by:settings save` · applies to Customer, Supplier, Item · confidence high
 
-When naming series is not chosen, the series field is hidden and optional. With the name field hidden option, the name field is shown, made mandatory and empty values are filled with the record name.
+When naming by series is not chosen, the series field is made optional and hidden. When the caller also asks to handle the manual name field, which only the Item call does, that field is shown and made mandatory, and every existing record with an empty value in it is filled with the record name directly in the table. The Customer and Supplier calls switch this off, so for them only the series field changes.
 
-**Edge cases**
-
-- Only Item passes the option, so for customers and suppliers only the series field changes.
-
-**Evidence** [naming.py L34–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/naming.py#L34-L48) `set_by_naming_series`
+**Evidence** [naming.py L34–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/naming.py#L34-L48) `set_by_naming_series`; [stock_settings.py L92–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.py#L92-L98) `StockSettings.validate`; [selling_settings.py L98–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/selling_settings/selling_settings.py#L98-L103) `SellingSettings.validate`; [buying_settings.py L59–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/buying_settings/buying_settings.py#L59-L64) `BuyingSettings.validate`
 
 ---
 
@@ -604,6 +427,8 @@ The primary address is chosen like the primary contact. It is saved as primary, 
 
 **Evidence** [party_import_provider.py L186–194](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/party_import_provider.py#L186-L194) `PartyImportProvider._create_addresses`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-misc-524"></a>
@@ -615,6 +440,8 @@ The primary address is chosen like the primary contact. It is saved as primary, 
 Matching looks for a record linked to the party whose given fields equal the values. Export reads linked records the user may read, oldest first, one row per party and record even when linked twice.
 
 **Evidence** [party_import_provider.py L197–206](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/party_import_provider.py#L197-L206) `_find_linked`; [party_import_provider.py L209–234](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/party_import_provider.py#L209-L234) `_linked_records`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -648,7 +475,7 @@ A plain label or fieldname maps to a contact or address field only when no other
 
 `calculation` · trigger `called-by:subscription plan rate` · applies to Item Price, Subscription Plan · confidence high
 
-A price is looked up only when a price list is given: Item Price rows of the item, or else of its template for a variant. The first row is used, without filtering by unit, validity dates, customer or currency. Without a price nothing is returned.
+A web price is looked up only when a price list is given. The Item Price rows of that list for the item are read, and when there are none and the item is a variant, the rows of its template. The first row returned in the default list order is used, without filtering by unit, validity dates, customer or currency. When there is no price list or no row, the result is empty, which the subscription plan rate turns into 0; otherwise that caller multiplies the resulting rate by its proration factor.
 
 **Edge cases**
 
@@ -664,11 +491,11 @@ A price is looked up only when a price list is given: Item Price rows of the ite
 
 `calculation` · trigger `called-by:get_price` · applies to Item Price, Subscription Plan · confidence high
 
-Pricing rules are evaluated as for a selling Quotation with conversion rate 1, and the customer only when the party is a Customer. The rule price replaces the list price, then a Percentage or Amount margin is added, then a Discount Percentage is applied or a Discount Amount subtracted.
+The first price is run through pricing rules as a selling Quotation line with quantity and stock quantity equal to the given quantity, conversion rate 1, the currency of the price list, and the customer only when the party is a Customer. The rate becomes the rate returned by the rule, or the list rate when the rule returns none. A Percentage margin multiplies it by (1 + margin / 100) and an Amount margin is added. A Discount Percentage rule then multiplies it by (1 - percent / 100), and a Discount Amount rule subtracts the amount. No explicit precision is applied.
 
 **Formula**
 
-rate = (rule or list rate + margin) x (1 - discount percent / 100), or rate - discount amount
+base = rule rate or list rate; with margin: base x (1 + m / 100) or base + m; then x (1 - d / 100) or - discount amount
 
 **Evidence** [product.py L28–49](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/product.py#L28-L49) `get_price`; [product.py L51–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/product.py#L51-L70) `get_price`
 
@@ -680,7 +507,7 @@ rate = (rule or list rate + margin) x (1 - discount percent / 100), or rate - di
 
 `report` · trigger `called-by:get_price` · applies to Item Price, Subscription Plan · confidence high
 
-The result carries the formatted price, the list price when it differs, the rate reduction for Rate or Discount Amount rules when positive, the rounded discount percentage, the currency symbol unless `hide_currency_symbol` is set, and the price in the sales unit using its conversion factor or 1. Empty values become 0 or blank.
+The result carries the formatted rate and, when it differs from the list rate, the formatted list rate. A rule for Rate or Discount Amount adds the formatted reduction from the list rate when it is positive, and a Discount Percentage rule adds the percentage and its text rounded to a whole number. The currency symbol of the currency, or the currency code when it has none, is added unless the default `hide_currency_symbol` is set, in which case it is blank. The price in the sales unit is the rate times the conversion factor of the item sales unit, or 1 when the item has no such row. After these computations an empty rate becomes 0, an empty currency becomes blank and an empty formatted price blanks both formatted prices.
 
 **Evidence** [product.py L61–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/product.py#L61-L92) `get_price`; [product.py L93–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/product.py#L93-L115) `get_price`
 
@@ -692,7 +519,7 @@ The result carries the formatted price, the list price when it differs, the rate
 
 `calculation` · trigger `called-by:find_variant` · applies to Item · confidence high
 
-For each attribute with values, the items having any of those values are collected, limited to variants of the template when one is given; an item must match every attribute. Attributes with an empty value list are ignored.
+For each attribute, a single value is treated as a list of one, and an attribute with an empty list is ignored. The items that have a variant attribute row with any of the given values are collected, limited to variants of the template when a template is given. The result is the set of items present for every attribute, in no particular order. Disabled items are not filtered out, and the variant finder removes the variant being edited from the result.
 
 **Edge cases**
 
@@ -706,11 +533,11 @@ For each attribute with values, the items having any of those values are collect
 
 ### E-MISC-531 · User permissions in query builder reports
 
-`permission` · trigger `called-by:pick list and production plan queries` · applies to Pick List, Production Plan · confidence high
+`permission` · trigger `called-by:pick list lookup for a customer and Production Plan open Sales Order query` · applies to Pick List, Sales Order · confidence high
 
-The restrictions of the user on the document type are combined with exclusions for its child tables: a document is left out when any of its child rows links to a record the user is not allowed.
+The query conditions are the framework user-permission conditions on the fields of the document type itself plus one exclusion per child table that has a restricted link field. For a child table, a document is left out when at least one of its rows of that table (matched by parent, parent type and table field) holds a refused link value. Without any user permission of the session user, no child exclusion is added. The pick list lookup applies this to Pick List and Sales Order, and the production plan query to Sales Order.
 
-**Evidence** [query.py L4–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/query.py#L4-L12) `get_user_permission_conditions_qb`; [query.py L15–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/query.py#L15-L39) `get_child_user_permission_conditions_qb`
+**Evidence** [query.py L4–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/query.py#L4-L12) `get_user_permission_conditions_qb`; [query.py L15–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/query.py#L15-L39) `get_child_user_permission_conditions_qb`; [pick_list.py L2576–2578](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2576-L2578) `get_pick_list_query`; [production_plan.py L3238–3239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L3238-L3239) `sales_order_query`
 
 ---
 
@@ -720,13 +547,13 @@ The restrictions of the user on the document type are combined with exclusions f
 
 `permission` · trigger `called-by:get_child_user_permission_conditions_qb` · applies to child tables · confidence high
 
-Each link field not marked to ignore user permissions is checked against the values allowed for that link type on the parent document type. A blank value is refused only when strict user permissions are on.
+Each link field of the child type that is not marked to ignore user permissions is restricted when the user has allowed records of the target type that are unscoped or scoped to the parent document type; without such records the field imposes nothing. An empty value is read as blank. With strict user permissions a value outside the allowed records, blank included, is refused; without it a blank value is accepted and only a filled value outside the allowed records is refused.
 
 **Settings**
 
 - System Settings `apply_strict_user_permissions`.
 
-**Evidence** [query.py L42–55](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/query.py#L42-L55) `get_refused_link_conditions`
+**Evidence** [query.py L42–55](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/query.py#L42-L55) `get_refused_link_conditions`; [permissions.py L809–811](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L809-L811) `get_allowed_docs_for_doctype`; [permissions.py L814–825](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L814-L825) `filter_allowed_docs_for_doctype`
 
 ---
 
@@ -748,9 +575,13 @@ A request flag is set for the duration of a block and removed afterwards, even o
 
 `report` · trigger `report:YouTube Interactions` · applies to YouTube Interactions · confidence high
 
-Nothing is returned unless YouTube tracking is enabled and filters are given. Otherwise videos with a view count are listed by views descending, optionally between the publish dates, after refusing reversed dates.
+Nothing is returned unless YouTube tracking is enabled and filters are passed. A from date later than the to date is refused when both are given. Videos that have a view count are listed with publish date, title, duration and the view, like, dislike and comment counts, ordered by views from highest to lowest, keeping only publish dates on or after the from date and on or before the to date when those are given.
 
-**Evidence** [youtube_interactions.py L12–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/report/youtube_interactions/youtube_interactions.py#L12-L21) `execute`; [youtube_interactions.py L36–58](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/report/youtube_interactions/youtube_interactions.py#L36-L58) `get_data`; [youtube_interactions.py L24–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/report/youtube_interactions/youtube_interactions.py#L24-L33) `get_columns`
+**Refused when**
+
+- The report is refused when both dates are given and the from date is later than the to date.
+
+**Evidence** [youtube_interactions.py L12–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/report/youtube_interactions/youtube_interactions.py#L12-L21) `execute`; [youtube_interactions.py L36–58](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/report/youtube_interactions/youtube_interactions.py#L36-L58) `get_data`; [youtube_interactions.py L24–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/report/youtube_interactions/youtube_interactions.py#L24-L33) `get_columns`; [utils.py L35–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L35-L43) `validate_date_range`
 
 ---
 
@@ -764,6 +595,8 @@ A stacked bar chart shows likes and views per video title, and the summary gives
 
 **Evidence** [youtube_interactions.py L61–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/report/youtube_interactions/youtube_interactions.py#L61-L88) `get_chart_summary_data`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-misc-536"></a>
@@ -773,6 +606,10 @@ A stacked bar chart shows likes and views per video title, and the summary gives
 `automation` · trigger `on_change during insert or save` · applies to transaction documents · confidence high
 
 Only during an actual insert or save, not a direct database write, and only when `tc_name` changed and the Terms and Conditions has `copy_attachments_to_transaction`, each of its files not yet attached to the document by URL is attached as a copy sharing the stored file.
+
+**Edge cases**
+
+- A source file without a URL is not copied.
 
 **Evidence** [transaction_base.py L29–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L29-L35) `TransactionBase.on_change`; [transaction_base.py L58–106](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L58-L106) `TransactionBase.copy_terms_and_conditions_attachments`
 
@@ -790,6 +627,10 @@ During data import or restore, a document with a posting date keeps it (`set_pos
 
 - Refused when the posting time cannot be read.
 
+**Edge cases**
+
+- With `set_posting_time` on and an empty posting time, nothing is checked or filled here.
+
 **Evidence** [transaction_base.py L37–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L37-L50) `TransactionBase.validate_posting_time`
 
 ---
@@ -800,14 +641,15 @@ During data import or restore, a document with a posting date keeps it (`set_pos
 
 `validation` · trigger `validate_with_previous_doc` · applies to transaction documents · confidence high
 
-For each configured source type, the rows or header referring to it are compared field by field, with the configured operator, against the stored source. A reference that does not exist is refused; blank source values are not compared, and returns skip `conversion_factor` and `uom`.
+Only rows of the table named after the document (doctype plus Item) are read. For each configured source type, the row fields (child source) or the document fields (header source) are compared, with the configured operator, against the stored source named by the rows. A reference that does not exist or a failed comparison is refused; blank source values are not compared, and returns skip `conversion_factor` and `uom`.
 
 **Refused when**
 
 - Refused when a referred record does not exist.
 - Refused when two rows use the same source row and that is not allowed.
+- Refused when a compared value does not satisfy the configured operator.
 
-**Evidence** [transaction_base.py L108–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L108-L136) `TransactionBase.validate_with_previous_doc`; [transaction_base.py L146–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L146-L155) `TransactionBase.compare_prev_doc_values`
+**Evidence** [transaction_base.py L108–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L108-L136) `TransactionBase.validate_with_previous_doc`; [transaction_base.py L146–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L146-L155) `TransactionBase.compare_prev_doc_values`; [document.py L2016–2046](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2016-L2046) `Document.validate_value`
 
 ---
 
@@ -817,7 +659,7 @@ For each configured source type, the rows or header referring to it are compared
 
 `calculation` · trigger `called-by:validate_with_previous_doc` · applies to transaction documents · confidence high
 
-The referred records are read by name, without permission filtering, with the compared fields, and each referred name is checked once.
+The referred records are read by name, without permission filtering, with the compared fields. For header sources each distinct referred name is compared once; for child sources each row is compared with its source row.
 
 **Evidence** [transaction_base.py L138–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L138-L144) `TransactionBase.compare_values`; [transaction_base.py L157–168](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L157-L168) `TransactionBase.get_prev_doc_reference_details`
 
@@ -839,6 +681,10 @@ Each item row linked to a source row is refused or warned when the rates differ 
 
 - Refused with one line per mismatching row when the action is Stop and the user lacks the override role.
 
+**Edge cases**
+
+- A linked source row that no longer exists is not handled here and makes the check fail with a program error.
+
 **Evidence** [transaction_base.py L170–211](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L170-L211) `TransactionBase.validate_rate_with_reference_doc`
 
 ---
@@ -851,7 +697,11 @@ Each item row linked to a source row is refused or warned when the rates differ 
 
 Sales Order compares with Quotation; Sales Invoice with Sales Order and Delivery Note; Delivery Note with Sales Order and Sales Invoice; Purchase Order with Supplier Quotation; Purchase Invoice with Purchase Order and Purchase Receipt; Purchase Receipt with Purchase Order. Invoices, delivery notes and receipts skip the check for returns.
 
-**Evidence** [sales_order.py L540–542](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L540-L542) `SalesOrder.validate_maintain_same_rate`; [delivery_note.py L405–411](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L405-L411) `DeliveryNote.validate_with_previous_doc`; [purchase_order.py L314–318](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L314-L318) `PurchaseOrder.validate_maintain_same_rate`; [purchase_invoice.py L613–617](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L613-L617) `PurchaseInvoice.validate_with_previous_doc`; [purchase_receipt.py L361–364](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L361-L364) `PurchaseReceipt.validate_with_previous_doc`; [transaction_base.py L170–173](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L170-L173) `TransactionBase.validate_rate_with_reference_doc`; [sales_invoice.py L1295–1300](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1295-L1300) `<module>`
+**Settings**
+
+- Selling Settings `maintain_same_sales_rate` and Buying Settings `maintain_same_rate` switch the check on.
+
+**Evidence** [sales_order.py L540–542](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L540-L542) `SalesOrder.validate_maintain_same_rate`; [delivery_note.py L405–411](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L405-L411) `DeliveryNote.validate_with_previous_doc`; [purchase_order.py L314–318](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L314-L318) `PurchaseOrder.validate_maintain_same_rate`; [purchase_invoice.py L613–617](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L613-L617) `PurchaseInvoice.validate_with_previous_doc`; [purchase_receipt.py L361–364](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L361-L364) `PurchaseReceipt.validate_with_previous_doc`; [transaction_base.py L170–173](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L170-L173) `TransactionBase.validate_rate_with_reference_doc`; [sales_invoice.py L1295–1300](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1295-L1300) `SalesInvoice.validate_with_previous_doc`
 
 ---
 
@@ -879,6 +729,10 @@ For a type in the previous link map of the document, a filter limiting the choic
 
 - The emptiness test is made on a lazy filter object, so an empty list still produces a filter that matches nothing.
 
+**Open questions**
+
+- No document in this package tree sets `prev_link_mapper` and no caller of the method was found.
+
 **Evidence** [transaction_base.py L239–252](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L239-L252) `TransactionBase.get_link_filters`
 
 ---
@@ -891,7 +745,11 @@ For a type in the previous link map of the document, a filter limiting the choic
 
 After any copy of a changed default, the header default field is emptied when the item rows hold more than one distinct value. Drop-ship rows (`delivered_by_supplier`) are ignored for `set_warehouse`.
 
-**Evidence** [transaction_base.py L254–276](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L254-L276) `TransactionBase.reset_default_field_value`
+**Conditions**
+
+- Stock Entry does not apply this to its warehouses when the purpose is Manufacture.
+
+**Evidence** [transaction_base.py L254–276](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L254-L276) `TransactionBase.reset_default_field_value`; [stock_entry.py L450–454](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L450-L454) `StockEntry.validate`
 
 ---
 
@@ -902,6 +760,10 @@ After any copy of a changed default, the header default field is emptied when th
 `defaulting` · trigger `validate on update` · applies to Sales Order, Sales Invoice, Delivery Note, Purchase Order, Purchase Invoice, Purchase Receipt, Material Request, Stock Entry, Subcontracting Order, Subcontracting Receipt · confidence high
 
 When a header default changed to a value since the last save and none of the saved rows was changed in the same update, the value is copied to those rows (also packed items for `set_warehouse`, never drop-ship rows), and write permission is checked again. New rows are not touched.
+
+**Refused when**
+
+- Refused when the user lacks write permission on the document after the copy.
 
 **Evidence** [transaction_base.py L278–300](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L278-L300) `TransactionBase.copy_changed_default_field`
 
@@ -938,6 +800,10 @@ When the customer changed, `customer_name`, `territory` and `customer_group` are
 `defaulting` · trigger `validate` · applies to Installation Note, Maintenance Schedule, Maintenance Visit, Warranty Claim, Opportunity · confidence high
 
 On a party change the default address the user may read and the default contact are filled. When the address changed and no display text was sent, `address_display` is rendered or cleared. Contact fields are refreshed only when `contact_person` changed.
+
+**Conditions**
+
+- Readability of the default address and rendering of the address are checked against permissions unless the document ignores permissions.
 
 **Evidence** [transaction_base.py L327–346](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L327-L346) `TransactionBase.set_party_address_and_contact`; [transaction_base.py L348–352](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L348-L352) `TransactionBase.get_readable_default_address`; [transaction_base.py L354–361](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L354-L361) `TransactionBase.set_contact_details`; [party.py L357–391](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L357-L391) `complete_contact_details`
 
@@ -1007,13 +873,23 @@ The table name must be a child table of the document. Only detail values for whi
 
 `calculation` · trigger `called-by:process_item_selection` · applies to transaction documents · confidence high
 
-For an internal customer or supplier with `fetch_valuation_rate_for_internal_transaction` on, the rate is the incoming rate times the conversion factor; a delivery to an internal customer asks with a negative quantity. Purchase receipts and invoices use `from_warehouse`, orders use the transaction date and time.
+When the document is for an internal customer (`is_internal_customer`) or internal supplier (`is_internal_supplier`) and `fetch_valuation_rate_for_internal_transaction` is on, the selected row's rate is taken from the incoming rate instead of the price list. The rate is asked for the stock quantity (`qty` times `conversion_factor`). The quantity is negative only for an internal customer on a document that is not a return (`is_return`); a return, and an internal supplier who is not also an internal customer, ask with the quantity's own sign. Purchase Receipt and Purchase Invoice use the row's `from_warehouse`, other documents its `warehouse`. Purchase Order and Sales Order ask at the transaction date and time; other documents ask at the posting date and time and also pass `serial_no`, `batch_no` and `allow_zero_valuation_rate`. The row rate is the returned incoming rate times `conversion_factor`; when the condition does not hold, the price list rate logic applies.
+
+**Conditions**
+
+- An item is selected on a row that has an `item_code`, and the document is not a Request for Quotation.
+
+**Settings**
+
+- Accounts Settings `fetch_valuation_rate_for_internal_transaction` switches this behaviour on.
 
 **Formula**
 
-rate = incoming rate x conversion_factor
+stock quantity = qty x conversion_factor; rate = incoming rate x conversion_factor
 
-**Evidence** [transaction_base.py L536–580](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L536-L580) `TransactionBase.handle_internal_parties`
+**Evidence** [transaction_base.py L536–580](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L536-L580) `TransactionBase.handle_internal_parties`; [transaction_base.py L489–522](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L489-L522) `TransactionBase.process_item_selection`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -1037,11 +913,15 @@ With `add_taxes_from_item_tax_template` on, each tax account of the item templat
 
 When not an internal valuation case and the row has both a price list rate and a discount percentage, the rate is the discounted price list rate at rate precision.
 
+**Edge cases**
+
+- This runs after the margin and discount step, so for such a row the rate computed with margin or a flat discount amount is overwritten.
+
 **Formula**
 
 rate = price_list_rate x (1 - discount_percentage / 100)
 
-**Evidence** [transaction_base.py L600–605](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L600-L605) `TransactionBase.set_rate_based_on_price_list`
+**Evidence** [transaction_base.py L600–605](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L600-L605) `TransactionBase.set_rate_based_on_price_list`; [transaction_base.py L517–522](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L517-L522) `TransactionBase.process_item_selection`
 
 ---
 
@@ -1079,13 +959,13 @@ stock_uom_rate = rate / conversion_factor
 
 `calculation` · trigger `called-by:process_item_selection` · applies to transaction documents · confidence high
 
-The base is the blanket order rate times the conversion factor when the row has one, else the price list rate. A Percentage margin is applied on it, any other margin value is added flat. A discount percentage sets the discount amount, which is subtracted from the rate with margin.
+The base is the blanket order rate times the conversion factor on a Sales Order, Quotation or Purchase Order row that has one, else the price list rate. A Percentage margin is applied on it, any other margin amount is added flat. A discount percentage sets the discount amount; a discount amount is subtracted from the rate with margin. The company currency rate with margin uses the document conversion rate.
 
 **Formula**
 
 rate = rate_with_margin - discount_amount
 
-**Evidence** [transaction_base.py L662–692](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L662-L692) `TransactionBase.set_item_rate_and_discounts`; [blanket_order_pricing.py L40–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py#L40-L46) `get_effective_base_rate`
+**Evidence** [transaction_base.py L662–692](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L662-L692) `TransactionBase.set_item_rate_and_discounts`; [blanket_order_pricing.py L40–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py#L40-L46) `get_effective_base_rate`; [blanket_order_pricing.py L16–16](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py#L16-L16) `<module>`
 
 ---
 
@@ -1096,6 +976,10 @@ rate = rate_with_margin - discount_amount
 `calculation` · trigger `called-by:conversion_factor` · applies to transaction documents · confidence medium
 
 Material Request is skipped, and nothing happens unless the selected row itself carries a selling or buying price list; only then are all rows repriced from the header price list, customer or supplier, currency and dates.
+
+**Edge cases**
+
+- The guard flag `in_apply_price_list` is set and never cleared here, so a second repricing on the same document object does nothing.
 
 **Porting notes**
 
@@ -1112,6 +996,10 @@ Material Request is skipped, and nothing happens unless the selected row itself 
 `state` · trigger `called-by:on_trash and cancel` · applies to Employee, Department, Maintenance Schedule · confidence high
 
 Every Event that lists the record as a participant is deleted without the usual deletion checks.
+
+**Edge cases**
+
+- The whole Event is deleted even when it has other participants.
 
 **Evidence** [transaction_base.py L749–767](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L749-L767) `delete_events`
 
@@ -1187,6 +1075,8 @@ A guest is told to log in and redirected to the login page with the address to r
 
 **Evidence** [banking.py L35–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/banking.py#L35-L42) `validate_desk_user`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-misc-566"></a>
@@ -1195,13 +1085,14 @@ A guest is told to log in and redirected to the login page with the address to r
 
 `integration` · trigger `website route /banking` · applies to banking web app · confidence high
 
-The page gets the session boot data with script tags removed, a security token, build version, application name from website settings, else system settings, else ERPNext, text direction and language.
+The page gets the session boot data with script tags removed, a security token, build version, application name from website settings, else system settings, else ERPNext, text direction and language. In developer mode only, a guest POST method returns the boot data and text direction after the same desk user check.
 
 **Refused when**
 
 - Boot data cannot be built: the session boot failure is raised.
+- Refused outside developer mode.
 
-**Evidence** [banking.py L17–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/banking.py#L17-L32) `get_context`; [banking.py L57–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/banking.py#L57-L69) `get_boot`; [banking.py L13–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/banking.py#L13-L14) `<module>`
+**Evidence** [banking.py L17–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/banking.py#L17-L32) `get_context`; [banking.py L57–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/banking.py#L57-L69) `get_boot`; [banking.py L13–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/banking.py#L13-L14) `<module>`; [banking.py L45–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/banking.py#L45-L54) `get_context_for_dev`
 
 ---
 
@@ -1295,14 +1186,14 @@ With `number_of_agents` 0 capacity is unlimited. Otherwise appointments starting
 
 `validation` · trigger `booking methods` · applies to Appointment, Appointment Booking Settings · confidence high
 
-An unknown time zone and a date or time not in year-month-day and hour:minute:second form are refused. Conversion assumes the naive value is in the source zone.
+An unknown time zone and a date or time not in year-month-day and hour:minute:second form are refused. Conversion assumes the naive value is in the source zone. The slot listing and booking creation both check the zone and parse the input; creation stores the chosen time converted to system time without zone information.
 
 **Refused when**
 
 - Refused for an unknown time zone.
 - Refused for an unreadable date or time.
 
-**Evidence** [index.py L139–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/book_appointment/index.py#L139-L150) `validate_timezone`; [index.py L161–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/book_appointment/index.py#L161-L174) `convert_to_guest_timezone`; [index.py L146–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/book_appointment/index.py#L146-L150) `parse_datetime`; [index.py L169–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/book_appointment/index.py#L169-L174) `convert_to_system_timezone`
+**Evidence** [index.py L139–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/book_appointment/index.py#L139-L150) `validate_timezone`; [index.py L161–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/book_appointment/index.py#L161-L174) `convert_to_guest_timezone`; [index.py L146–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/book_appointment/index.py#L146-L150) `parse_datetime`; [index.py L169–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/book_appointment/index.py#L169-L174) `convert_to_system_timezone`; [index.py L116–124](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/book_appointment/index.py#L116-L124) `create_appointment`
 
 ---
 
@@ -1336,7 +1227,7 @@ Without a key or with a key whose hash matches no appointment verification fails
 
 `state` · trigger `website page /book_appointment/verify` · applies to Appointment, Appointment Booking Settings · confidence high
 
-The link expires the configured number of minutes after creation, and a passed appointment time also fails. Otherwise the email is marked verified, the status becomes Open and the change is committed even on a GET; a validation refusal is shown as the message.
+The link expires the configured number of minutes after creation, and a passed appointment time also fails. Otherwise the email is marked verified, the status becomes Open and the change is committed even on a GET; a validation refusal is shown as the message. The Appointment is saved ignoring permissions, so a Guest who holds the link needs no rights on the record.
 
 **Settings**
 
@@ -1348,17 +1239,17 @@ The link expires the configured number of minutes after creation, and a passed a
 
 <a id="e-misc-577"></a>
 
-### E-MISC-577 · Certification page for signed-in members
+### E-MISC-577 · Certification history and renewal page
 
 `report` · trigger `website page payment_setup_certification` · applies to Certified Consultant, Certification Application · confidence medium
 
-A signed-in user sees the certifications of paid applications with their email, latest end date first; guests see nothing.
+A signed-in user sees the certifications of paid applications with their email, latest end date first. The option to start a new certification (rupee or dollar, each with its own application form; the price is fixed text on the page) appears when there is none, when the latest has ended, or when it ends within 30 days. Guests are told to sign up and log in.
 
 **Open questions**
 
 - The referenced document types belong to another application and may be absent.
 
-**Evidence** [payment_setup_certification.py L6–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/payment_setup_certification.py#L6-L24) `get_context`; [payment_setup_certification.py L12–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/payment_setup_certification.py#L12-L24) `get_all_certifications_of_a_member`
+**Evidence** [payment_setup_certification.py L6–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/payment_setup_certification.py#L6-L24) `get_context`; [payment_setup_certification.py L12–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/payment_setup_certification.py#L12-L24) `get_all_certifications_of_a_member`; [payment_setup_certification.html L6–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/payment_setup_certification.html#L6-L25) `<module>`; [payment_setup_certification.html L71–80](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/payment_setup_certification.html#L71-L80) `<module>`
 
 ---
 
@@ -1368,7 +1259,7 @@ A signed-in user sees the certifications of paid applications with their email, 
 
 `report` · trigger `website page /support` · applies to Help Article, Support Settings · confidence high
 
-Up to 6 published Help Articles with the most page views are shown, filled up to 6 with the newest published ones. Descriptions are plain text cut at 120 characters with an ellipsis. Greeting texts come from Support Settings.
+Up to 6 published Help Articles with the most page views are shown, filled up to 6 with the newest published ones. Descriptions are plain text cut at 120 characters with an ellipsis. Greeting texts come from Support Settings. The support home page is marked as not cached (`no_cache`).
 
 **Evidence** [index.py L4–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/support/index.py#L4-L29) `get_context`; [index.py L32–52](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/support/index.py#L32-L52) `get_favorite_articles_by_page_view`; [index.py L55–68](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/support/index.py#L55-L68) `get_favorite_articles`
 
@@ -1383,5 +1274,546 @@ Up to 6 published Help Articles with the most page views are shown, filled up to
 For each Help Category the 5 newest published articles are listed; empty categories are skipped.
 
 **Evidence** [index.py L71–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/www/support/index.py#L71-L88) `get_help_article_list`
+
+---
+
+<a id="e-misc-580"></a>
+
+### E-MISC-580 · Import Supplier Invoice: no role permissions declared
+
+`permission` · trigger `client` · applies to Import Supplier Invoice · confidence high
+
+The definition of `Import Supplier Invoice` declares an empty permission table (`permissions`), so it grants no role any right on these records. Access has to come from the administrator or from permissions configured on the installation.
+
+**Porting notes**
+
+- A re-implementation has to decide explicitly who may run the import.
+
+**Evidence** [import_supplier_invoice.json L96–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/regional/doctype/import_supplier_invoice/import_supplier_invoice.json#L96-L108) `<module>`; [import_supplier_invoice.py L24–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/regional/doctype/import_supplier_invoice/import_supplier_invoice.py#L24-L25) `ImportSupplierInvoice`
+
+---
+
+<a id="e-misc-581"></a>
+
+### E-MISC-581 · Update Items dialog: item choices per document type
+
+`validation` · trigger `client` · applies to Sales Order, Purchase Order, Quotation, Supplier Quotation · confidence high
+
+The item picker of the Update Items dialog searches through `item_query` with a filter chosen by document type. Sales Order and Quotation offer sales items (`is_sales_item`); a subcontracted Sales Order additionally requires a non-stock item (`is_stock_item` 0). Supplier Quotation offers purchase items (`is_purchase_item`). A Purchase Order offers purchase items; when it is subcontracted it offers only non-stock purchase items, except on the old subcontracting flow (`is_old_subcontracting_flow`), where it offers items flagged `is_sub_contracted_item`.
+
+**Evidence** [utils.js L840–867](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L840-L867) `<module>`
+
+---
+
+<a id="e-misc-582"></a>
+
+### E-MISC-582 · Get items from source documents: mapping call
+
+`automation` · trigger `client` · applies to all transactions · confidence high
+
+Mapping posts the whole current document to `map_docs` with the caller's mapping method, the list of source names and any extra arguments, with the screen frozen. When the call succeeds, the returned document replaces the local one, the form is marked unsaved and redrawn; when it fails the form is not updated.
+
+**Evidence** [utils.js L1168–1188](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L1168-L1188) `<module>`
+
+---
+
+<a id="e-misc-583"></a>
+
+### E-MISC-583 · When a barcode scan opens the per-scan dialog
+
+`state` · trigger `client` · applies to all transactions · confidence high
+
+A transaction form sets the scanner's `has_items` flag on each refresh: it is true only when the item table has rows and the first row has both a non-zero quantity and an item code. The scanner clears it when it adds a new row. While it is true, and no quantity prompt is configured, a scan opens the per-scan dialog instead of adding 1.
+
+**Evidence** [transaction.js L675–675](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L675-L675) `<module>`; [transaction.js L698–701](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L698-L701) `<module>`; [barcode_scanner.js L127–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/barcode_scanner.js#L127-L136) `<module>`; [barcode_scanner.js L188–198](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/barcode_scanner.js#L188-L198) `<module>`
+
+---
+
+<a id="e-misc-584"></a>
+
+### E-MISC-584 · Barcode scan dialog: update the row and split the remainder
+
+`calculation` · trigger `client` · applies to all transactions · confidence high
+
+On Update in the per-scan dialog, the row receives the item code, a quantity equal to the scanned quantity and `has_item_scanned` 1, so later scans do not match it. Then the dialog's batch and barcode are written and its serial numbers are appended to the row's serial field. When the quantity to scan exceeds the scanned quantity, a new row takes the remainder: it copies every field of the old row except `name`, `idx`, `batch_no`, `barcode`, `received_qty`, `serial_no` and `has_item_scanned`; its `stock_qty` is the remainder times `conversion_factor` when the quantity field is `qty` and the row type has `stock_qty`; and the item change handler runs on it.
+
+**Conditions**
+
+- A new row is added only when the remainder is greater than 0
+
+**Porting notes**
+
+- The dialog path never completes the promise that the scan sequence waits on, so the later steps of that sequence (including resetting the scanner flags and the success sound) do not run; a port should complete the sequence after the dialog closes
+
+**Formula**
+
+remaining_qty = qty - scanned_qty; stock_qty = remaining_qty * conversion_factor
+
+**Evidence** [barcode_scanner.js L202–233](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/barcode_scanner.js#L202-L233) `<module>`; [barcode_scanner.js L357–401](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/barcode_scanner.js#L357-L401) `<module>`; [barcode_scanner.js L144–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/barcode_scanner.js#L144-L157) `<module>`; [barcode_scanner.js L194–196](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/barcode_scanner.js#L194-L196) `<module>`
+
+---
+
+<a id="e-misc-585"></a>
+
+### E-MISC-585 · Barcode scanner defaults and caller options
+
+`defaulting` · trigger `client` · applies to all transactions · confidence high
+
+Each scanner instance takes field names from the caller with these defaults: scan field `scan_barcode`, row fields `barcode`, `serial_no`, `batch_no`, `uom`, `qty` and `warehouse`, and item table `items`. The caller may also name a maximum-quantity field (`max_qty_field`), demand reference fields (default none), forbid new rows (`dont_allow_new_row`), ask for typed quantities (`prompt_qty`), name success and failure sounds and replace the scan API (default `erpnext.stock.utils.scan_barcode`). Whether warehouse scanning is supported depends on the document type having `last_scanned_warehouse`.
+
+**Evidence** [barcode_scanner.js L2–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/barcode_scanner.js#L2-L46) `<module>`
+
+---
+
+<a id="e-misc-586"></a>
+
+### E-MISC-586 · Typing a barcode into an item row
+
+`defaulting` · trigger `client` · applies to all transactions · confidence high
+
+When the `barcode` of an item row changes and the change did not come from the barcode scanner, the barcode is looked up and the row gets the returned `item_code` with `qty` 1. A change made by the scanner is ignored so the quantity it computed is kept.
+
+**Evidence** [transaction.js L688–696](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L688-L696) `<module>`; [utils.js L1493–1496](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L1493-L1496) `<module>`
+
+---
+
+<a id="e-misc-587"></a>
+
+### E-MISC-587 · POS payment dialog: clicking the change field
+
+`calculation` · trigger `client` · applies to Sales Invoice, POS Invoice · confidence low
+
+Every input with the class `form-control` in the payment dialog runs the same selection step as a payment mode and then applies the value. If the change amount input carries that class, clicking it while `outstanding_amount` is positive and the field reads as zero first fills it with outstanding divided by `conversion_rate`, and the click then writes the field value into `change_amount`.
+
+**Conditions**
+
+- The change amount input has the class `form-control`
+
+**Open questions**
+
+- The dialog template that decides which inputs carry the clickable class was not found under sources.
+
+**Formula**
+
+change_amount = round(outstanding_amount / conversion_rate, precision)
+
+**Evidence** [payments.js L90–107](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/payment/payments.js#L90-L107) `<module>`; [payments.js L127–153](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/payment/payments.js#L127-L153) `<module>`; [payments.js L219–225](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/payment/payments.js#L219-L225) `<module>`; [payments.js L121–132](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/payment/payments.js#L121-L132) `<module>`
+
+---
+
+<a id="e-misc-588"></a>
+
+### E-MISC-588 · Timesheet Start or Resume Timer button chooses the row
+
+`automation` · trigger `client` · applies to Timesheet · confidence high
+
+On a draft timesheet the form offers a timer button, labelled Resume Timer when some row has a `from_time` not later than now and is not `completed`, else Start Timer. Pressing it walks the rows in order and opens one timer: a row with an activity type but no `from_time` gets the current system time as `from_time`, the timesheet is saved and the timer starts from 0; a row that started in the past and is not completed resumes with the elapsed seconds since `from_time`. If no row qualifies, the timer opens without a row.
+
+**Evidence** [timesheet.js L62–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.js#L62-L103) `<module>`; [timer.js L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/projects/timer.js#L3-L3) `<module>`
+
+---
+
+<a id="e-misc-589"></a>
+
+### E-MISC-589 · Party overview: company list and empty state
+
+`report` · trigger `client` · applies to Customer, Supplier · confidence high
+
+The tab first asks the server method `get_<party type>_companies` for the companies in which the party has activity. If the saved or default company is not in the returned list, the first returned company is selected, without saving it as the new choice. Then the overview and balances are loaded and the recent list is refreshed. With no company returned, the header and body are hidden and a No activity state is shown, offering a New button for each of the party's starter documents that the user may create and the form can make. The starter documents are Quotation and Sales Order for a customer, and Request for Quotation and Purchase Order for a supplier.
+
+**Steps**
+
+1. Request the company list for the party
+2. Ignore the answer if the form has since moved to another party or a newer request was made
+3. With an empty list show the empty state and stop
+4. Otherwise fill the company control, pick the company, load the data and refresh the list
+
+**Evidence** [party_overview.js L144–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/party_overview.js#L144-L172) `<module>`; [party_overview.js L228–249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/party_overview.js#L228-L249) `<module>`; [customer_overview.js L37–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/customer_overview.js#L37-L40) `<module>`; [supplier_overview.js L37–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/supplier_overview.js#L37-L40) `<module>`
+
+---
+
+<a id="e-misc-590"></a>
+
+### E-MISC-590 · Party overview: overview and balance requests
+
+`report` · trigger `client` · applies to Customer, Supplier · confidence high
+
+The overview request sends the party, company and `period` to `get_<party type>_overview`. The balance request sends the party and company, with no period, to `get_customer_receivables` or `get_supplier_payables`, and is made only with the accounting read permissions. An empty answer is treated as not available, a failed call as an error, and only the answer to the latest request of each kind is applied. The display currency is the `currency` returned by whichever answer carried data last.
+
+**Conditions**
+
+- The company list has arrived and a company is selected
+
+**Edge cases**
+
+- While loading, panels show placeholders. A not-available answer shows Not available. An error, or an error entry in the answer for that panel's section, shows the panel's error text.
+
+**Evidence** [party_overview.js L188–226](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/party_overview.js#L188-L226) `<module>`; [party_overview.js L440–458](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/party_overview.js#L440-L458) `<module>`; [customer_overview.js L30–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/customer_overview.js#L30-L30) `<module>`; [supplier_overview.js L30–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/supplier_overview.js#L30-L30) `<module>`
+
+---
+
+<a id="e-misc-591"></a>
+
+### E-MISC-591 · Party overview: money formats, period label, trend and ageing panels
+
+`calculation` · trigger `client` · applies to Customer, Supplier · confidence high
+
+Card amounts and chart values use 0 decimals. Short amounts are shortened from the absolute value, using Indian grouping when the currency's number format contains `,##,`, with the minus sign and currency symbol put back in front. The header shows the returned period range as from and to dates, leaving the year off the from date when both fall in the same year. The trend section is hidden when the user lacks the accounting permissions or the trend has no chart to draw; while reloading, an existing chart stays visible and is marked busy. The ageing panel is removed when the total of the ageing data is not above 0; otherwise it shows horizontal bars of the buckets and a note on the overdue amount, or Nothing overdue when that is not above 0.
+
+**Formula**
+
+short amount = sign(value) + currency symbol + shorten(|value|)
+
+**Evidence** [party_overview.js L251–272](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/party_overview.js#L251-L272) `<module>`; [party_overview.js L298–342](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/party_overview.js#L298-L342) `<module>`; [party_overview.js L383–411](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/party_overview.js#L383-L411) `<module>`
+
+---
+
+<a id="e-misc-592"></a>
+
+### E-MISC-592 · Party overview: links to ledger report and reconciliation
+
+`report` · trigger `client` · applies to Customer, Supplier, Payment Reconciliation · confidence high
+
+The ledger link and the balance cards open the Accounts Receivable report for a customer, or Accounts Payable for a supplier, filtered by party type, party and the selected company. The reconciliation action opens the `Payment Reconciliation` form with the same three values preset.
+
+**Evidence** [party_overview.js L574–589](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/party_overview.js#L574-L589) `<module>`; [customer_overview.js L31–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/customer_overview.js#L31-L31) `<module>`; [supplier_overview.js L31–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/supplier_overview.js#L31-L31) `<module>`
+
+---
+
+<a id="e-misc-593"></a>
+
+### E-MISC-593 · Party overview: advances card and reconciliation offer
+
+`report` · trigger `client` · applies to Customer, Supplier, Payment Reconciliation · confidence high
+
+The Advances card (customer) or Advances Paid card (supplier) is decided in this order. A missing value means it is not available with the user's permissions. A zero value shows that there are no unapplied payments. With no unpaid invoices or bills, the balance is described as a credit balance (customer) or debit balance (supplier) with nothing to apply it to. Without write permission on `Payment Reconciliation`, the card states that the amount is not applied to the unpaid count. Otherwise it offers reconciliation, and clicking it opens `Payment Reconciliation`; in the other cases clicking opens the ledger report.
+
+**Edge cases**
+
+- When the value is unavailable, the customer card still opens the ledger report on click, but the supplier card has no click action.
+
+**Evidence** [customer_overview.js L91–109](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/customer_overview.js#L91-L109) `<module>`; [supplier_overview.js L96–109](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/supplier_overview.js#L96-L109) `<module>`
+
+---
+
+<a id="e-misc-594"></a>
+
+### E-MISC-594 · Customer overview: monthly sales trend and receivables ageing note
+
+`report` · trigger `client` · applies to Customer, Sales Invoice · confidence high
+
+The Monthly Sales Trend is an area chart of the returned monthly points, labelled as net of returns, and is drawn only if at least one point is non-zero. Its notes show the average when it is non-zero and, when `has_mtd` is set, that the last month is month to date. The receivables ageing panel groups unpaid invoices by due date, and its note states the overdue amount and `overdue_pct` rounded to 1 decimal as a share of unpaid invoices. Charts are cleared and hidden when the user lacks accounting permission or balances are not available.
+
+**Evidence** [customer_overview.js L118–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/customer_overview.js#L118-L150) `<module>`; [customer_overview.js L348–360](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/customer_overview.js#L348-L360) `<module>`
+
+---
+
+<a id="e-misc-595"></a>
+
+### E-MISC-595 · Supplier overview: purchases versus payments chart
+
+`calculation` · trigger `client` · applies to Supplier, Purchase Invoice · confidence high
+
+The chart shows monthly purchased and paid amounts as bars and is drawn only if at least one month has a non-zero amount. When total purchased is above 0, a note states paid of invoiced in short amounts and the paid percentage rounded to a whole number; otherwise there is no note.
+
+**Formula**
+
+percent paid = round(paid / purchased * 100)
+
+**Evidence** [supplier_overview.js L111–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/supplier_overview.js#L111-L140) `<module>`
+
+---
+
+<a id="e-misc-596"></a>
+
+### E-MISC-596 · Supplier overview: payables ageing and delivery performance panels
+
+`report` · trigger `client` · applies to Supplier, Purchase Order, Supplier Scorecard · confidence high
+
+The payables ageing panel is placed first and is shown only with accounting permission and available balances; its note states the overdue amount and `overdue_pct` to 1 decimal as a share of unpaid bills. The delivery performance panel is omitted when the answer's `delivery` is null and removed when it has no order lines. Its subtitle gives the number of purchase orders covered, and it draws a donut of lines On time, Received late and Overdue. When the answer names a scorecard, a link opens the Supplier Scorecard of this supplier.
+
+**Evidence** [supplier_overview.js L142–197](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/supplier_overview.js#L142-L197) `<module>`
+
+---
+
+<a id="e-misc-597"></a>
+
+### E-MISC-597 · Supplier overview: pipeline cards
+
+`report` · trigger `client` · applies to Supplier, Supplier Quotation, Purchase Order · confidence high
+
+Open Supplier Quotations appears if the user may read that type; its list shows submitted quotations of this supplier and company in Submitted or Partially Ordered status, and its caption adds the number expiring this week. With read permission on Purchase Order, three cards appear: Pending Receipt (caption with the next due date), Pending Billing (orders received but not billed) and Overdue Deliveries (caption with the age in days of the oldest late one). Each of these opens exactly the order names the server returned in `orders`. A note warns of overlap when there are orders pending receipt and also orders pending billing or overdue.
+
+**Evidence** [supplier_overview.js L199–262](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/supplier_overview.js#L199-L262) `<module>`
+
+---
+
+<a id="e-misc-598"></a>
+
+### E-MISC-598 · Party items tab: restriction list display
+
+`report` · trigger `client` · applies to Customer, Supplier, Party Specific Item · confidence high
+
+The restriction list takes `get_party_specific_items` for the party type and party, 10 per page, and offers search only when there are more rules than one page holds. Each rule shows its value linked to the item, item group or brand (an item rule shows the item name with the code as tooltip), its type, and the number of items covered. A rule whose row carries a `party` is inherited and is marked with a badge naming the source party type and party.
+
+**Edge cases**
+
+- The covers cell is blank when the count is missing and reads No items when it is 0; item rules always read 1 item when the count is non-zero.
+
+**Evidence** [party_items.js L54–127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/party_items.js#L54-L127) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
+
+---
+
+<a id="e-misc-599"></a>
+
+### E-MISC-599 · Financial statement load: period fill and switching between statements
+
+`report` · trigger `client` · applies to GL Entry, Fiscal Year · confidence high
+
+When a statement report loads and either period date is empty, both `period_start_date` and `period_end_date` are filled from the year start and end dates of the current fiscal year, if one is found. A Financial Statements menu opens the Balance Sheet, Profit and Loss Statement or Cash Flow report carrying company, filter mode, period dates, fiscal years, periodicity, cost centres and projects. Balance Sheet and Profit and Loss also carry the presentation currency; Cash Flow does not. The finance book is not carried.
+
+**Evidence** [financial_statements.js L332–399](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/financial_statements.js#L332-L399) `<module>`
+
+---
+
+<a id="e-misc-600"></a>
+
+### E-MISC-600 · Financial statement growth and margin views
+
+`calculation` · trigger `client` · applies to GL Entry, Financial Report Template · confidence high
+
+In the Growth or Margin view selected by `selected_view`, qualifying cells show server-supplied percentages. Without a report template, Growth applies from column index 3 and Margin from column index 2, and Growth never applies to the first column of a dimension. With a template, only period columns listed in the row's segment `period_keys` qualify, never the account column, and Growth skips the first period key. A missing value shows NA. A growth value that is an empty string shows nothing; in the `total` column it is shown as is, otherwise with a plus sign when 0 or more, a percent sign, and red below 0 or green otherwise. A margin value shows with a percent sign, red below 0 or green otherwise.
+
+**Evidence** [financial_statements.js L41–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/financial_statements.js#L41-L70) `<module>`; [financial_statements.js L222–250](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/financial_statements.js#L222-L250) `<module>`
+
+---
+
+<a id="e-misc-601"></a>
+
+### E-MISC-601 · Setup wizard: financial year table by country
+
+`defaulting` · trigger `client` · applies to Fiscal Year · confidence high
+
+The start and end (month-day) of the financial year by country are: Afghanistan 12-21 to 12-20; Australia, Bangladesh, Egypt, Kenya, Malaysia and Pakistan 07-01 to 06-30; Costa Rica 10-01 to 09-30; Ethiopia 07-08 to 07-07; Hong Kong, India, Myanmar, New Zealand, Singapore and United Kingdom 04-01 to 03-31; Iran 06-23 to 06-22; Nepal 07-16 to 07-15; South Africa 03-01 to 02-28.
+
+**Edge cases**
+
+- The South Africa end date is fixed at 02-28, including in leap years.
+
+**Evidence** [setup_wizard.js L360–382](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/setup_wizard.js#L360-L382) `<module>`
+
+---
+
+<a id="e-misc-602"></a>
+
+### E-MISC-602 · Legacy stock grid valuation: issues and serial rates
+
+`calculation` · trigger `client` · applies to Stock Ledger Entry, Serial No · confidence high
+
+For an entry with `qty` of 0 or less, the FIFO layers are always consumed oldest first, a partly used layer keeping its remainder. The value removed is then chosen by case: a serialised entry removes the sum of its serial numbers' rates; with FIFO it removes the cost of the consumed layers; otherwise it removes quantity at the average rate. The average rate is 0 when the balance quantity is 0 at 2 decimals. If the resulting quantity would be below 0 at 2 decimals, the average method removes the whole balance value instead. Serial numbers are one per line, trimmed and matched without regard to case against the `incoming_rate` of each `Serial No`; unknown ones count as 0.
+
+**Edge cases**
+
+- If the FIFO layers hold less than the issued quantity, the uncovered part is valued at 0.
+
+**Formula**
+
+average rate = balance value / balance quantity; value change = average rate * qty, or minus the balance value when balance quantity + qty &lt; 0
+
+**Evidence** [stock_grid_report.js L41–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/stock_grid_report.js#L41-L64) `<module>`; [stock_grid_report.js L65–94](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/stock_grid_report.js#L65-L94) `<module>`; [stock_grid_report.js L96–120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/stock_grid_report.js#L96-L120) `<module>`
+
+---
+
+<a id="e-misc-603"></a>
+
+### E-MISC-603 · Legacy stock analytics grid: cumulative balances and group totals
+
+`calculation` · trigger `client` · applies to Item, Item Group · confidence high
+
+Values are reset on every refresh. Then, for each non-group item that passes the brand filter, each visible period column becomes opening plus all movements up to that period. The item's opening and period values are added into every ancestor item group. Items excluded by the brand filter are neither accumulated nor added to groups.
+
+**Open questions**
+
+- No script in the repository was found that instantiates this grid, so it appears unused.
+
+**Formula**
+
+balance of period n = opening + sum of movements in periods 1 to n
+
+**Evidence** [stock_analytics.js L120–152](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/stock_analytics.js#L120-L152) `<module>`; [stock_analytics.js L207–232](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/stock_analytics.js#L207-L232) `<module>`
+
+---
+
+<a id="e-misc-604"></a>
+
+### E-MISC-604 · BOM designer tree: row actions and menu
+
+`state` · trigger `client` · applies to BOM Creator · confidence high
+
+In the editable tree each included part row offers add, remove and a More menu, and the finished good row offers add and a More menu. Expand All and Collapse All are listed for the finished good and for any included part that has children or uses an existing BOM, and apply to that node and every such group below it. A part using an existing BOM lists Change and Remove Existing BOM; otherwise a node with an item that is not excluded lists Get Items from BOM, and a part also lists Include Existing BOM. A node with an item lists the image action.
+
+**Conditions**
+
+- The view is editable; a read-only tree has no action column.
+
+**Edge cases**
+
+- The More button is hidden when a node has no menu entries.
+- The add button of a part that uses an existing BOM is disabled and says the materials come from that BOM.
+- An item cell shows a Map Item button when editable; a read-only tree shows the item code or a Not Mapped badge.
+
+**Evidence** [bom_tree.js L103–116](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bom_creator/bom_tree.js#L103-L116) `<module>`; [bom_tree.js L151–165](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bom_creator/bom_tree.js#L151-L165) `<module>`; [bom_tree.js L312–347](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bom_creator/bom_tree.js#L312-L347) `<module>`; [bom_tree.js L401–414](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bom_creator/bom_tree.js#L401-L414) `<module>`; [bom_tree.js L92–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bom_creator/bom_tree.js#L92-L92) `<module>`; [bom_tree.js L462–470](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bom_creator/bom_tree.js#L462-L470) `<module>`; [link_field.js L1–7](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bom_creator/link_field.js#L1-L7) `<module>`
+
+---
+
+<a id="e-misc-605"></a>
+
+### E-MISC-605 · BOM designer view: loading the design model
+
+`integration` · trigger `client` · applies to BOM Creator · confidence high
+
+When `design_file` is a STEP file, the view creates a 3D viewer in the model pane, attaches the placement tools and loads the file while showing a loading message. On success the message is removed, the cached answers about which nodes have geometry are cleared and the view is redrawn. On failure the pane shows the error text and the rest of the designer stays usable.
+
+**Evidence** [design_view.js L31–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bom_creator/design_view.js#L31-L45) `<module>`; [design_view.js L93–111](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bom_creator/design_view.js#L93-L111) `<module>`
+
+---
+
+<a id="e-misc-606"></a>
+
+### E-MISC-606 · BOM operations editor: step outputs and reuse in later steps
+
+`state` · trigger `client` · applies to BOM Creator · confidence high
+
+The last operation of a BOM (or the raw material card when there are no operations) has an output row for the finished good or sub-assembly, with its quantity read-only at the BOM quantity. Only when semi-finished goods are tracked (`track_semi_finished_goods`) does every other operation also have an output row: an item or design part, with a quantity equal to `output_quantity` (blank or 0 as 1) times the BOM quantity, rounded to the `qty` precision. That output and quantity can be changed only while the view is editable and are plain text otherwise. Also only with tracking, and while the view is editable, a later step offers one button per earlier step whose output it does not yet consume, which adds a material with `from_operation_id`. Between two cards a note says the upper output is used in a later step when tracking is on and some material consumes it; in every other case it only says that the next step follows.
+
+**Edge cases**
+
+- The same earlier output can be consumed by several later steps, but only once by each.
+- The item shown for the last operation is always the BOM node's item; for other steps it is the item of the linked part, else `output_item`.
+
+**Evidence** [operations_editor.js L96–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bom_creator/operations_editor.js#L96-L98) `<module>`; [operations_editor.js L198–222](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bom_creator/operations_editor.js#L198-L222) `<module>`; [operations_editor.js L224–306](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bom_creator/operations_editor.js#L224-L306) `<module>`; [operations_editor.js L31–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bom_creator/operations_editor.js#L31-L41) `<module>`; [operations_editor.js L95–95](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bom_creator/operations_editor.js#L95-L95) `<module>`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
+
+---
+
+<a id="e-misc-607"></a>
+
+### E-MISC-607 · 3D viewer: capturing a picture of parts
+
+`calculation` · trigger `client` · applies to BOM Creator · confidence high
+
+An item picture of a part that has its own `model_file` is rendered from the meshes of that model. Otherwise it is rendered from the model meshes matched to the part, or from all meshes when there is no part (the finished good). For a part that is not expandable only the first matching mesh is drawn, so further occurrences of that part are not shown. The chosen meshes are drawn alone, in their original colours, on a white 512 by 512 image with the camera fitted to their bounding box. The drawn area, meaning pixels whose darkest colour channel is not above 245, is then scaled so that its longer side fills the image less a 0.1 margin on each side and is centred; an image with nothing drawn is used as rendered.
+
+**Edge cases**
+
+- With no meshes to draw, no picture is produced.
+
+**Open questions**
+
+- The image saving step does not check for a missing picture before uploading it.
+
+**Formula**
+
+scale = size * (1 - 2 * 0.1) / max(drawn width, drawn height)
+
+**Evidence** [model_viewer.js L61–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bom_creator/model_viewer.js#L61-L91) `<module>`; [model_viewer.js L178–219](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bom_creator/model_viewer.js#L178-L219) `<module>`; [design_view.js L456–458](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bom_creator/design_view.js#L456-L458) `<module>`; [design_view.js L444–454](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bom_creator/design_view.js#L444-L454) `<module>`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
+
+---
+
+<a id="e-misc-608"></a>
+
+### E-MISC-608 · 3D placement: storing, showing and editing placed models
+
+`data-model` · trigger `client` · applies to BOM Creator · confidence high
+
+Each part keeps its placements in `placements` as a JSON list of `position` and `quaternion` (identity when missing). The viewer draws one outlined copy of the part's model per entry, for every part that has a `model_file` and is not excluded by itself or an ancestor. Selecting a placed copy highlights its part and, while the view is editable, shows handles and a toolbar with Move, Rotate, Remove and Done; the end of a drag overwrites that entry and Remove deletes it. Every change marks the document unsaved.
+
+**Conditions**
+
+- Placed copies are drawn only once the viewer has loaded meshes of the design model.
+
+**Edge cases**
+
+- In a read-only view, clicking a placed copy only highlights the part.
+- The toolbar labels the selection with its number out of the part's `qty`.
+
+**Evidence** [placement_panel.js L16–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bom_creator/placement_panel.js#L16-L40) `<module>`; [placement_panel.js L63–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bom_creator/placement_panel.js#L63-L103) `<module>`; [placement_panel.js L105–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bom_creator/placement_panel.js#L105-L119) `<module>`; [placement_panel.js L151–154](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bom_creator/placement_panel.js#L151-L154) `<module>`; [placement_layer.js L64–80](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bom_creator/placement_layer.js#L64-L80) `<module>`; [placement_layer.js L96–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bom_creator/placement_layer.js#L96-L98) `<module>`
+
+---
+
+<a id="e-misc-609"></a>
+
+### E-MISC-609 · Country and record events wired to documents
+
+`automation` · trigger `validate, on_submit, on_cancel, on_trash, after_rename` · applies to Sales Invoice, Purchase Invoice, Payment Entry, Company, Address · confidence high
+
+Submitting and cancelling a Sales Invoice run the Italy handlers. Deleting a Sales Invoice or a Payment Entry runs the regional deletion permission check. Validating a Purchase Invoice runs the United Arab Emirates reverse-charge total update and return check. Renaming a Company renames its VAT settings, and validating an Address sets the Italian state code.
+
+**Edge cases**
+
+- The country condition, if any, is applied inside each handler.
+
+**Evidence** [hooks.py L473–498](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L473-L498) `<module>`
+
+---
+
+<a id="e-misc-610"></a>
+
+### E-MISC-610 · User, communication, contact and lead events
+
+`automation` · trigger `validate, after_insert, on_update, on_trash` · applies to User, Communication, Event, Contact, Lead, Contact Us Settings, Email Unsubscribe, Integration Request · confidence high
+
+A new User updates its contact; User validation checks the employee role and User updates set the default portal role. A Communication update runs the service level agreement, issue first response time and issue reopening handlers, and a new one is linked to prospects and refreshes modification times; a new Event is linked to prospects. Contacts validate lead phone numbers, link earlier call logs on update and update issues on deletion, and Lead updates link call logs too. Updating Contact Us Settings disables opportunity creation when the form is disabled, a new Email Unsubscribe unsubscribes the campaign recipient and Integration Requests validate the payment.
+
+**Evidence** [hooks.py L451–472](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L451-L472) `<module>`; [hooks.py L499–512](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L499-L512) `<module>`
+
+---
+
+<a id="e-misc-611"></a>
+
+### E-MISC-611 · Scheduled jobs: daily maintenance
+
+`automation` · trigger `scheduler:daily_maintenance` · applies to all transactions · confidence high
+
+The daily maintenance jobs: auto-close issues and opportunities; update invoice statuses; create fiscal years; mark tasks overdue; update maintenance status of serial numbers, assets and asset maintenance logs; refresh supplier scorecards; cache companies' monthly sales history; post asset GL entries and depreciation; update contract status, project sales billing figures, service level agreement status and email campaign status; send project status emails, campaign emails, statements of account and email digests; run quality reviews; expire quotations and supplier quotations; revalue exchange rates (daily setting); run ledger health checks; reorder items; create subscription processing; update latest prices in all BOMs; and open leads and opportunities that have an event that day.
+
+**Edge cases**
+
+- Each job applies its own settings and conditions, described with that job.
+
+**Evidence** [hooks.py L569–599](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L569-L599) `<module>`
+
+---
+
+<a id="e-misc-612"></a>
+
+### E-MISC-612 · Scheduled jobs: weekly and monthly
+
+`automation` · trigger `scheduler:weekly and monthly_long` · applies to all transactions · confidence high
+
+Weekly jobs create the weekly exchange rate revaluation and audit stock ledger entries. Long monthly jobs process deferred accounting and create the monthly exchange rate revaluation. The daily, daily long and hourly long lists and the job scheduled at 00:45 are empty.
+
+**Evidence** [hooks.py L543–550](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L543-L550) `<module>`; [hooks.py L556–568](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L556-L568) `<module>`; [hooks.py L600–608](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L600-L608) `<module>`
+
+---
+
+<a id="e-misc-613"></a>
+
+### E-MISC-613 · Document types that carry accounting dimensions
+
+`data-model` · trigger `feature configuration` · applies to all transactions · confidence high
+
+Accounting dimension fields are declared for these document types and rows: GL Entry, Payment Ledger Entry, Account Closing Balance; Sales, Purchase and POS Invoice with their items; Sales Order, Purchase Order, Delivery Note, Purchase Receipt, Supplier Quotation, Subcontracting Order and Subcontracting Receipt with their items; Material Request Item and Request for Quotation Item; Payment Entry and Payment Entry Deduction; Journal Entry Account and Journal Entry Template Account; Stock Entry and Stock Entry Detail; Stock Reconciliation; Asset, Asset Value Adjustment, Asset Repair, Asset Capitalization, Asset Movement Item and Asset Depreciation Schedule; Budget, Shipping Rule, Landed Cost Item, Landed Cost Taxes and Charges, Loyalty Program, POS Profile, Opening Invoice Creation Tool and its item, Subscription, Subscription Plan, Payment Reconciliation and its allocation, Payment Request, Sales Taxes and Charges, Purchase Taxes and Charges and Advance Taxes and Charges.
+
+**Edge cases**
+
+- The Material Request, Request for Quotation and Journal Entry headers are not in the list.
+
+**Evidence** [hooks.py L645–700](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L645-L700) `<module>`
 
 ---

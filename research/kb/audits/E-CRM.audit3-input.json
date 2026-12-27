@@ -1,0 +1,1461 @@
+{
+ "package": "E-CRM",
+ "round": 3,
+ "population": {
+  "rules": 450,
+  "money_rules": 85,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "E-CRM-409",
+   "package": "E-CRM",
+   "title": "Pipeline rows",
+   "kind": "report",
+   "applies_to": [
+    "Sales Pipeline Analytics"
+   ],
+   "trigger": "report:Sales Pipeline Analytics",
+   "statement": "One row per pipeline value holds, for every period occurring in the results, that value\\u2019s total or 0.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A period that no result falls into has a column (E-CRM-394) but no value in any row."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/report/sales_pipeline_analytics/sales_pipeline_analytics.py",
+     "symbol": "SalesPipelineAnalytics.append_data",
+     "start": 290,
+     "end": 299,
+     "anchors": [
+      "periodic_data",
+      "period_data"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CRM-135",
+   "package": "E-CRM",
+   "title": "Assignee of the latest opportunity",
+   "kind": "defaulting",
+   "applies_to": [
+    "Appointment",
+    "Opportunity"
+   ],
+   "trigger": "called-by: get_free_agent",
+   "statement": "This applies only when the party is an existing Lead and the current user may read Opportunity (the listing is permission filtered). The most recently created opportunity with that `party_name` is read and its first assignee returned; with no opportunity or assignee nothing is returned.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Customer parties never get a preferred agent. A Guest verifying a booking normally lacks read permission, so no preference applies."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/appointment/appointment.py",
+     "symbol": "Appointment.get_assignee_from_latest_opportunity",
+     "start": 383,
+     "end": 397,
+     "anchors": [
+      "party_name",
+      "creation desc",
+      "_assign"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "medium",
+   "open_questions": [
+    "Guest permissions on Opportunity are configuration dependent."
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CRM-068",
+   "package": "E-CRM",
+   "title": "Sales Stage role permissions",
+   "kind": "permission",
+   "applies_to": [
+    "Sales Stage"
+   ],
+   "trigger": "document definition",
+   "statement": "The role permissions of Sales Stage are as follows. Sales Manager: read, write, create, delete, report, export, print, email, share; Sales User: read, report, export, print, email, share; Sales Master Manager: read, report, export, print, email, share. A right not listed for a role is not granted by this definition.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/sales_stage/sales_stage.json",
+     "symbol": "<module>",
+     "start": 30,
+     "end": 61,
+     "anchors": [
+      "permissions"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/sales_stage/sales_stage.py",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 18,
+     "anchors": [
+      "SalesStage"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CRM-112",
+   "package": "E-CRM",
+   "title": "Appointment must fit inside an availability slot",
+   "kind": "validation",
+   "applies_to": [
+    "Appointment"
+   ],
+   "trigger": "validate (scheduling enabled, scheduled_time changed)",
+   "statement": "The settings must have at least one `availability_of_slots` row. The system takes the weekday name and time of day of `scheduled_time`, and the end time is that start plus `appointment_duration` minutes (integer). At least one row for the same `day_of_week` must satisfy `from_time` <= start and end <= `to_time`; otherwise the appointment is refused.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "No availability slots are configured: the user is asked to add them.",
+    "The appointment does not lie wholly inside a slot of that weekday: refused."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "An appointment that would run past midnight cannot fit a same-day slot."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/appointment/appointment.py",
+     "symbol": "Appointment.validate_slot_timing",
+     "start": 134,
+     "end": 156,
+     "anchors": [
+      "availability_of_slots",
+      "appointment_duration",
+      "containing_slots"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CRM-410",
+   "package": "E-CRM",
+   "title": "Converting pipeline amounts",
+   "kind": "calculation",
+   "applies_to": [
+    "Sales Pipeline Analytics"
+   ],
+   "trigger": "report:Sales Pipeline Analytics (Amount)",
+   "statement": "Each amount is multiplied by its conversion rate to the company currency.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/report/sales_pipeline_analytics/sales_pipeline_analytics.py",
+     "symbol": "SalesPipelineAnalytics.convert_to_base_currency",
+     "start": 301,
+     "end": 304,
+     "anchors": [
+      "company_currency",
+      "get_conversion_rate"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CRM-374",
+   "package": "E-CRM",
+   "title": "Splitting by opportunity owner",
+   "kind": "calculation",
+   "applies_to": [
+    "Opportunity Summary by Sales Stage"
+   ],
+   "trigger": "report:Opportunity Summary by Sales Stage",
+   "statement": "When grouping by owner the assignment list is decoded; an empty or unreadable list counts as Not Assigned. With several assignees each of them receives the full count or amount of the group, so row totals can exceed the number of opportunities.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/report/opportunity_summary_by_sales_stage/opportunity_summary_by_sales_stage.py",
+     "symbol": "OpportunitySummaryBySalesStage.get_formatted_data",
+     "start": 183,
+     "end": 214,
+     "anchors": [
+      "assignments",
+      "Not Assigned",
+      "JSONDecodeError"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CRM-430",
+   "package": "E-CRM",
+   "title": "Past events of a record",
+   "kind": "calculation",
+   "applies_to": [
+    "Event"
+   ],
+   "trigger": "called-by: activities",
+   "statement": "The past events of a record are obtained from the shared event query with its open flag cleared, so events in any status other than Open are returned.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/utils.py",
+     "symbol": "get_closed_events",
+     "start": 207,
+     "end": 208,
+     "anchors": [
+      "get_filtered_events"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CRM-421",
+   "package": "E-CRM",
+   "title": "Received mail touches the lead or opportunity",
+   "kind": "automation",
+   "applies_to": [
+    "Communication",
+    "Lead",
+    "Opportunity"
+   ],
+   "trigger": "after_insert of Communication",
+   "statement": "When a new Communication refers to a Lead or Opportunity (`reference_doctype` and a non-empty `reference_name`), is received (`sent_or_received` Received) and CRM Settings `update_timestamp_on_new_communication` is on, the `modified` time of that record is set to now by a direct database write. No other field and no document validation is involved. In every other case nothing happens.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "CRM Settings `update_timestamp_on_new_communication` (default off)."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "This also postpones auto closing of replied opportunities, which selects on `modified` (E-CRM-320)."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/utils.py",
+     "symbol": "update_modified_timestamp",
+     "start": 111,
+     "end": 122,
+     "anchors": [
+      "update_timestamp_on_new_communication",
+      "Received"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/hooks.py",
+     "symbol": "<module>",
+     "start": 461,
+     "end": 465,
+     "anchors": [
+      "update_modified_timestamp"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/crm_settings/crm_settings.json",
+     "symbol": "<module>",
+     "start": 103,
+     "end": 109,
+     "anchors": [
+      "update_timestamp_on_new_communication"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CRM-437",
+   "package": "E-CRM",
+   "title": "Deleting a CRM note",
+   "kind": "integration",
+   "applies_to": [
+    "Lead",
+    "Opportunity",
+    "Prospect"
+   ],
+   "trigger": "api: CRMNote.delete_note",
+   "statement": "The first row whose id, compared as text, equals `row_id` is removed and the document is saved. An unknown id removes nothing but still saves.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/utils.py",
+     "symbol": "CRMNote.delete_note",
+     "start": 305,
+     "end": 310,
+     "anchors": [
+      "row_id",
+      "remove"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CRM-287",
+   "package": "E-CRM",
+   "title": "Default opportunity type",
+   "kind": "defaulting",
+   "applies_to": [
+    "Opportunity"
+   ],
+   "trigger": "validate",
+   "statement": "A new opportunity saved without an `opportunity_type` is given the type Sales; existing records are not changed.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/opportunity/opportunity.py",
+     "symbol": "Opportunity.set_opportunity_type",
+     "start": 279,
+     "end": 281,
+     "anchors": [
+      "opportunity_type",
+      "Sales"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CRM-107",
+   "package": "E-CRM",
+   "title": "Status rules for manually created appointments",
+   "kind": "validation",
+   "applies_to": [
+    "Appointment"
+   ],
+   "trigger": "validate (when status changed)",
+   "statement": "Status checks run only when `status` changes. An appointment not created through the portal (`created_through_portal` not set) can never take the status Unverified; it may move freely between the other statuses.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A manually created appointment is given status Unverified: refused."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/appointment/appointment.py",
+     "symbol": "Appointment.validate_status_update",
+     "start": 94,
+     "end": 101,
+     "anchors": [
+      "created_through_portal",
+      "Unverified"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CRM-056",
+   "package": "E-CRM",
+   "title": "CRM Settings role permissions",
+   "kind": "permission",
+   "applies_to": [
+    "CRM Settings"
+   ],
+   "trigger": "document definition",
+   "statement": "The role permissions of CRM Settings are as follows. System Manager: read, write, create, print, email, share; Sales Manager: read, write, create, delete, print, email, share; Sales Master Manager: read, write, create, delete, print, email, share; System Manager (fields at level 1): read, write, delete, print, email, share. A right not listed for a role is not granted by this definition.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/crm_settings/crm_settings.json",
+     "symbol": "<module>",
+     "start": 149,
+     "end": 189,
+     "anchors": [
+      "permissions"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/crm_settings/crm_settings.py",
+     "symbol": "<module>",
+     "start": 12,
+     "end": 33,
+     "anchors": [
+      "CRMSettings"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CRM-254",
+   "package": "E-CRM",
+   "title": "Making a customer from a lead",
+   "kind": "integration",
+   "applies_to": [
+    "Lead",
+    "Customer"
+   ],
+   "trigger": "api: erpnext.crm.doctype.lead.lead.make_customer; Lead form",
+   "statement": "The call is refused for a disabled lead (E-CRM-259). Otherwise an unsaved Customer is mapped from the lead (E-CRM-255) without ignoring permissions, so the caller needs create access on Customer and read access on the lead.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/lead/lead.py",
+     "symbol": "make_customer",
+     "start": 343,
+     "end": 345,
+     "anchors": [
+      "validate_lead_is_enabled",
+      "_make_customer"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/mapper.py",
+     "symbol": "get_mapped_doc",
+     "start": 92,
+     "end": 102,
+     "anchors": [
+      "check_permission",
+      "ignore_permissions"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CRM-334",
+   "package": "E-CRM",
+   "title": "Defaults of the opportunity from a prospect",
+   "kind": "defaulting",
+   "applies_to": [
+    "Opportunity"
+   ],
+   "trigger": "called-by: prospect make_opportunity",
+   "statement": "The source type is Prospect, the customer name is the company name and the customer group is the prospect group or the default.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/prospect/prospect.py",
+     "symbol": "make_opportunity.set_missing_values",
+     "start": 163,
+     "end": 166,
+     "anchors": [
+      "opportunity_from",
+      "customer_group"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CRM-034",
+   "package": "E-CRM",
+   "title": "Lead: contact and location fields",
+   "kind": "data-model",
+   "applies_to": [
+    "Lead"
+   ],
+   "trigger": "document definition",
+   "statement": "A Lead holds an email (`email_id`), mobile, phone with extension, WhatsApp number, fax, website, city, state, country and language. Address and contact panels are display areas. It also holds `territory`, a link to Territory. The two panels are read-only.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/lead/lead.json",
+     "symbol": "<module>",
+     "start": 121,
+     "end": 131,
+     "anchors": [
+      "email_id"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/lead/lead.json",
+     "symbol": "<module>",
+     "start": 195,
+     "end": 200,
+     "anchors": [
+      "address_html"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/lead/lead.json",
+     "symbol": "<module>",
+     "start": 205,
+     "end": 235,
+     "anchors": [
+      "contact_html",
+      "phone",
+      "mobile_no"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/lead/lead.json",
+     "symbol": "<module>",
+     "start": 277,
+     "end": 283,
+     "anchors": [
+      "website"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/lead/lead.json",
+     "symbol": "<module>",
+     "start": 316,
+     "end": 321,
+     "anchors": [
+      "language"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/lead/lead.json",
+     "symbol": "<module>",
+     "start": 350,
+     "end": 355,
+     "anchors": [
+      "whatsapp_no"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/lead/lead.json",
+     "symbol": "<module>",
+     "start": 364,
+     "end": 368,
+     "anchors": [
+      "phone_ext"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/lead/lead.json",
+     "symbol": "<module>",
+     "start": 491,
+     "end": 506,
+     "anchors": [
+      "city",
+      "state",
+      "country"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/lead/lead.py",
+     "symbol": "<module>",
+     "start": 22,
+     "end": 87,
+     "anchors": [
+      "Lead"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/lead/lead.json",
+     "symbol": "<module>",
+     "start": 284,
+     "end": 295,
+     "anchors": [
+      "territory"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/lead/lead.json",
+     "symbol": "<module>",
+     "start": 195,
+     "end": 200,
+     "anchors": [
+      "address_html"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/lead/lead.json",
+     "symbol": "<module>",
+     "start": 205,
+     "end": 210,
+     "anchors": [
+      "contact_html"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CRM-203",
+   "package": "E-CRM",
+   "title": "Recipient checks by audience type",
+   "kind": "validation",
+   "applies_to": [
+    "Email Campaign"
+   ],
+   "trigger": "validate",
+   "statement": "When a `recipient` is set, the Lead check applies if `email_campaign_for` is Lead and the Contact check if it is Contact. Other audiences, such as an email group, are not checked here.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/email_campaign/email_campaign.py",
+     "symbol": "EmailCampaign.validate_recipient_email",
+     "start": 37,
+     "end": 44,
+     "anchors": [
+      "email_campaign_for",
+      "validate_contact"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CRM-023",
+   "package": "E-CRM",
+   "title": "Contract form: applying a template",
+   "kind": "defaulting",
+   "applies_to": [
+    "Contract"
+   ],
+   "trigger": "client",
+   "statement": "Choosing a template fetches its rendered terms and fulfilment flag into the contract. When fulfilment is required, each template term is appended to the checklist; rows already there are not removed.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/contract/contract.js",
+     "symbol": "<module>",
+     "start": 5,
+     "end": 32,
+     "anchors": [
+      "contract_template",
+      "get_contract_template",
+      "fulfilment_terms"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CRM-333",
+   "package": "E-CRM",
+   "title": "Making an opportunity from a prospect",
+   "kind": "integration",
+   "applies_to": [
+    "Prospect",
+    "Opportunity"
+   ],
+   "trigger": "api: erpnext.crm.doctype.prospect.prospect.make_opportunity; Prospect form",
+   "statement": "An unsaved Opportunity is mapped from the prospect with same-named fields copied, the prospect name as `party_name` and `prospect_owner` as `opportunity_owner`, using normal permissions. No check is made for an earlier opportunity or for conversion to a customer.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/prospect/prospect.py",
+     "symbol": "make_opportunity",
+     "start": 162,
+     "end": 182,
+     "anchors": [
+      "party_name",
+      "opportunity_owner"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CRM-081",
+   "package": "E-CRM",
+   "title": "Opportunity form: exchange rate and base amount",
+   "kind": "calculation",
+   "applies_to": [
+    "Opportunity"
+   ],
+   "trigger": "client",
+   "statement": "When the currency differs from the company currency the exchange rate is fetched into `conversion_rate`; otherwise it is set to 1 and hidden. The base opportunity amount is then the amount times the rate. The rate is converted to a number and written only when the server returns a non-empty value; otherwise the previous rate stays. This runs when the currency changes or the exchange rate button is used, and whenever the opportunity amount changes the base amount is recomputed with no rounding step in the form.",
+   "conditions": [],
+   "steps": [],
+   "formula": "base_opportunity_amount = opportunity_amount x conversion_rate",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/opportunity/opportunity.js",
+     "symbol": "<module>",
+     "start": 160,
+     "end": 196,
+     "anchors": [
+      "conversion_rate",
+      "get_exchange_rate",
+      "base_opportunity_amount"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CRM-167",
+   "package": "E-CRM",
+   "title": "Applying a contract template",
+   "kind": "defaulting",
+   "applies_to": [
+    "Contract",
+    "Contract Template"
+   ],
+   "trigger": "validate (template set, terms empty)",
+   "statement": "Unless permissions are being ignored, the user must have permission on the template. `requires_fulfilment` is taken from the template only when it is not already set. If fulfilment is required and the contract has no fulfilment terms, one row is added per template term copying its `requirement`. If the template has terms text, it is rendered against the contract values into `contract_terms`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The user lacks permission on the template: a permission error is raised."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/contract/contract.py",
+     "symbol": "Contract.set_template_details",
+     "start": 79,
+     "end": 95,
+     "anchors": [
+      "requires_fulfilment",
+      "fulfilment_terms",
+      "render_contract_terms"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CRM-322",
+   "package": "E-CRM",
+   "title": "Prospect form data on load",
+   "kind": "integration",
+   "applies_to": [
+    "Prospect"
+   ],
+   "trigger": "onload",
+   "statement": "When a prospect form is opened, the addresses and contacts linked to the prospect are loaded and sent to the client.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/prospect/prospect.py",
+     "symbol": "Prospect.onload",
+     "start": 44,
+     "end": 45,
+     "anchors": [
+      "load_address_and_contact"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CRM-268",
+   "package": "E-CRM",
+   "title": "After a new opportunity is created",
+   "kind": "automation",
+   "applies_to": [
+    "Opportunity",
+    "Lead",
+    "Prospect"
+   ],
+   "trigger": "after_insert",
+   "statement": "For a Lead opportunity, the lead status is recalculated and stored (a lead with status Do Not Contact is left unchanged), then the lead's open ToDos are moved to the opportunity and the opportunity is added as a participant of the lead's open events. Both are skipped unless the ignore-permissions flag is set or the user may read the lead. For Lead and Prospect opportunities the history is then carried forward (E-CRM-269). Nothing of this happens for a Customer opportunity.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/opportunity/opportunity.py",
+     "symbol": "Opportunity.after_insert",
+     "start": 120,
+     "end": 129,
+     "anchors": [
+      "link_open_tasks",
+      "link_open_events",
+      "carry_forward_communication"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/lead/lead.py",
+     "symbol": "Lead.set_status",
+     "start": 106,
+     "end": 112,
+     "anchors": [
+      "Do Not Contact",
+      "update_prospect"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/utils.py",
+     "symbol": "link_open_tasks",
+     "start": 152,
+     "end": 162,
+     "anchors": [
+      "reference_type",
+      "reference_name"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/utils.py",
+     "symbol": "link_open_events",
+     "start": 165,
+     "end": 173,
+     "anchors": [
+      "add_participant",
+      "can_read_source"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/utils.py",
+     "symbol": "can_read_source",
+     "start": 211,
+     "end": 213,
+     "anchors": [
+      "has_permission",
+      "ignore_permissions"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CRM-373",
+   "package": "E-CRM",
+   "title": "Summary rows",
+   "kind": "report",
+   "applies_to": [
+    "Opportunity Summary by Sales Stage"
+   ],
+   "trigger": "report:Opportunity Summary by Sales Stage",
+   "statement": "One row is produced per grouping value; for every stage occurring in the results the cell holds that value\\u2019s total, or nothing when it has none.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/report/opportunity_summary_by_sales_stage/opportunity_summary_by_sales_stage.py",
+     "symbol": "OpportunitySummaryBySalesStage.get_rows",
+     "start": 164,
+     "end": 181,
+     "anchors": [
+      "formatted_data",
+      "sales_stage"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CRM-127",
+   "package": "E-CRM",
+   "title": "Calendar event follows a reschedule",
+   "kind": "automation",
+   "applies_to": [
+    "Appointment",
+    "Event"
+   ],
+   "trigger": "on_update",
+   "statement": "When the appointment has a calendar event and `scheduled_time` changed, the event `starts_on` is set to the new time and the event saved ignoring permissions.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/appointment/appointment.py",
+     "symbol": "Appointment.sync_calendar_event",
+     "start": 279,
+     "end": 285,
+     "anchors": [
+      "calendar_event",
+      "starts_on"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CRM-111",
+   "package": "E-CRM",
+   "title": "No appointment on a holiday",
+   "kind": "validation",
+   "applies_to": [
+    "Appointment"
+   ],
+   "trigger": "validate (scheduling enabled, scheduled_time changed)",
+   "statement": "With scheduling enabled the settings must name a `holiday_list`, and the calendar date of `scheduled_time` must not be a holiday in that list. The `is_holiday` helper counts only Holiday rows of that list on that date with `is_half_day` 0, so a half-day holiday is bookable, as on the portal page. The settings are read from the cached settings record.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "No holiday list is configured: the user is asked to add one in the booking settings.",
+    "The appointment date is a holiday: refused."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/appointment/appointment.py",
+     "symbol": "Appointment.validate_holiday",
+     "start": 125,
+     "end": 132,
+     "anchors": [
+      "holiday_list",
+      "is_holiday"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/appointment/appointment.py",
+     "symbol": "get_booking_settings",
+     "start": 447,
+     "end": 448,
+     "anchors": [
+      "get_cached_doc"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/holiday_list/holiday_list.py",
+     "symbol": "is_holiday",
+     "start": 207,
+     "end": 218,
+     "anchors": [
+      "is_holiday",
+      "is_half_day",
+      "holiday_date"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CRM-258",
+   "package": "E-CRM",
+   "title": "Address and contact of a mapped document",
+   "kind": "defaulting",
+   "applies_to": [
+    "Opportunity",
+    "Quotation"
+   ],
+   "trigger": "called-by: make_opportunity, make_quotation",
+   "statement": "One Address and one Contact dynamically linked to the source record are looked up, each with a limit of 1 and no ordering given. When found, the address goes to `customer_address` and the contact to `contact_person`; when not found the target fields are left as they are.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/lead/lead.py",
+     "symbol": "_set_missing_values",
+     "start": 445,
+     "end": 472,
+     "anchors": [
+      "customer_address",
+      "contact_person"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CRM-397",
+   "package": "E-CRM",
+   "title": "Pipeline counts",
+   "kind": "calculation",
+   "applies_to": [
+    "Sales Pipeline Analytics"
+   ],
+   "trigger": "report:Sales Pipeline Analytics (Number)",
+   "statement": "Permission filtered opportunities are counted per pipeline value, year and period, ordered by year and period, and each row is given its period column key.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/report/sales_pipeline_analytics/sales_pipeline_analytics.py",
+     "symbol": "SalesPipelineAnalytics.get_data",
+     "start": 100,
+     "end": 120,
+     "anchors": [
+      "ignore_permissions",
+      "groupby",
+      "set_row_periods"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CRM-321",
+   "package": "E-CRM",
+   "title": "Opportunity from an e-mail",
+   "kind": "integration",
+   "applies_to": [
+    "Opportunity",
+    "Lead",
+    "Communication"
+   ],
+   "trigger": "api: erpnext.crm.doctype.opportunity.opportunity.make_opportunity_from_communication (POST)",
+   "statement": "The caller needs permission on the communication. When it already references an Opportunity, that name is returned and nothing else happens. Otherwise the referenced Lead is used, or a lead is found or created from the communication (E-CRM-261, which then needs `create` permission on Lead) without touching the communication. An Opportunity from that Lead for the chosen company is inserted with normal permissions and validations. Unless `ignore_communication_links` is set, the communication is then re-referenced to the opportunity, marked Linked and saved ignoring permissions.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "No permission on the communication: refused."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A lead that is disabled is refused at insert, because the party of a new opportunity counts as changed (E-CRM-301)."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/opportunity/opportunity.py",
+     "symbol": "make_opportunity_from_communication",
+     "start": 763,
+     "end": 794,
+     "anchors": [
+      "reference_doctype",
+      "make_lead_from_communication",
+      "link_communication_to_document"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/email/inbox.py",
+     "symbol": "link_communication_to_document",
+     "start": 129,
+     "end": 134,
+     "anchors": [
+      "ignore_communication_links",
+      "Linked"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CRM-139",
+   "package": "E-CRM",
+   "title": "Link expiry and duration settings are integers",
+   "kind": "data-model",
+   "applies_to": [
+    "Appointment Booking Settings"
+   ],
+   "trigger": "called-by: appointment checks and the verification mail",
+   "statement": "The verification link expiry window in minutes is `verification_link_expiry_duration` and the appointment duration in minutes is `appointment_duration`, both read from the cached booking settings and coerced to integers, so a missing value is 0.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/appointment/appointment.py",
+     "symbol": "get_verification_link_expiry",
+     "start": 462,
+     "end": 464,
+     "anchors": [
+      "verification_link_expiry_duration",
+      "cint"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/doctype/appointment/appointment.py",
+     "symbol": "_get_appointment_duration",
+     "start": 564,
+     "end": 565,
+     "anchors": [
+      "appointment_duration",
+      "cint"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CRM-369",
+   "package": "E-CRM",
+   "title": "Summary grouping and measure",
+   "kind": "calculation",
+   "applies_to": [
+    "Opportunity Summary by Sales Stage"
+   ],
+   "trigger": "report:Opportunity Summary by Sales Stage",
+   "statement": "The grouping field is the assignment list `_assign` for Opportunity Owner, `utm_source` for Source and `opportunity_type` for Opportunity Type. The measure is a row count for Number and `opportunity_amount` for Amount; rows are then fetched and shaped.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A `based_on` or `data_based_on` value outside the listed ones, or a missing one, stops the report with a program error."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/crm/report/opportunity_summary_by_sales_stage/opportunity_summary_by_sales_stage.py",
+     "symbol": "OpportunitySummaryBySalesStage.get_data",
+     "start": 94,
+     "end": 110,
+     "anchors": [
+      "based_on",
+      "data_based_on",
+      "opportunity_amount"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "erpnext/crm/doctype/lead/lead.py",
+   "symbol": "Lead.create_prospect",
+   "start": 308,
+   "end": 339,
+   "rule_ids": [
+    "E-CRM-253"
+   ]
+  },
+  {
+   "path": "erpnext/crm/doctype/opportunity/opportunity.py",
+   "symbol": "Opportunity.validate_party_specific_items",
+   "start": 179,
+   "end": 207,
+   "rule_ids": [
+    "E-CRM-276"
+   ]
+  },
+  {
+   "path": "erpnext/crm/report/lead_details/lead_details.py",
+   "symbol": "get_data",
+   "start": 80,
+   "end": 120,
+   "rule_ids": [
+    "E-CRM-356",
+    "E-CRM-357"
+   ]
+  },
+  {
+   "path": "erpnext/crm/frappe_crm_api.py",
+   "symbol": "create_customer",
+   "start": 148,
+   "end": 174,
+   "rule_ids": [
+    "E-CRM-226"
+   ]
+  }
+ ]
+}
