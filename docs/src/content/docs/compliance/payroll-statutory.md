@@ -8,7 +8,7 @@ sidebar:
 The platform **books** payroll from a register ([payroll accounting](/workflows/payroll-accounting/)) at P0 and can **compute** statutory payroll in the optional [payroll and HR module](/modules/payroll-and-hr/) at P2. Either way the finance side needs a correct model of the liabilities, their bases and their due dates. For the dated figures see [payroll and labour rules](/evidence/payroll-and-labour-rules/).
 
 :::caution[Unsettled ground]
-The four labour codes commenced on 21 November 2025 and central rules were published in May 2026, but state rules are uneven and several state schedules could not be confirmed from primary sources. The pack's [certainty labels](/compliance/pack-architecture/#certainty-labels) matter most here: unverified state rules never drive an automatic deduction.
+The four labour codes commenced on 21 November 2025 and central rules were published in May 2026, but state rules are uneven and several state schedules could not be confirmed from primary sources. The pack's [certainty labels](/compliance/pack-architecture/#certainty-labels) matter most here: unverified state rules never drive an automatic deduction. The pay run still goes on and raises an exception for a person to decide [decision SWEEP-CMP-11].
 :::
 
 ## What selects the law
@@ -68,7 +68,7 @@ The same pay produces different bases for different purposes. The pack classifie
 | Final settlement | Wage, leave, notice and gratuity are separate dated tasks, because their deadlines differ |
 | Provisions | Gratuity and leave by monthly rule or from an actuarial figure supplied; bonus by accrual |
 | Cost allocation | Split by branch, department and project with deterministic rounding; liability stays with the employing entity and its registration |
-| Multi-entity payroll | One balanced batch per employing entity; shared staff are recharged by an approved cross-charge, not by splitting the liability |
+| Multi-entity payroll | One balanced batch per employing entity; shared staff are recharged by a cross-charge, not by splitting the liability. By default a reason is asked for; approval is an option the entity may set [decision SWEEP-CMP-12] |
 
 ## Salary withholding in outline
 
@@ -77,14 +77,16 @@ The same pay produces different bases for different purposes. The pack classifie
 | Regime | The employee's choice recorded per tax year |
 | Projection | Annual taxable salary from current structure, year-to-date actuals, declared investments and other income, previous-employer figures |
 | Monthly amount | Remaining tax spread over remaining months; recomputed on any change |
-| Proofs | Declarations versus verified proofs, with a cut-off; unverified items drop out of the projection |
+| Proofs | Declarations versus verified proofs, with a cut-off. By default unverified items drop out of the projection; a user may keep one, which is a check at level warn that the entity may raise [decision SWEEP-CMP-13] |
 | Perquisites | Valued by rule, including employer-provided accommodation (`12-019`) |
 | Year-end | Statement, certificate, and the reconciliation of total deducted with total deposited |
 | Cut-over | The tax-year reset on 1 April 2026 and new form numbers handled by the legal reference map |
 
 ## State content
 
-Professional tax and welfare fund vary by state in slabs, periods, forms and even existence. The pack holds one rule set per state with its source and certainty label. Where the research found only secondary sources or conflicting ones, the label is **unverified** and the platform asks a person to confirm before deducting. A state abolishing a levy closes the rule and leaves history intact.
+Professional tax and welfare fund vary by state in slabs, periods, forms and even existence. The pack holds one rule set per state with its source and certainty label. Where the research found only secondary sources or conflicting ones, the label is **unverified** and the platform asks a person to confirm before deducting. The pay run does not wait: it shows the suggested amount and raises an exception, and a person may confirm it or enter an amount by hand [decision SWEEP-CMP-11]. A state abolishing a levy closes the rule and leaves history intact.
+
+Every override of a check is recorded and shown on the exception list.
 
 ## Evidence
 

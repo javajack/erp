@@ -117,7 +117,7 @@ Metal held for customers (repairs, orders with the customer's own gold) is not t
 ### Stock, valuation and revenue
 
 - Stock is held twice: grams by fineness, and rupees. A movement in one never silently derives the other.
-- For income tax, inventory is the lower of actual cost and net realisable value under the notified standards, with taxes that brought the goods to their place and condition `S-JWL-034`. Under AS 2 the basis is lower of cost and net realisable value (`04-052`), with first-in-first-out or weighted average where specific identification does not apply (`04-054`). Tagged pieces use specific identification (Design decision: each tag is a distinct item). Last-in-first-out is not offered.
+- For income tax, inventory is the lower of actual cost and net realisable value under the notified standards, with taxes that brought the goods to their place and condition `S-JWL-034`. Under AS 2 the basis is lower of cost and net realisable value (`04-052`), with first-in-first-out or weighted average where specific identification does not apply (`04-054`). Tagged pieces use specific identification (Design decision: each tag is a distinct item). Last-in-first-out is offered with a warning that it is not accepted for statutory books; the statutory statements are marked. [decision SWEEP-SEC5-34]
 - Revenue is recognised on delivery of the article. An advance, even with a fixed rate, is a liability. No GST is due on an advance for goods by a regular taxpayer (`01-043`).
 - Dimensions: branch, counter, metal, fineness, karigar, salesperson, scheme.
 
@@ -136,7 +136,7 @@ Rates used: jewellery and metal 3% `S-JWL-001` and job work 5% `S-JWL-005`, spli
 | Output CGST | | ₹3,600 |
 | Output SGST | | ₹3,600 |
 
-The amount exceeds the PAN limit, so PAN or Form 97 is taken before the invoice is posted.
+The amount exceeds the PAN limit, so PAN or Form 97 is asked for when the invoice is posted. Posting without it warns and raises an exception. [decision SWEEP-SEC5-45]
 
 **J2. Exchange: old gold against J1, balance by UPI.** The old gold is a separate purchase. It does not reduce the taxable value of the new article.
 
@@ -352,7 +352,7 @@ The cash receipt limit under income tax is far lower than the reporting threshol
 
 - A company's advance for goods is not a deposit if appropriated within 365 days `S-JWL-049`.
 - The ban on unregulated deposit schemes excludes advances for goods that are repayable if the goods are not supplied `S-JWL-050`.
-- The pack must therefore cap scheme tenure, keep schemes redeemable in goods, and refuse a cash redemption with return. Firms and proprietors need legal review of their scheme terms.
+- The pack must therefore set the scheme tenure limit and redemption in goods as the defaults, and warn on a longer tenure or a cash redemption with return. [decision SWEEP-SEC5-44] Firms and proprietors need legal review of their scheme terms.
 
 ### Gold metal loans
 
@@ -361,7 +361,7 @@ Nominated banks lend gold to jewellers. The December 2025 amendments, effective 
 ## Branches, chains and franchises
 
 - Each State registration keeps its own series and stock. Stock sent between registrations of one company is a supply (`01-008`, `01-048`); between outlets under one registration it is a movement in grams and tags only. See [Organisation patterns](/multi-entity/patterns/).
-- Rates may be set centrally with branch override under approval.
+- Rates may be set centrally. A branch override asks for a reason; approval is an option the entity may set. [decision SWEEP-SEC5-35]
 - Scheme enrolment at one outlet and redemption at another moves the liability between branches.
 - Old gold collected at outlets and sent to a central melting unit needs a transfer voucher by weight and tested fineness.
 - Franchise outlets owned by others book their own sales and pay royalty or margin to the brand; see [Organisation patterns](/multi-entity/patterns/).
@@ -393,7 +393,7 @@ Nominated banks lend gold to jewellers. The December 2025 amendments, effective 
 | Capability | Provided by | Artefact | Priority |
 |---|---|---|---|
 | Metal and purity masters, fine-weight arithmetic | Sector pack | Master extension | Day one |
-| Daily rate master with approval | Sector pack | Master extension | Day one |
+| Daily rate master with optional approval | Sector pack | Master extension | Day one |
 | Weight-based billing | Point of sale module plus sector pack | Document template, posting rule | Day one |
 | Tag-level stock | Inventory module plus sector pack | Master extension | Day one |
 | Old gold purchase and exchange | Sector pack | Document, posting rule, register | Day one |
@@ -410,15 +410,17 @@ Nominated banks lend gold to jewellers. The December 2025 amendments, effective 
 
 ## Requirements
 
+Checks on this page follow the [flexibility principle](/product/flexibility-principle/). Each names its level, and the entity may raise any of them for itself. An override is recorded (who, when, what the check said and any reason given) and shown on the exception list.
+
 ### Metal masters, weights and rates
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-JWL-R-001 | Each metal item must carry metal, fineness and unit; a metal item without fineness must be refused. | Design decision: fine weight cannot be computed without it |
-| SEC-JWL-R-002 | Weights must be stored in grams to 3 decimals and carats to 2 decimals; net weight must equal gross less stone weight, and a tag where it does not must be refused. | Design decision: jewellery scales and certificates work at this precision |
+| SEC-JWL-R-001 | Each metal item carries metal, fineness and unit. A metal item without fineness is kept as a draft with an exception. A movement of it records gross and net weight, with fine weight marked "not determined" until fineness is set; no fineness is assumed. [decision SWEEP-SEC5-36] | Design decision: fine weight cannot be computed without it |
+| SEC-JWL-R-002 | Weights must be stored in grams to 3 decimals and carats to 2 decimals; net weight equals gross less stone weight, and input whose three figures disagree is returned for correction. [decision SWEEP-SEC5-37] | Design decision: jewellery scales and certificates work at this precision |
 | SEC-JWL-R-003 | Fine weight must equal net weight multiplied by the fineness factor, computed to 3 decimals, half up, and stored on each movement so that a later factor change does not alter history. | Design decision: reproducible metal accounts |
-| SEC-JWL-R-004 | A daily rate must be held per metal, fineness, branch and effective time, with sale and old-gold rates separate, and must be approved before use. | `S-JWL-051`; Design decision: the shop sets its own rate |
-| SEC-JWL-R-005 | A bill must be refused if no approved rate exists for its business date, and must print the rate used per fineness. | Design decision: stops billing at a stale rate |
+| SEC-JWL-R-004 | A daily rate must be held per metal, fineness, branch and effective time, with sale and old-gold rates separate. Using a rate that is not yet approved is at level ask for a reason; approval before use is an option the entity may set. [decision SWEEP-SEC5-35] | `S-JWL-051`; Design decision: the shop sets its own rate |
+| SEC-JWL-R-005 | A bill with no rate for its business date uses the latest earlier rate, marked provisional, with an exception. If there has never been a rate, the user enters one with a reason, and an unattended bill is kept as a draft with an exception. The bill prints the rate used per fineness. [decision SWEEP-SEC5-38] | Design decision: a stale rate must be visible |
 | SEC-JWL-R-006 | A change to a rate must not alter posted bills; an override on one bill needs a permission and a reason. | Design decision: audit trail |
 
 ### Billing
@@ -426,23 +428,23 @@ Nominated banks lend gold to jewellers. The December 2025 amendments, effective 
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-JWL-R-007 | A line must be priced as net metal weight at the rate, plus wastage, plus making, plus stones and other charges, each shown separately; money rounds to 2 decimals per line. | Design decision: owners analyse margin by component |
-| SEC-JWL-R-008 | Making charges and wastage on a sale of jewellery must take the jewellery tax rate, not the job work rate. | `S-JWL-007` [India] |
-| SEC-JWL-R-009 | Tax rates must come from parameter gst.rate by HSN and date; no rate is typed by the user. | `S-JWL-001`, `S-JWL-002`, `S-JWL-003`, `S-JWL-004` [India] |
+| SEC-JWL-R-008 | By default making charges and wastage on a sale of jewellery take the jewellery tax rate, not the job work rate. Choosing another rate is a check at level warn. [decision SWEEP-SEC5-25] | `S-JWL-007` [India] |
+| SEC-JWL-R-009 | Tax rates come by default from parameter gst.rate by HSN and date. A permitted user may change one by hand; the change is a check at level warn that shows the effect on tax. [decision SWEEP-SEC5-25] | `S-JWL-001`, `S-JWL-002`, `S-JWL-003`, `S-JWL-004` [India] |
 | SEC-JWL-R-010 | A hallmarked article must print description, net metal weight, purity in carat and fineness and the hallmarking charge. | `S-JWL-040` [India] |
 | SEC-JWL-R-011 | HUID must be stored on the tag and printed on the bill when the tenant switches it on. | `S-JWL-041` [India] |
-| SEC-JWL-R-012 | In a hallmarking district, a gold article that needs hallmarking and has no HUID must be blocked from sale, unless an exemption listed in parameter hallmark.exemptions is recorded on the tag or branch. | `S-JWL-042`, `S-JWL-043`, `S-JWL-046`, `S-JWL-047`, `S-JWL-057` [India]; Design decision: block rather than warn |
-| SEC-JWL-R-013 | A sale tag must be sold only once; a second sale of the same tag must be refused. | Design decision: one piece, one sale |
-| SEC-JWL-R-014 | The bill must show the old gold settlement as a separate tender and must not net it off the taxable value. | `S-JWL-009`; Design decision: the purchase and the sale are separate transactions |
+| SEC-JWL-R-012 | In a hallmarking district, selling a gold article that needs hallmarking and has no HUID is a check at level warn that shows what the law forbids, unless an exemption listed in parameter hallmark.exemptions is recorded on the tag or branch. [decision SWEEP-SEC5-39] | `S-JWL-042`, `S-JWL-043`, `S-JWL-046`, `S-JWL-047`, `S-JWL-057` [India]; Design decision: warn and show the law |
+| SEC-JWL-R-013 | A sale tag is sold only once: the same tag is not posted as sold again unless a return or reversal has brought it back into stock. [decision SWEEP-SEC5-40] | Design decision: one piece, one sale |
+| SEC-JWL-R-014 | The bill must show the old gold settlement as a separate tender and by default does not net it off the taxable value. Netting it off by hand is a check at level warn. [decision SWEEP-SEC5-25] | `S-JWL-009`; Design decision: the purchase and the sale are separate transactions |
 
 ### Old gold and margin goods
 
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-JWL-R-015 | An old gold voucher must record seller identity, gross weight, deductions, tested fineness, fine weight, rate and value. | Design decision: there is no supplier invoice |
-| SEC-JWL-R-016 | No reverse charge must be posted on old gold bought from an individual not selling in a business. | `S-JWL-009` [India] |
-| SEC-JWL-R-017 | Old gold from a seller flagged as being in business must be held for tax review before posting. | `S-JWL-010`, `S-JWL-011` [India]; Design decision: the position has moved since the FAQ |
-| SEC-JWL-R-018 | Margin-scheme valuation must be allowed only for a piece tagged as second-hand, unmelted and with no input credit taken; a negative margin gives zero tax and no set-off. | `S-JWL-012` [India] |
-| SEC-JWL-R-019 | A piece sent for melting must lose margin-scheme eligibility. | `S-JWL-012` [India] |
+| SEC-JWL-R-016 | By default no reverse charge is posted on old gold bought from an individual not selling in a business. Posting it is a check at level warn. [decision SWEEP-SEC5-25] | `S-JWL-009` [India] |
+| SEC-JWL-R-017 | Old gold from a seller flagged as being in business posts with no automatic reverse charge, and an exception asks for tax review. [decision SWEEP-SEC5-41] | `S-JWL-010`, `S-JWL-011` [India]; Design decision: the position has moved since the FAQ |
+| SEC-JWL-R-018 | Margin-scheme valuation is offered by default only for a piece tagged as second-hand, unmelted and with no input credit taken; using it for any other piece is a check at level warn. A negative margin gives zero tax and no set-off. [decision SWEEP-SEC5-42] | `S-JWL-012` [India] |
+| SEC-JWL-R-019 | A piece sent for melting loses its default margin-scheme eligibility; applying the scheme to it is a check at level warn. [decision SWEEP-SEC5-42] | `S-JWL-012` [India] |
 
 ### Advances, rate booking and schemes
 
@@ -450,25 +452,25 @@ Nominated banks lend gold to jewellers. The December 2025 amendments, effective 
 |---|---|---|
 | SEC-JWL-R-020 | An advance must be held as a liability with the customer, amount and, if fixed, the weight, fineness and rate promised. No GST is posted on it for a regular taxpayer. | `01-043` [India] |
 | SEC-JWL-R-021 | The order register must show rate-fixed weight and money separately from rate-open money. | Design decision: price exposure differs |
-| SEC-JWL-R-022 | A booked rate must apply only to the booked weight; excess weight is priced at the rate on delivery. | Design decision: common dispute point, made explicit |
+| SEC-JWL-R-022 | A booked rate applies by default only to the booked weight, and excess weight is priced at the rate on delivery. Using the booked rate on the excess is a check at level warn. [decision SWEEP-SEC5-43] | Design decision: common dispute point, made explicit |
 | SEC-JWL-R-023 | A scheme must define instalment, number of instalments, maturity, bonus and whether it accumulates money or grams, and the version a member joined must be frozen. | `S-JWL-053`; Design decision: terms must not move |
-| SEC-JWL-R-024 | For a company, a scheme whose tenure would exceed the statutory appropriation period from any instalment date must be refused. | `S-JWL-049` [India] |
-| SEC-JWL-R-025 | Scheme balances must be redeemed against goods; a cash payout with any return above the money paid must be refused, and a refund of principal needs approval. | `S-JWL-050` [India]; Design decision: conservative pending legal review |
+| SEC-JWL-R-024 | For a company, a scheme whose tenure would exceed the statutory appropriation period from any instalment date is a check at level warn that shows the consequence in law. [decision SWEEP-SEC5-44] | `S-JWL-049` [India] |
+| SEC-JWL-R-025 | Scheme balances are by default redeemed against goods. A cash payout with any return above the money paid is a check at level warn that shows the law. A refund of principal asks for a reason; approval is an option the entity may set. [decision SWEEP-SEC5-44] [decision SWEEP-SEC5-35] | `S-JWL-050` [India]; Design decision: conservative pending legal review |
 | SEC-JWL-R-026 | A scheme instalment in cash must count towards the cash receipt limit for that person and transaction. | `S-JWL-025` [India]; Design decision: aggregate across the scheme |
 
 ### Identity, cash and reporting
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-JWL-R-027 | A bill or purchase above the PAN limit must be refused until a verified PAN or a Form 97 declaration is recorded; the limit and the persons who may use Form 97 come from parameters. | `S-JWL-021`, `S-JWL-022`, `S-JWL-023` [India] |
+| SEC-JWL-R-027 | A bill or purchase above the PAN limit without a verified PAN or a Form 97 declaration is a check at level warn that shows what the law expects. It can post and stays on the exception list until captured. The limit and the persons who may use Form 97 come from parameters. [decision SWEEP-SEC5-45] | `S-JWL-021`, `S-JWL-022`, `S-JWL-023` [India] |
 | SEC-JWL-R-028 | The test of the PAN limit must use the value of the transaction including tax, before netting old gold. | Design decision: conservative reading of rule 159; see Not verified |
-| SEC-JWL-R-029 | A cash receipt that would reach the cash receipt limit from one person in a day, for one transaction or for linked bills of one event, must be refused. | `S-JWL-025` [India] |
-| SEC-JWL-R-030 | Cash receipts must be totalled across branches and across persons linked by PAN or mobile number. | `S-JWL-025`, `S-JWL-026`; Design decision: splitting across counters must not pass |
-| SEC-JWL-R-031 | A cash payment for old gold above the cash payment limit per person per day must warn that the cost is not deductible and require an owner override. | `S-JWL-027`, `S-JWL-028` [India] |
+| SEC-JWL-R-029 | A cash receipt that would reach the cash receipt limit from one person in a day, for one transaction or for linked bills of one event, is a check at level warn that shows the consequence in law. [decision SWEEP-SEC5-16] | `S-JWL-025` [India] |
+| SEC-JWL-R-030 | Cash receipts must be totalled across branches and across persons linked by PAN or mobile number. [decision SWEEP-SEC5-16] | `S-JWL-025`, `S-JWL-026`; Design decision: splitting across counters is still counted |
+| SEC-JWL-R-031 | A cash payment for old gold above the cash payment limit per person per day is a check at level warn that says the cost is not deductible. The entity may require an owner to approve it. [decision SWEEP-SEC5-16] | `S-JWL-027`, `S-JWL-028` [India] |
 | SEC-JWL-R-032 | A cash transaction register must count cash received from and paid to each customer, flag those reaching the anti-money-laundering cash threshold, single or linked, and produce the monthly report draft by the due date. | `S-JWL-035`, `S-JWL-036`, `S-JWL-058` [India] |
-| SEC-JWL-R-033 | Walk-in identity capture must be required from the due-diligence limit. | `S-JWL-039` [India] |
+| SEC-JWL-R-033 | Walk-in identity capture is expected from the due-diligence limit. A transaction without it is a check at level warn and stays on the exception list until captured. [decision SWEEP-SEC5-46] | `S-JWL-039` [India] |
 | SEC-JWL-R-034 | A user must be able to raise a suspicion note visible only to the principal officer, with a seven-working-day clock; it must never print or show to the customer. | `S-JWL-037` [India]; Design decision: confidentiality |
-| SEC-JWL-R-035 | Identity and transaction records must be retained for at least the statutory period and excluded from deletion requests during it. | `S-JWL-038` [India] |
+| SEC-JWL-R-035 | Identity and transaction records must be retained for at least the statutory period and excluded from deletion requests during it. [decision SWEEP-SEC5-9] | `S-JWL-038` [India] |
 
 ### Metal stock and karigars
 
@@ -476,8 +478,8 @@ Nominated banks lend gold to jewellers. The December 2025 amendments, effective 
 |---|---|---|
 | SEC-JWL-R-036 | Every metal movement must record grams gross, net and fine as well as value; stock reports must tie to the ledger by both. | `04-052`; Design decision: two measures |
 | SEC-JWL-R-037 | Issue to a karigar must raise a numbered challan and move value to stock at job worker without any sale. | `01-068`, `01-195` [India] |
-| SEC-JWL-R-038 | A karigar receipt must account for the issued fine weight as articles, scrap, unused metal, allowed loss and excess loss; a receipt that does not add up must be refused. | `S-JWL-052`; Design decision: no unexplained grams |
-| SEC-JWL-R-039 | Allowed loss must be capitalised into the finished goods; excess loss must go to a recoverable account or to abnormal waste with approval. | `04-231`; Design decision: matches AS 2 treatment of abnormal loss |
+| SEC-JWL-R-038 | A karigar receipt must account for the issued fine weight as articles, scrap, unused metal, allowed loss and excess loss. Posting one that does not add up is at level ask for a reason; the difference is held as unaccounted metal, its value on the unassigned postings account, with an exception. [decision SWEEP-SEC5-47] | `S-JWL-052`; Design decision: no unexplained grams |
+| SEC-JWL-R-039 | Allowed loss must be capitalised into the finished goods; excess loss must go to a recoverable account or to abnormal waste. Charging it to waste asks for a reason; approval is an option the entity may set. [decision SWEEP-SEC5-32] | `04-231`; Design decision: matches AS 2 treatment of abnormal loss |
 | SEC-JWL-R-040 | Customer-owned metal must be held in a memorandum register in grams and excluded from stock value. | Design decision: not the jeweller’s asset |
 | SEC-JWL-R-041 | Job work must be tracked against the statutory return period with alerts before expiry, and ITC-04 data must be produced at the entity’s frequency. | `01-195`, `01-193` [India] |
 | SEC-JWL-R-042 | Karigar payments must apply contractor tax deduction by payee type, single-payment and yearly aggregate limits, only where the tenant is flagged as a designated person for that deduction. | `S-JWL-031` [India] |
@@ -487,36 +489,36 @@ Nominated banks lend gold to jewellers. The December 2025 amendments, effective 
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-JWL-R-044 | No e-way bill must be raised for Chapter 71 goods except imitation jewellery, unless the State rule for intra-State gold movement applies. | `S-JWL-015`, `S-JWL-016`, `S-JWL-059` [India] |
+| SEC-JWL-R-044 | No e-way bill is raised for Chapter 71 goods except imitation jewellery, unless the State rule for intra-State gold movement applies. A user who asks for one is told before sending that the portal does not offer it; the movement goes ahead. [decision SWEEP-SEC5-48] | `S-JWL-015`, `S-JWL-016`, `S-JWL-059` [India] |
 | SEC-JWL-R-045 | The State parameter ewb.gold must hold the threshold, excluded movements and effective date; Part A only is produced. | `S-JWL-017`, `S-JWL-018`, `S-JWL-019`, `S-JWL-059` [India] |
 | SEC-JWL-R-046 | An address in another State on a consumer bill must raise a place-of-supply prompt before posting and print the resulting tax. | `S-JWL-020` [India] |
 | SEC-JWL-R-047 | Gift, free sample, theft and destruction entries must raise an input credit reversal review. | `01-217` [India] |
-| SEC-JWL-R-048 | A sales return must reverse the original tax only within the credit note time limit; after it, the refund is posted without tax reduction. | `01-070` [India] |
-| SEC-JWL-R-049 | A buyback of an earlier sale without a return right must be posted as a purchase of old gold, not a sales return. | `S-JWL-009`; Design decision: different tax and stock effect |
+| SEC-JWL-R-048 | A sales return reverses the original tax within the credit note time limit. After it, the refund is by default posted without tax reduction; a tax-reducing note is a check at level warn that shows the consequence before sending. [decision SWEEP-SEC5-24] | `01-070` [India] |
+| SEC-JWL-R-049 | A buyback of an earlier sale without a return right is by default posted as a purchase of old gold, not a sales return. Posting it as a return is a check at level warn. [decision SWEEP-SEC5-25] | `S-JWL-009`; Design decision: different tax and stock effect |
 | SEC-JWL-R-050 | Year-end stock value must be lower of cost and net realisable value by tag or lot, with the write-down posted as a separate reversible entry. | `S-JWL-034`, `04-052` |
-| SEC-JWL-R-051 | Gold metal loans must be held in grams and rupees, revalued at each period end, and refused a tenor beyond the parameter for the borrower type (domestic or exporter). | `S-JWL-054`; Design decision: exposure is in metal |
+| SEC-JWL-R-051 | Gold metal loans must be held in grams and rupees and revalued at each period end. A tenor beyond the parameter for the borrower type (domestic or exporter) is a check at level warn. [decision SWEEP-SEC5-49] | `S-JWL-054`; Design decision: exposure is in metal |
 | SEC-JWL-R-052 | The GML register must show permitted use of the drawn metal. | `S-JWL-055` [India] |
 
 ## Edge cases and scenarios
 
 | # | Situation | Correct treatment |
 |---|---|---|
-| 1 | Customer pays ₹1,50,000 cash today and ₹80,000 cash tomorrow on one bill | Refuse the second receipt: one transaction cannot reach the limit `S-JWL-025`. Take it by bank |
-| 2 | Wedding family buys on three bills in three days, all cash, each below the limit | Treat as one event when flagged; refuse the receipt that reaches the limit `S-JWL-025` |
+| 1 | Customer pays ₹1,50,000 cash today and ₹80,000 cash tomorrow on one bill | Warn on the second receipt: one transaction cannot reach the limit `S-JWL-025`. Offer bank; if the user goes on, the receipt saves [decision SWEEP-SEC5-16] |
+| 2 | Wedding family buys on three bills in three days, all cash, each below the limit | Treat as one event when flagged; warn on the receipt that reaches the limit `S-JWL-025` [decision SWEEP-SEC5-16] |
 | 3 | Sale of ₹2,47,200 settled mostly by old gold | PAN or Form 97 still required (J1); the exchange does not reduce the value |
-| 4 | Customer refuses PAN and Form 97 | Refuse to post the bill above the limit `S-JWL-021` |
-| 5 | Rate was booked at ₹10,000 and the market fell | Bill at the booked rate unless the order says otherwise. Any concession is a discount on the invoice, approved |
+| 4 | Customer refuses PAN and Form 97 | Warn that the law requires one `S-JWL-021`; the bill can post and stays on the exception list until captured [decision SWEEP-SEC5-45] |
+| 5 | Rate was booked at ₹10,000 and the market fell | Bill at the booked rate unless the order says otherwise. Any concession is a discount on the invoice and asks for a reason; approval is an option the entity may set [decision SWEEP-SEC5-35] |
 | 6 | Booking cancelled and advance refunded less a charge | Dr Customer advances, Cr Bank and Cr Cancellation income; tax on the charge is reviewed (not verified) |
 | 7 | Sale return in a later month within the credit note limit | Credit note: Dr Sales returns ₹50,000, Dr Output CGST ₹750, Dr Output SGST ₹750, Cr Customer ₹51,500. Tag returns to stock at its old cost |
 | 8 | Same return after the statutory limit | Dr Sales returns ₹51,500, Cr Customer ₹51,500; no tax adjustment (`01-070`) |
 | 9 | Karigar returns articles heavier than issued after adding own alloy | Fine weight is compared, not gross; alloy added is recorded. Karigar's own gold, if any, is bought on a separate line |
 | 10 | Karigar loss exceeds the permitted percentage | Excess goes to recoverable or abnormal waste; input credit review for lost goods (`01-217`) |
-| 11 | Tag missing at stock count | Hold as suspected theft; after approval Dr Loss, Cr Finished jewellery at cost, with input credit reversal review |
+| 11 | Tag missing at stock count | Hold as suspected theft; on write-off, which asks for a reason (approval is an option), Dr Loss, Cr Finished jewellery at cost, with input credit reversal review [decision SWEEP-SEC5-32] |
 | 12 | Old gold tests lower at the refiner than at the counter | Post the shortfall to purity variance; do not restate the seller's voucher |
 | 13 | Jeweller receives a customer's own gold to make bangles | Memorandum register only; bill making as job work at the job work rate `S-JWL-005` |
-| 14 | Company scheme member stops paying at month seven | Balance stays a liability; apply by the redemption date or refund; do not forfeit without terms and review `S-JWL-049` |
+| 14 | Company scheme member stops paying at month seven | Balance stays a liability; apply by the redemption date or refund; forfeiting without terms and review warns `S-JWL-049` [decision SWEEP-SEC5-44] |
 | 15 | Silver article sold without HUID | Allowed, silver hallmarking is voluntary `S-JWL-048` |
-| 16 | District is added to mandatory hallmarking with old stock on the shelf | On the effective date list every unmarked tag in that branch and block sale until marked or exempt |
+| 16 | District is added to mandatory hallmarking with old stock on the shelf | On the effective date list every unmarked tag in that branch; selling one before it is marked or exempt warns [decision SWEEP-SEC5-39] |
 | 17 | Kerala branch sends ₹12,00,000 of jewellery for hallmarking | Part A e-way bill plus delivery challan `S-JWL-018`, `S-JWL-019` |
 | 18 | Gold loan rate rises after drawal but before fixing | Period-end loss (J11); reverses if the rate falls |
 

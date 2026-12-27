@@ -78,20 +78,23 @@ Explanations are structured data first and prose second, so an agent can act on 
 
 ~~~json
 {
-  "error": "validation_failed",
+  "error": "reason_required",
   "code": "PURCHASE_BILL_DUPLICATE",
-  "message": "A bill with this supplier and number already exists for this year.",
+  "message": "A bill with this supplier and number already exists for this year. Give a reason to post this one.",
   "field": "supplier_bill_number",
   "existing": {"document": "pb_8841", "status": "posted", "date": "2026-11-03"},
   "fix_hints": [
     {"action": "link_as_duplicate", "description": "Discard this proposal and attach its evidence to pb_8841"},
-    {"action": "change_number", "description": "If this is a different bill, correct the number"}
+    {"action": "change_number", "description": "If the number was typed wrongly, correct it"},
+    {"action": "post_with_reason", "description": "If both bills are real, send the request again with a reason"}
   ],
   "retryable": false
 }
 ~~~
 
 An agent that receives this can recover without guessing. A person sees the same message with buttons.
+
+The matching number is a check at level ask for a reason, not a refusal; the entity may raise it. An override is recorded and shown on the exception list. [decision SWEEP-PLT-3]
 
 ### 9. Learned behaviour is visible
 

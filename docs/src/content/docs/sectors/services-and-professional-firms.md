@@ -484,14 +484,16 @@ Context only.
 
 "Must" states a requirement. Basis is claim ids or a design decision.
 
+Checks on this page follow the [flexibility principle](/product/flexibility-principle/). Each names its level, and the entity may raise any of them for itself. An override is recorded (who, when, what the check said and any reason given) and shown on the exception list.
+
 ### Engagements and billing
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-SVC-R-001 | Every engagement must carry a billing type, currency, rate card, revenue method and partner in charge before time can be booked to it | Design decision: billing and revenue need them |
-| SEC-SVC-R-002 | Approved time must be billable once only; a billed entry cannot be billed again unless the invoice is cancelled | Design decision: stops double billing |
-| SEC-SVC-R-003 | Fixed-fee milestones must record their acceptance evidence before the invoice is released, unless an authorised user overrides with a reason | Design decision: milestone billing needs proof |
-| SEC-SVC-R-004 | A capped time-and-material engagement must refuse billing above the cap and show the excess as unbillable | Design decision: contract limit |
+| SEC-SVC-R-001 | Every engagement carries a billing type, currency, rate card, revenue method and partner in charge. Time booked before they are all set is accepted, with an exception until the engagement is completed. [decision SWEEP-SEC5-58] | Design decision: billing and revenue need them |
+| SEC-SVC-R-002 | Approved time is billed once only: a billed entry is not billed again unless the invoice is cancelled. [decision SWEEP-SEC5-59] | Design decision: stops double billing |
+| SEC-SVC-R-003 | Fixed-fee milestones record their acceptance evidence. Releasing the invoice without it is at level ask for a reason; approval is an option the entity may set. [decision SWEEP-SEC5-60] | Design decision: milestone billing needs proof |
+| SEC-SVC-R-004 | A capped time-and-material engagement bills up to the cap by default and shows the excess as unbillable. Billing above the cap is a check at level warn. [decision SWEEP-SEC5-61] | Design decision: contract limit |
 | SEC-SVC-R-005 | Write-downs of time must be recorded with reason and user, and never delete the time entry | Design decision: realisation reporting |
 | SEC-SVC-R-006 | A proforma or fee note must post no journal and use a series separate from tax invoices | Design decision: not a tax document |
 | SEC-SVC-R-007 [India] | The system must warn when a service invoice is not raised within the parameter period after supply, now 30 days | `01-061` |
@@ -504,7 +506,7 @@ Context only.
 | SEC-SVC-R-009 [India] | Applying an advance to an invoice must reverse the advance tax so tax is counted once | `01-044`, `11-075` |
 | SEC-SVC-R-010 [India] | Returning an unused advance must issue a refund voucher referring to the receipt voucher | `01-067` |
 | SEC-SVC-R-011 | Unbilled revenue must be accrued per engagement and cleared by the invoice that bills it, never netted against advances of another engagement | `04-060`, `S-SVC-008` |
-| SEC-SVC-R-012 | Under completed service contract, no revenue may post before completion is marked | `S-SVC-009` |
+| SEC-SVC-R-012 | Under completed service contract, no revenue posts by schedule before completion is marked. Posting it by hand earlier is a check at level warn. [decision SWEEP-SEC5-62] | `S-SVC-009` |
 | SEC-SVC-R-013 | Where the accountant marks collection uncertain, revenue must be held in a deferred account and reported | `S-SVC-010` |
 | SEC-SVC-R-014 | Subscriptions must be recognised by a schedule over the service period, with rounding residue in the last period | Design decision: to the paisa, sum equals billed value |
 
@@ -512,8 +514,8 @@ Context only.
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-SVC-R-015 [India] | Each recoverable expense must be classified as pure agent or part of value before invoicing | `11-034` |
-| SEC-SVC-R-016 [India] | Pure-agent classification must require the contract appointment and authorisation reference, and refuse a recovery above actual cost | `11-022`, `11-035` |
+| SEC-SVC-R-015 [India] | Each recoverable expense is classified as pure agent or part of value before invoicing. An unclassified one is treated as part of value, with an exception. [decision SWEEP-SEC5-63] | `11-034` |
+| SEC-SVC-R-016 [India] | Pure-agent classification expects the contract appointment and authorisation reference, and recovery at actual cost. Using it without them, or above cost, is a check at level warn. [decision SWEEP-SEC5-64] | `11-022`, `11-035` |
 | SEC-SVC-R-017 [India] | Pure-agent amounts must print on a separate line outside taxable value | `11-036` |
 | SEC-SVC-R-018 [India] | Recoveries that are part of value must take the tax of the main service | `01-046`, `01-376` |
 
@@ -521,9 +523,9 @@ Context only.
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-SVC-R-019 [India] | Rates must come from a dated table keyed by classification code, never from the item alone | `S-SVC-020`, `S-SVC-022` |
-| SEC-SVC-R-020 [India] | Property-linked engagements must ask for the property location and use it for place of supply | `S-SVC-026` |
-| SEC-SVC-R-021 [India] | The client's SEZ flag must force inter-state treatment | `01-035` |
+| SEC-SVC-R-019 [India] | Rates come by default from a dated table keyed by classification code, never from the item alone. Changing one by hand is a check at level warn. [decision SWEEP-SEC5-25] | `S-SVC-020`, `S-SVC-022` |
+| SEC-SVC-R-020 [India] | Property-linked engagements ask for the property location and use it for place of supply. If it is not given, the recipient's location is used provisionally, with an exception. [decision SWEEP-SEC5-65] | `S-SVC-026` |
+| SEC-SVC-R-021 [India] | The client's SEZ flag sets inter-state treatment by default. Changing it by hand is a check at level warn. [decision SWEEP-SEC5-25] | `01-035` |
 | SEC-SVC-R-022 [India] | Purchases of legal services must trigger reverse charge when the business is a business entity above the exemption test | `S-SVC-016`, `S-SVC-017` |
 | SEC-SVC-R-023 [India] | Security-personnel bills from non-body-corporate suppliers must trigger reverse charge; manpower bills must not | `S-SVC-018`, `S-SVC-019` |
 | SEC-SVC-R-024 [India] | Import of services must create a self-invoice within the parameter period and book reverse-charge tax payable in cash | `01-059`, `01-233` |
@@ -533,8 +535,8 @@ Context only.
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-SVC-R-026 [India] | An invoice may be marked export only when recipient location, place of supply and currency pass the export tests; otherwise it must be taxed or held | `01-292` |
-| SEC-SVC-R-027 [India] | Zero-rated invoicing without tax must refuse when no LUT is on file for that financial year | `01-406` |
+| SEC-SVC-R-026 [India] | An invoice is marked export by default only when recipient location, place of supply and currency pass the export tests; otherwise it is taxed. Marking export when they fail is a check at level warn. [decision SWEEP-SEC5-66] | `01-292` |
+| SEC-SVC-R-027 [India] | Zero-rated invoicing without tax when no LUT is on file for that financial year is a check at level warn that shows the tax consequence. No LUT reference is made up. [decision SWEEP-SEC5-67] | `01-406` |
 | SEC-SVC-R-028 [India] | Each export invoice must carry a realisation due date from a dated parameter, with alerts 60 and 15 days before (alert days are settings) | `S-SVC-027`, `S-SVC-028` |
 | SEC-SVC-R-029 [India] | The LUT unpaid-export date must be tracked separately from the realisation date | `01-297` |
 | SEC-SVC-R-030 [India] | EDF due date must be computed from the invoice month and declaration type, and a receipt that meets the deemed-submission conditions (limit from a dated parameter) must close the item | `08-117`, `08-118`, `08-119`, `S-SVC-037` |
@@ -560,16 +562,16 @@ Context only.
 | SEC-SVC-R-040 [India] | The system must warn at set percentages of the presumptive and audit receipt limits | `02-128`, `02-131` |
 | SEC-SVC-R-041 [India] | Partner remuneration and interest must be checked against the deed and the deduction limits, showing the disallowed excess without blocking payment | `S-SVC-005`, `04-126` |
 | SEC-SVC-R-042 | Each partner must have capital and current balances by party dimension | `02-300` |
-| SEC-SVC-R-043 | Client money must sit in a restricted bank role with a per-client liability; a payment that would take a client below zero must be refused | `S-SVC-012` |
-| SEC-SVC-R-044 | Transfer from client money to fees must require a fee-or-expense tag and, where funds were for expenses, a stored written consent | `S-SVC-013` |
+| SEC-SVC-R-043 | Client money must sit in a restricted bank role with a per-client liability. A payment that would take a client below zero is a check at level ask for a reason by default. The screen states in plain words that the payment is more than the money held for that client, and the negative balance shows on the exception list. The reason, the user and the time are recorded and shown on the exception list, and the entity may raise the check to ask for approval or stop. [decision SWEEP-SEC5-68] | `S-SVC-012` |
+| SEC-SVC-R-044 | Transfer from client money to fees expects a fee-or-expense tag and, where funds were for expenses, a stored written consent. A transfer without them is a check at level ask for a reason by default. The screen states in plain words that each receipt must be marked as fees or expenses, and that expense money cannot be moved to fees during proceedings without the client's written consent. The reason, the user and the time are recorded and shown on the exception list, and the entity may raise the check to ask for approval or stop. [decision SWEEP-SEC5-69] | `S-SVC-013` |
 | SEC-SVC-R-045 | Every client-money movement must generate a client intimation record | `S-SVC-014` |
-| SEC-SVC-R-046 | Client funds must never be posted to loan or borrowing accounts | `S-SVC-015` |
+| SEC-SVC-R-046 | Client funds are not posted to loan or borrowing accounts by default. Doing so is a check at level ask for a reason by default. The screen states in plain words what the rule forbids: client funds are not to be converted into loans. The reason, the user and the time are recorded and shown on the exception list, and the entity may raise the check to ask for approval or stop. [decision SWEEP-SEC5-69] | `S-SVC-015` |
 
 ### Staffing and facility management
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-SVC-R-047 | A staffing invoice must be built from approved attendance and the payroll run, showing wages, employer costs and fee separately | Design decision: clients check each component |
+| SEC-SVC-R-047 | A staffing invoice is built by default from approved attendance and the payroll run, showing wages, employer costs and fee separately. Raising one before they are ready is a check at level warn. [decision SWEEP-SEC5-70] | Design decision: clients check each component |
 | SEC-SVC-R-048 [India] | The full billed amount must be the value of supply unless the pure-agent tests are met | `11-034` |
 | SEC-SVC-R-049 [India] | The system must warn when contract workers reach the licence threshold without a licence on file | `S-SVC-024`, `S-SVC-025` |
 | SEC-SVC-R-050 | Engagement margin must include deployed wages, employer contributions and accrued leave or gratuity | Design decision: true margin |
@@ -591,15 +593,15 @@ Context only.
 | 3 | Client pays in the next tax year and reports deduction there | Keep the receivable settled; hold the credit in a year-mismatch list (`S-SVC-035`) |
 | 4 | Deduction under old section for a March 2026 credit, paid in April | Old section and forms apply (`02-003`) |
 | 5 | Export invoice unpaid at one year | Warn; 15 days after that date post tax and interest payable (Dr recoverable or expense, Cr IGST payable) and keep the invoice open (`01-297`) |
-| 6 | Foreign client pays in rupees from an ordinary rupee account | Hold export status; do not zero-rate until the payment condition is confirmed (`01-292`, `S-SVC-029`) |
+| 6 | Foreign client pays in rupees from an ordinary rupee account | Tax by default until the payment condition is confirmed; marking it zero-rated before then warns (`01-292`, `S-SVC-029`) [decision SWEEP-SEC5-66] |
 | 7 | Indian company with a foreign branch bills that branch | Not treated as export on this date; the amending Bill is not yet law (`S-SVC-031`) |
 | 8 | Architect in one state, client in another, building in a third | Place of supply is the building's state (`S-SVC-026`) |
 | 9 | Property in two states under one fee | Apportion by contract value (`S-SVC-026`) |
-| 10 | Credit note for disputed fees after the time limit | Refuse a GST credit note; offer a commercial credit note with no tax change (`01-070`, `01-341`) |
-| 11 | Expense recharged at a markup but tagged pure agent | Refuse the pure-agent tag (`11-034`) |
+| 10 | Credit note for disputed fees after the time limit | Offer a commercial credit note with no tax change by default; a tax credit note warns and shows the consequence before sending (`01-070`, `01-341`) [decision SWEEP-SEC5-24] |
+| 11 | Expense recharged at a markup but tagged pure agent | Treat as part of value by default; keeping the pure-agent tag warns (`11-034`) [decision SWEEP-SEC5-64] |
 | 12 | Freelancer crosses ₹20 lakh turnover mid-year | Alert; tax applies from the liability date; do not back-tax earlier invoices automatically (`01-003`, `01-006`) |
 | 13 | Cash receipts push a professional above the 5% cash test | Presumptive limit drops from ₹75 lakh to ₹50 lakh; raise an alert (`02-128`) |
-| 14 | Client of a law firm asks for a refund of expense money during a case | Refund from client money; no transfer to fees without consent (`S-SVC-013`) |
+| 14 | Client of a law firm asks for a refund of expense money during a case | Refund from client money; a transfer to fees without consent asks for a reason, showing that the client's written consent is needed (`S-SVC-013`) [decision SWEEP-SEC5-69] |
 | 15 | Milestone invoice raised before the work is done | Revenue goes to deferred revenue; tax follows the invoice (`01-044`, `S-SVC-008`) |
 | 16 | Customer pays one amount for invoices in two currencies with bank charges | Allocate by user choice; the engine books exchange difference and charges separately |
 

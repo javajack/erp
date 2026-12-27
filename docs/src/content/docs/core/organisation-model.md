@@ -61,11 +61,11 @@ Each registration has its own lifecycle (applied, active, suspended, cancelled),
 
 A branch is **covered by** registrations through dated links:
 
-- A branch is covered by exactly one GSTIN at any time. Two branches in the same state normally share one GSTIN; a qualifying place of business may register separately in that state (`05-066`, `05-119`).
+- A branch is covered by exactly one GSTIN at any time. Two branches in the same state normally share one GSTIN; a qualifying place of business may register separately in that state (`05-066`, `05-119`). One GSTIN per branch at a time stays because each tax line needs one registration to be worked out [decision SWEEP-CMP-30].
 - A branch may be covered by one TAN, one PF code, one ESI sub-code, one professional-tax registration and any number of licences.
 - Links carry `valid_from` and `valid_to`. When a company takes a new GSTIN for a new state on 1 July, branches there switch on that date and earlier documents keep the old treatment.
 
-The posting engine reads the coverage link on the **document date** to decide which registration a tax line belongs to. No user picks a GSTIN on a voucher.
+The posting engine reads the coverage link on the **document date** to decide which registration a tax line belongs to. By default no user picks a GSTIN on a voucher. Where the real document carries another of the entity's registrations, the user may choose it: a check at level warn that the entity may raise. [decision SWEEP-CMP-31] Every override of a check is recorded and shown on the exception list.
 
 ## Balancing levels
 
@@ -99,9 +99,9 @@ Reports need groupings that differ from the legal tree: by region, brand, owners
 |---|---|
 | Open a branch | Create the branch, link coverage, create number series and cash account from the template, set access scopes |
 | New state registration | Add GSTIN, re-link branches from a date, create tax accounts for the registration, start return periods |
-| Close a branch | Block new documents after the close date, transfer or settle balances, keep history readable |
+| Close a branch | A new document dated after the close date is a check at level ask for a reason, which the entity may raise; reversals, settlements and corrections always post. Transfer or settle balances, keep history readable [decision SWEEP-CMP-32] |
 | Branch becomes its own company | Cut-over wizard: closing balances of the branch become opening balances of the new entity, open items move with a link to their origin |
-| Change of constitution (proprietorship to company, firm to LLP) | If the PAN changes, create a new legal entity (`12-002`); slump-sale or succession entries; open receivables and payables carried with lineage; old entity retained read-only |
+| Change of constitution (proprietorship to company, firm to LLP) | If the PAN changes, create a new legal entity (`12-002`); slump-sale or succession entries; open receivables and payables carried with lineage; old entity retained. A new posting in it is a check at level ask for a reason; corrections always post [decision SWEEP-CMP-32] |
 | Company-owned outlet sold to a franchisee, or bought back | Branch moves between tenants through a network link; assets and stock transferred by documents on both sides |
 | Entity joins or leaves a group | Ownership percentage dated; consolidation includes it only for the period held |
 
@@ -122,10 +122,10 @@ Reports need groupings that differ from the legal tree: by region, brand, owners
 
 The finance administrator creates and changes fiscal years and the settings below; each change is dated and audited.
 
-- Each legal entity has its own fiscal years. Both end dates belong to the year. Years of one entity must not overlap, closed or disabled years included, and each year starts the day after the previous one ends. [gap GL-C-014]
-- A date therefore belongs to at most one year. A posting whose date is in no active year of the entity must be refused, naming the date and entity. [gap GL-C-014]
+- Each legal entity has its own fiscal years. Both end dates belong to the year. Years of one entity must not overlap, closed or disabled years included. This stays because a date in two years would be counted in both [decision SWEEP-CMP-33]. Each year is expected to start the day after the previous one ends; a gap is a check at level warn [decision SWEEP-CMP-34]. The entity may raise the checks on this page. [gap GL-C-014]
+- A date therefore belongs to at most one year. A posting whose date is in no year of the entity is kept as a draft awaiting the year, with an exception naming the date and entity, and posts by itself when the year exists [decision SWEEP-CMP-35]. A date in a closed or disabled year is never refused: an actor with the right to post there posts on the date, and for anyone else it posts in the first open period, linked to the intended date, with a note [decision SWEEP-CMP-8]. [gap GL-C-014]
 - A year belongs to exactly one entity. There is no shared year beside an entity's own that could make a date ambiguous. [gap GL-C-016]
-- A regular year ends one year after its start, less one day. A year marked as short (a first year or a change of year end) skips only this length test. An end before the start is always refused. [gap GL-A-029]
+- A regular year ends one year after its start, less one day. A regular year of another length is a check at level warn that suggests marking it short [decision SWEEP-CMP-34]. A year marked as short (a first year or a change of year end) skips only this length test. An end before the start is always refused, because it is not valid input [decision SWEEP-CMP-36]. [gap GL-A-029]
 - A daily job creates the next year when the latest year, if not short, ends within the lead time (configurable default 30 days) or has already ended. It starts the next day and runs one year less a day. It repeats until the lead time is covered and never creates a duplicate. [gap GL-A-029]
 - A failure to create a year raises a task and is never skipped silently. The year after a short year is created by a person, and the job raises a task when it is due. [gap GL-A-029]
 
@@ -135,11 +135,11 @@ The finance administrator creates and changes fiscal years and the settings belo
 |---|---|---|
 | ORG-01 | Model tenant, group, legal entity, tax registration and branch as separate records with dated links | P0 |
 | ORG-02 | Support any number of registrations of any type per entity; adding a new registration type needs no schema change | P0 |
-| ORG-03 | Resolve the registration for a tax line from branch coverage on the document date | P0 |
+| ORG-03 | Resolve the registration for a tax line from branch coverage on the document date by default; a user may choose another registration with a warning [decision SWEEP-CMP-31] | P0 |
 | ORG-04 | Per-entity, effective-dated `branch_balancing` with automatic inter-branch lines | P0 |
 | ORG-05 | Named alternate hierarchies usable by every report and by access scopes | P1 |
 | ORG-06 | Practice-access network link with cross-client worklist | P0 |
 | ORG-07 | Trading-partner link that turns a posted invoice into the counterparty's draft bill | P1 |
 | ORG-08 | Franchise link with royalty-base sharing | P1 |
 | ORG-09 | Guided cut-over for branch-to-company, change of constitution, and branch transfer between tenants | P1 |
-| ORG-10 | Every organisational change is dated, audited and reversible until documents depend on it | P0 |
+| ORG-10 | Every organisational change is dated, audited and reversible until documents depend on it. After that it is changed by a new dated change, because posted history is corrected by a new entry [decision SWEEP-CMP-37] | P0 |

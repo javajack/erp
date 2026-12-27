@@ -104,7 +104,7 @@ Societies under the Maharashtra model bye-laws prepare a receipts and payments s
 
 ### Fund treatment
 
-The pack credits fund contributions straight to the fund account, not to income. Use of a fund needs a resolution reference; the spend is charged to income and expenditure and an equal transfer is taken from the fund. This is a design decision. Whether a given auditor prefers routing contributions through income must be settled per society.
+The pack credits fund contributions straight to the fund account, not to income. Use of a fund asks for a resolution reference, and going on without it is a check at level warn [decision SWEEP-SEC1-41]; the spend is charged to income and expenditure and an equal transfer is taken from the fund. This is a design decision. Whether a given auditor prefers routing contributions through income must be settled per society.
 
 ### Worked journals
 
@@ -224,7 +224,7 @@ The 18% is an example rate; a club's restaurant, room or liquor supply takes its
 - The Kerala High Court held this unconstitutional for club supplies; the Supreme Court has issued notice on the Union's petition (`S-SOC-008`).
 - On 23 December 2026 the GST Appellate Tribunal at Mumbai held that a demand on a housing society could not be sustained on that provision. It also excluded electricity and water recovered at cost, and held in the alternative that only the excess over the limit is taxable (`S-SOC-009`).
 
-The pack must not decide this. It applies the statute by default and offers a recorded, adviser-approved position per registration, with the tax computed either way for disclosure.
+The pack must not decide this. It applies the statute by default and offers a recorded position per registration, with the tax computed either way for disclosure. Setting it with no adviser approval on record is at level ask for a reason. [decision SWEEP-SEC1-42]
 
 ### Exemption, limit and registration
 
@@ -304,7 +304,7 @@ The Maharashtra Co-operative Societies (Amendment) Rules, 2026 were notified on 
 | Education and training fund | ₹10 per member per month | `S-SOC-018` |
 | Entrance and transfer receipts | Reserve fund | `S-SOC-019` |
 
-The 2014 model bye-laws allow 21% interest (`S-SOC-021`). A society's registered bye-laws may still say so. The pack must apply the lower cap from the commencement date the adviser confirms.
+The 2014 model bye-laws allow 21% interest (`S-SOC-021`). A society's registered bye-laws may still say so. The pack applies the lower cap by default from the commencement date the adviser confirms, and a higher rate is a check at level warn. [decision SWEEP-SEC1-43]
 
 ### Transfer premium
 
@@ -376,16 +376,18 @@ The gaps targeted here are apportionment by several bases in one bill, fund back
 
 ## Requirements
 
+A check on this page is at level warn unless another level is stated; the entity may raise it. An override is recorded (who, when, what the check said and the reason) and shown on the exception list, as the [flexibility principle](/product/flexibility-principle/) requires.
+
 ### Masters and billing
 
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-SOC-R-001 | The pack must keep organisation type and State, and load only that State's rule pack. | Design decision: co-operative law is State law |
-| SEC-SOC-R-002 [India] | Each charge head must have one stated basis; a unit missing the data for it must block the bill run and be listed. | `S-SOC-010`, `S-SOC-011`, `S-SOC-013` |
+| SEC-SOC-R-002 [India] | Each charge head must have one stated basis. A unit missing the data for it does not stop the bill run: the other units are billed, that unit's bill is kept as a draft and an exception asks for the data. [decision SWEEP-SEC1-44] | `S-SOC-010`, `S-SOC-011`, `S-SOC-013` |
 | SEC-SOC-R-003 [India] | For Maharashtra societies, service charges must default to equal per flat. | `S-SOC-010` |
-| SEC-SOC-R-004 [India] | Sinking and repair contributions must be checked against the minimum percentages of certified construction cost, and a lower rate refused. | `S-SOC-014`, `S-SOC-015` |
+| SEC-SOC-R-004 [India] | Sinking and repair contributions must be checked against the minimum percentages of certified construction cost. A lower rate is a check at level warn. [decision SWEEP-SEC1-45] | `S-SOC-014`, `S-SOC-015` |
 | SEC-SOC-R-005 [India] | Non-occupancy charge must be computed as the parameter percentage of service charges only, and billed only while the unit is marked not owner-occupied. | `S-SOC-017` |
-| SEC-SOC-R-006 | Rates must carry an effective date and the general body resolution reference; past bills must not change. | Design decision: auditability |
+| SEC-SOC-R-006 | Rates must carry an effective date and ask for the general body resolution reference; saving a rate without it is a check at level warn. Past bills must not change. [decision SWEEP-SEC1-41] | Design decision: auditability |
 | SEC-SOC-R-007 | A bill run must show a preview with totals by head before posting, and must be idempotent for a unit and period. | Design decision: prevents double billing |
 | SEC-SOC-R-008 | Head amounts must be rounded to the rupee per unit, with the rounding difference posted to a stated account. | Design decision: member bills are paid in rupees |
 | SEC-SOC-R-009 | Change of ownership mid-period must split or assign the bill by a chosen rule and keep both members' ledgers. | Design decision: dues follow the record |
@@ -394,12 +396,12 @@ The gaps targeted here are apportionment by several bases in one bill, fund back
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-SOC-R-010 [India] | Arrears interest must be simple, on overdue principal only, at no more than the parameter cap. | `S-SOC-016` |
-| SEC-SOC-R-011 | Receipts must adjust in the order the society's rule states (design default: interest, then oldest principal). | Design decision: order must be explicit and visible |
+| SEC-SOC-R-010 [India] | Arrears interest is computed as simple, on overdue principal only, at no more than the parameter cap. A higher rate or another basis is a check at level warn that shows the legal limit. [decision SWEEP-SEC1-43] | `S-SOC-016` |
+| SEC-SOC-R-011 | Receipts are adjusted by default in the order the society's rule states (design default: interest, then oldest principal). A user may allocate otherwise, after a check at level warn. [decision SWEEP-SEC1-46] | Design decision: order must be explicit and visible |
 | SEC-SOC-R-012 | Every receipt must print and carry a serial that cannot be reused. | `S-SOC-028` |
 | SEC-SOC-R-013 | Advances must be held as a liability and applied to later bills. | Design decision: not income until billed |
-| SEC-SOC-R-014 | Write-off or waiver of dues must need a general body resolution reference. | Design decision: members' money |
-| SEC-SOC-R-015 [India] | Cash receipts must be blocked at or above parameter it.cash_receipt.limit per person per day, transaction or occasion. | `02-137` |
+| SEC-SOC-R-014 | Write-off or waiver of dues asks for a general body resolution reference; going on without it is a check at level warn. [decision SWEEP-SEC1-41] | Design decision: members' money |
+| SEC-SOC-R-015 [India] | Cash receipts at or above parameter it.cash_receipt.limit per person per day, transaction or occasion are a check at level warn that shows what the law requires. [decision SWEEP-SEC1-11] | `02-137` |
 
 ### GST
 
@@ -409,7 +411,7 @@ The gaps targeted here are apportionment by several bases in one bill, fund back
 | SEC-SOC-R-017 [India] | Quarterly bills must be tested on a monthly equivalent. | `S-SOC-001`; design decision on conversion |
 | SEC-SOC-R-018 [India] | Where the limit is crossed and the association is registrable, tax must apply to the whole counting amount unless a recorded position says otherwise. | `S-SOC-002`, `S-SOC-003` |
 | SEC-SOC-R-019 [India] | Aggregate turnover must be tracked including exempt supplies, with a warning before the threshold. | `S-SOC-041`; design decision on warning |
-| SEC-SOC-R-020 [India] | The position on the deeming rule must be a dated setting with approver and document, never a silent default change. | `S-SOC-007`, `S-SOC-008`, `S-SOC-009` |
+| SEC-SOC-R-020 [India] | The position on the deeming rule must be a dated setting that records who set it and why, never a silent default change. It is set at level ask for a reason; an approver and document are recorded where given, and approval is an option the entity may set. [decision SWEEP-SEC1-42] | `S-SOC-007`, `S-SOC-008`, `S-SOC-009` |
 | SEC-SOC-R-021 [India] | A pass-through head must be left out of value only when marked pure agent with the authority on record and billed at cost. | `S-SOC-040` |
 | SEC-SOC-R-022 [India] | Exempt, taxable and pass-through amounts must flow to the right return tables. | `01-388` |
 | SEC-SOC-R-023 [India] | Input credit must be apportioned between taxable and exempt units each period. | `S-SOC-005`; core apportionment |
@@ -419,35 +421,35 @@ The gaps targeted here are apportionment by several bases in one bill, fund back
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-SOC-R-024 | Each fund must have its own ledger and show the investments held against it. | `S-SOC-028` |
-| SEC-SOC-R-025 | Using a fund must need a resolution reference and must not exceed its balance. | Design decision: funds are restricted |
+| SEC-SOC-R-025 | Using a fund asks for a resolution reference; going on without it is a check at level warn. [decision SWEEP-SEC1-41] Using more than the fund's balance is also a check at level warn. [decision SWEEP-SEC1-47] | Design decision: funds are restricted |
 | SEC-SOC-R-026 [India] | Entrance fees, transfer fees and premium must post to the reserve fund. | `S-SOC-019` |
-| SEC-SOC-R-027 [India] | Transfer premium above the parameter for the local-body class must be refused, as must any added donation head on a transfer. | `S-SOC-022`, `S-SOC-023` |
-| SEC-SOC-R-028 [India] | Premium must be zero for family, death and mutual-exchange transfers. | `S-SOC-024` |
-| SEC-SOC-R-029 | A transfer must not be completed with unpaid dues unless approved. | Design decision: dues recovery |
+| SEC-SOC-R-027 [India] | A transfer premium above the parameter for the local-body class, or an added donation head on a transfer, is a check at level warn that shows the limit. [decision SWEEP-SEC1-48] | `S-SOC-022`, `S-SOC-023` |
+| SEC-SOC-R-028 [India] | Premium is zero by default for family, death and mutual-exchange transfers; charging one is a check at level warn. [decision SWEEP-SEC1-48] | `S-SOC-024` |
+| SEC-SOC-R-029 | Completing a transfer with unpaid dues is at level ask for a reason; approval is an option the entity may set. [decision SWEEP-SEC1-8] | Design decision: dues recovery |
 | SEC-SOC-R-030 [India] | The pack must produce receipts and payments, income and expenditure, balance sheet and the debtor, creditor and investment schedules. | `S-SOC-025` |
 | SEC-SOC-R-031 [India] | Year close must appropriate the reserve share of business profit by parameter. | `S-SOC-043` |
 | SEC-SOC-R-032 [India] | The pack must remind of the accounts, audit, meeting and return dates. | `S-SOC-025`, `S-SOC-031`, `S-SOC-027`, `S-SOC-026` |
 | SEC-SOC-R-033 [India] | The I register and J list must be produced from the member master with history. | `S-SOC-028` |
-| SEC-SOC-R-034 | A payment must need the authorised signatories set for its amount. | Design decision: committee control |
+| SEC-SOC-R-034 | A payment must need the authorised signatories set for its amount. This stays because it is an access right the entity sets. [decision SWEEP-SEC1-50] | Design decision: committee control |
 | SEC-SOC-R-035 [India] | Cash in hand above the limit must be flagged with the date by which to bank it. | `S-SOC-029` |
 
 ### Income tax and clubs
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-SOC-R-036 [India] | Each income account must be tagged mutual, non-mutual or specific service; an untagged account must block the tax report. | `S-SOC-032`, `S-SOC-033`, `S-SOC-038` |
+| SEC-SOC-R-036 [India] | Each income account should be tagged mutual, non-mutual or specific service. With an untagged account the tax report is still produced, at level ask for a reason; untagged amounts show on their own line and raise an exception. [decision SWEEP-SEC1-49] | `S-SOC-032`, `S-SOC-033`, `S-SOC-038` |
 | SEC-SOC-R-037 [India] | Deductions under section 149 and the option under section 203 must be computed separately; under the option only the deductions the rule pack allows, such as distributed inter-co-operative dividend, may be taken. | `S-SOC-035`, `S-SOC-037` |
 | SEC-SOC-R-038 [India] | Vendor deduction must use cumulative thresholds per payee and tax year. | `02-038`, `02-040` |
 | SEC-SOC-R-039 | Club billing must separate member and non-member sales at the point of sale. | `S-SOC-033` |
 | SEC-SOC-R-040 | A member's deposit must be a liability, refundable on the recorded terms. | Design decision: not income |
 | SEC-SOC-R-041 | A member must be able to see only their own unit's ledger and documents. | Design decision: privacy between members |
-| SEC-SOC-R-042 | The reports listed above must trace to vouchers and be locked once adopted by the general body. | Design decision: audit trail |
+| SEC-SOC-R-042 | The reports listed above must trace to vouchers and be locked once adopted by the general body. A later entry for that year is not refused: an actor with the right to post there posts on the date; for anyone else it posts in the first open period, linked to the intended date, with a note. [decision SWEEP-SEC1-29] | Design decision: audit trail |
 
 ### Limit heads and reverse charge
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-SOC-R-043 [India] | Each charge head must take its default for counting towards the exemption limit from the rule pack: statutory levies collected for an authority excluded; fund, parking, non-occupancy, late interest and self-provided utility charges included. A change needs a recorded adviser position. | `S-SOC-047`, `S-SOC-009` |
+| SEC-SOC-R-043 [India] | Each charge head must take its default for counting towards the exemption limit from the rule pack: statutory levies collected for an authority excluded; fund, parking, non-occupancy, late interest and self-provided utility charges included. A change with no recorded adviser position is at level ask for a reason. [decision SWEEP-SEC1-42] | `S-SOC-047`, `S-SOC-009` |
 | SEC-SOC-R-044 [India] | A registered association must raise reverse charge on security personnel hired from a supplier that is not a body corporate, and none where the supplier is a body corporate. | `S-SOC-048` |
 
 ## Edge cases and scenarios
@@ -458,15 +460,15 @@ The gaps targeted here are apportionment by several bases in one bill, fund back
 | 2. Same owner has two flats at ₹5,000 each | Each is tested alone; both exempt (`S-SOC-004`) |
 | 3. Turnover ₹15 lakh, one flat pays ₹10,000 | No tax (`S-SOC-002`) |
 | 4. A one-off major repair levy takes a month above the limit | Flag for adviser; do not spread it silently |
-| 5. Society's bye-laws say 21% interest after the 2026 rules | Refuse above the cap from the confirmed commencement date (`S-SOC-016`, `S-SOC-021`) |
+| 5. Society's bye-laws say 21% interest after the 2026 rules | Warn above the cap from the confirmed commencement date (`S-SOC-016`, `S-SOC-021`) [decision SWEEP-SEC1-43] |
 | 6. Interest already billed at 21% after that date | Credit the excess on the member ledger with a reason |
 | 7. Member disputes a bill and pays part | Allocate by the stated order; keep the dispute note; interest continues on the unpaid principal |
 | 8. Flat passes to a son on the member's death | No premium (`S-SOC-024`); nomination register updated |
-| 9. Buyer offers a voluntary donation on transfer | Refuse on the transfer (`S-SOC-022`) |
+| 9. Buyer offers a voluntary donation on transfer | Warn that no donation may be added to the premium (`S-SOC-022`) [decision SWEEP-SEC1-48] |
 | 10. Flat let out mid-month | Apply non-occupancy from the date rule the general body set; keep the leave and licence reference |
 | 11. Club earns bank interest from a bank that is a member | Taxable (`S-SOC-032`) |
 | 12. Society earns rent from a telecom tower | Tag as non-mutual income for tax review; it counts towards turnover. If the society is unregistered and the tenant registered, the tenant pays GST under reverse charge (`01-073`, `01-269`) |
-| 13. Sinking fund balance lower than the repair bill | Refuse the excess transfer; raise a special levy or use another fund by resolution |
+| 13. Sinking fund balance lower than the repair bill | Warn on the excess transfer and offer a special levy or another fund by resolution [decision SWEEP-SEC1-47] |
 | 14. Adviser adopts the Kerala position, then a higher court reverses | Both computations are on record; raise the supplementary tax invoice or payment per advice |
 | 15. Audit finds an unbilled period | Post a dated supplementary bill; do not edit the closed year |
 

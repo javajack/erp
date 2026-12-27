@@ -373,6 +373,8 @@ Feeds follow the [external sub-ledger contract](/core/external-subledgers/).
 
 ## Requirements
 
+Checks on this page follow the [flexibility principle](/product/flexibility-principle/). Each names its level, and the entity may raise any of them for itself. An override is recorded (who, when, what the check said and any reason given) and shown on the exception list.
+
 ### Entity and tax profile
 
 | Id | Requirement | Basis |
@@ -393,21 +395,21 @@ Feeds follow the [external sub-ledger contract](/core/external-subledgers/).
 | SEC-EDU-R-009 [India] | Exempt fees must be on a bill of supply or receipt and taxable fees on a tax invoice | `01-065` |
 | SEC-EDU-R-010 [India] | A taxable advance must raise a receipt voucher and its tax on receipt | `01-066` |
 | SEC-EDU-R-011 | Unearned fees must stay a liability and release by the teaching period | Design decision: income follows service |
-| SEC-EDU-R-012 | A concession must need an approver and a reason, and must not alter the original demand | Design decision: audit |
-| SEC-EDU-R-013 [India] | A coaching course fee must be locked for an enrolled student, and prospectus, notes and course material must not be billed separately | `S-EDU-011`, `S-EDU-052` |
+| SEC-EDU-R-012 | A concession must record a reason and must not alter the original demand. It is a check at level ask for a reason; approval by a named approver is an option the entity may set [decision SWEEP-SEC2-18] | Design decision: audit |
+| SEC-EDU-R-013 [India] | A coaching course fee is held for an enrolled student, and prospectus, notes and course material are not billed separately by default; raising the fee or billing these is a check at level warn [decision SWEEP-SEC2-19] | `S-EDU-011`, `S-EDU-052` |
 | SEC-EDU-R-014 [India] | A coaching withdrawal must compute the pro rata refund, including hostel and mess, and show the due date from parameter `edu.coaching.refund.days` | `S-EDU-010` |
-| SEC-EDU-R-015 [India] | A higher-education refund must first apply the session's dated full-refund and processing-fee cut-offs, use the slabs against the notified last date of admission only for schedules running beyond them, set the due date from `edu.ugc.refund.days`, and refuse advance fees beyond the current semester or year | `S-EDU-043`, `S-EDU-014`, `S-EDU-053` |
-| SEC-EDU-R-016 [India] | Caution money and security deposit must not be reduced by refund slabs | `S-EDU-014` |
-| SEC-EDU-R-017 [India] | A taxable refund must use a refund voucher or credit note and reverse tax only within the time limit | `01-067`, `01-070` |
-| SEC-EDU-R-018 [India] | A cash receipt reaching the dated cash limit must be refused | `02-137` |
+| SEC-EDU-R-015 [India] | A higher-education refund must first apply the session's dated full-refund and processing-fee cut-offs, use the slabs against the notified last date of admission only for schedules running beyond them, set the due date from `edu.ugc.refund.days`, and check at level warn any advance fee beyond the current semester or year [decision SWEEP-SEC2-20] | `S-EDU-043`, `S-EDU-014`, `S-EDU-053` |
+| SEC-EDU-R-016 [India] | Refund slabs must not be applied to caution money and security deposit; reducing either by a slab by hand is a check at level warn [decision SWEEP-SEC2-21] | `S-EDU-014` |
+| SEC-EDU-R-017 [India] | A taxable refund must use a refund voucher or credit note. Tax is not reversed by default after the time limit; choosing to reverse it is a check at level warn that shows the limit [decision SWEEP-SEC2-22] | `01-067`, `01-070` |
+| SEC-EDU-R-018 [India] | A cash receipt reaching the dated cash limit is a check at level warn that shows the consequence in law [decision SWEEP-SEC2-1] | `02-137` |
 
 ### Funds and donations
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-EDU-R-019 | Every receipt and payment of a trust must carry a fund | `S-EDU-039` |
-| SEC-EDU-R-020 | A restricted fund must refuse a payment outside its purpose or beyond its balance unless an approver records why | `S-EDU-039` |
-| SEC-EDU-R-021 [India] | A corpus donation must hold the donor's direction and the investment that backs it | `S-EDU-022` |
+| SEC-EDU-R-019 | Every receipt and payment of a trust must carry a fund. A missing fund takes the entity’s default, else is left blank, with an exception; it never stops the entry [decision SWEEP-SEC2-15] | `S-EDU-039` |
+| SEC-EDU-R-020 | A payment from a restricted fund outside its purpose or beyond its balance is a check at level ask for a reason; approval is an option the entity may set [decision SWEEP-SEC2-23] | `S-EDU-039` |
+| SEC-EDU-R-021 [India] | A corpus donation must hold the donor’s direction and the investment that backs it. The receipt is recorded at once; a missing direction or investment raises an exception until it is added [decision SWEEP-SEC2-62] | `S-EDU-022` |
 | SEC-EDU-R-022 | The system must report corpus funds against corpus investments and show any shortfall | `S-EDU-022` |
 | SEC-EDU-R-023 [India] | A donation receipt must hold donor identity, amount, mode, date and direction; missing identity marks it anonymous | `S-EDU-023` |
 | SEC-EDU-R-024 [India] | Anonymous donations must be totalled and the taxable excess estimated with the dated limits and exceptions | `S-EDU-023`, `S-EDU-024` |
@@ -433,12 +435,12 @@ Feeds follow the [external sub-ledger contract](/core/external-subledgers/).
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-EDU-R-037 [India] | A foreign receipt must be accepted only into the designated FCRA account and refused for an entity without registration or prior permission | `S-EDU-034` |
-| SEC-EDU-R-038 [India] | Domestic money must not post to FCRA accounts | Design decision: keeps the return clean; follows `S-EDU-034` |
-| SEC-EDU-R-039 [India] | A transfer of foreign contribution to another organisation must be refused | `S-EDU-034` |
+| SEC-EDU-R-037 [India] | A foreign receipt is expected in the designated FCRA account of a registered or permitted entity. Recording one in another account, or for an entity without registration or prior permission, is a check at level ask for a reason by default, with an FCRA exception. The screen states in plain words that foreign contribution is received only in the FCRA account of a permitted entity. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC2-24] | `S-EDU-034` |
+| SEC-EDU-R-038 [India] | Posting domestic money to FCRA accounts is a check at level ask for a reason by default. The screen states that these accounts are for foreign contribution and that domestic money in them muddles the return. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC2-24] | Design decision: keeps the return clean; follows `S-EDU-034` |
+| SEC-EDU-R-039 [India] | A transfer of foreign contribution to another organisation is a check at level ask for a reason by default. The screen states in plain words that the law forbids the transfer. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC2-24] | `S-EDU-034` |
 | SEC-EDU-R-040 [India] | Administrative expense must be measured against the dated cap with early warning | `S-EDU-035` |
 | SEC-EDU-R-041 [India] | The annual return data must be produced even where receipts are nil, with activity details | `S-EDU-036`, `S-EDU-037` |
-| SEC-EDU-R-042 [India] | Prior-permission instalments must show the utilisation percentage of the previous one; each foreign receipt and payment must carry a registered purpose and State, and a payment outside them must be refused | `S-EDU-037`, `S-EDU-054` |
+| SEC-EDU-R-042 [India] | Prior-permission instalments must show the utilisation percentage of the previous one; each foreign receipt and payment must carry a registered purpose and State, and a payment outside them is a check at level ask for a reason by default. The screen states that foreign contribution is used only in India for the purposes for which it was received. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC2-24] | `S-EDU-037`, `S-EDU-054` |
 
 ### Controls and agents
 
@@ -447,7 +449,7 @@ Feeds follow the [external sub-ledger contract](/core/external-subledgers/).
 | SEC-EDU-R-043 | Student and donor personal data must be visible only by role | Design decision: privacy |
 | SEC-EDU-R-044 | Agents may draft demands, reminders and statements but must not waive fees, move funds between types or file | Design decision: control |
 | SEC-EDU-R-045 | Every statement figure must drill to receipts and payments | Design decision: audit |
-| SEC-EDU-R-046 | Changing a fund's type or purpose must need approval and keep history | Design decision: donor direction must not be overwritten |
+| SEC-EDU-R-046 | Changing a fund’s type or purpose is a check at level ask for a reason and keeps history; approval is an option the entity may set [decision SWEEP-SEC2-25] | Design decision: donor direction must not be overwritten |
 
 ### Books, documents and tax deducted
 
@@ -460,16 +462,18 @@ Feeds follow the [external sub-ledger contract](/core/external-subledgers/).
 
 ## Edge cases and scenarios
 
+The entity may raise any check named below. Overrides are recorded as described under Requirements.
+
 | # | Situation | Treatment |
 |---|---|---|
-| 1 | Donor gives by cheque with no written direction but says "for building" on phone | Not corpus until written; hold as restricted or general per approval |
+| 1 | Donor gives by cheque with no written direction but says "for building" on phone | Not corpus until written; the user holds it as restricted or general with a reason, and treating it as corpus before then is a check at level warn [decision SWEEP-SEC2-26] |
 | 2 | Cheque for fee bounces | Reverse the receipt, reopen the demand, levy charge per plan |
-| 3 | Student leaves after GST credit-note time limit | Refund the money; no tax adjustment (`01-070`) |
-| 4 | Sibling concession applied after payment | Post as credit against next instalment or refund with approval |
-| 5 | Grant money spent on another project | Refuse or record approval and show as due to the restricted fund |
+| 3 | Student leaves after GST credit-note time limit | Refund the money; by default no tax adjustment (`01-070`), and choosing one is a check at level warn [decision SWEEP-SEC2-22] |
+| 4 | Sibling concession applied after payment | Post as credit against next instalment, or refund with a reason (approval if the entity asks for it) [decision SWEEP-SEC2-7] |
+| 5 | Grant money spent on another project | Ask for a reason (approval if the entity asks for it) and show as due to the restricted fund [decision SWEEP-SEC2-23] |
 | 6 | Accumulation year expires unused | Show as specified income exposure for the accountant |
 | 7 | Anonymous cash in a religious trust | Apply the religious exception per profile; do not tax blindly (`S-EDU-023`) |
-| 8 | Foreign donor pays to the general account | Block posting to general fund; raise an FCRA exception |
+| 8 | Foreign donor pays to the general account | Record the receipt; posting it to the general fund is a check at level ask for a reason by default, and the screen states that foreign contribution is received only in the FCRA account. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. Raise an FCRA exception [decision SWEEP-SEC2-24] |
 | 9 | Coaching run inside a school for outsiders | Treat as taxable coaching, not exempt school service (`S-EDU-006`) |
 | 10 | Hostel stay of 45 days at ₹8,000 a month | Fails the minimum stay; do not apply entry 12A without another exemption (`S-EDU-004`) |
 | 11 | Donor asks for certificate after statement filed with wrong number | File a correction and reissue (`S-EDU-032`) |

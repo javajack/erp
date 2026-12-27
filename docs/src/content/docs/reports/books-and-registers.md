@@ -466,7 +466,7 @@ The view by bill groups the settlements of one bill under it. Payables use the s
 | Past date | Built from settlements effective on or before the date, not from today's paid amounts (E-ACC-RPT-CORE-1-087, E-ACC-RPT-CORE-1-075) |
 | Credit note | Reduces its bill up to the open balance; the excess stays as its own item. The source ERP folds a linked return, and payments booked against it, into the original invoice unless the return keeps its own outstanding (E-ACC-RPT-CORE-1-058, E-ACC-RPT-CORE-1-083); ours follows open items |
 | Foreign currency | Show bill currency pending and rupee carrying value; revaluation differences appear as their own column |
-| Unbalanced books | The report total must equal the control account balances; show any difference and block sharing (E-ACC-RPT-CORE-1-114 computes such a difference) |
+| Unbalanced books | The report total must equal the control account balances; show any difference. Sharing a report that shows one is a check at level ask for a reason (E-ACC-RPT-CORE-1-114 computes such a difference) [decision SWEEP-WF-20] |
 | Options | By party, bill or due date; only overdue (`R-BK-065`); post-dated receipts as a separate column; disputed and on-hold flags; salesperson and branch grouping |
 
 ## Ageing
@@ -642,12 +642,14 @@ The B2B and B2C tabs are separate in the return (`13-292`). The number of HSN di
 
 | Must agree | With | On difference |
 |---|---|---|
-| Net taxable and tax in the rate-wise summary | Output tax ledgers (L146 to L150) and sales ledgers | Block: list the journals without tax lines and manual entries |
-| Rate-wise summary | Sum of HSN-wise summary | Block |
+| Net taxable and tax in the rate-wise summary | Output tax ledgers (L146 to L150) and sales ledgers | Ask for a reason before filing; list the journals without tax lines and manual entries [decision SWEEP-WF-11] |
+| Rate-wise summary | Sum of HSN-wise summary | Ask for a reason before filing [decision SWEEP-WF-11] |
 | B2B HSN values | B2B outward tables; B2C likewise. GSTN warned on mismatch when introduced (`R-BK-040`) | Warn and list |
 | Voucher series counts | Documents-issued table (`13-248`) | Warn |
-| Inward net tax | Input tax ledgers (A043 to A047) | Block |
+| Inward net tax | Input tax ledgers (A043 to A047) | Ask for a reason before filing [decision SWEEP-WF-11] |
 | Inward register | Supplier statements | Handled by [GST returns](/domain-specs/gst-returns/), not here |
+
+The levels in this table are the defaults; the entity may raise them. An override is recorded (who, when, what the check said, the reason) and shown on the exception list.
 
 The books also keep the advance register that rule 56 asks for (`R-BK-020`): date, party, voucher, amount received or paid, tax on advance, amount adjusted, against which bill, balance.
 

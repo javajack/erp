@@ -57,7 +57,7 @@ stateDiagram-v2
 
 | Capability | Route | Notes |
 |---|---|---|
-| Statements | File import in common formats; bank APIs through direct or aggregator partnerships; account-aggregator consent where a regulated partner is the data user | Opening balance plus movements must equal closing balance or the import is quarantined |
+| Statements | File import in common formats; bank APIs through direct or aggregator partnerships; account-aggregator consent where a regulated partner is the data user | Opening balance plus movements should equal closing balance. A difference is a check at level warn that shows the amount; the lines import and the override is recorded and shown on the exception list. The entity may raise it [decision SWEEP-PLT-1] |
 | Collections | Dynamic UPI QR and payment links per invoice; virtual accounts per customer | A stable identifier per receipt scope makes matching exact |
 | Payouts | Bank or provider payout APIs with maker-checker | Requested, approved, executed and confirmed are separate records; the platform prepares, a person releases |
 | Mandates | Recurring debit mandates for subscriptions and instalments | Mandate authority, funding source and each debit are separate records |

@@ -30,7 +30,7 @@ Each step is a decision table in the pack. Each stores the clause it selected. T
 |---|---|---|
 | Kind | Regular, composition, input service distributor, SEZ unit or developer, deductor, casual, non-resident | Which documents, returns and credit rules apply |
 | Filing frequency | Monthly, quarterly with monthly payment | Calendar; invoice-furnishing facility in the first two months |
-| E-invoice applicability | Derived from the turnover fact | Registration sub-state required before a B2B invoice is final |
+| E-invoice applicability | Derived from the turnover fact | A covered B2B invoice with no reference number posts, stays at e-invoice status pending with an exception, and warns that it is not yet a valid e-invoice [decision SWEEP-CMP-3] |
 | Classification-code digits | Derived from turnover | Validation on invoices and summaries |
 | Annual return and reconciliation statement | Derived from turnover | Year-end obligations |
 | Dated history | Every element | Old periods replay correctly |
@@ -42,8 +42,8 @@ One entity may hold several registrations in one state. Registrations of the sam
 | Topic | Model |
 |---|---|
 | Documents | Tax invoice, bill of supply, invoice-cum-bill of supply for taxable and exempt supplies by a registered supplier to an unregistered recipient (`11-002`), receipt voucher, refund voucher, credit note, debit note, delivery challan, self-invoice and payment voucher for reverse charge |
-| Invoice registration | Sub-states: not required, pending, registered (reference number, signed payload, code, acknowledgement stored together), failed with reason, cancelled within the allowed window. Posting to the ledger and registration are independent; a failure never blocks the books and never lets the invoice go to the customer unregistered when registration is mandatory |
-| Reporting-age limit | Documents of entities at or above the higher threshold must be registered within the allowed days of the document date; the platform warns as the limit approaches and blocks creation of back-dated documents that could not be registered |
+| Invoice registration | Sub-states: not required, pending, registered (reference number, signed payload, code, acknowledgement stored together), failed with reason, cancelled within the allowed window. Posting to the ledger and registration are independent; a failure never blocks the books. Sending an unregistered invoice to the customer when registration is mandatory is a check at level warn that shows the consequence; the entity may raise it. The reference number only ever comes from the portal. [decision SWEEP-CMP-3] |
+| Reporting-age limit | Documents of entities at or above the higher threshold must be registered within the allowed days of the document date; the platform warns as the limit approaches. Creating a back-dated document that could no longer be registered is a check at level warn: the user is told before sending that the portal will not register it, and the document still stands in the books [decision SWEEP-CMP-4] |
 | Payment code on consumer invoices | A separate rule from invoice registration, with its own threshold |
 | Movement documents | Part A from the invoice, challan or bill of entry; Part B with transport details; validity, extension, cancellation and consolidation as timed actions; state-specific value limits as state content, with unverified states never auto-decided |
 | Advances | Tax on advances where the rule requires it, with adjustment on the final invoice through lineage |
@@ -75,9 +75,9 @@ stateDiagram-v2
 | Entitlement | Check registration and business use, prescribed document, receipt, applicable supplier reporting, unrestricted communicated credit, tax paid to government subject to §41, claimant’s §39 return, time limit and blocks (`01-209`, `01-211`) |
 | Matching | Exact and suggested matches against the portal statement by supplier registration, document number, date, value and tax; tolerances by setting |
 | Invoice management actions | Accept or reject, keep pending only for eligible records within their window (`01-159`, `01-259`, `01-260`, `01-349`), with who and why; deemed acceptance if no action; recomputation after changes |
-| Temporary reversals | Supplier unpaid beyond the allowed days; reclaim on payment. Tracked per bill so a reclaim never exceeds its reversal |
+| Temporary reversals | Supplier unpaid beyond the allowed days; reclaim on payment. Tracked per bill so a reclaim never exceeds its reversal. This stays because the same credit is never counted twice [decision SWEEP-CMP-6] |
 | Common credit | Apportionment between taxable and exempt use, with annual true-up |
-| Capital goods | Credit tied to the asset. Deny credit on a tax component claimed in depreciation. On covered supply after credit, pay the higher of prescribed reduced credit and transaction-value tax (`01-212`, `11-011`, `11-012`) |
+| Capital goods | Credit tied to the asset. Credit is not available on a tax component claimed in depreciation; claiming both is a check at level warn that shows the consequence [decision SWEEP-CMP-5]. On covered supply after credit, pay the higher of prescribed reduced credit and transaction-value tax (`01-212`, `11-011`, `11-012`) |
 | Reverse charge | Liability paid in cash; the credit is a separate, later eligibility test. Self-invoice for applicable unregistered supplies and service imports. From January 2027 covered recipients register these with their own type codes. Registered suppliers report their own covered invoices (`01-058`, `01-309`, `01-327`) |
 | Input service distributor | Mandatory from April 2025 for offices receiving third-party service invoices for one or more distinct persons. Apply revised Rule 39 documentation from November 2026 (`01-175`, `01-179`, `05-071`). Split eligible and ineligible credit, distribute monthly to relevant recipients by turnover and file the ISD return. Assess internal services separately for cross charge |
 | Job work | Goods sent on challan are tracked against return deadlines; overdue items raise a deemed-supply review |
@@ -103,10 +103,12 @@ flowchart LR
 |---|---|
 | Returns are generated from stored tax lines | No re-derivation from masters; what was invoiced is what is reported |
 | Three-way diff: books, outward return, summary return | Mismatches are the commonest notice trigger |
-| Auto-populated liability treated as locked where the portal locks it | Corrections go through the amendment facility first; the close checklist enforces the order |
-| Period lock at tax level | After filing, changes to that period's tax data are routed to amendment documents in a later period |
+| Where the portal locks auto-populated liability, the user is told | Corrections go through the amendment facility first. The close checklist shows the order, and going on out of order is at level ask for a reason; the entity may raise it [decision SWEEP-CMP-7] |
+| Period lock at tax level | After filing, a change to that period's tax data is never refused. An actor with the right to post there posts on the date; for anyone else it posts in the first open period, linked to the intended date, with a note. The filed return is not altered; the change goes to amendment documents in a later period [decision SWEEP-CMP-8] |
 | Filing bar | Returns older than the statutory limit cannot be filed; the calendar escalates before that |
 | Annual return and reconciliation statement | Built from the same lines with a books-to-returns bridge |
+
+Every override of a check is recorded and shown on the exception list.
 
 ## Sector cases the pack must carry
 
@@ -168,7 +170,7 @@ The top-ranked user pains this pack answers: visibility of supplier-filing statu
 |---|---|---|
 | GST-01 | Registration profiles with dated kind, frequency and derived applicabilities | P0 |
 | GST-02 | Eight-step determination with stored clause per step | P0 |
-| GST-03 | Full set of statutory document types with pack-defined mandatory fields | P0 |
+| GST-03 | Full set of statutory document types with pack-defined mandatory fields, checked at level warn [decision SWEEP-CMP-9] | P0 |
 | GST-04 | Invoice registration sub-states with atomic storage of reference, payload, code and acknowledgement | P0 |
 | GST-05 | Movement documents with timed actions and state limits | P0 |
 | GST-06 | Credit lifecycle states with per-state accounts | P0 |
@@ -176,8 +178,8 @@ The top-ranked user pains this pack answers: visibility of supplier-filing statu
 | GST-08 | Temporary reversal and reclaim tracked per bill | P0 |
 | GST-09 | Reverse charge with self-invoice, cash liability and later credit | P0 |
 | GST-10 | Tax ledgers per registration and head; set-off by statutory order; portal reconciliation | P0 |
-| GST-11 | Outward and summary returns from stored lines; three-way diff; amendment-first ordering | P0 |
-| GST-12 | Tax-level period lock after filing | P0 |
+| GST-11 | Outward and summary returns from stored lines; three-way diff; amendment-first order shown in the close checklist [decision SWEEP-CMP-7] | P0 |
+| GST-12 | Tax-level period lock after filing; a later change is never refused and goes to amendment documents [decision SWEEP-CMP-8] | P0 |
 | GST-13 | Tax versus commercial credit notes as distinct sub-types | P0 |
 | GST-14 | Input service distributor pool and distribution | P1 |
 | GST-15 | Common-credit apportionment and capital-goods rules | P1 |

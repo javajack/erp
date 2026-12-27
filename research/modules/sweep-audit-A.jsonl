@@ -1,0 +1,53 @@
+{"id":"SWEEP-SEC1-2","verdict":"ok","note":"R-003 keeps the order as draft, allows posting without stock movement, never a default item","fixed":false}
+{"id":"SWEEP-SEC1-6","verdict":"ok","note":"R-023 checks the three rule 14B conditions at warn; cap warning and consent flag unchanged","fixed":false}
+{"id":"SWEEP-SEC1-10","verdict":"ok","note":"R-042, R-043 and the hotels e-invoice line are warn checks; IRN only from the portal","fixed":false}
+{"id":"SWEEP-SEC1-14","verdict":"ok","note":"All four places agree: nothing accrues by itself, hand entry with a reason","fixed":false}
+{"id":"SWEEP-SEC1-18","verdict":"ok","note":"R-010 quantities above invoiced are a warn check","fixed":false}
+{"id":"SWEEP-SEC1-22","verdict":"ok","note":"R-048 keeps the unmatched line until matched or posted to unassigned postings","fixed":false}
+{"id":"SWEEP-SEC1-26","verdict":"ok","note":"R-014 and edge 5: property State tax proposed, integrated tax by hand is warned","fixed":false}
+{"id":"SWEEP-SEC1-30","verdict":"ok","note":"R-025 posts unmapped line to unassigned postings; total and repeat-date refusals stay, per core feed rules","fixed":false}
+{"id":"SWEEP-SEC1-34","verdict":"ok","note":"R-045 and R-062 warn and settle with exception; limits unchanged","fixed":false}
+{"id":"SWEEP-SEC1-38","verdict":"ok","note":"Edge 10 applies section 9(5) off by default and records bookings with warning and exception","fixed":false}
+{"id":"SWEEP-SEC1-42","verdict":"ok","note":"Deeming text, R-020 and R-043 are ask for a reason with approval optional","fixed":false}
+{"id":"SWEEP-SEC1-46","verdict":"ok","note":"R-011 keeps the stated order by default, other allocation after warn","fixed":false}
+{"id":"SWEEP-SEC1-50","verdict":"ok","note":"Kept as an access right (who may release a payment); classification noted as arguable in the report","fixed":false}
+{"id":"SWEEP-SEC1-54","verdict":"ok","note":"R-002 and R-040 record the sale with tax undetermined and an exception","fixed":false}
+{"id":"SWEEP-SEC1-58","verdict":"ok","note":"R-019 posts with warn, provisional value and exception","fixed":false}
+{"id":"SWEEP-SEC1-62","verdict":"ok","note":"R-027 warn, entity may raise to ask for approval","fixed":false}
+{"id":"SWEEP-SEC1-63","verdict":"ok","note":"Kept: the pump issues the slip, so the number is a document identity","fixed":false}
+{"id":"SWEEP-SEC1-66","verdict":"ok","note":"R-052 and edge 15 warn only when the dated parameter is on","fixed":false}
+{"id":"SWEEP-SEC2-2","verdict":"ok","note":"Clinics R-004, restaurants R-063, travel R-023 are warn checks; PAN and Form 97 unchanged","fixed":false}
+{"id":"SWEEP-SEC2-6","verdict":"ok","note":"R-018 warns, posts as deposit or refund, exception to classify","fixed":false}
+{"id":"SWEEP-SEC2-10","verdict":"ok","note":"R-024 ask for a reason; unexplained amount to unassigned postings keeps the journal balanced","fixed":false}
+{"id":"SWEEP-SEC2-14","verdict":"ok","note":"R-040 untagged line taken as common use with exception","fixed":false}
+{"id":"SWEEP-SEC2-18","verdict":"ok","note":"R-012 ask for a reason, approval optional, original demand unaltered","fixed":false}
+{"id":"SWEEP-SEC2-22","verdict":"problem","class":"LEVEL WORDING","note":"Education edge 3 said \"a warning\" instead of naming the level; page and record now say check at level warn","fixed":true}
+{"id":"SWEEP-SEC2-26","verdict":"ok","note":"Edge 1 matches: restricted or general with a reason, early corpus treatment warned","fixed":false}
+{"id":"SWEEP-SEC2-30","verdict":"ok","note":"R-009 and edge 7 ask for a reason; non-prescription items sell without a pharmacist","fixed":false}
+{"id":"SWEEP-SEC2-34","verdict":"ok","note":"R-025 warn","fixed":false}
+{"id":"SWEEP-SEC2-38","verdict":"ok","note":"Pharmacy R-048 and travel R-040 warn","fixed":false}
+{"id":"SWEEP-SEC2-42","verdict":"ok","note":"R-002 and edge 5 warn that the law does not allow the declaration","fixed":false}
+{"id":"SWEEP-SEC2-46","verdict":"ok","note":"R-016 no service charge by default, configuring one warned with the rule","fixed":false}
+{"id":"SWEEP-SEC2-47","verdict":"ok","note":"Kept, consistent with core feed rule 4; ecommerce R-007 lets a user post a failing settlement (see report)","fixed":false}
+{"id":"SWEEP-SEC2-50","verdict":"ok","note":"R-052 and edge 6 warn that the law does not allow composition with liquor","fixed":false}
+{"id":"SWEEP-SEC2-54","verdict":"ok","note":"Kept: one ticket, one identity; linked events for reissue, refund, exchange","fixed":false}
+{"id":"SWEEP-SEC2-58","verdict":"ok","note":"R-012 warn; markup still enters taxable value","fixed":false}
+{"id":"SWEEP-SEC2-62","verdict":"ok","note":"R-021 records at once with exception; edge 1 still warns on early corpus treatment","fixed":false}
+{"id":"SWEEP-SEC3-2","verdict":"ok","note":"Kept: two units cannot share a chassis or engine number","fixed":false}
+{"id":"SWEEP-SEC3-6","verdict":"ok","note":"R-026 default stays, other line type warned","fixed":false}
+{"id":"SWEEP-SEC3-10","verdict":"ok","note":"Composition not on by default, warn says eligibility not checked; statement of non-verification kept","fixed":false}
+{"id":"SWEEP-SEC3-14","verdict":"ok","note":"R-015 general works rate, marked for review, exception","fixed":false}
+{"id":"SWEEP-SEC3-18","verdict":"ok","note":"R-025 and edge 8 exclude by default, inclusion warned; three tests unchanged","fixed":false}
+{"id":"SWEEP-SEC3-22","verdict":"ok","note":"R-032 warn with statutory consequence","fixed":false}
+{"id":"SWEEP-SEC3-25","verdict":"ok","note":"Kept: agent limits (construction R-047, manufacturing R-049)","fixed":false}
+{"id":"SWEEP-SEC3-26","verdict":"ok","note":"Construction edge 6 and textile R-038 default to no tax reversal, warn otherwise","fixed":false}
+{"id":"SWEEP-SEC3-29","verdict":"ok","note":"Kept: posting needs a user with tax rights (manufacturing R-009, textile R-022)","fixed":false}
+{"id":"SWEEP-SEC3-30","verdict":"problem","class":"MATCHES","note":"Manufacturing R-012 warned on the other choice without showing the statutory condition (s 143(5)); added","fixed":true}
+{"id":"SWEEP-SEC3-34","verdict":"ok","note":"R-038 warn, new entry, history unchanged","fixed":false}
+{"id":"SWEEP-SEC3-38","verdict":"ok","note":"Edge 11 warns and shows the composition restriction","fixed":false}
+{"id":"SWEEP-SEC3-42","verdict":"ok","note":"R-012 receipt posts without discount or interest and is listed","fixed":false}
+{"id":"SWEEP-SEC3-46","verdict":"ok","note":"Textile R-028 provisional residual rate (parameter already on the page); transport R-019 marked for review","fixed":false}
+{"id":"SWEEP-SEC3-49","verdict":"ok","note":"Kept: one return counted once","fixed":false}
+{"id":"SWEEP-SEC3-50","verdict":"ok","note":"R-039 ungraded stock movement or sale warned","fixed":false}
+{"id":"SWEEP-SEC3-54","verdict":"ok","note":"Transport licence table and R-010 warn with consequence","fixed":false}
+{"id":"SWEEP-SEC3-58","verdict":"ok","note":"Kept: amendment right and old value retained","fixed":false}

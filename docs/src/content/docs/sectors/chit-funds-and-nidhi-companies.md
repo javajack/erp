@@ -384,59 +384,61 @@ Context only.
 
 ## Requirements
 
+Checks on this page follow the [flexibility principle](/product/flexibility-principle/). Each names its level, and the entity may raise any of them for itself. An override is recorded (who, when, what the check said and any reason given) and shown on the exception list.
+
 Every rate, limit and period below is read from rule-pack parameters with effective date, and for chits by State. Money is kept to paise; tax payable is rounded to the nearest rupee, 50 paise upward (`11-014`, `11-015`). Where a share of discount does not divide exactly among tickets, the remainder goes by the agreement, or stays in the group control until it does.
 
 ### Chit groups
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-CHT-R-001 | [India] A draw must be refused until sanction, registration, security and commencement certificate are recorded. | `S-CHT-074`, `S-CHT-013`, `S-CHT-005` |
-| SEC-CHT-R-002 | [India] Group set-up must refuse a duration, commission rate or discount ceiling above the State parameter. | `S-CHT-002`, `S-CHT-015`, `S-CHT-003` |
-| SEC-CHT-R-003 | [India] The aggregate chit amount must be checked against the foreman-type limit before a new group starts. | `S-CHT-008`, `S-CHT-009` |
-| SEC-CHT-R-004 | [India] A bid above the group's discount ceiling must be refused; tied maximum bids must be decided by recorded lot. | `S-CHT-001`; Design decision: section 6(4) procedure |
+| SEC-CHT-R-001 | [India] A draw before sanction, registration, security and commencement certificate are recorded is a check at level warn that shows what the law requires. No registration or certificate number is made up. [decision SWEEP-SEC5-1] | `S-CHT-074`, `S-CHT-013`, `S-CHT-005` |
+| SEC-CHT-R-002 | [India] Group set-up with a duration, commission rate or discount ceiling above the State parameter is a check at level warn that shows the legal limit. [decision SWEEP-SEC5-2] | `S-CHT-002`, `S-CHT-015`, `S-CHT-003` |
+| SEC-CHT-R-003 | [India] The aggregate chit amount must be checked against the foreman-type limit before a new group starts. Going above it is a check at level warn. [decision SWEEP-SEC5-2] | `S-CHT-008`, `S-CHT-009` |
+| SEC-CHT-R-004 | [India] A bid above the group's discount ceiling is a check at level warn. Tied maximum bids are decided by lot and the lot is recorded; closing a tie with no recorded lot is a check at level warn. [decision SWEEP-SEC5-2] [decision SWEEP-SEC5-3] | `S-CHT-001`; Design decision: section 6(4) procedure |
 | SEC-CHT-R-005 | Each draw must post gross amount, discount, commission, tax and share of discount, and the group control must reach nil. | Design decision: integrity |
 | SEC-CHT-R-006 | [India] Minutes must record attendees, winner, discount and unpaid amounts, with a filing task due after chit.minutes_filing_days; video attendance must be recorded, with a signature task after chit.video_minutes_sign_days. | `S-CHT-011`, `S-CHT-012`, `S-CHT-086` |
-| SEC-CHT-R-007 | [India] Payment to a prized subscriber must be held until security is recorded or future subscriptions are deducted. | `S-CHT-019`, `S-CHT-026` |
-| SEC-CHT-R-008 | [India] Amounts deducted or unpaid must be tracked to the designated bank account and released only for the permitted use. | `S-CHT-019`, `S-CHT-020` |
-| SEC-CHT-R-009 | [India] Chit money transfers outside the permitted uses must be refused. | `S-CHT-010` |
+| SEC-CHT-R-007 | [India] Payment to a prized subscriber before security is recorded or future subscriptions are deducted is a check at level ask for a reason by default. The screen states in plain words that the law expects security to be recorded, or future subscriptions deducted, before the prize is paid. The reason, the user and the time are recorded and shown on the exception list, and the entity may raise the check to ask for approval or stop. [decision SWEEP-SEC5-4] | `S-CHT-019`, `S-CHT-026` |
+| SEC-CHT-R-008 | [India] Amounts deducted or unpaid must be tracked to the designated bank account. Releasing them for a use that is not permitted is a check at level warn. [decision SWEEP-SEC5-5] | `S-CHT-019`, `S-CHT-020` |
+| SEC-CHT-R-009 | [India] A chit money transfer outside the permitted uses is a check at level warn that shows what the law forbids. [decision SWEEP-SEC5-5] | `S-CHT-010` |
 | SEC-CHT-R-010 | [India] Removal must record notice date, reinstatement window, interest and Registrar filing date. | `S-CHT-023`, `S-CHT-024`, `S-CHT-029` |
-| SEC-CHT-R-011 | [India] Substitution must move the earlier contribution to a held account payable only to the removed subscriber. | `S-CHT-025` |
-| SEC-CHT-R-012 | A consolidated claim on a prized defaulter must require a recorded written demand. | `S-CHT-026` |
+| SEC-CHT-R-011 | [India] Substitution must move the earlier contribution to a held account owed to the removed subscriber; the law has it paid only to that subscriber. Paying it to anyone else is a check at level ask for a reason by default. The screen states in plain words that this money is owed to the removed subscriber and that the law has it paid only to that subscriber. The reason, the user and the time are recorded and shown on the exception list, and the entity may raise the check to ask for approval or stop. [decision SWEEP-SEC5-6] | `S-CHT-025` |
+| SEC-CHT-R-012 | A consolidated claim on a prized defaulter expects a recorded written demand. Raising the claim without one is a check at level warn. [decision SWEEP-SEC5-7] | `S-CHT-026` |
 | SEC-CHT-R-013 | [India] Kerala packs must produce Forms XIII to XVI registers, the pass book and the group statement. | `S-CHT-028`, `S-CHT-031`, `S-CHT-032` |
 | SEC-CHT-R-014 | [India] Balance sheet and group statement due dates must be scheduled. | `S-CHT-030`, `S-CHT-031` |
-| SEC-CHT-R-015 | [India] A company must be blocked from dividend until the reserve transfer is posted; reserve use needs recorded approval. | `S-CHT-007` |
-| SEC-CHT-R-016 | [India] Records of a terminated chit must not be purged before chit.record_retention_years. | `S-CHT-027` |
+| SEC-CHT-R-015 | [India] A company's dividend before the reserve transfer is posted is a check at level warn. So is reserve use with no recorded approval. [decision SWEEP-SEC5-8] | `S-CHT-007` |
+| SEC-CHT-R-016 | [India] Records of a terminated chit must not be purged before chit.record_retention_years. [decision SWEEP-SEC5-9] | `S-CHT-027` |
 
 ### Nidhi members and deposits
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-CHT-R-017 | [India] Deposits and loans must be refused for a non-member, body corporate or trust. | `S-CHT-042`, `S-CHT-077` |
-| SEC-CHT-R-018 | [India] A member's identity and address proof must be recorded before the first deposit. | `S-CHT-066` |
-| SEC-CHT-R-019 | [India] A current account product must not be creatable. | `S-CHT-042` |
-| SEC-CHT-R-020 | [India] A deposit that would take total deposits above the NOF multiple must be refused. | `S-CHT-044`, `S-CHT-039` |
-| SEC-CHT-R-021 | [India] All deposits and loans must be blocked where NDH-4 failure or rejection is recorded. | `S-CHT-041` |
-| SEC-CHT-R-022 | [India] Term, rate and savings limits must be enforced at account opening. | `S-CHT-045`, `S-CHT-046`, `S-CHT-047` |
+| SEC-CHT-R-017 | [India] A deposit or loan for a non-member, body corporate or trust is a check at level warn that shows what the law forbids. [decision SWEEP-SEC5-10] | `S-CHT-042`, `S-CHT-077` |
+| SEC-CHT-R-018 | [India] A member's identity and address proof is expected before the first deposit. A deposit without it is a check at level warn and stays on the exception list until the proof is recorded. [decision SWEEP-SEC5-10] | `S-CHT-066` |
+| SEC-CHT-R-019 | [India] No current account product is offered by default. Creating one is a check at level warn that shows what the law forbids. [decision SWEEP-SEC5-11] | `S-CHT-042` |
+| SEC-CHT-R-020 | [India] A deposit that would take total deposits above the NOF multiple is a check at level warn. [decision SWEEP-SEC5-12] | `S-CHT-044`, `S-CHT-039` |
+| SEC-CHT-R-021 | [India] Where NDH-4 failure or rejection is recorded, every deposit and loan is a check at level warn that shows the bar in law. [decision SWEEP-SEC5-12] | `S-CHT-041` |
+| SEC-CHT-R-022 | [India] Term, rate and savings limits are checked at account opening, at level warn. [decision SWEEP-SEC5-12] | `S-CHT-045`, `S-CHT-046`, `S-CHT-047` |
 | SEC-CHT-R-023 | [India] Premature closure must compute the reduced or nil interest, with the death exception. | `S-CHT-048`, `S-CHT-049` |
 | SEC-CHT-R-024 | [India] The application form print must carry the required statements. | `S-CHT-065` |
-| SEC-CHT-R-025 | [India] A brokerage or incentive payment for deposits or loans must be refused. | `S-CHT-043` |
+| SEC-CHT-R-025 | [India] A brokerage or incentive payment for deposits or loans is a check at level warn that shows what the law forbids. [decision SWEEP-SEC5-13] | `S-CHT-043` |
 
 ### Nidhi loans and prudence
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-CHT-R-026 | [India] A loan above the per-member slab, or the reduced slab after unprofitable years, or to a member who defaulted on an earlier loan, must be refused. | `S-CHT-051`, `S-CHT-052`, `S-CHT-091` |
-| SEC-CHT-R-027 | [India] A loan must have an allowed security with value recorded; tenor and value ratios must be enforced. | `S-CHT-053`, `S-CHT-054`, `S-CHT-059` |
-| SEC-CHT-R-028 | [India] The share of non-mortgage property loans in the loan book must be checked before approval. | `S-CHT-054` |
-| SEC-CHT-R-029 | [India] The loan rate must not exceed the ceiling and must run on reducing balance, one rate per loan class. | `S-CHT-055` |
+| SEC-CHT-R-026 | [India] A loan above the per-member slab, or the reduced slab after unprofitable years, or to a member who defaulted on an earlier loan, is a check at level warn. [decision SWEEP-SEC5-14] | `S-CHT-051`, `S-CHT-052`, `S-CHT-091` |
+| SEC-CHT-R-027 | [India] A loan expects an allowed security with its value recorded. A missing security, or a tenor or value ratio outside the limit, is a check at level warn. [decision SWEEP-SEC5-14] | `S-CHT-053`, `S-CHT-054`, `S-CHT-059` |
+| SEC-CHT-R-028 | [India] The share of non-mortgage property loans in the loan book must be checked before approval, at level warn. [decision SWEEP-SEC5-14] | `S-CHT-054` |
+| SEC-CHT-R-029 | [India] The loan rate defaults to reducing balance, within the ceiling, one rate per loan class. A rate above the ceiling or another basis is a check at level warn. [decision SWEEP-SEC5-14] | `S-CHT-055` |
 | SEC-CHT-R-030 | [India] Loans must be classified by age and provisions proposed by class. | `S-CHT-057`, `S-CHT-058` |
 | SEC-CHT-R-031 | [India] Interest must stop accruing to income on non-performing loans and unrealised income must be reversed. | `S-CHT-078` |
 | SEC-CHT-R-032 | [India] A gold loan past nidhi.gold_loan_recovery_months from due date must be flagged for provision unless renewed or sold. | `S-CHT-060` |
-| SEC-CHT-R-033 | [India] The unencumbered deposit requirement must be computed monthly, and shortfall shown before new lending. | `S-CHT-050` |
-| SEC-CHT-R-034 | [India] A dividend above the ceiling must be refused. | `S-CHT-056` |
-| SEC-CHT-R-035 | [India] A branch outside the State, or before nidhi.branch_profit_years of profit, must be refused; a branch above nidhi.branches_without_permission or outside the district needs a recorded Regional Director permission and a Registrar intimation task. | `S-CHT-064`, `S-CHT-090` |
-| SEC-CHT-R-044 | [India] A deposit must not be accepted until the member holds the shareholding in nidhi.min_shares_by_deposit_type. | `S-CHT-087` |
-| SEC-CHT-R-045 | [India] A minor must not be admitted as a member (a guardian member may deposit in the minor's name), and a share transfer above nidhi.share_transfer_limit while a loan or deposit subsists must be refused. | `S-CHT-089`, `S-CHT-088` |
+| SEC-CHT-R-033 | [India] The unencumbered deposit requirement must be computed monthly, and a shortfall shown as a warning before new lending. [decision SWEEP-SEC5-14] | `S-CHT-050` |
+| SEC-CHT-R-034 | [India] A dividend above the ceiling is a check at level warn. [decision SWEEP-SEC5-15] | `S-CHT-056` |
+| SEC-CHT-R-035 | [India] A branch outside the State, or before nidhi.branch_profit_years of profit, is a check at level warn. A branch above nidhi.branches_without_permission or outside the district expects a recorded Regional Director permission, with a warning if there is none, and raises a Registrar intimation task. [decision SWEEP-SEC5-15] | `S-CHT-064`, `S-CHT-090` |
+| SEC-CHT-R-044 | [India] A deposit from a member who does not yet hold the shareholding in nidhi.min_shares_by_deposit_type is a check at level warn. [decision SWEEP-SEC5-10] | `S-CHT-087` |
+| SEC-CHT-R-045 | [India] Admitting a minor as a member is a check at level warn (a guardian member may deposit in the minor's name). So is a share transfer above nidhi.share_transfer_limit while a loan or deposit subsists. [decision SWEEP-SEC5-10] | `S-CHT-089`, `S-CHT-088` |
 
 ### Tax, cash and filings
 
@@ -446,28 +448,28 @@ Every rate, limit and period below is read from rule-pack parameters with effect
 | SEC-CHT-R-037 | [India] Default interest GST must come from the dated, State-wise rule-pack parameter gst.chit_default_interest, with its authority recorded. | `S-CHT-036`, `S-CHT-085` |
 | SEC-CHT-R-038 | [India] Exempt interest must be kept separate from taxable charges for turnover and credit. | `S-CHT-035` |
 | SEC-CHT-R-039 | [India] TDS must be computed per depositor per year above the threshold, with declarations honoured. | `02-037`, `02-285` |
-| SEC-CHT-R-040 | [India] A cash deposit, loan or repayment at or above the limit must be refused; a cash receipt at or above cash.receipt_limit likewise. | `02-138`, `02-137` |
+| SEC-CHT-R-040 | [India] A cash deposit, loan or repayment at or above the limit is a check at level warn that shows the consequence in law; so is a cash receipt at or above cash.receipt_limit. The entry saves if the user goes on. [decision SWEEP-SEC5-16] | `02-138`, `02-137` |
 | SEC-CHT-R-041 | [India] NDH-1, NDH-3 and NDH-4 data must be produced from the ledgers, with certification left to the professional. | `S-CHT-061`, `S-CHT-062`, `S-CHT-067` |
 | SEC-CHT-R-042 | [India] No product may be set up that takes deposits outside a chit or declared Nidhi. | `S-CHT-069`, `S-CHT-070` |
 | SEC-CHT-R-043 | A change to a posted draw or interest run must be made by reversal and re-posting, with reason. | Design decision: audit trail |
 
 ## Edge cases and scenarios
 
-1. **No two subscribers present.** Refuse to close the draw; record the failure and any Registrar direction.
+1. **No two subscribers present.** Warn when the draw is closed, showing what the law requires; record the failure and any Registrar direction. [decision SWEEP-SEC5-3]
 2. **Two equal maximum bids.** Decide by lot and record it; post journal 3 once.
 3. **Winner never collects.** Journal 7; after two months the foreman may hold another draw for that instalment (`S-CHT-080`).
 4. **Winner is the foreman at instalment one.** Allowed unless the agreement says otherwise (`S-CHT-079`); post no share of discount for that instalment.
-5. **Prized subscriber stops paying.** Keep the receivable; claim all future instalments only after written demand.
+5. **Prized subscriber stops paying.** Keep the receivable; the claim for all future instalments expects a written demand; claiming without one warns. [decision SWEEP-SEC5-7]
 6. **Removed subscriber pays within seven days of notice.** Reverse the removal; post interest as journal 8.
 7. **Defaulter never substituted.** Pay contributions within fifteen days of termination, less agreed deductions (`S-CHT-081`).
-8. **Kerala group under the 30% or 40% question.** Refuse bids above the configured value and show its source.
-9. **NOF falls after audit and deposits exceed 20 times.** Refuse new and renewed deposits; keep existing ones.
+8. **Kerala group under the 30% or 40% question.** A bid above the configured value warns and shows the source of the value. [decision SWEEP-SEC5-2]
+9. **NOF falls after audit and deposits exceed 20 times.** Warn on new and renewed deposits, showing the limit; keep existing ones. [decision SWEEP-SEC5-12]
 10. **Savings balance of ₹1,40,000.** Accrue interest on ₹1,00,000 only.
 11. **Depositor crosses ₹10,000 interest in March.** Deduct on the year's total, adjusting earlier periods (`02-340`).
-12. **Gold loan repaid in cash of ₹25,000.** Refuse; take it by account transfer.
-13. **Gold price falls so that the ratio exceeds 80% at renewal.** Renew only up to the ratio; the excess must be repaid first.
+12. **Gold loan repaid in cash of ₹25,000.** Warn, showing the law; account transfer is the lawful way. If the user goes on, the receipt saves. [decision SWEEP-SEC5-16]
+13. **Gold price falls so that the ratio exceeds 80% at renewal.** The ratio is the legal ceiling at renewal `S-CHT-059`; renewing above it before the excess is repaid is a check at level warn that shows the ceiling. [decision SWEEP-SEC5-14]
 14. **Depositor dies before maturity.** Repay the nominee with interest at the rate for the period run, without the 2% cut.
-15. **Unencumbered deposit broken to repay depositors.** Requires recorded approval in NDH-2; flag until restored.
+15. **Unencumbered deposit broken to repay depositors.** Expects a recorded approval in NDH-2; breaking it without one warns. Flag until restored. [decision SWEEP-SEC5-17]
 
 ## Not verified and open questions
 

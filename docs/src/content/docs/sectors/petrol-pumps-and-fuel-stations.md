@@ -120,7 +120,7 @@ The library already has Fuel stock under Inventories (see [Chart of accounts](/c
 ### Valuation, price changes and revenue
 
 - Stock is kept in litres (or kg) per tank and in rupees per product. Cost includes State VAT that cannot be recovered. Where the State allows credit of purchase VAT, VAT goes to a VAT credit account instead.
-- Value at the lower of cost and net realisable value (`04-052`). Use first-in-first-out or weighted average (`04-054`), fixed per entity.
+- Value at the lower of cost and net realisable value (`04-052`). Use first-in-first-out or weighted average (`04-054`), set per entity; a change of method is allowed and posts a revaluation. [decision SWEEP-SEC1-51]
 - A price rise gets no journal. The gain appears as margin when the stock is sold. A price fall needs a write-down only if the new net realisable value is below cost.
 - The **price change effect** is a report, not a posting: stock in the tank at the time of change multiplied by the change in RSP.
 - Revenue is recognised when fuel is dispensed. Test quantity returned to the tank is not a sale `S-PET-028`.
@@ -298,7 +298,7 @@ Professional tax and labour levies on staff come from the payroll module and Sta
 | CNG dispensing licence (Form G) | Stores expiry; it runs to 30 September, at most ten years | `S-PET-038` |
 | Dispensing units (Legal Metrology) | Verification due every 24 months under the central rules; certificate and seal numbers per nozzle | `S-PET-039` |
 | Government approved test centres | May be recorded as the verifying agency | `S-PET-040` |
-| Daily nozzle test and short delivery | Log test results; between 10 and 25 ml per 5 litres, recalibrate within 15 days; beyond the legal limit, block the nozzle | `S-PET-032` `S-PET-028` |
+| Daily nozzle test and short delivery | Log test results; between 10 and 25 ml per 5 litres, recalibrate within 15 days; beyond the legal limit, warn on further sales from the nozzle and advise taking it out of use [decision SWEEP-SEC1-53] | `S-PET-032` `S-PET-028` |
 | Density | Record by 10 AM and after each load; a missing reference density can suspend sales | `S-PET-027` |
 | Retention | Daily sales and density registers, pump maintenance, purchase and sales bills: current and previous financial year; inspection records five years; licences. Tax law retention in the core is longer and prevails | `S-PET-033` |
 | Supply source | Fuel purchases only from the principal OMC | `S-PET-035` |
@@ -310,7 +310,7 @@ Professional tax and labour levies on staff come from the payroll module and Sta
 - One entity with several outlets keeps one set of books with an outlet dimension. State VAT registration and GSTIN are per State. See [Organisation patterns](/multi-entity/patterns/).
 - The OMC relationship is a dealership, not a royalty franchise. Money flows as advance, invoice, claims, fleet card credits and any charges the OMC debits. Every line of the OMC statement must map to one of these or wait for review.
 - On company-owned sites the agreement decides who owns stock and whether the operator earns a resale margin or a service fee. The pack asks for this at setup (Design decision: the two give different sales and stock accounts).
-- Fuel moved between two outlets of one dealer is refused by default, because the guideline bars buying, selling or exchanging with any other dealer or body `S-PET-035`.
+- Fuel moved between two outlets of one dealer is a check at level warn, because the guideline bars buying, selling or exchanging with any other dealer or body `S-PET-035`. [decision SWEEP-SEC1-52]
 
 ## Reports owners and accountants expect
 
@@ -360,23 +360,25 @@ Professional tax and labour levies on staff come from the payroll module and Sta
 
 ## Requirements
 
+A check on this page is at level warn unless another level is stated; the entity may raise it. An override is recorded (who, when, what the check said and the reason) and shown on the exception list, as the [flexibility principle](/product/flexibility-principle/) requires.
+
 ### Setup and masters
 
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-PET-R-001 | The system must define each tank with product, capacity and a dated calibration chart, and each nozzle with the one tank it draws from at any time. | Design decision: dip and meter must reconcile per tank. |
-| SEC-PET-R-002 | The system must hold the tax regime (State VAT or GST) on every product by effective date and refuse a sale line whose product has none. [India] | `S-PET-001` |
+| SEC-PET-R-002 | The system must hold the tax regime (State VAT or GST) on every product by effective date. A sale of a product that has none is still recorded, marked "tax undetermined", with an exception. [India] [decision SWEEP-SEC1-54] | `S-PET-001` |
 | SEC-PET-R-003 | The system must record per outlet the ownership model, the owner of fuel stock, and for each gas whether it is sold as principal or agent; posting rules must follow these. | `S-PET-022`; Design decision: accounts differ by model. |
 | SEC-PET-R-004 | The system must keep RSP by outlet, product, date and time, and price each nozzle sale at the price in force at that moment. | `S-PET-015` |
-| SEC-PET-R-005 | A price change inside an open shift must require a totaliser reading per affected nozzle at the change, or an automation feed that carries it; otherwise the shift cannot close. | Design decision: litres cannot be split between two rates without it. |
+| SEC-PET-R-005 | A price change inside an open shift asks for a totaliser reading per affected nozzle at the change, or an automation feed that carries it. With neither, the shift can still close: its litres are priced provisionally at the price at shift start and an exception is raised; a later reading is applied by a correcting entry. [decision SWEEP-SEC1-55] | Design decision: litres cannot be split between two rates without it. |
 
 ### Shift and sales
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-PET-R-006 | Litres per nozzle must be closing totaliser minus opening totaliser minus recorded test quantity, to three decimals; the opening reading must equal the previous closing. | `S-PET-049` `S-PET-028` |
-| SEC-PET-R-007 | A break in totaliser continuity (replacement, reset, rollover, repair) must need a dated event with old final and new initial readings and an approver. | Design decision: otherwise litres can vanish. |
-| SEC-PET-R-008 | A shift must close only when tenders, credit slips, expenses paid and cash counted are entered; the difference must post to attendant shortage or cash over and short, never to sales. | Design decision: sales follow the meter. |
+| SEC-PET-R-006 | Litres per nozzle must be closing totaliser minus opening totaliser minus recorded test quantity, to three decimals. An opening reading that differs from the previous closing is a check at level warn, and the gap is listed as unexplained litres. [decision SWEEP-SEC1-56] | `S-PET-049` `S-PET-028` |
+| SEC-PET-R-007 | A break in totaliser continuity (replacement, reset, rollover, repair) is recorded as a dated event with old final and new initial readings, at level ask for a reason; an approver is an option the entity may set. [decision SWEEP-SEC1-8] With no event, the shift closes with an exception; where a nozzle's litres cannot be worked out, that nozzle is kept as a draft. [decision SWEEP-SEC1-56] | Design decision: otherwise litres can vanish. |
+| SEC-PET-R-008 | Closing a shift with tenders, credit slips, expenses paid or cash counted not entered is at level ask for a reason. The difference must post to attendant shortage or cash over and short, never to sales. [decision SWEEP-SEC1-57] | Design decision: sales follow the meter. |
 | SEC-PET-R-009 | Sales value must be computed per price slab as litres times RSP and rounded to the paisa; differences from automation values above a set tolerance must be queued. | Design decision: control total at the boundary. |
 | SEC-PET-R-010 | Test quantity must be recorded in the stock register with the tank it was returned to and must not post as a sale. | `S-PET-028` |
 | SEC-PET-R-011 | Fuel drawn for the outlet’s own vehicles or generator must post to expense at cost, not to sales, with VAT or GST consequences flagged for review. | Design decision: own use is not a sale. |
@@ -391,18 +393,18 @@ Professional tax and labour levies on staff come from the payroll module and Sta
 | SEC-PET-R-015 | Water found in a tank must be excluded from product stock and raised as an incident. | `S-PET-026`; Design decision: water is not saleable fuel. |
 | SEC-PET-R-016 | Loss allowances must be parameters by product and annual volume slab (`fuel.loss.ms`, `fuel.loss.hsd`), with the guideline values as defaults. [India] | `S-PET-029` `S-PET-030` |
 | SEC-PET-R-017 | Variation beyond the parameter `fuel.variation.limit` (4% of tank stock) after allowances must raise an alert naming tank, days and litres. The exact formula must be configurable and shown on the report. | `S-PET-031`; Design decision: the guideline text allows more than one reading. |
-| SEC-PET-R-018 | Actual variation must post to the loss or gain account only on approval of the dip record; an allowance must never post as a provision. | Design decision: the allowance is a tolerance, not a measured loss. |
-| SEC-PET-R-019 | Stock must not go negative in book; a sale that would do so must be queued with the tank named. | Design decision: it signals a wrong nozzle mapping or a missed receipt. |
+| SEC-PET-R-018 | Actual variation posts to the loss or gain account when the dip record is saved; approval of the record is an option the entity may set. An allowance must never post as a provision. [decision SWEEP-SEC1-8] | Design decision: the allowance is a tolerance, not a measured loss. |
+| SEC-PET-R-019 | A sale that would take book stock negative is a check at level warn. It posts, is valued provisionally and raises an exception naming the tank. [decision SWEEP-SEC1-58] | Design decision: it signals a wrong nozzle mapping or a missed receipt. |
 
 ### Loads and the oil company account
 
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-PET-R-020 | A receipt must capture lorry number, seals, compartment quantities, dispatch time, invoice density and dips before and after decantation. [India] | `S-PET-023` |
-| SEC-PET-R-021 | A density difference above the parameter `fuel.density.tolerance` (±3.0 kg per cubic metre) must hold the load and prevent posting to saleable stock until cleared. | `S-PET-024` |
-| SEC-PET-R-022 | A short load must post stock at the quantity received and a claim for the rest, with both signatures attached. | `S-PET-025` |
-| SEC-PET-R-023 | A claim must close only as accepted (credit on the OMC account or recovery) or rejected (written off to loss with approval). | Design decision: open claims must not sit unreviewed. |
-| SEC-PET-R-024 | Nozzles fed by a tank must accept no sales for the period marked as decanting, or the receipt must record the meter readings across it. | Design decision: the dips before and after must be comparable. |
+| SEC-PET-R-021 | A density difference above the parameter `fuel.density.tolerance` (±3.0 kg per cubic metre) is a check at level warn. The load posts marked "density not cleared" and raises an exception. [decision SWEEP-SEC1-59] | `S-PET-024` |
+| SEC-PET-R-022 | A short load must post stock at the quantity received and a claim for the rest, with both signatures attached. A missing signature is a check at level warn. [decision SWEEP-SEC1-60] | `S-PET-025` |
+| SEC-PET-R-023 | A claim closes as accepted (credit on the OMC account or recovery) or rejected (written off to loss, at level ask for a reason, with approval as an option). [decision SWEEP-SEC1-8] | Design decision: open claims must not sit unreviewed. |
+| SEC-PET-R-024 | A sale on a nozzle fed by a tank marked as decanting, with no meter readings across the decantation, is a check at level warn; the received quantity is then marked provisional. [decision SWEEP-SEC1-61] | Design decision: the dips before and after must be comparable. |
 | SEC-PET-R-025 | The system must import the OMC statement and match each line to an advance, invoice, claim, fleet card credit or charge; unmatched lines must be listed, not auto-posted. | Design decision: the OMC account is a control account. |
 | SEC-PET-R-026 | Before an indent is placed the system must show the advance balance, any bank-backed limit and the value of the load at the current price. | `S-PET-048` |
 
@@ -410,12 +412,12 @@ Professional tax and labour levies on staff come from the payroll module and Sta
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-PET-R-027 | A credit sale must check the customer’s limit, overdue days and vehicle authorisation before the slip is accepted; an override needs a named approver. | `S-PET-050` |
-| SEC-PET-R-028 | Each credit slip must be a unique document with shift, nozzle, vehicle, litres and rate; a duplicate slip number must be refused. | Design decision: statements are built from slips. |
+| SEC-PET-R-027 | A credit sale must check the customer's limit, overdue days and vehicle authorisation before the slip is accepted. A failed check is at level warn; the entity may raise it to ask for approval. [decision SWEEP-SEC1-62] | `S-PET-050` |
+| SEC-PET-R-028 | Each credit slip must be a unique document with shift, nozzle, vehicle, litres and rate; a duplicate slip number is refused. This stays because two documents cannot share one identity. [decision SWEEP-SEC1-63] | Design decision: statements are built from slips. |
 | SEC-PET-R-029 | A customer statement must total by vehicle and product and tie to the receivable balance. | `S-PET-050` |
-| SEC-PET-R-030 | Card, UPI and fleet card amounts must post to separate clearing accounts and clear only against a settlement or statement line. | Design decision: same rule as the core feed contract. |
+| SEC-PET-R-030 | Card, UPI and fleet card amounts must post to separate clearing accounts and clear against a settlement or statement line. Clearing one by a manual entry is a check at level warn. [decision SWEEP-SEC1-64] | Design decision: same rule as the core feed contract. |
 | SEC-PET-R-031 | Payment charges must be parameters by tender and date; a fee not yet in force must never be computed. [India] | `S-PET-043` `S-PET-044` |
-| SEC-PET-R-032 | Cash receipts must be refused or blocked for approval when they would take one person’s receipts to `cash.receipt.limit` (₹2,00,000) in a day, a transaction or an event. [India] | `S-PET-045` |
+| SEC-PET-R-032 | Cash receipts that would take one person's receipts to `cash.receipt.limit` (₹2,00,000) in a day, a transaction or an event are a check at level warn that shows what the law requires. [India] [decision SWEEP-SEC1-11] | `S-PET-045` |
 | SEC-PET-R-033 | Cash expense entries above `cash.expense.limit` to one person in a day must be flagged as disallowable, with the higher goods-carriage limit applied only to such payees. [India] | `02-139` |
 | SEC-PET-R-034 | Prepaid fuel and customer advances must be liabilities until fuel is dispensed. | Design decision: revenue follows delivery. |
 
@@ -423,9 +425,9 @@ Professional tax and labour levies on staff come from the payroll module and Sta
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-PET-R-035 | Fuel must be valued at the lower of cost and net realisable value, by first-in-first-out or weighted average chosen once per entity. | `04-052` `04-054` |
+| SEC-PET-R-035 | Fuel must be valued at the lower of cost and net realisable value, by first-in-first-out or weighted average, set per entity. A change of method is allowed and posts a revaluation. [decision SWEEP-SEC1-51] | `04-052` `04-054` |
 | SEC-PET-R-036 | On each price change the system must report stock held, old and new RSP and the effect, without posting a journal for a rise. | Design decision: unrealised gains are not booked. |
-| SEC-PET-R-037 | When new net realisable value is below cost, the system must propose a write-down for approval. | `04-052` |
+| SEC-PET-R-037 | When new net realisable value is below cost, the system must propose a write-down, posted when a user accepts it; approval by a second person is an option the entity may set. [decision SWEEP-SEC1-8] | `04-052` |
 
 ### GST and State VAT
 
@@ -433,10 +435,10 @@ Professional tax and labour levies on staff come from the payroll module and Sta
 |---|---|---|
 | SEC-PET-R-038 | Fuel outside GST and goods under GST must use separate number series and document templates, even in one visit. [India] | Design decision: two tax laws govern them. |
 | SEC-PET-R-039 | State VAT must come from `vat.rate` by State, product and date, supporting percentage, per-litre, minimum, surcharge and cess components; nothing may be hard-coded. [India] | `S-PET-018` |
-| SEC-PET-R-040 | The State pack must declare the VAT model (tax-paid resale or output with credit), whether VAT applies to commission, and which returns are due; where unknown, the system must ask and not assume. [India] | `S-PET-019` `S-PET-020` |
+| SEC-PET-R-040 | The State pack must declare the VAT model (tax-paid resale or output with credit), whether VAT applies to commission, and which returns are due. Where unknown, the system must ask and not assume; a sale made before the answer is recorded with tax marked undetermined and an exception. [India] [decision SWEEP-SEC1-54] | `S-PET-019` `S-PET-020` |
 | SEC-PET-R-041 | Aggregate turnover for GST thresholds must include non-GST fuel sales across all registrations of the PAN. [India] | `S-PET-003` `S-PET-002` |
-| SEC-PET-R-042 | The system must refuse the composition setting for an entity that sells any non-GST fuel. [India] | `S-PET-006` `S-PET-007` |
-| SEC-PET-R-043 | Common input credit must be apportioned each month and trued up yearly, with excise and State VAT excluded from exempt and total turnover; where excise is not separately known the working must say so and hold for review. [India] | `S-PET-008` |
+| SEC-PET-R-042 | Choosing the composition setting for an entity that sells any non-GST fuel is a check at level warn that shows the law does not allow the scheme. [India] [decision SWEEP-SEC1-5] | `S-PET-006` `S-PET-007` |
+| SEC-PET-R-043 | Common input credit must be apportioned each month and trued up yearly, with excise and State VAT excluded from exempt and total turnover. Where excise is not separately known the working says so and is marked provisional with an exception; using it in a return is at level ask for a reason. [India] [decision SWEEP-SEC1-65] | `S-PET-008` |
 | SEC-PET-R-044 | GSTR-1 and GSTR-3B must carry fuel as non-GST outward and inward supply and the reversal in its own row. [India] | `01-388` `01-197` `01-154` |
 | SEC-PET-R-045 | The system must not generate or demand an e-way bill for petroleum products listed in the rule. [India] | `S-PET-009` |
 
@@ -453,10 +455,10 @@ Professional tax and labour levies on staff come from the payroll module and Sta
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-PET-R-049 | The system must hold each licence and verification certificate with expiry and remind at configurable intervals, by default 90, 60 and 30 days. | `S-PET-037` `S-PET-039` `S-PET-038` |
-| SEC-PET-R-050 | A nozzle with lapsed verification, a tampered seal or a failed delivery test must be blocked from new sales until cleared by an authorised user. [India] | `S-PET-032` |
+| SEC-PET-R-050 | A sale from a nozzle with lapsed verification, a tampered seal or a failed delivery test is a check at level warn that shows the legal consequence; it is still counted from the totaliser, and an exception stays until an authorised user clears the nozzle. [India] [decision SWEEP-SEC1-53] | `S-PET-032` |
 | SEC-PET-R-051 | Registers required by the guideline must print for any date range and be retained for at least the longer of the guideline period and the core retention period. [India] | `S-PET-033` |
-| SEC-PET-R-052 | A supply restriction must be a dated parameter (per-vehicle litre cap, barred customer classes), off by default, applied at slip entry when on. [India] | `S-PET-041` `S-PET-042` |
-| SEC-PET-R-053 | A purchase of MS or HSD from any party other than the principal OMC must be refused unless an authorised user records the written reason. | `S-PET-035` |
+| SEC-PET-R-052 | A supply restriction must be a dated parameter (per-vehicle litre cap, barred customer classes), off by default. When on, it is checked at slip entry at level warn, showing the order. [India] [decision SWEEP-SEC1-66] | `S-PET-041` `S-PET-042` |
+| SEC-PET-R-053 | A purchase of MS or HSD from any party other than the principal OMC is a check at level warn that shows the guideline; the user may record the reason. [decision SWEEP-SEC1-52] | `S-PET-035` |
 | SEC-PET-R-054 | Tax on purchase of goods must be computed only when the buyer turnover condition is met, on the excess over the threshold, with the VAT exclusion held as a parameter pending confirmation under the new Act. [India] | `02-043` `S-PET-047` |
 
 ### Automation feed
@@ -472,27 +474,27 @@ Professional tax and labour levies on staff come from the payroll module and Sta
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-PET-R-059 | An agent may draft shift explanations, statement matches and reversal workings, but must not approve a variation, override a limit or unblock a nozzle. | Design decision: these carry money and legal responsibility. |
+| SEC-PET-R-059 | An agent may draft shift explanations, statement matches and reversal workings, but must not approve a variation, override a limit or clear a nozzle exception. [decision SWEEP-SEC1-53] | Design decision: these carry money and legal responsibility. |
 
 ## Edge cases and scenarios
 
 | No. | Situation | Treatment |
 |---|---|---|
-| 1 | Price changes at 6 AM while the night shift is open | Take readings at the change; price litres in two slabs. Without readings the shift stays open. |
-| 2 | Credit customer disputes a slip after the month is closed | Do not edit the slip. Post a dated credit adjustment: Dr Sales of petrol, Cr customer, with approval. |
+| 1 | Price changes at 6 AM while the night shift is open | Take readings at the change; price litres in two slabs. Without readings the shift can close with litres priced provisionally and an exception [decision SWEEP-SEC1-55] |
+| 2 | Credit customer disputes a slip after the month is closed | Do not edit the slip. Post a dated credit adjustment: Dr Sales of petrol, Cr customer, at level ask for a reason; approval is an option [decision SWEEP-SEC1-8] |
 | 3 | Attendant fills 40 litres of diesel in a petrol vehicle | The meter sale stands. Record the drained fuel as contaminated stock outside saleable tanks and the compensation as expense: Dr loss, Cr cash or customer. |
 | 4 | Customer drives off without paying | Sales as per meter. Dr Attendant shortage recoverable or loss, Cr the missing tender; do not reduce litres. |
 | 5 | UPI succeeds on the customer's phone but never reaches the bank | Stays in UPI clearing and ages. After the dispute window, move to the customer or attendant with evidence. |
 | 6 | Nozzle totaliser replaced mid-shift | Record old final and new initial readings; litres are the sum of both segments. |
-| 7 | Decantation while the pump keeps selling | Require readings at start and end of decantation; received quantity is dip rise plus litres sold in between. |
-| 8 | Tank dip is higher than book (gain) | Post only after checking receipts and nozzle mapping: Dr Petrol stock, Cr Fuel handling and evaporation loss. Beyond the limit, raise the incident `S-PET-031`. |
-| 9 | Transporter wants to pay ₹2,50,000 cash for the month's diesel | Refuse the cash receipt; splitting over days does not help where it is one transaction or one event `S-PET-045`. |
+| 7 | Decantation while the pump keeps selling | Ask for readings at start and end of decantation; received quantity is dip rise plus litres sold in between. Without them, warn and mark the quantity provisional [decision SWEEP-SEC1-61] |
+| 8 | Tank dip is higher than book (gain) | Advise checking receipts and nozzle mapping first; posting before the check is warned: Dr Petrol stock, Cr Fuel handling and evaporation loss. Beyond the limit, raise the incident `S-PET-031` [decision SWEEP-SEC1-67] |
+| 9 | Transporter wants to pay ₹2,50,000 cash for the month's diesel | Warn before the cash is taken; splitting over days does not help where it is one transaction or one event `S-PET-045` [decision SWEEP-SEC1-11] |
 | 10 | Price falls ₹2 and cost is still below the new price | No journal; the price change report shows the lower margin. |
 | 11 | OMC rejects the 60 litre shortage claim in J2 | Dr Fuel handling loss ₹5,640, Cr Shortage claims ₹5,640. |
 | 12 | Lubricant and fuel billed to a registered transporter together | Two documents: a State VAT fuel bill and a GST invoice; e-invoice the latter if the threshold applies. |
-| 13 | A nozzle fails its morning test by 60 ml per 5 litres | Block the nozzle; record the test; reopen after re-verification. The limit is the legal one `S-PET-032`. |
+| 13 | A nozzle fails its morning test by 60 ml per 5 litres | Record the test and warn on sales from the nozzle until re-verification; advise taking it out of use. The limit is the legal one `S-PET-032` [decision SWEEP-SEC1-53] |
 | 14 | Outlet sold only fuel until now and starts selling lubricants | Compute aggregate turnover including fuel; register before the first taxable supply if over the threshold `S-PET-003`. |
-| 15 | A temporary order caps diesel per vehicle | Switch on the dated parameter; a second slip for the same vehicle that day is refused above the cap. |
+| 15 | A temporary order caps diesel per vehicle | Switch on the dated parameter; a second slip for the same vehicle that day above the cap is warned [decision SWEEP-SEC1-66] |
 | 16 | An advance is paid and the load arrives in the next financial year | The advance stays an asset at year end; stock and purchase book on receipt. |
 | 17 | CNG dispenser feed reports kg but the gas company's statement differs | Payable follows collections; the difference in quantity is listed for the gas company, not written to the dealer's stock in agency mode. |
 

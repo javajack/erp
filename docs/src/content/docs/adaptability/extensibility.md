@@ -20,11 +20,11 @@ flowchart TB
 
 | Rung | What a tenant can do | Guard rails |
 |---|---|---|
-| 1. Settings and capabilities | Turn features on, choose behaviours, layer values by scope | Typed registry; locks from statute; preview and change sets |
+| 1. Settings and capabilities | Turn features on, choose behaviours, layer values by scope | Typed registry; statutory defaults from the pack, with the consequence shown on a change; preview and change sets [decision SWEEP-CMP-26] |
 | 2. Templates and table rows | Print layouts, message templates, approval rows, coding rules, bank rules, account determination rows | Tables have declared inputs and hit policies; conflicts detected; tests run on change |
 | 3. Custom fields and dimensions | Add typed fields to masters and documents; add dimensions with value lists and validity rules | Stable id, type, scale, sensitivity and visibility; exposed automatically in API, MCP, import and reports; never used in statutory logic unless mapped |
 | 4. Custom document types and workflows | Define a document with fields, number series, states and approvals; attach a posting template from allowed events | Must post through the posting engine; cannot write journals directly; statutory document types cannot be altered |
-| 5. Formulas and functions | Computed fields, validations, allocation formulas; small functions reacting to events | Restricted expression language first. Functions run in an isolated sandbox with no ambient network, storage, clock or secrets; time and memory budgets per call and per tenant; reviewed before activation |
+| 5. Formulas and functions | Computed fields, validations, allocation formulas; small functions reacting to events | Restricted expression language first. Functions run in an isolated sandbox with no ambient network, storage, clock or secrets; time and memory budgets per call and per tenant; reviewed before activation, which stays because it is a security control on running code [decision SWEEP-CMP-27] |
 | 6. Apps and connectors | External systems using REST, events and MCP; partner apps listed in a catalogue | OAuth scopes and grants; per-app rate limits; signed provenance, permission diff and revocation for listed apps |
 
 ## What can never be customised
@@ -32,13 +32,13 @@ flowchart TB
 | Invariant | Reason |
 |---|---|
 | Double-entry balance and immutability of posted journals | Kernel |
-| Period locks and freeze levels | Control |
+| Period locks and freeze levels | Control. Customisation cannot bypass them. A posting for a locked date is never refused: an actor with the right to post there posts on the date, and for anyone else it posts in the first open period, linked to the intended date, with a note [decision SWEEP-CMP-8] |
 | The audit trail, including for custom objects and agent actions | Statute for companies; policy for all |
-| Mandatory statutory validations and locked settings | Statute |
+| Statutory checks and statutory settings | Statute. Customisation cannot remove the check or its record. The check is at level warn, shows the consequence and lets the user go on; the entity may raise it [decision SWEEP-CMP-26] |
 | Tenant and entity isolation | Security |
 | Number-series gaplessness for statutory documents | Statute |
 
-A narrower configuration layer may add restrictions and supply facts; it may not relax an invariant set above it.
+A narrower configuration layer may add restrictions and supply facts; it may not relax an invariant set above it. Every override of a check is recorded and shown on the exception list.
 
 ## Custom fields in detail
 
@@ -55,7 +55,7 @@ carry_to: [credit_note, receipt]
 history: keep_labels
 ~~~
 
-Changing a field from optional to required, or reducing its precision, runs a migration check against existing data before it is allowed.
+Changing a field from optional to required, or reducing its precision, runs a migration check against existing data and shows the records affected. Going on is a check at level warn; the entity may raise it. Old blank records stay blank, and a value on a posted document is never cut or rounded [decision SWEEP-CMP-28].
 
 ## Configuration as code
 

@@ -1,0 +1,54 @@
+{"id":"SWEEP-SEC4-2","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-SEC4-6","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-SEC4-10","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-SEC4-14","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-SEC4-18","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-SEC4-19","verdict":"ok","note":"Kept is sound: retention records are not deleted.","fixed":false}
+{"id":"SWEEP-SEC4-22","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-SEC4-26","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-SEC4-27","verdict":"problem","class":"CASE RIGHT","note":"Kept was an ordinary business rule (no firm point broken by a second shift); changed to warn, default one open shift; record corrected to case h.","fixed":true}
+{"id":"SWEEP-SEC4-30","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-SEC4-34","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-SEC4-38","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-SEC4-40","verdict":"ok","note":"Kept is sound: a debit beyond the mandate exceeds the customer's permission.","fixed":false}
+{"id":"SWEEP-SEC4-42","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-SEC4-46","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-SEC5-2","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-SEC5-6","verdict":"problem","class":"LAW UNCHANGED","note":"Rewrite to \"owed to\" removed the statement of law that the money is paid only to the removed subscriber (S-CHT-025); restored in rule and screen text; record updated.","fixed":true}
+{"id":"SWEEP-SEC5-9","verdict":"ok","note":"Kept is sound: deletion within retention.","fixed":false}
+{"id":"SWEEP-SEC5-10","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-SEC5-14","verdict":"problem","class":"LAW UNCHANGED","note":"Edge case 13 called the statutory 80% loan-to-value ceiling a \"default ceiling\" (S-CHT-059); now says legal ceiling, level warn.","fixed":true}
+{"id":"SWEEP-SEC5-18","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-SEC5-22","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-SEC5-26","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-SEC5-30","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-SEC5-34","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-SEC5-37","verdict":"ok","note":"Kept accepted as input validity: the three weights contradict each other.","fixed":false}
+{"id":"SWEEP-SEC5-38","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-SEC5-40","verdict":"ok","note":"Kept is sound: one piece counted once.","fixed":false}
+{"id":"SWEEP-SEC5-42","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-SEC5-46","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-SEC5-50","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-SEC5-54","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-SEC5-58","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-SEC5-59","verdict":"ok","note":"Kept is sound: one time entry billed once.","fixed":false}
+{"id":"SWEEP-SEC5-62","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-SEC5-66","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-SEC5-70","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-CMP-2","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-CMP-6","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-CMP-10","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-CMP-14","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-CMP-18","verdict":"ok","note":"Page matches; the earlier mandatory reason is now optional, in line with the warn default.","fixed":false}
+{"id":"SWEEP-CMP-21","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-CMP-22","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-CMP-23","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-CMP-24","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-CMP-26","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-CMP-27","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-CMP-30","verdict":"ok","note":"Kept accepted: coverage link gives one default registration; CMP-31 lets the user choose another on a document.","fixed":false}
+{"id":"SWEEP-CMP-33","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-CMP-34","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-CMP-36","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-CMP-37","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}
+{"id":"SWEEP-CMP-38","verdict":"ok","note":"Page matches the record; level and case fit; no claim id or figure changed.","fixed":false}

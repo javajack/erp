@@ -430,32 +430,34 @@ The prescriber and company-wise reports are common practice, not sourced.
 
 ## Requirements
 
+Checks on this page follow the [flexibility principle](/product/flexibility-principle/). Each names its level, and the entity may raise any of them for itself. An override is recorded (who, when, what the check said and any reason given) and shown on the exception list.
+
 ### Masters and licences
 
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-PHA-R-001 | [India] Each item must carry effective-dated drug schedule flags (C, H, H1, X, NDPS), so that a bill is judged by the flags on its date. | `S-PHA-011`, `15-314`, `S-PHA-026` |
 | SEC-PHA-R-002 | Each item must carry salt composition, strength and form, and search must list in-stock items with the same three. | `S-PHA-054` |
-| SEC-PHA-R-003 | [India] Every stock line, inward and outward, must carry batch and expiry month and year; a line without them must be refused for drug items. | `S-PHA-003`, `S-PHA-007`, `S-PHA-008` |
+| SEC-PHA-R-003 | [India] Every stock line, inward and outward, must carry batch and expiry month and year. A drug line without them is accepted, marked "batch not recorded" and raised as an exception until completed. [decision SWEEP-SEC2-27] | `S-PHA-003`, `S-PHA-007`, `S-PHA-008` |
 | SEC-PHA-R-004 | [India] A batch expiring in a month must be treated as usable through the last day of that month and expired from the next day. | `S-PHA-023` |
 | SEC-PHA-R-005 | A batch must hold MRP, PTR, PTS and cost separately; a price change must create or version a batch price, never overwrite history. | Design decision: old and new MRP co-exist |
 | SEC-PHA-R-006 | [India] Each branch must record drug licences by form, number, issue date, next retention-fee date and licensing authority. | `S-PHA-019`, `S-PHA-020`, `S-PHA-021` |
-| SEC-PHA-R-007 | [India] The system must warn before a retention-fee date and must block sale of a drug class when the branch has no live licence for it. Warning days are a setting. | `S-PHA-021`, Design decision: block prevents unlicensed sale |
-| SEC-PHA-R-008 | [India] A wholesale sale of drugs must be refused when the buyer has no recorded licence number, unless the buyer is marked as a permitted institution or practitioner. | `S-PHA-008` |
-| SEC-PHA-R-009 | [India] Prescription billing must record the supervising registered pharmacist on the transaction. | `S-PHA-001` |
+| SEC-PHA-R-007 | [India] The system must warn before a retention-fee date. A sale of a drug class for which the branch has no live licence is a check at level warn that shows what the law requires. Warning days are a setting. [decision SWEEP-SEC2-28] | `S-PHA-021`, Design decision: the warning makes an unlicensed sale visible |
+| SEC-PHA-R-008 | [India] A wholesale sale of drugs to a buyer with no recorded licence number, unless the buyer is marked as a permitted institution or practitioner, is a check at level warn. [decision SWEEP-SEC2-29] | `S-PHA-008` |
+| SEC-PHA-R-009 | [India] Prescription billing must record the supervising registered pharmacist on the transaction. Billing without one is a check at level ask for a reason by default. The screen states that the law requires prescription supply to be by or under a registered pharmacist. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC2-30] | `S-PHA-001` |
 
 ### Counter billing and dispensing
 
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-PHA-R-010 | [India] A retail memo must print dealer name, address, sale licence number, serial number, drug name and quantity. | `S-PHA-006` |
-| SEC-PHA-R-011 | [India] A Schedule H, H1 or X line must not be completed without prescriber, patient and prescription date. | `S-PHA-011`, `S-PHA-013` |
-| SEC-PHA-R-012 | [India] A one-time prescription for these schedules must not be billed again; repeats need the recorded number or interval. | `S-PHA-014` |
-| SEC-PHA-R-013 | [India] On a Schedule H, H1 or X prescription line, substitution must be refused. The substitute screen must say why. | `15-247` |
-| SEC-PHA-R-014 | [India] Expired batches must not be selectable for sale or dispatch, with no override. | `S-PHA-017` |
+| SEC-PHA-R-011 | [India] A Schedule H, H1 or X line must ask for prescriber, patient and prescription date. Completing it without them is a check at level ask for a reason by default. The screen states that the law allows these drugs to be sold by retail only on prescription. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. The register entry is marked incomplete until filled. [decision SWEEP-SEC2-31] | `S-PHA-011`, `S-PHA-013` |
+| SEC-PHA-R-012 | [India] Billing a one-time prescription for these schedules again, or repeating beyond the recorded number or interval, is a check at level ask for a reason by default. The screen states that such a prescription is dispensed once unless the prescriber states otherwise. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC2-32] | `S-PHA-014` |
+| SEC-PHA-R-013 | [India] Substitution on a Schedule H, H1 or X prescription line is a check at level ask for a reason by default. The substitute screen must say why: the law bars supplying another preparation in its place, even one with the same substances. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC2-33] | `15-247` |
+| SEC-PHA-R-014 | [India] Selecting an expired batch for sale or dispatch is a check at level ask for a reason by default. The screen states in plain words what the law forbids. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. Returning expired or recalled stock to the supplier, or writing it off, is the normal route and is not checked. [decision SWEEP-SEC2-12] | `S-PHA-017` |
 | SEC-PHA-R-015 | A near-expiry batch must warn at billing; the warning days are a setting by item group. | `15-260` |
-| SEC-PHA-R-016 | [India] A loose sale must price at no more than pack price multiplied by units sold over units in pack, rounded down to the paisa. | `S-PHA-037`, Design decision: rounding down keeps within the cap |
-| SEC-PHA-R-017 | [India] A billed price above the lower of label MRP and current price list must be refused. | `S-PHA-036` |
+| SEC-PHA-R-016 | [India] A loose sale must be priced by default at no more than pack price multiplied by units sold over units in pack, rounded down to the paisa. A higher price is a check at level warn. [decision SWEEP-SEC2-13] | `S-PHA-037`, Design decision: rounding down keeps within the cap |
+| SEC-PHA-R-017 | [India] A billed price above the lower of label MRP and current price list is a check at level warn that shows the excess. [decision SWEEP-SEC2-13] | `S-PHA-036` |
 | SEC-PHA-R-018 | [India] For tax-inclusive MRP, tax must be derived from the net billed amount after discount; taxable value plus tax must equal the amount collected. | `15-118`, `01-046` |
 | SEC-PHA-R-019 | [India] Exempt and taxable lines must print and post separately; an exempt-only memo must use bill of supply wording. | `01-065`, `S-PHA-041` |
 
@@ -468,7 +470,7 @@ The prescriber and company-wise reports are common practice, not sourced.
 | SEC-PHA-R-022 | [India] The H1 register must be separate, written in the same transaction as the sale, with prescriber name and address, patient, drug and quantity. | `S-PHA-005` |
 | SEC-PHA-R-023 | [India] The X register must keep a separate numbered page set per drug with receipts, supplies, running balance, batch, patient, prescription reference and bill number. | `S-PHA-015` |
 | SEC-PHA-R-024 | [India] Register entries must not be edited or deleted; a correction must be a new dated entry that refers to the old one. | `S-PHA-015`, Design decision: bound numbered register equivalent |
-| SEC-PHA-R-025 | [India] Supply of scheduled drugs to a doctor or institution must require a reference to the signed order. | `S-PHA-012` |
+| SEC-PHA-R-025 | [India] Supply of scheduled drugs to a doctor or institution without a reference to the signed order is a check at level warn. [decision SWEEP-SEC2-34] | `S-PHA-012` |
 | SEC-PHA-R-026 | [India] Retention must be set per record type from the pack, and the longest period that applies must win. | `S-PHA-005`, `S-PHA-009`, `S-PHA-010`, `S-PHA-050` |
 | SEC-PHA-R-027 | [India] A recognised medical institution must be able to keep patient-wise and receipt-issue records of essential narcotic drugs and prepare the annual return. | `S-PHA-028`, `S-PHA-029` |
 
@@ -485,13 +487,13 @@ The prescriber and company-wise reports are common practice, not sourced.
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-PHA-R-032 | A purchase must record supplier licence number, batch, expiry and manufacturer per line, and give each purchase bill the licensee's own serial number in date order. | `S-PHA-007`, `S-PHA-057` |
+| SEC-PHA-R-032 | A purchase must record supplier licence number, batch, expiry and manufacturer per line, and give each purchase bill the licensee's own serial number in date order. A missing detail is marked "not recorded" and raised as an exception; the purchase is still booked. [decision SWEEP-SEC2-27] | `S-PHA-007`, `S-PHA-057` |
 | SEC-PHA-R-033 | Free quantity on an invoice must enter stock and spread the line cost over billed and free units. | Design decision: true unit cost |
 | SEC-PHA-R-034 | Schemes must be dated, by item and party, and must record who funds them so the claim on the company is raised. | `S-PHA-055`, Design decision: claim follows funding |
-| SEC-PHA-R-035 | [India] Free samples and institutional-supply stock must not enter saleable stock at a licensed counter, except for the stated permitted holders, kept separate. | `S-PHA-018` |
+| SEC-PHA-R-035 | [India] Free samples and institutional-supply stock are kept out of saleable stock at a licensed counter by default, except for the stated permitted holders, kept separate. Moving such stock to saleable is a check at level warn. [decision SWEEP-SEC2-35] | `S-PHA-018` |
 | SEC-PHA-R-036 | [India] A post-sale discount must be entered as either a tax credit note or a financial credit note, and the choice must drive tax. | `01-289`, `01-341` |
 | SEC-PHA-R-037 | [India] A received tax credit note must reverse input credit in the same event; an issued one must track the recipient's reversal. | `01-071`, `01-289` |
-| SEC-PHA-R-038 | [India] A tax credit note after the cut-off date must be refused for tax adjustment and offered as a financial note. | `01-070`, `15-145` |
+| SEC-PHA-R-038 | [India] A tax credit note after the cut-off date is offered as a financial note by default. Keeping a tax adjustment is a check at level warn; the user is told before it is sent that the time limit for the adjustment has passed. [decision SWEEP-SEC2-22] | `01-070`, `15-145` |
 | SEC-PHA-R-039 | [India] Gifts and benefits to practitioners or dealers must be recorded by recipient and counted toward the withholding threshold; discounts and free quantity must be excluded. | `02-045`, `S-PHA-053` |
 
 ### Expiry and breakage
@@ -499,9 +501,9 @@ The prescriber and company-wise reports are common practice, not sourced.
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-PHA-R-040 | [India] Expired stock must move to a non-saleable location and print a "Not for sale" label for its carton. | `S-PHA-017` |
-| SEC-PHA-R-041 | A return must be validated against the original purchase or sale batch; an unmatched batch needs a named approver. | `15-038`, Design decision: fraud control |
+| SEC-PHA-R-041 | A return must be validated against the original purchase or sale batch. An unmatched batch is a check at level ask for a reason; a named approver is an option the entity may set. [decision SWEEP-SEC2-36] | `15-038`, Design decision: fraud control |
 | SEC-PHA-R-042 | [India] The user must choose the fresh-supply or credit-note route per return, and the document type must follow. | `15-141`, `15-219` |
-| SEC-PHA-R-043 | [India] A composition or unregistered returner must be restricted to the documents the circular gives them. | `15-142`, `15-143` |
+| SEC-PHA-R-043 | [India] A composition or unregistered returner is offered the documents the circular gives them. Using another document is a check at level warn. [decision SWEEP-SEC2-37] | `15-142`, `15-143` |
 | SEC-PHA-R-044 | [India] Each claim must stay open until credit note, replacement or write-off, and age from despatch. | `08-222`, Design decision: track recovery |
 | SEC-PHA-R-045 | [India] Destruction or write-off must reverse input credit from the batch's purchase record, under the dated parameter `gst.itc.blocked.expired`. | `01-217`, `15-144` |
 | SEC-PHA-R-046 | [India] The recommended removal of that block must be held as announced, with no automatic effect until a commencement date is loaded. | `S-PHA-047` |
@@ -511,7 +513,7 @@ The prescriber and company-wise reports are common practice, not sourced.
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-PHA-R-048 | A customer credit limit and overdue days must warn or block a new despatch, by setting. | `S-PHA-055` |
+| SEC-PHA-R-048 | A customer credit limit and overdue days are a check at level warn on a new despatch. [decision SWEEP-SEC2-38] | `S-PHA-055` |
 | SEC-PHA-R-049 | [India] A wholesale memo must print own and buyer licence numbers, batch, manufacturer and a competent person signature field. | `S-PHA-008` |
 | SEC-PHA-R-050 | [India] A C&F setup must record whether invoices are in the agent's or principal's name, and tax the principal-to-agent movement accordingly. | `S-PHA-048`, `S-PHA-049` |
 | SEC-PHA-R-051 | [India] Agent-held principal stock must be excluded from the agent's inventory value and reconciled to the principal. | Design decision: ownership |
@@ -525,28 +527,30 @@ The prescriber and company-wise reports are common practice, not sourced.
 |---|---|---|
 | SEC-PHA-R-055 | [India] Rate and exemption must be resolved by item, HSN and date of supply. | `01-024`, `S-PHA-041` |
 | SEC-PHA-R-056 | [India] The period close must compute rule 42 reversal from exempt and total turnover per registration. | `01-228` |
-| SEC-PHA-R-057 | [India] A composition registration must block tax on memos and input credit on purchases. | `01-015` |
-| SEC-PHA-R-058 | [India] Cash receipts must be totalled per person, day, transaction and occasion, and refused at the cash limit parameter. | `02-137` |
+| SEC-PHA-R-057 | [India] A composition registration must by default put no tax on memos and take no input credit on purchases. Doing either is a check at level warn. [decision SWEEP-SEC2-39] | `01-015` |
+| SEC-PHA-R-058 | [India] Cash receipts must be totalled per person, day, transaction and occasion, and a receipt reaching the cash limit parameter is a check at level warn. [decision SWEEP-SEC2-1] | `02-137` |
 | SEC-PHA-R-059 | Near-expiry stock must be written down to recoverable value at period end where the supplier will not take it back. | `15-130` |
 
 ## Edge cases and scenarios
 
-1. **Sale return after month end of a batch that has since expired.** Accept against the original bill, place in non-saleable stock, never back to saleable (`S-PHA-017`). Credit note within the time limit: Dr sales returns ₹200, Dr output CGST ₹5, Dr output SGST ₹5, Cr cash ₹210. Then claim on the supplier or write off.
+The entity may raise any check named below. Overrides are recorded as described under Requirements.
+
+1. **Sale return after month end of a batch that has since expired.** Accept against the original bill, place in non-saleable stock by default; moving it back to saleable is a check at level ask for a reason by default, and the screen states that no drug may be sold or stocked after expiry (`S-PHA-017`). The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC2-12] Credit note within the time limit: Dr sales returns ₹200, Dr output CGST ₹5, Dr output SGST ₹5, Cr cash ₹210. Then claim on the supplier or write off.
 2. **Expiry return after the credit-note cut-off.** Supplier issues a financial note: Dr stockist payable ₹2,100, Cr expiry claims ₹2,000, Cr claim difference income ₹100 if the supplier pays tax-inclusive by agreement. No tax lines (`15-145`). The retailer still tests whether credit must be reversed on goods it no longer holds; a person decides.
 3. **Supplier accepts only 70% of the claim.** Dr stockist payable ₹1,470, Dr expiry loss ₹600, Cr expiry claims ₹2,000, Cr input CGST ₹35, Cr input SGST ₹35, when the credit note carries tax on ₹1,400. The ₹600 stock also needs its ₹30 credit reversed if destroyed (`01-217`).
 4. **Replacement instead of credit.** Receive new batches against the claim: Dr pharmacy stock ₹2,000, Cr expiry claims ₹2,000. The tax document for the replacement needs a decision; the pack must not post it silently.
 5. **Same item with two MRPs after a price change.** Each batch keeps its MRP. The counter picks FEFO and prints the batch's MRP, subject to the lower current ceiling (`S-PHA-036`).
-6. **Ceiling price falls while old stock is on the shelf.** List affected batches and refuse billing above the new permitted price (`S-PHA-031`, `S-PHA-036`).
-7. **Pharmacist absent.** Prescription lines are refused; non-prescription items may be sold (`S-PHA-001`).
-8. **Patient asks for another brand of an H1 antibiotic.** Refuse substitution on the prescription; the prescriber must issue a fresh one (`15-247`).
+6. **Ceiling price falls while old stock is on the shelf.** List affected batches and warn on billing above the new permitted price (`S-PHA-031`, `S-PHA-036`). [decision SWEEP-SEC2-13]
+7. **Pharmacist absent.** Billing a prescription line is a check at level ask for a reason by default, and the screen states that the law requires prescription supply to be by or under a registered pharmacist; non-prescription items are sold without one (`S-PHA-001`). The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC2-30]
+8. **Patient asks for another brand of an H1 antibiotic.** Substitution is a check at level ask for a reason by default. The screen states that the law bars it on this prescription and that the prescriber can issue a fresh one (`15-247`). The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC2-33]
 9. **Cough syrup sold over the counter.** The June 2026 change to Schedule K only means a cough syrup can no longer be sold without a sale licence in a small village (`S-PHA-027`, `S-PHA-058`). Whether a given syrup needs a prescription still depends on its schedule flags (H, H1, X, or the high-alcohol entry). Do not demand a prescription merely because the form is a syrup.
 10. **Mouthwash or tonic above the alcohol limit, billed in January 2027.** The item's H1 flag takes effect by date, and the H1 register starts from that date (`S-PHA-026`).
-11. **Stockist sends 10+2 but the invoice shows only 10.** Do not add 2 units at nil cost without a document. Hold as excess receipt for the supplier.
-12. **Home delivery order without a prescription upload.** The order stays unfulfilled for scheduled lines; an advance received is a liability until supply or refund.
+11. **Stockist sends 10+2 but the invoice shows only 10.** By default the 2 extra units are not added to stock without a document; they are held as excess receipt for the supplier. Taking them into stock at nil cost is a check at level warn. [decision SWEEP-SEC2-40]
+12. **Home delivery order without a prescription upload.** Supplying a scheduled line without the prescription is a check at level ask for a reason by default, and the screen states that the law allows these drugs to be sold by retail only on prescription. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. Until supply or refund, an advance received is a liability. [decision SWEEP-SEC2-31]
 13. **Composition retailer returns expired stock.** Fresh-supply route issues a bill of supply and pays composition tax; the stockist gets no credit (`15-142`).
 14. **Chain moves short-dated stock to a sister company.** This is a sale between entities: tax invoice, licence check on both, inter-company pair. Not a stock transfer.
-15. **Recall of a batch.** Block the batch in all branches, list buyers from wholesale memos and prescription registers, and return through the normal route.
-16. **Free sample found on the retail shelf.** Refuse billing and raise an exception (`S-PHA-018`).
+15. **Recall of a batch.** Mark the batch recalled in all branches, so that selling it is a check at level ask for a reason by default, with the screen stating that the batch is recalled. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC2-12] Then list buyers from wholesale memos and prescription registers, and return through the normal route.
+16. **Free sample found on the retail shelf.** Warn on billing and raise an exception (`S-PHA-018`). [decision SWEEP-SEC2-35]
 
 ## Not verified and open questions
 

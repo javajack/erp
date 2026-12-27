@@ -269,7 +269,7 @@ State road tax and registration fees vary by State and vehicle; they are paramet
 | Item | Software effect | Source |
 |---|---|---|
 | Trade certificate | Five-year validity; needed only for vehicles not registered even temporarily | `S-AUT-026` |
-| Delivery only after registration | Delivery gate | `S-AUT-022` |
+| Delivery only after registration | Delivery check at level warn [decision SWEEP-SEC3-1] | `S-AUT-022` |
 | Registration application | Form 20 within seven days, Forms 21 and 22 attached | `S-AUT-023` |
 | Trip register for trade certificate | Form 19 | `S-AUT-025` |
 | Used-vehicle dealer authorisation | Five-year authorisation, electronic trip register | `S-AUT-027` |
@@ -317,12 +317,14 @@ Manufacturer systems feed daily summaries as [external sub-ledgers](/core/extern
 
 ## Requirements
 
+Checks on this page follow the [flexibility principle](/product/flexibility-principle/). The levels are off, inform, warn, ask for a reason, ask for approval and stop. The product sets none to stop, and the entity may raise any check. Each override is recorded (who, when, what the check said, the reason) and shown on the exception list.
+
 ### Masters and vehicle stock
 
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-AUT-R-001 | Each vehicle must be a serialised stock unit keyed by chassis and engine number, with model, variant, colour, fuel, engine capacity, length, month of manufacture, status and location. | `S-AUT-001`, `S-AUT-002`; Design decision: capacity and length drive the rate. |
-| SEC-AUT-R-002 | The system must refuse a duplicate chassis or engine number in open stock, and refuse billing a unit not in stock. | Design decision: stock control of high-value units. |
+| SEC-AUT-R-002 | The system must not save a second unit in open stock with the same chassis or engine number, because two units cannot share one identity. [decision SWEEP-SEC3-2] Billing a unit not in stock is a check at level warn; as with [negative stock](/modules/inventory/#decisions-taken), the unit is marked "not yet received" until its receipt arrives. [decision SWEEP-SEC3-3] | Design decision: stock control of high-value units. |
 | SEC-AUT-R-003 | A vehicle master must carry HSN, engine capacity, length, seating capacity and electric flag, and derive the rate from rule-pack parameters. | `S-AUT-001`, `S-AUT-002`, `S-AUT-003`, `S-AUT-004` |
 | SEC-AUT-R-004 | A customer master must hold identity, GSTIN, address for place of supply, hypothecation party and any exchange vehicle. | `S-AUT-023`; Design decision. |
 | SEC-AUT-R-005 | Spare parts must carry part number, supersession, HSN, warranty flag and bin. | Design decision: parts are searched by number. |
@@ -335,19 +337,19 @@ Manufacturer systems feed daily summaries as [external sub-ledgers](/core/extern
 | SEC-AUT-R-007 | A manufacturer invoice must be matched unit by unit to chassis numbers and receipt, with transit stock shown separately. | Design decision. |
 | SEC-AUT-R-008 | Floor-plan funding must record each unit funded, lender, amount, dates, interest and repayment on sale, and flag units past the funding tenor. | `S-AUT-031` |
 | SEC-AUT-R-009 | Interest on funding must accrue per unit per day and be reportable against that unit margin. | Design decision: ageing cost decides discounting. |
-| SEC-AUT-R-010 | [India] Vehicle and parts purchases must take input credit where allowed and block it where the rule pack says so. | `01-214`, `S-AUT-014` |
+| SEC-AUT-R-010 | [India] Vehicle and parts purchases must take input credit where allowed and, by default, block it where the rule pack says so. A person may override the computed figure with a reason, as the [tax engine](/core/tax-engine/#stored-once-never-recomputed) allows. [decision SWEEP-SEC3-4] | `01-214`, `S-AUT-014` |
 
 ### Sale and on-road price
 
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-AUT-R-011 | A quotation and invoice must show ex-showroom value, accessories, handling, registration, road tax and insurance as separate lines, each marked own supply or pure-agent collection. | `S-AUT-028` |
-| SEC-AUT-R-012 | [India] A collection may be excluded from taxable value only with customer authorisation, separate invoice line, pass-through at actual and no margin; otherwise it must be taxed. | `S-AUT-028`; Design decision: the margin test protects the exclusion. |
+| SEC-AUT-R-012 | [India] A collection may be excluded from taxable value only with customer authorisation, separate invoice line, pass-through at actual and no margin; otherwise it is taxed by default. A person may override the computed figure with a reason, as the [tax engine](/core/tax-engine/#stored-once-never-recomputed) allows. [decision SWEEP-SEC3-4] | `S-AUT-028`; Design decision: the margin test protects the exclusion. |
 | SEC-AUT-R-013 | [India] Handling, logistics and documentation charges must be taxed as own supply. | Design decision: they are the dealer supply. |
 | SEC-AUT-R-014 | [India] Vehicle rates must come from parameters: small cars and two-wheelers up to 350 cc 18%, larger cars and motorcycles 40%, goods vehicles and parts 18%, electric vehicles 5%, cess nil. | `S-AUT-001`, `S-AUT-002`, `S-AUT-003`, `S-AUT-004`, `S-AUT-005` |
 | SEC-AUT-R-015 | [India] Tax must be collected at 1% when a vehicle sale consideration exceeds ₹10 lakh, on the earlier of debit or receipt, and printed on the invoice; buyers excluded by the rule pack are not collected from, and the collected tax is left out of the GST value. | `S-AUT-006`, `S-AUT-007`, `S-AUT-035`, `S-AUT-037`, `S-AUT-039` |
-| SEC-AUT-R-016 | [India] The system must refuse cash of ₹2,00,000 or more from one buyer in a day, for one transaction or one event. | `S-AUT-032` |
-| SEC-AUT-R-017 | [India] A vehicle must not be marked delivered without temporary or permanent registration recorded. | `S-AUT-022` |
+| SEC-AUT-R-016 | [India] Cash of ₹2,00,000 or more from one buyer in a day, for one transaction or one event, must be a check at level warn that shows the statutory bar and its consequence. Cash already received is still recorded. [decision SWEEP-SEC3-5] | `S-AUT-032` |
+| SEC-AUT-R-017 | [India] Marking a vehicle delivered without temporary or permanent registration recorded must be a check at level warn that shows the statutory consequence. [decision SWEEP-SEC3-1] | `S-AUT-022` |
 | SEC-AUT-R-018 | [India] The sale certificate (Form 21) and roadworthiness certificate (Form 22) data must be captured, with a Form 20 due date of seven days from delivery. | `S-AUT-023`, `S-AUT-024` |
 | SEC-AUT-R-019 | [India] An exchange must record the old vehicle as a purchase at agreed value and the new vehicle at full value; netting must not reduce taxable value. | Design decision: the two supplies are separate. |
 | SEC-AUT-R-020 | Booking advances must be held as liability by customer and vehicle, with refund and forfeiture reasons. | Design decision. |
@@ -358,7 +360,7 @@ Manufacturer systems feed daily summaries as [external sub-ledgers](/core/extern
 |---|---|---|
 | SEC-AUT-R-021 | [India] A used vehicle must record purchase price or written down value, supplier class and whether input credit was taken on it. | `S-AUT-010`, `S-AUT-011` |
 | SEC-AUT-R-022 | [India] Under the margin scheme tax must be computed only on a positive margin per vehicle; negative margins must not be set off against other sales. | `S-AUT-010` |
-| SEC-AUT-R-023 | [India] Margin scheme rate must be a parameter (18%) and credit on the vehicle bought must be refused, while other input credits stay allowed. | `S-AUT-012`, `S-AUT-011`, `S-AUT-013` |
+| SEC-AUT-R-023 | [India] Margin scheme rate must be a parameter (18%) and, by default, no credit is taken on the vehicle bought, while other input credits stay allowed. A person may override the computed figure with a reason, as the [tax engine](/core/tax-engine/#stored-once-never-recomputed) allows. [decision SWEEP-SEC3-4] | `S-AUT-012`, `S-AUT-011`, `S-AUT-013` |
 | SEC-AUT-R-024 | [India] An authorised dealer must keep the electronic trip register for vehicles held. | `S-AUT-027` |
 
 ### Service, parts and warranty
@@ -366,7 +368,7 @@ Manufacturer systems feed daily summaries as [external sub-ledgers](/core/extern
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-AUT-R-025 | A job card must capture chassis number, kilometres, complaints, estimate, approval, parts, labour, technician and delivery. | Design decision: base for billing and warranty. |
-| SEC-AUT-R-026 | Job card lines must be typed paid, free service, warranty, extended warranty, insurance or internal, and only paid and insurer lines may bill the customer. | `S-AUT-016`; Design decision. |
+| SEC-AUT-R-026 | Job card lines must be typed paid, free service, warranty, extended warranty, insurance or internal. By default only paid and insurer lines bill the customer; billing another line type is a check at level warn. [decision SWEEP-SEC3-6] | `S-AUT-016`; Design decision. |
 | SEC-AUT-R-027 | [India] Free warranty replacement must not charge the customer GST or reverse input credit; a claim invoiced to the manufacturer must be taxed. | `S-AUT-016`, `S-AUT-017` |
 | SEC-AUT-R-028 | [India] A later-sold extended warranty must be billed as a separate service; one sold with the vehicle must follow the vehicle supply when the supplier is the same and be a separate service when the supplier differs. | `S-AUT-018`, `S-AUT-036` |
 | SEC-AUT-R-029 | Extended warranty and maintenance contract money received in advance must be deferred and released by period or service. | `04-108`; Design decision. |
@@ -377,7 +379,7 @@ Manufacturer systems feed daily summaries as [external sub-ledgers](/core/extern
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-AUT-R-032 | Each manufacturer scheme payout must be classified as price discount, financial credit note, tax credit note or service fee before posting. | `S-AUT-019`, `S-AUT-020`, `S-AUT-021` |
+| SEC-AUT-R-032 | Each manufacturer scheme payout must be classified as price discount, financial credit note, tax credit note or service fee before posting. An unclassified payout does not wait: it posts to the unassigned postings account and an exception asks for the class. [decision SWEEP-SEC3-7] | `S-AUT-019`, `S-AUT-020`, `S-AUT-021` |
 | SEC-AUT-R-033 | [India] A financial credit note must reduce cost without reversing input credit; a section 34 credit note must reverse credit. | `S-AUT-019`, `S-AUT-021` |
 | SEC-AUT-R-034 | [India] A payment for explicitly agreed promotional service must be invoiced with tax. | `S-AUT-020` |
 | SEC-AUT-R-035 | [India] Benefits in kind received from a manufacturer must be recorded at value, with the 10% deduction shown when the manufacturer is a specified person and the value is over ₹20,000. | `S-AUT-008` |
@@ -389,7 +391,7 @@ Manufacturer systems feed daily summaries as [external sub-ledgers](/core/extern
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-AUT-R-038 | [India] Demo vehicles must be capitalised as a separate class, with credit taken as allowed; on later sale the system must compute both the tax on the price and the capital-goods reversal amount and post the required one. | `S-AUT-014`, `S-AUT-015`, `S-AUT-038` |
-| SEC-AUT-R-039 | Depreciation on tax paid must not be claimed where credit is taken on the same amount. | `S-AUT-014` |
+| SEC-AUT-R-039 | Claiming depreciation on tax paid where credit is taken on the same amount must be a check at level warn that shows the statutory consequence. [decision SWEEP-SEC3-8] | `S-AUT-014` |
 | SEC-AUT-R-040 | Each branch, sub-dealer and workshop must have own stock location and series; transfer to a different GSTIN must raise a tax invoice. | Design decision: follows the multi-entity patterns. |
 | SEC-AUT-R-041 | The pack must give stock ageing by chassis with funding cost, pending registrations, warranty claims open, job card revenue and vehicle gross margin reports. | Design decision. |
 | SEC-AUT-R-042 | Imports from manufacturer and dealer systems must be idempotent by chassis and job card number. | Design decision: avoid double posting. |
@@ -397,17 +399,17 @@ Manufacturer systems feed daily summaries as [external sub-ledgers](/core/extern
 ## Edge cases and scenarios
 
 1. **Vehicle value ₹10,00,000 exactly.** No collection, since the rule says exceeding `S-AUT-006`.
-2. **Buyer pays ₹2,50,000 cash towards one sale.** Refuse `S-AUT-032`.
-3. **Customer wants delivery before registration.** Refuse unless temporary registration is recorded `S-AUT-022`.
+2. **Buyer pays ₹2,50,000 cash towards one sale.** Warn that the law bars the receipt `S-AUT-032` and offer another mode. Cash already taken is recorded and listed. [decision SWEEP-SEC3-5]
+3. **Customer wants delivery before registration.** Warn unless temporary registration is recorded `S-AUT-022`; the user may go on. [decision SWEEP-SEC3-1]
 4. **Insurance premium billed with a dealer margin.** Not pure agent; tax the line `S-AUT-028`.
 5. **Booking cancelled.** Dr Booking advance 25,000, Cr Bank 24,000, Cr Cancellation income 1,000 only if the contract allows; tax on the charge needs CA review.
-6. **Used vehicle bought with input credit taken.** Margin scheme refused; charge tax on full value `S-AUT-011`.
+6. **Used vehicle bought with input credit taken.** The margin scheme is not applied by default; tax is charged on full value `S-AUT-011`. A person may override the computed figure with a reason, as the [tax engine](/core/tax-engine/#stored-once-never-recomputed) allows. [decision SWEEP-SEC3-4]
 7. **Used vehicle margin negative.** No tax and no set-off `S-AUT-010`.
 8. **Free service within contract.** No customer invoice; cost goes to warranty or free-service cost.
 9. **Demo car sold after use.** Dr Customer 7,08,000, Cr Demo vehicles at book value 6,00,000, Cr Output CGST 54,000, Cr Output SGST 54,000, here the sale price equals book value of ₹6,00,000, plus 18%. Before posting, compare this tax with the section 18(6) amount and pay the higher `S-AUT-038`.
 10. **OEM later issues a tax credit note.** Reverse the matching input credit, unlike a financial note `S-AUT-019`, `S-AUT-021`.
-11. **Funded vehicle stolen from yard.** Block the stock; Dr Loss or insurance claim 8,00,000, Cr New vehicle stock 8,00,000; review credit reversal under core rules.
-12. **Chassis mismatch between OEM invoice and truck.** Do not receive; hold in transit.
+11. **Funded vehicle stolen from yard.** Mark the unit stolen, so that a later bill for it is a check at level warn [decision SWEEP-SEC3-3]; Dr Loss or insurance claim 8,00,000, Cr New vehicle stock 8,00,000; review credit reversal under core rules.
+12. **Chassis mismatch between OEM invoice and truck.** Warn. By default hold it in transit; the user may receive the unit under the chassis actually on the truck, and the difference goes to the exception list. [decision SWEEP-SEC3-9]
 13. **Sub-dealer sells and collects on the dealer's behalf.** Post to agent settlement, not the sub-dealer's sales.
 
 ## Not verified and open questions

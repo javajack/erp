@@ -440,17 +440,19 @@ The pack builds on the [posting engine](/core/posting-engine/), [external subled
 
 ## Requirements
 
+Checks on this page follow the [flexibility principle](/product/flexibility-principle/). Each names its level, and the entity may raise any of them for itself. An override is recorded (who, when, what the check said and any reason given) and shown on the exception list.
+
 ### Classification and tax
 
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-PRT-R-001 | [India] Each sales order line must record supply nature (own goods, printing service, job work, space sale, mixed) chosen from facts: whose content, whose material, what article. | `S-PRT-001`, `S-PRT-002`, `S-PRT-003` |
-| SEC-PRT-R-002 | [India] The rate and code must be derived from supply nature, goods heading and tax date through a rule pack, never typed freely. | `S-PRT-004`, `S-PRT-006` |
+| SEC-PRT-R-002 | [India] The rate and code are derived by default from supply nature, goods heading and tax date through a rule pack. Changing either by hand is a check at level warn. [decision SWEEP-SEC5-25] | `S-PRT-004`, `S-PRT-006` |
 | SEC-PRT-R-003 | [India] The job work rate must be chosen by the rate class of the goods printed. | `S-PRT-005`, `S-PRT-006`, `S-PRT-008` |
-| SEC-PRT-R-004 | [India] A user override of classification must need a reason and a named reviewer, and stay on the document. | Design decision: positions are disputed |
+| SEC-PRT-R-004 | [India] A user override of classification asks for a reason and stays on the document. Review by a named second person is an option the entity may set. [decision SWEEP-SEC5-50] | Design decision: positions are disputed |
 | SEC-PRT-R-005 | [India] For printed advertising material the order must store the firm's chosen goods or service position and its basis. | `S-PRT-010`, `S-PRT-011` |
 | SEC-PRT-R-006 | [India] A mixed invoice must show goods, service, job work and exempt lines separately with their own codes. | `01-064`, `01-029` |
-| SEC-PRT-R-007 | [India] A wholly exempt sale must produce a bill of supply. | `01-065`, `S-PRT-024` |
+| SEC-PRT-R-007 | [India] A wholly exempt sale produces a bill of supply by default. Issuing a tax invoice for it is a check at level warn. [decision SWEEP-SEC5-25] | `01-065`, `S-PRT-024` |
 | SEC-PRT-R-008 | [India] Sale of advertisement space must be a separate item type with its own rate. | `S-PRT-028` |
 
 ### Estimate, order and advance
@@ -461,16 +463,16 @@ The pack builds on the [posting engine](/core/posting-engine/), [external subled
 | SEC-PRT-R-010 | A confirmed estimate must become an order without retyping, keeping proof approval date and tolerance. | Design decision: disputes turn on them |
 | SEC-PRT-R-011 | [India] An advance must produce a receipt voucher, with tax on it only where the supply nature requires. | `S-PRT-037`, `S-PRT-038`, `01-043` |
 | SEC-PRT-R-012 | [India] The final invoice must adjust advances and the tax already paid on them. | `S-PRT-037` |
-| SEC-PRT-R-013 | Billed quantity outside the agreed over or under tolerance must need approval. | Design decision: common source of short payment |
+| SEC-PRT-R-013 | Billed quantity outside the agreed over or under tolerance is at level ask for a reason; approval is an option the entity may set. [decision SWEEP-SEC5-51] | Design decision: common source of short payment |
 
 ### Job card, material and stock
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-PRT-R-014 | Every production order must have a job card that collects material, plates, ink, outside process charges, hours and wastage. | `S-PRT-073`, Design decision: margin needs one record |
+| SEC-PRT-R-014 | Each production order gets a job card that collects material, plates, ink, outside process charges, hours and wastage. A cost booked with no job card is accepted against the order, with an exception until a card is set. [decision SWEEP-SEC5-52] | `S-PRT-073`, Design decision: margin needs one record |
 | SEC-PRT-R-015 | Paper and board must be stocked by GSM, size, BF and reel, with unit conversion between kilograms and sheets. | `S-PRT-069` |
 | SEC-PRT-R-016 | Film must be stocked by reel, width and micron. | `S-PRT-068` |
-| SEC-PRT-R-017 | Wastage norms must be parameters by process and run length; excess must post to abnormal loss with a reason. | Design decision: keeps job cost honest |
+| SEC-PRT-R-017 | Wastage norms must be parameters by process and run length. Excess posts to abnormal loss by default and asks for a reason; the user may reclassify it with a reason. [decision SWEEP-SEC5-53] | Design decision: keeps job cost honest |
 | SEC-PRT-R-018 | The system must show estimate against actual by cost head for every job. | `S-PRT-073` |
 | SEC-PRT-R-019 | Reprints and rejections must link to the original job and record who bears the cost. | Design decision: reprint cost must be visible |
 | SEC-PRT-R-020 | Dies, cylinders and plates must record owner, location and linked products. | `S-PRT-042`, `S-PRT-043` |
@@ -492,13 +494,13 @@ The pack builds on the [posting engine](/core/posting-engine/), [external subled
 | SEC-PRT-R-026 | [India] E-way bill need must be decided from value, goods rate status, movement purpose and State rule parameters. | `S-PRT-078`, `S-PRT-044`, `01-112` |
 | SEC-PRT-R-027 | [India] E-invoice applicability and reporting age limit must be checked at posting, including reverse-charge self-invoices where the rule pack requires registration on the portal. | `S-PRT-045`, `01-103`, `S-PRT-082` |
 | SEC-PRT-R-028 | [India] Uninvoiced completed services must be listed before the invoice time limit expires. | `01-061` |
-| SEC-PRT-R-029 | [India] Credit notes must state reason and be checked against the adjustment time limit. | `01-070`, `01-071` |
+| SEC-PRT-R-029 | [India] Credit notes must state reason and be checked against the adjustment time limit. After it, the default is no tax reduction; a tax-reducing note is a check at level warn that shows the consequence before sending. [decision SWEEP-SEC5-24] | `01-070`, `01-071` |
 
 ### Input credit and refunds
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-PRT-R-030 | [India] Each purchase must be tagged taxable use, exempt use or common use. | `S-PRT-033` |
+| SEC-PRT-R-030 | [India] Each purchase is tagged taxable use, exempt use or common use. An untagged one is taken as common use, with an exception asking for the tag. [decision SWEEP-SEC5-54] | `S-PRT-033` |
 | SEC-PRT-R-031 | [India] Monthly and yearly reversal of common credit, including capital goods, must be computed with its working. | `S-PRT-034`, `S-PRT-035` |
 | SEC-PRT-R-032 | [India] The system must compute an inverted duty refund working from actual rates and parameters, separating inputs, input services and capital goods. | `01-305`, `01-302` |
 
@@ -516,8 +518,8 @@ The pack builds on the [posting engine](/core/posting-engine/), [external subled
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-PRT-R-038 | [India] An election print job must not be released to production without the publisher's declaration on file. | `S-PRT-050` |
-| SEC-PRT-R-039 | [India] The election job must check the imprint and keep the copy and declaration dispatch record. | `S-PRT-049`, `S-PRT-050` |
+| SEC-PRT-R-038 | [India] Releasing an election print job to production without the publisher's declaration on file is a check at level warn that shows what the law forbids. [decision SWEEP-SEC5-55] | `S-PRT-050` |
+| SEC-PRT-R-039 | [India] The election job must check the imprint, with a warning if it is missing, and keep the copy and declaration dispatch record. [decision SWEEP-SEC5-55] | `S-PRT-049`, `S-PRT-050` |
 | SEC-PRT-R-040 | [India] A periodical job must carry the imprint fields as a checklist. | `S-PRT-053` |
 | SEC-PRT-R-041 | [India] Licences and intimations must be held with due dates and documents. | `S-PRT-052`, `S-PRT-066` |
 
@@ -526,7 +528,7 @@ The pack builds on the [posting engine](/core/posting-engine/), [external subled
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-PRT-R-042 | [India] Plastic items must record packaging category, weight and recycled content, so quantities can be totalled by period. | `S-PRT-057`, `S-PRT-064` |
-| SEC-PRT-R-043 | [India] Where the firm is obligated, buying from or selling to a party without a recorded portal registration must warn or block as configured. | `S-PRT-060` |
+| SEC-PRT-R-043 | [India] Where the firm is obligated, buying from or selling to a party without a recorded portal registration is a check at level warn; the entity may raise it. [decision SWEEP-SEC5-56] | `S-PRT-060` |
 | SEC-PRT-R-044 | [India] The annual return due date and registration expiry must raise reminders. | `S-PRT-061`, `S-PRT-063` |
 
 ### Money, deductions and compliance
@@ -536,8 +538,8 @@ The pack builds on the [posting engine](/core/posting-engine/), [external subled
 | SEC-PRT-R-045 | [India] Receipts must record tax deducted by the customer separately from short payment and quality claims. | `S-PRT-046`, `02-038` |
 | SEC-PRT-R-046 | [India] Vendor bills must classify "work" against purchase by the source of material before deducting tax. | `S-PRT-046`, `S-PRT-047` |
 | SEC-PRT-R-047 | [India] Scrap sales must use a scrap item type that applies GST rate, tax collected at source and reverse charge or deduction flags. | `02-268`, `02-288`, `01-282`, `01-381` |
-| SEC-PRT-R-048 | [India] Due dates for micro and small suppliers must be capped by the payment-days parameter and show interest exposure. | `02-214`, `02-215` |
-| SEC-PRT-R-049 | [India] Cash receipts and payments over the limit parameters must be blocked or flagged. | `02-137`, `02-139` |
+| SEC-PRT-R-048 | [India] Due dates for micro and small suppliers default to no later than the payment-days parameter and show interest exposure. A later date is a check at level warn, and the exposure is still shown. [decision SWEEP-SEC5-57] | `02-214`, `02-215` |
+| SEC-PRT-R-049 | [India] Cash receipts and payments over the limit parameters are a check at level warn that shows the consequence in law. [decision SWEEP-SEC5-16] | `02-137`, `02-139` |
 
 ### Reports
 
@@ -560,10 +562,10 @@ The pack builds on the [posting engine](/core/posting-engine/), [external subled
 | 6 | Advance received for cartons sold as goods | No GST on the advance for a regular supplier of goods (`01-043`) |
 | 7 | Order changes from printer's paper to customer's paper midway | Supply nature changes; revise order, rate and any advance tax |
 | 8 | Customer rejects a lot for shade variation | Credit note or reprint; link to the job and record cost bearer |
-| 9 | Election posters ordered without the publisher's declaration | Hold the job (`S-PRT-050`) |
+| 9 | Election posters ordered without the publisher's declaration | Warn on release to production that the declaration is required (`S-PRT-050`); the job stays on the exception list until it is on file [decision SWEEP-SEC5-55] |
 | 10 | Publisher returns unsold books to a school-book distributor account | Return against original bill of supply; reverse royalty accrued |
-| 11 | Author registers mid-year and asks to charge GST | Apply forward charge only as the declaration conditions allow (`S-PRT-030`) |
-| 12 | Laminate converter buys from a film supplier with no portal registration | Block or warn if the firm is obligated (`S-PRT-060`) |
+| 11 | Author registers mid-year and asks to charge GST | Forward charge applies by default only as the declaration conditions allow (`S-PRT-030`); applying it outside them warns [decision SWEEP-SEC5-25] |
+| 12 | Laminate converter buys from a film supplier with no portal registration | Warn if the firm is obligated (`S-PRT-060`) [decision SWEEP-SEC5-56] |
 | 13 | Aluminium plate scrap changes hands | A registered seller charges GST and collects tax at source. A registered buyer from an unregistered seller pays reverse charge (`01-381`, `02-268`) |
 | 14 | Books and labels printed on one press | Common capital goods reversal each month (`S-PRT-035`) |
 | 15 | Paper lost in a fire while held for a customer | Memorandum quantity written off with insurance claim; contract decides who bears it |

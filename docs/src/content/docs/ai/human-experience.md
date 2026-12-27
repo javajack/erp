@@ -86,7 +86,7 @@ Everything an owner needs: invoice, collect, approve, see position, photograph b
 
 ## Offline
 
-Counter billing and capture work offline as described under [multi-tenancy and scale](/platform/multi-tenancy-and-scale/#offline-and-poor-connectivity). The interface shows sync state plainly and never hides a rejected offline document.
+Counter billing and capture work offline as described under [multi-tenancy and scale](/platform/multi-tenancy-and-scale/#offline-and-poor-connectivity). The interface shows sync state plainly and never hides an offline document that failed to sync or that carries an exception. [decision SWEEP-PLT-2]
 
 ## Progressive disclosure
 

@@ -354,7 +354,7 @@ Job-work rates come from `gst.rate` by service class and date. On 27 December 20
 - **Reverse charge.** Metal scrap (`01-381`) and used cooking oil, plastic waste, tyre waste and e-waste (`01-282`) bought from unregistered persons.
 - **GST TDS on scrap.** Specified registered buyers of metal scrap from registered suppliers deduct under section 51 (`01-183`), extended to the other waste classes (`01-184`). The general rule applies above a ₹2.5 lakh contract value (`01-182`).
 - **Blocked and reversed credit.** Lost, stolen, destroyed, written-off goods, gifts and free samples lose credit (`04-388`, `11-009`). A sample that is a supply under Schedule I keeps it (`11-010`). Factory building works are largely blocked (`01-216`).
-- **Pending change.** The 57th Council recommended allowing credit on free samples and goods destroyed on expiry (`S-MFG-030`). The amendment Bill covers expired goods destroyed under law (`S-MFG-031`); it passed the Lok Sabha on 24 December 2026 and is not yet law (`S-MFG-032`). The pack must apply the present block until a commenced provision exists.
+- **Pending change.** The 57th Council recommended allowing credit on free samples and goods destroyed on expiry (`S-MFG-030`). The amendment Bill covers expired goods destroyed under law (`S-MFG-031`); it passed the Lok Sabha on 24 December 2026 and is not yet law (`S-MFG-032`). The pack applies the present block by default until a commenced provision exists. A person may override the computed figure with a reason, as the [tax engine](/core/tax-engine/#stored-once-never-recomputed) allows. [decision SWEEP-SEC3-4]
 - **Capital goods.** No credit on tax that is also depreciated (`01-212`). Common capital goods are apportioned over five years (`01-230`). On sale, pay the higher of the reduced credit and tax on the sale price (`11-011`, `11-012`).
 - **Unpaid suppliers.** Credit is reversed if value and tax are unpaid after 180 days, and taken again on payment (`01-225`).
 - **Exports.** Supply under a letter of undertaking with refund of unused credit, or with tax paid where permitted (`01-293`). The undertaking is tendered for each financial year (`01-406`). Refunds follow `01-300` and `01-392`.
@@ -448,22 +448,24 @@ These notes are context, not a comparison. Tally documents job-work flows with m
 
 ## Requirements
 
+Checks on this page follow the [flexibility principle](/product/flexibility-principle/). The levels are off, inform, warn, ask for a reason, ask for approval and stop. The product sets none to stop, and the entity may raise any check. Each override is recorded (who, when, what the check said, the reason) and shown on the exception list.
+
 ### Job-work custody and documents
 
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-MFG-R-001 | [India] A job-work dispatch must be a custody movement to a job-worker location that keeps the goods in the principal's stock at unchanged value and posts no revenue or output tax. | `S-MFG-001`, `05-224` |
-| SEC-MFG-R-002 | [India] The system must generate the challan with the rule 55 fields and a series no longer than `gst.doc.serial_max_length`, and refuse posting when a mandatory field is missing. | `01-068`, `S-MFG-007` |
+| SEC-MFG-R-002 | [India] The system must generate the challan with the rule 55 fields and a series no longer than `gst.doc.serial_max_length`, and check both at level warn. If a mandatory field is missing or the number is too long, the movement still posts, the challan is marked incomplete and an exception asks for it to be completed. The user is told before anything a government system would reject is sent. [decision SWEEP-SEC3-27] | `01-068`, `S-MFG-007` |
 | SEC-MFG-R-003 | [India] Every dispatched line must carry a challan-lot identity, and every return, onward transfer, direct supply, loss or scrap must be allocated to such lots, oldest first unless the user picks one. | Design decision: the clock runs per dispatch. |
 | SEC-MFG-R-004 | [India] An onward transfer between job workers must keep the original send-out date and must not restart the clock. | `S-MFG-007` |
 | SEC-MFG-R-005 | [India] For direct dispatch from a supplier to the job worker the clock must start on the date of receipt by the job worker, which the user records. | `05-093` |
 | SEC-MFG-R-006 | [India] Limits must come from `gst.jobwork.return_limit` by goods class and date; moulds, dies, jigs, fixtures and tools must have no limit. | `S-MFG-001`, `S-MFG-002` |
-| SEC-MFG-R-007 | [India] An extension must be recorded with order reference and new date, and refused beyond the parameter maximum. | `S-MFG-003` |
+| SEC-MFG-R-007 | [India] An extension must be recorded with order reference and new date. A date beyond the parameter maximum is a check at level warn that shows the statutory consequence. [decision SWEEP-SEC3-28] | `S-MFG-003` |
 | SEC-MFG-R-008 | [India] The system must warn at configurable days before expiry (default 60 and 15) and list lapsed quantities daily. | Design decision: gives time to recall goods. |
-| SEC-MFG-R-009 | [India] On lapse the system must propose a deemed-supply document dated to the send-out date, at the challan taxable value and the rate then in force, with interest computed; a user with tax rights must approve it. | `S-MFG-004` |
+| SEC-MFG-R-009 | [India] On lapse the system must propose a deemed-supply document dated to the send-out date, at the challan taxable value and the rate then in force, with interest computed; a user with tax rights must approve it. [decision SWEEP-SEC3-29] | `S-MFG-004` |
 | SEC-MFG-R-010 | [India] Posting a deemed supply must not remove the goods from physical custody records; a later return is handled as a fresh inward document. | Design decision: tax deeming does not move goods. |
-| SEC-MFG-R-011 | [India] Supply to a customer from an unregistered job worker's premises must be refused unless that premises is recorded as an additional place of business or the goods are in the notified exception table. | `S-MFG-006` |
-| SEC-MFG-R-012 | [India] Scrap at the job worker must be routed to a sale by the job worker if registered, else by the principal. | `S-MFG-005` |
+| SEC-MFG-R-011 | [India] Supply to a customer from an unregistered job worker's premises must be a check at level warn, showing the statutory condition, unless that premises is recorded as an additional place of business or the goods are in the notified exception table. [decision SWEEP-SEC3-30] | `S-MFG-006` |
+| SEC-MFG-R-012 | [India] Scrap at the job worker is routed by default to a sale by the job worker if registered, else by the principal. The other choice is a check at level warn that shows the statutory condition. [decision SWEEP-SEC3-30] | `S-MFG-005` |
 | SEC-MFG-R-013 | [India] A principal must be able to print a job-worker statement: opening, sent, received, lost, scrap, closing, by challan, with a confirmation field. | `05-224` |
 
 ### Job work returns and billing
@@ -484,11 +486,11 @@ These notes are context, not a comparison. Tally documents job-work flows with m
 | SEC-MFG-R-020 | A production entry must move inputs to WIP at actual stock cost and outputs from WIP, and the WIP of an order must reconcile to opening plus inputs plus conversion less outputs less approved losses. | `S-MFG-014` |
 | SEC-MFG-R-021 | Fixed overhead must be absorbed at a rate on normal capacity; the unabsorbed amount must be expensed in the period and shown with the capacity used. | `S-MFG-014`, `04-053`, `04-378` |
 | SEC-MFG-R-022 | In a period of abnormally high output the absorbed fixed overhead per unit must be reduced so that stock is not above cost. | `S-MFG-014` |
-| SEC-MFG-R-023 | Normal loss percentage per BOM must be carried into output cost; loss above it must post to abnormal loss and never to stock. | `S-MFG-015` |
+| SEC-MFG-R-023 | Normal loss percentage per BOM must be carried into output cost; by default loss above it posts to abnormal loss and not to stock. The user may reclassify any loss with a reason. [decision SWEEP-SEC3-31] | `S-MFG-015` |
 | SEC-MFG-R-024 | By-products and scrap must be received at NRV and deducted from the main product cost; joint products must use a recorded allocation basis that can change only with an effective date and reason. | `S-MFG-016` |
 | SEC-MFG-R-025 | Standard cost may be used for issues and receipts only with variance accounts; at close the system must report the gap to actual and propose restating closing stock when it exceeds a set tolerance. | `S-MFG-017` |
-| SEC-MFG-R-026 | Closing stock must be tested against NRV per item; materials must not be written down when the linked finished product is expected to sell at or above cost. | `S-MFG-018`, `04-052` |
-| SEC-MFG-R-027 | Backdated cost entries in an open period must revalue affected production entries through reverse-and-repost; closed periods must take the difference as a current-period adjustment. | Design decision: ledger never edits posted lines. |
+| SEC-MFG-R-026 | Closing stock must be tested against NRV per item; by default no write-down of materials is proposed when the linked finished product is expected to sell at or above cost; writing one down anyway is a check at level warn. [decision SWEEP-SEC3-32] | `S-MFG-018`, `04-052` |
+| SEC-MFG-R-027 | Backdated cost entries in an open period must revalue affected production entries through reverse-and-repost; for a closed period, an actor with the right to post there posts on the date, and for anyone else the difference posts in the first open period, linked to the original date, with a note. [decision SWEEP-SEC3-33] | Design decision: ledger never edits posted lines. |
 | SEC-MFG-R-028 | Valuation must round unit cost to six decimals and journal amounts to paise, with the residue posted to the last output line. | Design decision: keeps journals balanced and reproducible. |
 | SEC-MFG-R-029 | Power and fuel must be allocated to cost centres by a chosen basis (sub-meter, machine hours or ratio) with fixed and variable parts separate. | `S-MFG-014` |
 | SEC-MFG-R-030 | [India] No GST credit may be claimed on electricity energy charges. | `S-MFG-036` |
@@ -509,8 +511,8 @@ These notes are context, not a comparison. Tally documents job-work flows with m
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-MFG-R-037 | A tool record must hold owner, location, life used and asset link; movement to a job worker or customer must update location only. | `S-MFG-002`, `S-MFG-019` |
-| SEC-MFG-R-038 | A customer-funded tool must be configurable as customer property (advance and custody) or factory asset with tooling income, chosen per contract and locked after first posting. | Design decision: the contract decides ownership. |
-| SEC-MFG-R-039 | [India] Where the tax component of a capital item is capitalised for depreciation, credit on it must be refused. | `01-212` |
+| SEC-MFG-R-038 | A customer-funded tool must be configurable as customer property (advance and custody) or factory asset with tooling income, chosen per contract. Changing it after the first posting is a check at level warn; the change posts a new entry and leaves history as it was. [decision SWEEP-SEC3-34] | Design decision: the contract decides ownership. |
+| SEC-MFG-R-039 | [India] Where the tax component of a capital item is capitalised for depreciation, no credit is taken on it by default. Taking it is a check at level warn that shows the statutory consequence. [decision SWEEP-SEC3-8] | `01-212` |
 | SEC-MFG-R-040 | [India] Sale of a capital item on which credit was taken must compare reduced credit with tax on price and charge the higher. | `11-011`, `11-012` |
 
 ### Small suppliers and exports
@@ -522,15 +524,15 @@ These notes are context, not a comparison. Tally documents job-work flows with m
 | SEC-MFG-R-043 | [India] Interest must be computed at `msme.interest_multiple` times the dated bank rate with monthly rests, held as a memo until the user posts it, and marked non-deductible. | `S-MFG-021`, `02-217` |
 | SEC-MFG-R-044 | [India] At year end the system must produce the micro and small disclosure and the list of amounts unpaid beyond the limit for the tax computation, and must flag a missing disclosure before accounts are finalised. | `S-MFG-022`, `S-MFG-038`, `02-219` |
 | SEC-MFG-R-045 | [India] Classification must be stored with dates on the party and on the entity, from both investment and turnover limits in `msme.class_limits`. | `S-MFG-023` |
-| SEC-MFG-R-046 | [India] An export without tax must be refused when no undertaking is recorded for the financial year of the invoice. | `01-406` |
-| SEC-MFG-R-047 | [India] Each export must carry shipping bill, port, date, realisation and incentive status; incentive rates must be dated parameters and RoDTEP must not be accrued for exports dated after its notified end. | `S-MFG-034`, `S-MFG-035` |
+| SEC-MFG-R-046 | [India] An export without tax, with no undertaking recorded for the financial year of the invoice, must be a check at level warn that shows the statutory consequence. [decision SWEEP-SEC3-35] | `01-406` |
+| SEC-MFG-R-047 | [India] Each export must carry shipping bill, port, date, realisation and incentive status; incentive rates must be dated parameters and by default RoDTEP is not accrued for exports dated after its notified end; accruing it by hand is a check at level warn. [decision SWEEP-SEC3-36] | `S-MFG-034`, `S-MFG-035` |
 
 ### Records, approvals and agents
 
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-MFG-R-048 | [India] Cost-record applicability must be computed from turnover, export share, zone flag and product class; the system must warn when a threshold is within 10%. | `S-MFG-024`, `S-MFG-025`, `S-MFG-026`, `S-MFG-027` |
-| SEC-MFG-R-049 | The job-work agent may draft reminders, recall requests and deemed-supply proposals but must not post or file. | Design decision: tax events need a person. |
+| SEC-MFG-R-049 | The job-work agent may draft reminders, recall requests and deemed-supply proposals but must not post or file. [decision SWEEP-SEC3-25] | Design decision: tax events need a person. |
 | SEC-MFG-R-050 | [India] Every parameter used in a posting must be stored with its version on the journal explanation. | Design decision: audit reproducibility. |
 
 ## Edge cases and scenarios
@@ -539,16 +541,16 @@ These notes are context, not a comparison. Tally documents job-work flows with m
 |---|---|---|
 | 1 | Inputs sent on 1 April 2026; part returned on 5 April 2027 without extension | Unreturned quantity at 1 April 2027 is deemed supplied on 1 April 2026 (J8 pattern, with interest). The later return is a new inward document; do not reverse the tax silently. |
 | 2 | Mould at job worker for five years | No deemed supply. It stays on the tool register with annual confirmation. |
-| 3 | Job worker sends processed goods straight to the customer and is unregistered | Refuse the invoice until the premises is recorded as an additional place of business. |
+| 3 | Job worker sends processed goods straight to the customer and is unregistered | Warn that the premises is not recorded as an additional place of business; the user may go on. [decision SWEEP-SEC3-30] |
 | 4 | Sale return after month end of a batch that has since expired | Credit note within the time limit (`04-264`) reverses revenue and output tax only if the buyer reverses its credit (`04-262`). Receive stock at NRV nil. If destroyed, post the loss and reverse input tax (J5 pattern) until the amendment commences. |
 | 5 | Customer free-issue material damaged in your plant | No stock entry for your books. Post the compensation as expense and a payable to the principal; report the loss quantity against the challan. |
-| 6 | Production 40% below normal capacity | Keep the unit rate; expense the unabsorbed fixed overhead (J3). Refuse a setting that spreads it over actual units. |
+| 6 | Production 40% below normal capacity | Keep the unit rate; expense the unabsorbed fixed overhead (J3). A setting that spreads it over actual units is a check at level warn, and the statutory statements are marked. [decision SWEEP-SEC3-37] |
 | 7 | Scrap weighed at gate is less than the system scrap stock | Post the shortage to abnormal loss with reason; reverse input tax on the lost quantity. |
 | 8 | Micro supplier agreement says 90 days | Store the term but compute the statutory date at 45 days from acceptance. |
 | 9 | Supplier registers as micro after the bill date | Apply the classification dated at supply; flag the change for the accountant. The legal effect is not verified. |
 | 10 | Scrap buyer gives declaration after collection | Do not reverse in the ledger automatically; raise a refund or adjustment proposal. |
-| 11 | Composition dealer tries an inter-State sale | Refuse, and show the composition restriction. |
-| 12 | Export invoice dated 2 January 2027 | Accrue no RoDTEP unless a later notification has been loaded. |
+| 11 | Composition dealer tries an inter-State sale | Warn and show the composition restriction; the user may go on. [decision SWEEP-SEC3-38] |
+| 12 | Export invoice dated 2 January 2027 | By default accrue no RoDTEP unless a later notification has been loaded; accruing it by hand is a check at level warn. [decision SWEEP-SEC3-36] |
 | 13 | Goods sent before a rate change and returned after | Rate for the job-work invoice follows its time of supply; the deemed supply uses the rate on the send-out date. |
 | 14 | Single challan returned in three lots with different yields | Allocate each lot; loss is recognised only when the lot is closed, and excess over normal loss posts to abnormal loss. |
 | 15 | Job worker under composition or unregistered | No credit on the bill; reverse charge only where a notified entry applies. |

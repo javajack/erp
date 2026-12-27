@@ -64,7 +64,7 @@ A preview runs the same validator and posting engine as a commit and has no side
 | Binding | The key is bound to tenant, entity, operation and a digest of the request body |
 | Repeat with same body | Returns the original result, whatever its outcome |
 | Repeat with different body | Refused as a conflict |
-| Retention | Keys are remembered for a stated window; **business uniqueness** (source system plus source key; supplier plus bill number plus year) is enforced forever, independent of that window |
+| Retention | Keys are remembered for a stated window; **business uniqueness** of source system plus source key is enforced forever, independent of that window. A repeat of supplier plus bill number plus year is checked, also independent of the window, at level ask for a reason; the entity may raise it. An override is recorded and shown on the exception list [decision SWEEP-PLT-3] |
 | Unknown outcome | After a timeout the caller retries with the same key or looks the result up by key; it never issues a new key for the same intent |
 
 ## Concurrency
@@ -78,11 +78,13 @@ Errors follow the problem-details format with platform extensions:
 | Field | Purpose |
 |---|---|
 | `type`, `title`, `status`, `detail` | Standard problem details |
-| `code` | Stable machine code such as `PERIOD_LOCKED`, `STALE_PREVIEW`, `DUPLICATE_SOURCE_KEY`, `APPROVAL_REQUIRED`, `SCOPE_DENIED`, `OUTCOME_UNKNOWN` |
+| `code` | Stable machine code such as `STALE_PREVIEW`, `DUPLICATE_SOURCE_KEY`, `APPROVAL_REQUIRED`, `SCOPE_DENIED`, `OUTCOME_UNKNOWN` |
 | `field`, `rule` | What failed and which rule or setting caused it |
 | `fix_hints` | Allowed remediations as actions the caller can take next |
 | `retryable`, `retry_after` | Whether and when to retry |
 | `trace_id` | For support |
+
+A date in a closed or locked period is not an error. An actor with the right to post there posts on the date; otherwise the entry posts in the first open period, linked to the intended date, and the response carries a note. [decision SWEEP-PLT-2]
 
 Responses never reveal data outside the caller's scope, including in error text.
 

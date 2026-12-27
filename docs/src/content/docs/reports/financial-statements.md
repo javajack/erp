@@ -44,6 +44,7 @@ A format prescribed by a regulator or a special statute overrides all profession
 | Signing block (company) | Chairperson if authorised, or two directors (one the managing director, if any), and the CEO, CFO and company secretary where appointed; a one person company needs one director. The auditor reports on the signed statements | `R-FS-006` |
 | Signing block (others) | LLP: designated partners (`R-FS-066`). Firms, proprietors and non-profits: partners, proprietor or trustees, and the auditor where audited. The wording is a template | Design decision |
 | Drill-down | Figure to note line, to accounts, to ledger lines, to the voucher and its evidence | [Reporting](/workflows/reporting/) |
+| Checks | Each check on this page names its level. The entity may raise it. An override is recorded (who, when, what the check said, the reason) and shown on the exception list. | [Flexibility principle](/product/flexibility-principle/) |
 
 Displayed rounding can make a column fail to add. The platform rounds each printed line once from exact paise and never alters a line to force a total. A total is the total of the rounded lines; as an option it is the rounded exact total with an explicit rounding line. This follows the figures rule in [Reporting](/workflows/reporting/#figures-and-periods) (design decision; RPT-R-006).
 
@@ -182,7 +183,7 @@ The same books. Each group shows its net balance, so the closing totals are smal
 
 ### The difference check
 
-Posted journals always balance in the [ledger](/core/ledger-kernel/), so only the opening import can leave a difference. It is printed as "Difference in opening balances" on the short side, is included in the totals, and drills to the opening entries (`R-FS-085`). The first period cannot close while it is not zero ([chart rule 6](/core/chart-of-accounts/#rules-the-chart-enforces)). A difference arising from any other cause is an integrity fault and blocks the report.
+Posted journals always balance in the [ledger](/core/ledger-kernel/), so only the opening import can leave a difference. It is printed as "Difference in opening balances" on the short side, is included in the totals, and drills to the opening entries (`R-FS-085`). Closing the first period while it is not zero is a check at level ask for a reason by default ([chart rule 6](/core/chart-of-accounts/#rules-the-chart-enforces)). [decision SWEEP-WF-21] A difference arising from any other cause is an integrity fault: the report still opens, shows the difference and marks the fault, and issuing it is a check at level ask for a reason. [decision SWEEP-WF-20]
 
 ~~~yaml
 report: trial_balance
@@ -475,9 +476,9 @@ The relief changes only what must be produced. The balance sheet and profit and 
 |---|---|---|
 | RPT-R-001 | The platform must choose the statement templates from the entity type, framework and dated size facts, and show why each was chosen | `R-FS-004`, `R-FS-046`; [four size facts](/compliance/company-law-and-entities/#accounting-framework) |
 | RPT-R-002 | Each template must carry its standing (law, professional guidance, custom) and its effective dates | Design decision: a user must know what may be altered |
-| RPT-R-003 | Every posting account must resolve to one mapping key per format; a statement with an unmapped non-zero account must not be issued as final | Design decision: prevents silent omission |
+| RPT-R-003 | Every posting account must resolve to one mapping key per format; issuing as final a statement with an unmapped non-zero account is a check at level ask for a reason, and the account is listed on it [decision SWEEP-WF-20] | Design decision: prevents silent omission |
 | RPT-R-004 | Company statements must show previous year amounts in face and notes, except for first statements | `R-FS-014` |
-| RPT-R-005 | The unit choices offered must follow the total income rule and apply to the whole set | `R-FS-013` |
+| RPT-R-005 | The unit choices offered by default must follow the total income rule and apply to the whole set; another unit is a check at level warn that shows the consequence [decision SWEEP-WF-12] | `R-FS-013` |
 | RPT-R-006 | Rounding must be applied only at presentation, once per line; a printed column must add, by totalling rounded lines or by an explicit rounding line, and no line may be altered to force it | Design decision: [Reporting](/workflows/reporting/#figures-and-periods) |
 | RPT-R-007 | Amounts must print with Indian digit grouping, with lakh and crore units offered | `R-FS-013`; grouping is a design decision |
 | RPT-R-008 | Every printed figure must drill to notes, accounts, ledger lines and vouchers | Design decision: [report engine](/workflows/reporting/) |
@@ -485,7 +486,7 @@ The relief changes only what must be produced. The balance sheet and profit and 
 | RPT-R-010 | The company signing block must follow s.134(1), including the one person company case | `R-FS-006` |
 | RPT-R-011 | The trial balance must offer group-wise and ledger-wise views with opening, debit, credit and closing columns | `R-FS-084` |
 | RPT-R-012 | The trial balance must exclude closing stock from its totals under periodic inventory | `R-FS-086` |
-| RPT-R-013 | An opening difference must print as its own line and block the first period close | `R-FS-085`; chart rule 6 |
+| RPT-R-013 | An opening difference must print as its own line and be checked at the first period close, at level ask for a reason by default [decision SWEEP-WF-21] | `R-FS-085`; chart rule 6 |
 | RPT-R-014 | The company balance sheet and profit and loss must follow the Division I face, order and numbering, with permitted additions only as added lines | `R-FS-008`, `R-FS-010`, `R-FS-011` |
 | RPT-R-015 | Current and non-current must be computed at the reporting date from due dates and schedules | `R-FS-015`, `R-FS-016` |
 | RPT-R-016 | Trade payables must be split by the supplier's status at the transaction, with its evidence | `R-FS-009`; [supplier model](/compliance/company-law-and-entities/#payments-to-micro-and-small-suppliers) |
@@ -493,7 +494,7 @@ The relief changes only what must be produced. The balance sheet and profit and 
 | RPT-R-018 | Disputed and doubtful status must be recordable on an open item with a date | `R-FS-024`, `R-FS-025` |
 | RPT-R-019 | CWIP and intangible development must be aged by cost date and project, with completion schedules from revised plans | `R-FS-031`, `R-FS-032` |
 | RPT-R-020 | The micro, small and medium enterprise note must be computed from acceptance dates, payments and interest | `R-FS-023` |
-| RPT-R-021 | The ratio note must show numerator, denominator and both years, and require a reason where the change exceeds 25 per cent | `R-FS-034` |
+| RPT-R-021 | The ratio note must show numerator, denominator and both years, and ask for a reason where the change exceeds 25 per cent; issuing without it is a check at level ask for a reason [decision SWEEP-WF-20] | `R-FS-034` |
 | RPT-R-022 | Notes must list separately any income or expense item above 1 per cent of revenue or ₹1,00,000, whichever is higher | `R-FS-038` |
 | RPT-R-023 | Share, promoter, title, charge and related-party disclosures must read from registers, with recorded nil confirmations | `R-FS-019`, `R-FS-035` |
 | RPT-R-024 | Filed lender returns must be stored and reconciled with the books | `R-FS-033` |

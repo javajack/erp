@@ -164,7 +164,7 @@ One register for a month:
 |---|---|---|---|
 | Components and structures | PAY-R-001 to PAY-R-012 | Adopted. Changed: PAY-R-004 rules run on the server (C9); PAY-R-006 a push creates a new structure version (C6) | Scanned |
 | Assignments and additional pay | PAY-R-015 to PAY-R-032 | Adopted. Changed: PAY-R-015 and PAY-R-016, later edits are new dated versions (C6) | Scanned |
-| Slip creation, days, components, totals | PAY-R-101 to PAY-R-144, PAY-R-150 to PAY-R-153 | Adopted. Changed: PAY-R-104 one live slip per employee and period across all runs (C1); PAY-R-151 exact decimals and a named rounding rule (K11) | Scanned |
+| Slip creation, days, components, totals | PAY-R-101 to PAY-R-144, PAY-R-150 to PAY-R-153 | Adopted. Changed: PAY-R-104 one live regular slip per employee and period across all runs (C1), so the same pay is never counted twice; a typed off-cycle or supplementary slip for the same period (a bonus, withheld pay or a difference) is allowed alongside it [decision SWEEP-PAY-1]; PAY-R-151 exact decimals and a named rounding rule (K11) | Scanned |
 | Loan repayment, submit, cancel, delivery | PAY-R-145, PAY-R-146, PAY-R-160 to PAY-R-163 | Changed: repayment posts in the register; cancel reverses and deletes no ledger row (C1, C2). Staff loans are core loan records [decision PAY-3] | Scanned |
 | Pay runs and journals | PAY-R-201 to PAY-R-222 | Changed: register event replaces PAY-R-212 to PAY-R-216; PAY-R-211 keeps cancelled slips (C1, C2) | PAY-R-210, PAY-R-214, PAY-R-216 read; rest scanned |
 | Overtime pay | PAY-R-223 | Adopted; statutory multipliers and rates from the pack (C10) | Scanned |

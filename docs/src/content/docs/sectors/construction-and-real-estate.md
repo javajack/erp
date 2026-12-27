@@ -328,7 +328,7 @@ Rates come from `gst.rate` by service class, client type and date. Cement is 18%
 - Works contract and own-account construction of immovable property are blocked credits, except works contract used for a further works contract (`S-CON-018`, `01-216`). A contractor's own inputs are creditable; a developer in the 1% or 5% scheme takes none.
 - Renting of non-residential property by an unregistered person to a registered person enters reverse charge (`01-073`), with later exclusions such as composition recipients (`01-269`).
 - Specified public bodies deduct GST at source: 1% central (and the State share) where the contract exceeds ₹2.5 lakh, excluding tax (`01-182`, `01-181`). Credit comes to the cash ledger (`01-187`).
-- Whether a works contractor may opt for composition was not checked; the pack must not enable it.
+- Whether a works contractor may opt for composition was not checked; the pack does not switch it on by default. Choosing it is a check at level warn that says eligibility was not checked. [decision SWEEP-SEC3-10]
 - Credit notes reduce tax only within the time limit and where the recipient reverses its credit (`04-262`, `04-264`). E-invoice applies above ₹5 crore (`01-084`) to the supplies the India pack determines.
 
 ### Returns
@@ -412,13 +412,15 @@ Context only. Zoho Books offers fixed-cost and staff-hour project billing and ER
 
 ## Requirements
 
+Checks on this page follow the [flexibility principle](/product/flexibility-principle/). The levels are off, inform, warn, ask for a reason, ask for approval and stop. The product sets none to stop, and the entity may raise any check. Each override is recorded (who, when, what the check said, the reason) and shown on the exception list.
+
 ### Contracts and running-account bills
 
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-CON-R-001 | A contract must hold value, BOQ, retention rate and cap, advance terms, escalation formula, defect-liability period and guarantees, each version dated. | Design decision: bills depend on the terms in force. |
-| SEC-CON-R-002 | An RA bill must show, per BOQ item, previous, current and cumulative quantity and amount, computed from approved measurements only. | Design decision: cumulative billing avoids double claims. |
-| SEC-CON-R-003 | Cumulative quantity above the approved BOQ quantity must be refused unless an approved variation covers it. | Design decision: control of excess billing. |
+| SEC-CON-R-002 | An RA bill must show, per BOQ item, previous, current and cumulative quantity and amount, computed from approved measurements by default. Billing a measurement not yet approved is a check at level ask for a reason. [decision SWEEP-SEC3-11] | Design decision: cumulative billing avoids double claims. |
+| SEC-CON-R-003 | Cumulative quantity above the approved BOQ quantity, with no approved variation to cover it, must be a check at level warn. [decision SWEEP-SEC3-12] | Design decision: control of excess billing. |
 | SEC-CON-R-004 | A certified amount lower than claimed must post only the certified amount and keep the difference as an unbilled claim memo. | `S-CON-035` |
 | SEC-CON-R-005 | Line amounts must round to paise and the invoice total by the core round-off setting. | Design decision: consistent with core. |
 | SEC-CON-R-006 | [India] The RA bill invoice must be for the gross certified work; deductions must never reduce taxable value. | Design decision: deductions are payments, not price reductions. |
@@ -429,7 +431,7 @@ Context only. Zoho Books offers fixed-cost and staff-hour project billing and ER
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-CON-R-008 | Retention must be computed from the contract rate and cap and moved to a retention receivable with release condition and expected date. | `S-CON-032` |
-| SEC-CON-R-009 | Retention must be released only against a recorded certificate or event, and aged separately from trade dues. | `S-CON-032` |
+| SEC-CON-R-009 | Retention is released against a recorded certificate or event, and aged separately from trade dues. Releasing it without one must be a check at level warn. [decision SWEEP-SEC3-13] | `S-CON-032` |
 | SEC-CON-R-010 | An advance received must be held as a liability and recovered at the contract rate from each bill, never below zero, with the balance shown on the bill. | Design decision: recovery is contractual. |
 | SEC-CON-R-011 | [India] Tax paid on an advance for services must be adjusted against the invoice that absorbs it, and reported in the advance-adjustment table. | `01-044`, `11-075`, `11-077` |
 | SEC-CON-R-012 | Performance and advance guarantees must be a register with bank, amount, margin, expiry and claim period, warning before expiry. | Design decision: lapse is a cash risk. |
@@ -440,23 +442,23 @@ Context only. Zoho Books offers fixed-cost and staff-hour project billing and ER
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-CON-R-014 | [India] The place of supply for works on immovable property must be the site State and the rate must be chosen from parameters by service class, client type and date. | `11-090`, `S-CON-001`, `S-CON-003` |
-| SEC-CON-R-015 | [India] Government earthwork classification must require the earthwork share to be recorded and must test it against `gst.works.earthwork_share`. | `S-CON-001`, `S-CON-002` |
-| SEC-CON-R-016 | [India] GST TDS credit must be matched to the deductor statement before it is used. | `01-182`, `01-187` |
-| SEC-CON-R-017 | [India] Input credit on works contract or own-account construction of immovable property must be blocked unless the input is used for further works contract supply. | `S-CON-018`, `01-216` |
+| SEC-CON-R-015 | [India] Government earthwork classification must ask for the earthwork share and test it against `gst.works.earthwork_share`. If it is not recorded, the bill goes through at the general works contract rate from parameters, marked for review, and an exception asks for the share. [decision SWEEP-SEC3-14] | `S-CON-001`, `S-CON-002` |
+| SEC-CON-R-016 | [India] GST TDS credit must be matched to the deductor statement. Using unmatched credit is a check at level warn that shows the consequence. [decision SWEEP-SEC3-15] | `01-182`, `01-187` |
+| SEC-CON-R-017 | [India] Input credit on works contract or own-account construction of immovable property must be blocked by default unless the input is used for further works contract supply. A person may override the computed figure with a reason, as the [tax engine](/core/tax-engine/#stored-once-never-recomputed) allows. [decision SWEEP-SEC3-4] | `S-CON-018`, `01-216` |
 | SEC-CON-R-018 | [India] Material moved between sites must travel on a challan with rule 55 fields, with an e-way bill when the threshold applies. | `01-068`, `01-110` |
 | SEC-CON-R-019 | Client-issued material must be a quantity register with no cost, showing received, used, wasted and returned by project. | Design decision: the contractor does not own it. |
-| SEC-CON-R-020 | Whether client-supplied material enters taxable value must be a contract setting with an advice note and no default. | Design decision: not verified. |
+| SEC-CON-R-020 | Whether client-supplied material enters taxable value must be a contract setting with an advice note and no default. Until it is set, a bill still goes through with the material left out of value, marked provisional, and an exception asks for the setting. [decision SWEEP-SEC3-16] | Design decision: not verified. |
 
 ### Costing and revenue
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-CON-R-021 | Every purchase, issue, wage, hire and subcontract line on a project must carry project and cost code, and posting without them must be refused for project accounts. | Design decision: WIP must be complete. |
+| SEC-CON-R-021 | Every purchase, issue, wage, hire and subcontract line on a project must carry project and cost code. A line on a project account without them still posts, with the entity's default cost centre if there is one, and an exception asks for the project and code. [decision SWEEP-SEC3-17] | Design decision: WIP must be complete. |
 | SEC-CON-R-022 | Stage of completion must be computed by the contract's chosen method (cost, survey or physical), with costs not reflecting work done left out. | `S-CON-034` |
 | SEC-CON-R-023 | The cost-to-complete estimate must be versioned; a change must affect the current period only. | Design decision: estimates change prospectively. |
 | SEC-CON-R-024 | An expected loss must be provided in full when the estimate is approved. | `S-CON-033` |
-| SEC-CON-R-025 | For a developer on AS, revenue must not be recognised until critical approvals are recorded and all three numeric guidance-note tests pass, tested per contract and project, using parameters `rev.re.cost_min`, `rev.re.area_min`, `rev.re.collection_min`. | `S-CON-028`, `S-CON-029`, `S-CON-030`, `S-CON-046` |
-| SEC-CON-R-026 | A revenue run must show the working, post the change since the last run and be reversible only as a whole run. | `S-CON-031` |
+| SEC-CON-R-025 | For a developer on AS, a revenue run must by default include a contract only when critical approvals are recorded and all three numeric guidance-note tests pass, tested per contract and project, using parameters `rev.re.cost_min`, `rev.re.area_min`, `rev.re.collection_min`. Including another contract is a check at level warn that shows the effect on the statutory statements. [decision SWEEP-SEC3-18] | `S-CON-028`, `S-CON-029`, `S-CON-030`, `S-CON-046` |
+| SEC-CON-R-026 | A revenue run must show the working, post the change since the last run and be reversible as a whole run, which is the default. One contract may instead be corrected by a new adjustment entry, with a reason. [decision SWEEP-SEC3-19] | `S-CON-031` |
 | SEC-CON-R-027 | [India] The tax book must compute contract profit on percentage of completion with retention included, and report the difference from the accounting book. | `S-CON-036` |
 | SEC-CON-R-028 | [India] A sale of stock land or building below stamp value beyond the tolerance must be flagged and the tax book adjusted. | `S-CON-037` |
 
@@ -464,12 +466,12 @@ Context only. Zoho Books offers fixed-cost and staff-hour project billing and ER
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-CON-R-029 | [India] A booking must be refused for a project that needs registration and has none, using `rera.exempt_area` and `rera.exempt_units` by State. | `S-CON-019`, `S-CON-020` |
+| SEC-CON-R-029 | [India] A booking for a project that needs registration and has none must be a check at level warn that shows the statutory consequence, using `rera.exempt_area` and `rera.exempt_units` by State. [decision SWEEP-SEC3-20] | `S-CON-019`, `S-CON-020` |
 | SEC-CON-R-030 | [India] The affordable test must use carpet area, city class and gross amount including all charges the notification counts, and record the facts used on the unit. | `S-CON-006`, `S-CON-007` |
-| SEC-CON-R-031 | [India] Demands must by default deduct the land share in `gst.re.land_share` before computing tax and show the deduction separately; a different land value needs a recorded advice reference. | `S-CON-015`, `S-CON-016` |
-| SEC-CON-R-032 | [India] An advance or fee above `rera.advance_limit` of unit cost without a registered agreement must be refused. | `S-CON-024` |
+| SEC-CON-R-031 | [India] Demands must by default deduct the land share in `gst.re.land_share` before computing tax and show the deduction separately; a different land value should carry an advice reference, and using one without it is a check at level warn. [decision SWEEP-SEC3-21] | `S-CON-015`, `S-CON-016` |
+| SEC-CON-R-032 | [India] An advance or fee above `rera.advance_limit` of unit cost without a registered agreement must be a check at level warn that shows the statutory consequence. [decision SWEEP-SEC3-22] | `S-CON-024` |
 | SEC-CON-R-033 | [India] Each collection must compute the project-account share at `rera.deposit_share` and create the transfer task. | `S-CON-021` |
-| SEC-CON-R-034 | [India] A withdrawal from the project account must be refused without the three certificates and above the certified percentage less earlier withdrawals. | `S-CON-022` |
+| SEC-CON-R-034 | [India] A withdrawal from the project account without the three certificates, or above the certified percentage less earlier withdrawals, must be a check at level warn that shows the consequence before any payment instruction is sent. [decision SWEEP-SEC3-23] | `S-CON-022` |
 | SEC-CON-R-035 | [India] The yearly audit pack must list collections, transfers, withdrawals and project spend for each registration. | `S-CON-023` |
 | SEC-CON-R-036 | [India] The registered-purchase tracker (threshold `gst.re.registered_min`) must classify every inward supply by project as registered, unregistered or excluded, forecast the year-end shortfall and post reverse charge at the parameter rates, cement separately. | `S-CON-008`, `S-CON-009`, `S-CON-010`, `S-CON-011` |
 | SEC-CON-R-037 | [India] TDR and FSI must be recorded by project with the booked and unbooked area split at completion, computing exempt and taxable portions with the cap. | `S-CON-012`, `S-CON-013`, `S-CON-014` |
@@ -482,8 +484,8 @@ Context only. Zoho Books offers fixed-cost and staff-hour project billing and ER
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-CON-R-041 | [India] Each site must carry a cess computation at `bocw.rate` on construction cost excluding land, with advance, final assessment date and interest. | `S-CON-038`, `S-CON-039`, `S-CON-040`, `S-CON-041` |
-| SEC-CON-R-042 | [India] Cess deducted by a client must be matched against the site liability and not paid twice. | Design decision: avoids double payment. |
-| SEC-CON-R-043 | [India] A labour contractor bill must be refused approval, unless overridden with a reason, when the licence has expired or wage and contribution proofs for the period are missing. | `S-CON-042`, `S-CON-043` |
+| SEC-CON-R-042 | [India] Cess deducted by a client must be matched against the site liability. Paying more than the liability that remains is a check at level warn. [decision SWEEP-SEC3-24] | Design decision: avoids double payment. |
+| SEC-CON-R-043 | [India] Approving a labour contractor bill when the licence has expired or wage and contribution proofs for the period are missing must be a check at level ask for a reason. The bill is recorded either way. [decision SWEEP-SEC3-11] | `S-CON-042`, `S-CON-043` |
 | SEC-CON-R-044 | [India] Wages paid for a defaulting contractor must post as recoverable and be set off against its next bill. | `S-CON-043` |
 | SEC-CON-R-045 | [India] Sub-contractor withholding must use the payee type and thresholds in `tds.contract` on the transaction date. | `02-038` |
 | SEC-CON-R-046 | [India] Contract-worker registers must be produced by site from the muster. | `S-CON-044` |
@@ -492,7 +494,7 @@ Context only. Zoho Books offers fixed-cost and staff-hour project billing and ER
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-CON-R-047 | The deduction-matching agent may propose a split of a receipt and must not post without approval. | Design decision: wrong splits distort tax credits. |
+| SEC-CON-R-047 | The deduction-matching agent may propose a split of a receipt and must not post without approval. [decision SWEEP-SEC3-25] | Design decision: wrong splits distort tax credits. |
 
 ## Edge cases and scenarios
 
@@ -500,14 +502,14 @@ Context only. Zoho Books offers fixed-cost and staff-hour project billing and ER
 |---|---|---|
 | 1 | Client pays less than the bill with no advice | Apply what is received; leave the balance open. Do not invent a deduction. |
 | 2 | Retention released after five years, partly forfeited for defects | Receive the paid part; write off the rest as defect cost. Issue a credit note only if the price is reduced and the time limit allows (`04-264`); else no tax adjustment. |
-| 3 | Escalation agreed two years after completion | Debit note or supplementary bill; the rate to apply is not verified and needs accountant approval. |
+| 3 | Escalation agreed two years after completion | Debit note or supplementary bill; the rate to apply is not verified, so issuing it is a check at level ask for a reason, for the accountant to review. [decision SWEEP-SEC3-11] |
 | 4 | Rate changed on 22 September 2025 while a bill straddled it | Apply time-of-supply rules to each receipt and invoice (the 56th Council FAQ lists the cases); never re-rate posted bills silently. |
 | 5 | Mobilisation advance larger than remaining work after descoping | Recover only what bills allow; refund the rest, with a credit note on the advance tax within the limit. |
-| 6 | Booking cancelled after the credit-note time limit | Refuse the tax reversal. Refund is a payment; the tax not adjustable is expensed or recovered per the agreement. |
-| 7 | Flat booked at ₹44 lakh, extra charges take it to ₹46 lakh | The unit no longer passes the affordable test. Recompute all demands and raise the differential with accountant approval. |
-| 8 | Project passes the 25% cost test but one buyer has paid only 8% | No revenue for that contract; include others that pass. |
+| 6 | Booking cancelled after the credit-note time limit | Cancel the booking. By default there is no tax reversal; raising one is a check at level warn that shows the time limit has passed. Refund is a payment; the tax not adjustable is expensed or recovered per the agreement. [decision SWEEP-SEC3-26] |
+| 7 | Flat booked at ₹44 lakh, extra charges take it to ₹46 lakh | The unit no longer passes the affordable test. Recompute all demands and raise the differential. This is a check at level ask for a reason; the entity may require the accountant's approval. [decision SWEEP-SEC3-11] |
+| 8 | Project passes the 25% cost test but one buyer has paid only 8% | By default no revenue for that contract; include others that pass. Including it is a check at level warn. [decision SWEEP-SEC3-18] |
 | 9 | Registered purchases fall to 70% and some of the gap is cement | Tax cement at its rate, then the remaining shortfall at 18% (C12). |
-| 10 | Withdrawal certificate shows 45% but books show 38% | Flag the gap for review before release; refuse any withdrawal above the certified 45%. |
+| 10 | Withdrawal certificate shows 45% but books show 38% | Flag the gap for review before release; a withdrawal above the certified 45% is a check at level warn. [decision SWEEP-SEC3-23] |
 | 11 | Client free-issue steel is short at count | No value entry; report the quantity; book any recovery the client charges as site expense. |
 | 12 | Unbooked units sold after completion | No GST on the sale; TDR tax on the unbooked share arises at completion, capped. |
 | 13 | Sub-contractor business converts from proprietor to company | The new PAN is a new party; its rate is 2% from then; earlier bills unchanged. |

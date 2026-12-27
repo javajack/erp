@@ -114,7 +114,7 @@ For e-invoice-covered suppliers, export invoices are within e-invoicing; the tur
 - A forward held to fix the rupee amount of a booked receivable: amortise the inception premium or discount and take exchange differences to profit or loss `S-EXP-040`. Forwards on firm commitments or forecast sales fall outside that treatment `S-EXP-041`; the pack records them off the ledger and asks for the entity's hedge policy.
 - Revenue follows transfer of significant risks and rewards (`04-058`). The Incoterm and transport document are evidence; the pack sets the recognition event per Incoterm and the accountant confirms it.
 - Stock shipped but not yet sold stays in inventory, at the lower of cost and net realisable value (`04-052`).
-- Export incentives are recognised when collection is reasonably certain `S-EXP-042`. Where the incentive scheme has ended or its rate is unknown, accrue nothing.
+- Export incentives are recognised when collection is reasonably certain `S-EXP-042`. Where the incentive scheme has ended or its rate is unknown, nothing accrues by itself; a user may enter an accrual by hand with a reason. [decision SWEEP-SEC1-14]
 - Dimensions: shipment, order, overseas buyer, currency, port, authorisation.
 
 ### Worked journals
@@ -299,8 +299,8 @@ GSTR-1 Table 6A carries each export invoice with shipping bill number, date and 
 
 | Matter | What the software does | Basis |
 |---|---|---|
-| IEC | Print and validate; remind from April to June to confirm; block new export documents if de-activated | `S-EXP-031` |
-| LUT | One per financial year; block LUT-route invoices without a current reference | `S-EXP-001` (`01-406`) |
+| IEC | Print and validate; remind from April to June to confirm; warn on new export documents if de-activated [decision SWEEP-SEC1-15] | `S-EXP-031` |
+| LUT | One per financial year; warn on a LUT-route invoice without a current reference and offer the IGST route [decision SWEEP-SEC1-16] | `S-EXP-001` (`01-406`) |
 | Authorisation registers | Imports, consumption, exports and obligation balance per authorisation | `S-EXP-027` |
 | Export register | Shipping bill to remittance to e-BRC, with EDPMS status | `S-EXP-030` `S-EXP-016` |
 | GST refund register | Claim, amount, stage, interest, repayment | `S-EXP-004` `S-EXP-045` |
@@ -337,7 +337,7 @@ The period in force is chosen by shipment date; older shipments keep the rule th
 | EPCG | Duty saved, six times obligation in six years `S-EXP-029` | Operating |
 | Interest subvention (MSME) | 2.75% on listed tariff lines `S-EXP-035`, ₹50 lakh a year ceiling `S-EXP-036` | Notified January 2026 |
 
-The pack must not accrue RoDTEP or RoSCTL on a shipping bill dated 1 January 2027 or later until a parameter says the scheme continues.
+The pack must not accrue RoDTEP or RoSCTL by itself on a shipping bill dated 1 January 2027 or later until a parameter says the scheme continues. A hand entry is allowed with a reason. [decision SWEEP-SEC1-14]
 
 ### Export finance and insurance
 
@@ -390,14 +390,16 @@ Exporters rarely run franchises. Multi-location exporters may have several GSTIN
 
 ## Requirements
 
+A check on this page is at level warn unless another level is stated; the entity may raise it. An override is recorded (who, when, what the check said and the reason) and shown on the exception list, as the [flexibility principle](/product/flexibility-principle/) requires.
+
 ### Masters and documents
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-EXP-R-001 | The system must hold IEC, AD bank and code per port, and LUT reference with its financial year, and refuse an export invoice without a valid IEC. [India] | `12-001` |
+| SEC-EXP-R-001 | The system must hold IEC, AD bank and code per port, and LUT reference with its financial year. An export invoice without a valid IEC is a check at level warn that shows the consequence. [India] [decision SWEEP-SEC1-15] | `12-001` |
 | SEC-EXP-R-002 | Every export document must carry one tax route, LUT or payment of IGST, and print the matching endorsement. [India] | `01-294` |
-| SEC-EXP-R-003 | A LUT-route invoice dated outside a current LUT must be refused. [India] | `S-EXP-001` `01-406` |
-| SEC-EXP-R-004 | An IGST-route invoice containing a restricted item must be refused. [India] | `S-EXP-007` |
+| SEC-EXP-R-003 | A LUT-route invoice dated outside a current LUT is a check at level warn that shows the consequence and offers the IGST route. [India] [decision SWEEP-SEC1-16] | `S-EXP-001` `01-406` |
+| SEC-EXP-R-004 | An IGST-route invoice containing a restricted item is a check at level warn; the user is told before sending that a government system may reject the refund. [India] [decision SWEEP-SEC1-17] | `S-EXP-007` |
 | SEC-EXP-R-005 | The invoice must store the transaction-date accounting rate and the customs-notified GST rate of exchange separately, each with source and date. | `S-EXP-038` `S-EXP-003` |
 | SEC-EXP-R-006 | Charges recovered from the buyer, including freight and insurance, must form part of the GST value and be shown separately from goods value. | `S-EXP-043` |
 | SEC-EXP-R-007 | Export e-invoices must use the export supply types and unregistered-recipient marker. [India] | `01-410` `13-106` |
@@ -408,7 +410,7 @@ Exporters rarely run franchises. Multi-location exporters may have several GSTIN
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-EXP-R-009 | Each export invoice line must link to a shipment and, once filed, to shipping bill number, date, port and on-board or export date. | `01-388` |
-| SEC-EXP-R-010 | One invoice may map to several shipping bills and one shipping bill to several invoices, with quantities that must not exceed invoiced quantities. | Design decision: part shipments are normal. |
+| SEC-EXP-R-010 | One invoice may map to several shipping bills and one shipping bill to several invoices. Quantities above the invoiced quantities are a check at level warn. [decision SWEEP-SEC1-18] | Design decision: part shipments are normal. |
 | SEC-EXP-R-011 | Under LUT the system must warn from 60 days after invoice without export evidence and, after the three months or extension, compute tax and interest for payment within fifteen days. [India] | `S-EXP-002` |
 | SEC-EXP-R-012 | Before GSTR-1 filing the system must compare invoice number, date, value and IGST with the shipping bill and list every difference. | `01-295` |
 | SEC-EXP-R-013 | A correction to a reported export must be an amendment entry with a link to the original; the filed row must not be edited. | Design decision: audit trail. |
@@ -423,7 +425,7 @@ Exporters rarely run franchises. Multi-location exporters may have several GSTIN
 | SEC-EXP-R-017 | The system must track the two-year limit from the relevant date of each shipment. [India] | `01-300` |
 | SEC-EXP-R-018 | Applying for a credit-route refund must post the debit of the credit ledger to a refund receivable, by tax head in the order the rule in force prescribes. [India] | `S-EXP-046`; Design decision: the balance is no longer usable. |
 | SEC-EXP-R-019 | Provisional, final, rejected and recredited amounts must be recorded separately. | `01-302` |
-| SEC-EXP-R-020 | Goods liable to export duty must be excluded from both routes. [India] | `01-391` |
+| SEC-EXP-R-020 | Goods liable to export duty must be left out of both routes in the working by default. A user who adds them back is warned before the claim is sent. [India] [decision SWEEP-SEC1-17] | `01-391` |
 | SEC-EXP-R-021 | A refund on shipments not realised within the FEMA period must raise a repayment task due in thirty days, with interest, except to the extent written off by the RBI or the AD bank, and track the re-claim window (parameter `gst.refund.reclaim.months`) if realised later. [India] | `S-EXP-004` `S-EXP-045` |
 
 ### Foreign currency and realisation
@@ -431,9 +433,9 @@ Exporters rarely run franchises. Multi-location exporters may have several GSTIN
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-EXP-R-022 | Each shipping bill must get a realisation due date from shipment date, currency of invoice or settlement and the parameter fema.realisation.months by date. [India] | `S-EXP-013` `S-EXP-014` |
-| SEC-EXP-R-023 | Extensions, reductions, set-offs and third-party receipts must be recorded with the bank reference and must not close an entry without it. | `S-EXP-015` `S-EXP-017` `S-EXP-018` `S-EXP-019` |
+| SEC-EXP-R-023 | Extensions, reductions, set-offs and third-party receipts must be recorded with the bank reference. Closing an entry without one is a check at level warn, and the entry is listed as not confirmed by the bank. [decision SWEEP-SEC1-19] | `S-EXP-015` `S-EXP-017` `S-EXP-018` `S-EXP-019` |
 | SEC-EXP-R-024 | The system must flag entries up to the parameter fema.declaration.limit (₹10 lakh) as closable by declaration and prepare the quarterly list. [India] | `S-EXP-016` |
-| SEC-EXP-R-025 | When any entry is more than one year past due, new export orders without full advance or irrevocable letter of credit must be blocked, with an authorised override that records the bank instruction. [India] | `S-EXP-021` |
+| SEC-EXP-R-025 | When any entry is more than one year past due, a new export order without full advance or irrevocable letter of credit is a check at level warn that shows the restriction; the user may record the bank instruction with it. [India] [decision SWEEP-SEC1-20] | `S-EXP-021` |
 | SEC-EXP-R-026 | Receipts must be allocated to invoices in the invoice currency; a difference must post to realised exchange gain or loss. | `S-EXP-038` |
 | SEC-EXP-R-027 | Bank charges deducted abroad or in India must be captured separately and must not reduce export sales. | Design decision: realisation and expense are different facts. |
 | SEC-EXP-R-028 | At each balance sheet date foreign currency receivables, payables and loans must be restated at the closing rate, with reversal or carry-forward by entity policy. | `S-EXP-039` |
@@ -446,7 +448,7 @@ Exporters rarely run franchises. Multi-location exporters may have several GSTIN
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-EXP-R-033 | Incentive accrual must take rate, cap and validity from parameters dated by shipping bill; with no valid parameter nothing accrues. | `S-EXP-024`; Design decision: never guess a rate. |
+| SEC-EXP-R-033 | Incentive accrual must take rate, cap and validity from parameters dated by shipping bill. With no valid parameter nothing accrues by itself and an exception is raised; a user may enter an accrual by hand with a reason. [decision SWEEP-SEC1-14] | `S-EXP-024`; Design decision: never guess a rate. |
 | SEC-EXP-R-034 | Accrual must be recognised only when collection is reasonably certain, and reversed with a reason if the claim fails. | `S-EXP-042` |
 | SEC-EXP-R-035 | A RoDTEP scrip must have its own ledger of generation, use and balance; use must tie to a bill of entry. | `S-EXP-025` |
 | SEC-EXP-R-036 | Drawback on unrealised proceeds must raise a repayment review. [India] | `S-EXP-026` |
@@ -460,7 +462,7 @@ Exporters rarely run franchises. Multi-location exporters may have several GSTIN
 |---|---|---|
 | SEC-EXP-R-040 | A concessional merchant supply must carry the notification declaration and start a 90-day clock; missing proof at expiry must raise a differential-tax task. [India] | `S-EXP-010` |
 | SEC-EXP-R-041 | Deemed-export invoices must charge tax, go to the deemed-export table and record who will claim the refund. [India] | `11-041` `S-EXP-008` |
-| SEC-EXP-R-042 | SEZ supplies must record authorised-operation evidence before being treated as zero-rated. [India] | `01-390` |
+| SEC-EXP-R-042 | Treating an SEZ supply as zero-rated with no authorised-operation evidence on record is a check at level warn; an exception asks for the evidence. [India] [decision SWEEP-SEC1-21] | `01-390` |
 | SEC-EXP-R-043 | Commission to an overseas agent must be assessed for reverse charge by service date, using the place-of-supply rule in force then. [India] | `S-EXP-033` `11-028` |
 
 ### Finance and insurance
@@ -476,7 +478,7 @@ Exporters rarely run franchises. Multi-location exporters may have several GSTIN
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-EXP-R-047 | IEC confirmation must appear on the compliance calendar from 1 April with a due date of 30 June. [India] | `S-EXP-031` |
-| SEC-EXP-R-048 | Imports from the bank, customs or e-BRC files must be idempotent and must not post without matching. | Design decision: same rules as external feeds. |
+| SEC-EXP-R-048 | Imports from the bank, customs or e-BRC files must be idempotent. An unmatched line does not post by itself: it is kept with an exception until it is matched or a user posts it to the unassigned postings account. [decision SWEEP-SEC1-22] | Design decision: same rules as external feeds. |
 | SEC-EXP-R-049 | An agent may draft refund claims and explain mismatches but must not file, extend a LUT or write off a receivable. | Design decision: these carry legal responsibility. |
 | SEC-EXP-R-050 | For an e-invoice-covered entity, a self-invoice for import of services (such as overseas agent commission) dated on or after the parameter effective date must be queued for an invoice reference number. [India] | `S-EXP-048` |
 
@@ -490,16 +492,16 @@ Exporters rarely run franchises. Multi-location exporters may have several GSTIN
 | 4 | Invoice number on shipping bill differs from GSTR-1 | Refund held; amend GSTR-1. No journal. |
 | 5 | Courier parcel of ₹15 lakh | Accept; no courier value cap `S-EXP-032`. Refund and incentive follow the declaration type. |
 | 6 | Shipped on 28 March, on-board dated 3 April | Recognition follows the Incoterm event and evidence; realisation and refund clocks use the export date. |
-| 7 | Advance received, order cancelled and advance cannot be refunded | AD bank may close the advance entry on reasons. Dr Advance, Cr Other income, with approval. |
-| 8 | Buyer's group company pays | Hold until AD permission for third-party receipt is recorded `S-EXP-019`. |
+| 7 | Advance received, order cancelled and advance cannot be refunded | AD bank may close the advance entry on reasons. Dr Advance, Cr Other income, at level ask for a reason; approval is an option the entity may set [decision SWEEP-SEC1-8] |
+| 8 | Buyer's group company pays | Post the receipt. Allocating it to the invoice with no AD permission recorded for third-party receipt `S-EXP-019` is a check at level warn [decision SWEEP-SEC1-23] |
 | 9 | Export receivable set off against an import bill | Dr Trade payable, Cr Overseas receivable at booked rates, difference to exchange gain or loss, with AD reference `S-EXP-018`. |
-| 10 | Shipping bill dated 31 December 2026 and another dated 1 January 2027 | RoDTEP and RoSCTL accrue on the first only, unless an extension is loaded `S-EXP-024` `S-EXP-049`. |
+| 10 | Shipping bill dated 31 December 2026 and another dated 1 January 2027 | RoDTEP and RoSCTL accrue by themselves on the first only, unless an extension is loaded `S-EXP-024` `S-EXP-049`; the second raises an exception, and a hand entry needs a reason [decision SWEEP-SEC1-14] |
 | 11 | Buyer insolvent, ECGC claim accepted for part | Dr Bank for the claim, Dr Bad debt for the rest, Cr receivable. Check drawback recovery exception `S-EXP-026`. |
 | 12 | Proceeds received after refund was repaid | Claim again within three months of realisation, where realisation was within the period the RBI permitted `S-EXP-045`: Dr Refund receivable, Cr Refund repaid recoverable. |
 | 13 | Merchant exporter misses 90 days | The supplier's concessional rate fails `S-EXP-010`; supplier raises a debit note for differential tax, buyer books it. |
 | 14 | Forward cancelled because the shipment slips | Gain or loss on cancellation to profit or loss at once `S-EXP-040`. |
 | 15 | Domestic sale and export of the same batch | Allocate stock by shipment; only the exported quantity counts toward obligation and incentives. |
-| 16 | Sale to an SEZ unit for use outside authorised operations | Do not zero-rate; charge tax (`01-390`). |
+| 16 | Sale to an SEZ unit for use outside authorised operations | The pack proposes tax, not zero-rating (`01-390`); a user who zero-rates is warned of the consequence [decision SWEEP-SEC1-21] |
 
 ## Not verified and open questions
 

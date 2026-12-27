@@ -308,7 +308,7 @@ State road tax, goods tax, passenger tax and professional tax vary by State and 
 
 | Item | What it changes in software | Source |
 |---|---|---|
-| Common carrier registration (includes booking agents and courier agencies) | Registration number on documents; refusal if missing | `S-TRN-026` |
+| Common carrier registration (includes booking agents and courier agencies) | Registration number on documents; a warning if missing [decision SWEEP-SEC3-54] | `S-TRN-026` |
 | Goods receipt and transaction register (Form 8, Form 5 under the 2011 Rules) | Numbered series and register export | `S-TRN-029` |
 | Carrier liability (ten times freight under the 2011 Rules, subject to declared value) | Claim cap | `S-TRN-029` |
 | Unclaimed consignment | 30 days from notice, 24 hours for perishables | `S-TRN-028` |
@@ -330,7 +330,7 @@ A booking office keeps paid collections; a destination office or franchise keeps
 | Trip settlement pending | Which advances are open | Daily |
 | Driver advance ageing | Who holds cash | Weekly |
 | Delivered but not billed | What revenue is stuck | Daily `08-166` |
-| POD pending | Which bills cannot be raised | Daily |
+| POD pending | Which bills still wait for proof (billing without it is a check at level warn) [decision SWEEP-SEC3-55] | Daily |
 | To-pay outstanding by branch | What destinations owe | Daily |
 | Fuel kilometres per litre | Which vehicle is off norm | Weekly |
 | Document expiry | Insurance, permit, licence due | Weekly |
@@ -363,13 +363,15 @@ Third-party stock in a warehouse is held in quantity only and never enters the o
 
 ## Requirements
 
+Checks on this page follow the [flexibility principle](/product/flexibility-principle/). The levels are off, inform, warn, ask for a reason, ask for approval and stop. The product sets none to stop, and the entity may raise any check. Each override is recorded (who, when, what the check said, the reason) and shown on the exception list.
+
 ### Parties, vehicles and masters
 
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-TRN-R-001 | [India] A customer or consignor master must hold GSTIN, registration status, constitution class (factory, society, body corporate, partnership firm, other) and whether it pays or is liable to pay freight, because these decide who accounts for GTA tax. | `S-TRN-005`, `S-TRN-045`, `S-TRN-009` |
 | SEC-TRN-R-002 | [India] The vehicle master must hold registration number, goods or passenger class, gross vehicle weight and unladen weight, heavy goods vehicle flag, ownership (own, hired, attached), owner party and document expiry dates. | `S-TRN-035` for weight and class; Design decision: expiry dates are needed for alerts. |
-| SEC-TRN-R-003 | The system must keep the count of goods carriages owned at any time in the tax year and refuse to apply a transporter benefit limited to ten vehicles when the count exceeds the rule-pack limit. | `S-TRN-035`, `S-TRN-032` |
+| SEC-TRN-R-003 | The system must keep the count of goods carriages owned at any time in the tax year and by default not apply a transporter benefit limited to ten vehicles when the count exceeds the rule-pack limit. Applying it anyway is a check at level warn that shows the statutory consequence. [decision SWEEP-SEC3-56] | `S-TRN-035`, `S-TRN-032` |
 | SEC-TRN-R-004 | A route master must hold origin, destination, approved distance and contracted rate basis (per trip, per tonne, per kilometre, per package). | Design decision: distance drives e-way bill validity checks and route costing. |
 | SEC-TRN-R-005 | [India] An attached-vehicle owner master must hold PAN, the declaration of vehicles owned, its date and tax year. | `S-TRN-032`, `S-TRN-033` |
 
@@ -378,10 +380,10 @@ Third-party stock in a warehouse is held in quantity only and never enters the o
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-TRN-R-006 | [India] A goods transport agency booking must produce a serially numbered consignment note (lorry receipt) with consignor, consignee, origin, destination, goods, weight, packages, declared value, vehicle number, freight terms and liability undertaking, in the copies set by the rule pack (three, original to consignor). | `S-TRN-001`, `S-TRN-027`, `S-TRN-012` |
-| SEC-TRN-R-007 | The booking must capture the goods forwarding note with declared value and a dangerous goods declaration before the receipt is issued. | `S-TRN-048` |
-| SEC-TRN-R-008 | Each consignment must carry one freight term: paid, to-pay or to-be-billed; changing it after issue must need an authorised amendment with the old value kept. | Design decision: the term decides who owes and where cash is collected. |
+| SEC-TRN-R-007 | The booking must capture the goods forwarding note with declared value and a dangerous goods declaration. Issuing the receipt without it is a check at level warn; the note stays open for completion and is listed. [decision SWEEP-SEC3-57] | `S-TRN-048` |
+| SEC-TRN-R-008 | Each consignment must carry one freight term: paid, to-pay or to-be-billed; changing it after issue must need an authorised amendment with the old value kept. [decision SWEEP-SEC3-58] | Design decision: the term decides who owes and where cash is collected. |
 | SEC-TRN-R-009 | Freight revenue must be recognised when transport is performed under the book policy; money received before that must sit in freight received in advance. | `04-108` |
-| SEC-TRN-R-010 | [India] The system must refuse to issue a freight document without a common carrier registration number when the rule pack marks the business as a common carrier. | `S-TRN-026` |
+| SEC-TRN-R-010 | [India] Where the rule pack marks the business as a common carrier, issuing a freight document without a common carrier registration number must be a check at level warn that shows the statutory consequence. [decision SWEEP-SEC3-54] | `S-TRN-026` |
 | SEC-TRN-R-011 | Proof of delivery must be captured with date, receiver, condition, shortage or damage and an attachment; a consignment without it must appear in the pending POD register. | `08-166` |
 | SEC-TRN-R-012 | An undelivered consignment must be flagged as possibly unclaimed after the rule-pack period from the notice date (30 days; 24 hours for perishables), with no automatic disposal. | `S-TRN-028` |
 
@@ -392,10 +394,10 @@ Third-party stock in a warehouse is held in quantity only and never enters the o
 | SEC-TRN-R-013 | [India] Every freight line must resolve to one treatment, with the facts used stored on the line: exempt, reverse charge by recipient, forward charge 5% without input credit, or forward charge 18% with input credit. | `S-TRN-002`, `S-TRN-005`, `S-TRN-007` |
 | SEC-TRN-R-014 | [India] GTA rates must come from rule-pack parameters `gst.rate.gta_no_itc` and `gst.rate.gta_itc` (5% and 18% from 22 September 2025). | `S-TRN-002` |
 | SEC-TRN-R-015 | [India] The forward charge choice must be held per financial year, with the Annexure V filing date; the choice must carry to later years until an Annexure VI reversion is recorded. | `S-TRN-003`, `S-TRN-004` |
-| SEC-TRN-R-016 | [India] The system must accept an option only if filed in the parameter window (1 January to 31 March of the preceding year) or, for a new or newly registered agency, within the later of 45 days from applying or one month from registration. | `S-TRN-003`, `S-TRN-040` |
+| SEC-TRN-R-016 | [India] The system must check the filing date of an option against the parameter window (1 January to 31 March of the preceding year) or, for a new or newly registered agency, the later of 45 days from applying or one month from registration. An option outside it is a check at level warn that shows the statutory consequence. [decision SWEEP-SEC3-59] | `S-TRN-003`, `S-TRN-040` |
 | SEC-TRN-R-017 | [India] Where forward charge applies, the invoice must carry the declaration required for that option; where it does not, the invoice must state that the recipient pays tax and show no GST charged by the agency. | `01-384` |
 | SEC-TRN-R-018 | [India] The system must not apply any small-value freight exemption; the old ₹1,500 and ₹750 limits must not be seeded as current parameters. | `S-TRN-008` |
-| SEC-TRN-R-019 | [India] GTA freight for agricultural produce, milk, salt, food grain including flour, pulses and rice, organic manure and other listed goods must be marked exempt from the goods code, and mixed loads must be split line by line or sent for review. | `S-TRN-007`; Design decision: splitting avoids exempting taxable goods. |
+| SEC-TRN-R-019 | [India] GTA freight for agricultural produce, milk, salt, food grain including flour, pulses and rice, organic manure and other listed goods must be marked exempt from the goods code, and mixed loads must be split line by line. A load not yet split is billed with the line marked for review, and an exception is raised. [decision SWEEP-SEC3-46] | `S-TRN-007`; Design decision: splitting avoids exempting taxable goods. |
 | SEC-TRN-R-020 | [India] GTA freight to an unregistered person outside the listed recipient classes must be marked exempt. | `S-TRN-009` |
 | SEC-TRN-R-021 | [India] Road transport by a person who issues no consignment note (not a GTA and not a courier) must be classed under the exempt road transport entry. | `S-TRN-006`, `S-TRN-001` |
 | SEC-TRN-R-022 | [India] Freight agencies and passenger operators must be excluded from e-invoice generation by a rule-pack flag, while their other supplies must be checked separately. | `S-TRN-042` |
@@ -406,10 +408,10 @@ Third-party stock in a warehouse is held in quantity only and never enters the o
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-TRN-R-025 | [India] The system must require an e-way bill before movement when the consignment value exceeds `ewb.value_threshold` (₹50,000) or an override applies, and must refuse to mark dispatch without it. | `01-110` |
-| SEC-TRN-R-026 | [India] Vehicle number (Part B) must be captured and every change logged with reason; omission must be allowed only within `ewb.partb_exempt_km` (50 km) within the State. | `S-TRN-023`, `01-113`, `13-331` |
-| SEC-TRN-R-027 | [India] Validity must be computed from `ewb.km_per_day` (200 km for ordinary cargo), and an extension must be offered only from eight hours before to eight hours after expiry to the current transporter. | `01-116`, `01-423` |
-| SEC-TRN-R-028 | [India] The system must block a second e-way bill for the same document and must allow a consolidated bill for one vehicle without merging invoices. | `13-330`, `13-240`, `01-398` |
+| SEC-TRN-R-025 | [India] An e-way bill is needed before movement when the consignment value exceeds `ewb.value_threshold` (₹50,000) or an override applies. Marking dispatch without it must be a check at level warn that shows the consequence. [decision SWEEP-SEC3-53] | `01-110` |
+| SEC-TRN-R-026 | [India] Vehicle number (Part B) must be captured and every change logged with reason; omission is expected only within `ewb.partb_exempt_km` (50 km) within the State. Beyond that, dispatch without Part B is a check at level warn, and the user is told before anything the portal would reject is sent. [decision SWEEP-SEC3-47] | `S-TRN-023`, `01-113`, `13-331` |
+| SEC-TRN-R-027 | [India] Validity must be computed from `ewb.km_per_day` (200 km for ordinary cargo), and the portal takes an extension only from eight hours before to eight hours after expiry, from the current transporter. A request outside that is warned before sending. [decision SWEEP-SEC3-47] | `01-116`, `01-423` |
+| SEC-TRN-R-028 | [India] The portal does not generate a second e-way bill for the same document, so the system must warn before sending and show the first bill [decision SWEEP-SEC3-47]. It must allow a consolidated bill for one vehicle without merging invoices. | `13-330`, `13-240`, `01-398` |
 | SEC-TRN-R-029 | [India] Proposed ship-to GSTIN and closure features must stay switched off until the rule pack records them as in force. | `S-TRN-025` |
 
 ### Trips, advances, fuel and tolls
@@ -417,7 +419,7 @@ Third-party stock in a warehouse is held in quantity only and never enters the o
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-TRN-R-030 | A trip sheet must link vehicle, driver, route, consignments, opening and closing odometer, advance, fuel entries, tolls, loading, halting, repairs and settlement. | `S-TRN-038`, `S-TRN-039` |
-| SEC-TRN-R-031 | A driver advance must be an asset until settled by trip; settlement must show balance to recover or pay, and a new advance above the rule-pack limit with an unsettled trip must need approval. | `S-TRN-038`; Design decision: the approval limit controls leakage. |
+| SEC-TRN-R-031 | A driver advance must be an asset until settled by trip; settlement must show balance to recover or pay, and a new advance above the rule-pack limit with an unsettled trip must be a check at level ask for a reason. [decision SWEEP-SEC3-11] | `S-TRN-038`; Design decision: the approval limit controls leakage. |
 | SEC-TRN-R-032 | [India] FASTag statement lines must import with transaction id, vehicle, plaza, time and amount, post once, and match to trips; unmatched lines must stay in toll clearing. | Design decision: statement-to-trip matching; toll exemption `S-TRN-011` |
 | SEC-TRN-R-033 | Fuel entries must record litres, rate, odometer and pump bill, and the system must report kilometres per litre per vehicle and flag variance from the vehicle norm. | `S-TRN-038`; Design decision: norms are business settings. |
 | SEC-TRN-R-034 | Trip profit must be freight revenue less fuel, toll, driver cost, hire, loading, claims and allocated standing costs, shown with and without standing costs. | Design decision: allocation hides cash margin if only one figure is shown. |
@@ -429,8 +431,8 @@ Third-party stock in a warehouse is held in quantity only and never enters the o
 |---|---|---|
 | SEC-TRN-R-036 | [India] Where the tenant is flagged as a designated person, payment to a vehicle contractor must test deduction at `tds.contract_rate` (1% individual or HUF, 2% others) when a sum exceeds ₹30,000 or the year total exceeds ₹1,00,000. | `S-TRN-031`, `S-TRN-033` |
 | SEC-TRN-R-037 | [India] No tax may be deducted where the contractor has declared, with PAN, that it owns ten or fewer goods carriages; the system must keep the declaration and report these particulars. | `S-TRN-032` |
-| SEC-TRN-R-038 | [India] Where PAN is missing, the higher rate rule must apply and the exemption must be refused. | `02-113`, `S-TRN-032` |
-| SEC-TRN-R-039 | [India] Cash paid to one person in a day for goods carriage hire must be refused or flagged above `cash.limit.transport` (₹35,000); other cash expenses must use the general limit (₹10,000). | `S-TRN-034` |
+| SEC-TRN-R-038 | [India] Where PAN is missing, by default the higher rate rule applies and the exemption is not applied. Doing otherwise is a check at level warn that shows the statutory consequence. [decision SWEEP-SEC3-56] | `02-113`, `S-TRN-032` |
+| SEC-TRN-R-039 | [India] Cash paid to one person in a day for goods carriage hire must be a check at level warn above `cash.limit.transport` (₹35,000); other cash expenses must use the general limit (₹10,000). A payment that goes ahead posts with a disallowance flag. [decision SWEEP-SEC3-5] | `S-TRN-034` |
 | SEC-TRN-R-040 | [India] For an owner choosing presumptive taxation, the system must compute ₹1,000 per tonne of gross vehicle weight or unladen weight per month for heavy goods vehicles and ₹7,500 per month for other goods carriages, counting a part month as a month, and allow a higher declared profit. | `S-TRN-035` |
 | SEC-TRN-R-041 | [India] Tax depreciation for vehicles run on hire must use a separate rate parameter (30%), independent of book depreciation. | `S-TRN-036` |
 
@@ -439,7 +441,7 @@ Third-party stock in a warehouse is held in quantity only and never enters the o
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-TRN-R-042 | Detention, halting, loading and unloading charges must be separate lines carrying the start and end times or the basis, linked to the consignment. | Design decision: customers dispute detention without time evidence. |
-| SEC-TRN-R-043 | A shortage or damage claim must be recorded against the consignment, limited by the declared value and the carrier liability rule in the pack, and offset against freight only with an approval. | `S-TRN-029` |
+| SEC-TRN-R-043 | A shortage or damage claim must be recorded against the consignment, capped by default at the declared value and the carrier liability rule in the pack, with a claim above the cap checked at level warn [decision SWEEP-SEC3-60]. Offsetting it against freight is a check at level ask for a reason. [decision SWEEP-SEC3-11] | `S-TRN-029` |
 | SEC-TRN-R-044 | Overload penalty payments must post to a penalties account that is not deductible by default and must be linked to vehicle and trip. | `S-TRN-037`; Design decision: the deductibility flag needs CA confirmation. |
 
 ### Courier, warehousing, forwarding and passenger
@@ -448,9 +450,9 @@ Third-party stock in a warehouse is held in quantity only and never enters the o
 |---|---|---|
 | SEC-TRN-R-045 | [India] Courier and local delivery sales must use the courier rate parameter (18%) and not the GTA treatments; delivery through an e-commerce operator by an unregistered supplier, or for goods supplied through one, must use its own parameter (5% without input credit from 1 November 2026). | `S-TRN-014`, `S-TRN-015` |
 | SEC-TRN-R-046 | [India] Storage lines for agricultural produce, for cereals, pulses, fruits and vegetables and, from the parameter date, for seeds for sowing must be marked exempt, with goods class captured on the storage receipt. | `S-TRN-043`, `S-TRN-044` |
-| SEC-TRN-R-047 | [India] A pure agent payment may be excluded from taxable value only when the authorisation is on record, the amount is separately shown on the invoice and the own service is billed; otherwise the system must include it in value. | `S-TRN-022` |
+| SEC-TRN-R-047 | [India] A pure agent payment may be excluded from taxable value only when the authorisation is on record, the amount is separately shown on the invoice and the own service is billed; otherwise the system includes it in value by default. A person may override the computed figure with a reason, as the [tax engine](/core/tax-engine/#stored-once-never-recomputed) allows. [decision SWEEP-SEC3-4] | `S-TRN-022` |
 | SEC-TRN-R-048 | [India] Place of supply for freight within India must use the registered recipient location, else the handover point; with a party outside India it must use the recipient location, else the supplier location. | `01-368`, `S-TRN-020` |
-| SEC-TRN-R-049 | [India] Outbound international freight must be treated as taxable unless a current exemption parameter says otherwise. | `S-TRN-021` |
+| SEC-TRN-R-049 | [India] Outbound international freight must be treated as taxable by default unless a current exemption parameter says otherwise. A person may override the computed figure with a reason, as the [tax engine](/core/tax-engine/#stored-once-never-recomputed) allows. [decision SWEEP-SEC3-4] | `S-TRN-021` |
 | SEC-TRN-R-050 | A customs broker file must keep each job with its records for at least five years. | `S-TRN-030` |
 | SEC-TRN-R-051 | [India] Passenger fares must resolve air-conditioned or not, contract or stage carriage and tour or hire before applying exempt, 5% or 18% treatment. | `S-TRN-018`, `S-TRN-017` |
 | SEC-TRN-R-052 | [India] Bookings through an e-commerce operator must record whether the operator pays the tax, so the operator-paid sales are not taxed again by the operator of the vehicle. | `S-TRN-019`, `S-TRN-015` |
@@ -461,29 +463,29 @@ Third-party stock in a warehouse is held in quantity only and never enters the o
 |---|---|---|
 | SEC-TRN-R-053 | Each branch and franchise booking office must have its own number series and a freight settlement account showing collections of paid and to-pay freight due to head office. | Design decision: to-pay cash is collected at the destination. |
 | SEC-TRN-R-054 | The pack must give pending POD, unbilled delivered trips, to-pay outstanding, driver advance ageing, vehicle profit and route profit reports. | `08-166`, `08-167` |
-| SEC-TRN-R-055 | [India] Passenger vehicles up to thirteen seats including the driver must have input credit blocked unless used for a listed taxable use; goods carriages must not be blocked by this rule. | `01-214` |
+| SEC-TRN-R-055 | [India] Passenger vehicles up to thirteen seats including the driver must have input credit blocked unless used for a listed taxable use; goods carriages must not be blocked by this rule. The block is the default. A person may override the computed figure with a reason, as the [tax engine](/core/tax-engine/#stored-once-never-recomputed) allows. [decision SWEEP-SEC3-4] | `01-214` |
 | SEC-TRN-R-056 | [India] From the effective date in the rule pack, a GTA consignment of goods supplied through an e-commerce operator must not be treated as exempt merely because the recipient is unregistered. | `S-TRN-049` |
 | SEC-TRN-R-057 | [India] Electric-vehicle passenger transport and renting must use their own rate parameters, with the 5% or 18% choice held per business. | `S-TRN-050` |
 | SEC-TRN-R-058 | [India] For fuel-inclusive passenger vehicle renting to a body corporate, reverse charge must be tested with the parameter rate for the supply date (9% central tax from 1 November 2026) and earlier dates flagged for review. | `S-TRN-051` |
 
 ## Edge cases and scenarios
 
-1. **Same truck load has rice and cement.** Split lines; rice is exempt freight `S-TRN-007`, cement is not. Refuse a single exempt line for the mixed load.
+1. **Same truck load has rice and cement.** Split lines; rice is exempt freight `S-TRN-007`, cement is not. A single exempt line for the mixed load is not offered by default; entering one needs a reason. [decision SWEEP-SEC3-4]
 2. **Consignment worth ₹900 freight.** No small-value exemption `S-TRN-008`; apply the normal treatment.
 3. **Unregistered individual books household goods.** Exempt `S-TRN-009`; print a bill of supply.
-4. **Agency opted forward charge, customer also books reverse charge.** Refuse the RCM posting against an invoice carrying the forward charge declaration `01-384`.
-5. **Option filed on 5 April.** Refuse for that year unless the new-agency window applies `S-TRN-040`.
-6. **Owner declares ten vehicles but the master holds eleven hired under the same PAN.** Flag; refuse the exemption pending review `S-TRN-032`.
-7. **Cash ₹40,000 to a truck owner in one day.** Refuse or route to bank `S-TRN-034`; if already paid, post with a disallowance flag.
-8. **Vehicle breaks down, goods transhipped.** Update Part B with reason `01-113`; a second e-way bill is refused `13-330`.
-9. **E-way bill expired nine hours ago.** Refuse extension `01-423`; escalate, do not mark dispatched.
+4. **Agency opted forward charge, customer also books reverse charge.** Warn on the RCM posting against an invoice carrying the forward charge declaration `01-384`; the user may go on. [decision SWEEP-SEC3-61]
+5. **Option filed on 5 April.** Warn that it is late for that year unless the new-agency window applies `S-TRN-040`; the option is recorded and the override is listed. [decision SWEEP-SEC3-59]
+6. **Owner declares ten vehicles but the master holds eleven hired under the same PAN.** Flag; by default do not apply the exemption pending review `S-TRN-032`. Applying it is a check at level warn. [decision SWEEP-SEC3-56]
+7. **Cash ₹40,000 to a truck owner in one day.** Warn and offer payment by bank `S-TRN-034`; if the cash is paid, post it with a disallowance flag. [decision SWEEP-SEC3-5]
+8. **Vehicle breaks down, goods transhipped.** Update Part B with reason `01-113`; the portal does not generate a second e-way bill `13-330`, and the system says so before sending. [decision SWEEP-SEC3-47]
+9. **E-way bill expired nine hours ago.** Warn before sending that the portal will not extend it `01-423`; escalate. Marking it dispatched is a check at level warn. [decision SWEEP-SEC3-47]
 10. **To-pay consignee refuses delivery.** Reverse nothing until terms decide; hold goods, start the notice clock `S-TRN-028` and raise return freight as a new line.
-11. **Shortage claim exceeds ten times freight.** Cap under the pack rule `S-TRN-029` and record the excess as disputed, not as an automatic expense.
+11. **Shortage claim exceeds ten times freight.** By default cap under the pack rule `S-TRN-029` and record the excess as disputed, not as an automatic expense. Settling above the cap is a check at level warn. [decision SWEEP-SEC3-60]
 12. **Freight credit note after monthly billing.** Credit note against the original bill: Dr Freight income 2,000; Cr Customer 2,000, with tax lines where forward charge applied.
-13. **Driver loses ₹3,000 of advance.** Keep it in Driver advance until approved; on write-off Dr Loss on cash 3,000, Cr Driver advance 3,000. Wage recovery needs legal review.
+13. **Driver loses ₹3,000 of advance.** Keep it in Driver advance until written off, which is a check at level ask for a reason [decision SWEEP-SEC3-11]; on write-off Dr Loss on cash 3,000, Cr Driver advance 3,000. Wage recovery needs legal review.
 14. **FASTag double debit at a plaza.** Second line stays in toll clearing: Dr Toll clearing 2,100; Cr FASTag wallet 2,100; reverse on refund.
 15. **Truck moves from hired to owned mid-year.** Ownership is dated; the ten-vehicle count uses the maximum at any time `S-TRN-035`.
-16. **Export container freight billed to a foreign customer.** Refuse automatic exemption `S-TRN-021`; apply place of supply `S-TRN-020` and route to export checks.
+16. **Export container freight billed to a foreign customer.** No automatic exemption `S-TRN-021`; apply place of supply `S-TRN-020` and route to export checks. A person may override the treatment with a reason. [decision SWEEP-SEC3-4]
 
 ## Not verified and open questions
 

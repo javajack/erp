@@ -82,7 +82,7 @@ sequenceDiagram
 | Default behaviour | A setting decides what happens to invoices nobody acts on, matching the portal's own default |
 | Agent | The supplier-compliance agent proposes an action per invoice from the match result; a person confirms in bulk |
 | Ledger effect | Credit moves from "pending" to "available" on the event the rule names; the posting rule already supports both accounts |
-| Downstream lock | Because the return may no longer be edited freely once liability is auto-populated, the close checklist gains a task to correct outward supplies through the amendment route before the return |
+| Downstream lock | Because the return may no longer be edited freely once liability is auto-populated, the close checklist gains a task to correct outward supplies through the amendment route before the return. Filing with that task open is at level ask for a reason; the entity may raise it [decision SWEEP-CMP-7] |
 
 ## Playbook 5: a retrospective change
 
@@ -99,7 +99,7 @@ sequenceDiagram
 | Step | Platform behaviour |
 |---|---|
 | Record | The planned rule row is marked superseded with the deferral notice as its source |
-| Enforcement | The validation stops blocking; a soft warning may remain |
+| Enforcement | The check is set to off, or to inform where a soft note helps [decision SWEEP-CMP-25] |
 | Data | Fields already captured stay; nothing is deleted |
 | Tenants | Told that the change is on hold and that no action is needed |
 
@@ -120,8 +120,10 @@ sequenceDiagram
 | Element | Implementation |
 |---|---|
 | Scope | State content layer with its own versions and sources |
-| Unverified cells | Where the current schedule for a state could not be confirmed from an official source, the rule is marked unverified and automatic deduction is blocked until a reviewer confirms |
+| Unverified cells | Where the current schedule for a state could not be confirmed from an official source, the rule is marked unverified and nothing is deducted automatically until a reviewer confirms. The pay run goes on and raises an exception, and a person may enter an amount by hand [decision SWEEP-CMP-11] |
 | Abolition | A state ending a levy closes the rule with `valid_to`; historical balances and returns remain |
+
+Every override of a check is recorded and shown on the exception list.
 
 ## Requirements
 

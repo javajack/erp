@@ -98,7 +98,7 @@ The pack uses the Trading and wholesale overlay in [chart of accounts](/core/cha
 |---|---|---|
 | Trade debtors, bill-wise | Receivables | Open items |
 | Cheques in collection | Liquidity or clearing | From deposit date to clearance |
-| Post-dated cheques held | Memorandum register | Not in the books until the cheque date |
+| Post-dated cheques held | Memorandum register | By default not in the books until the cheque date [decision SWEEP-SEC4-42] |
 | Supplier claims receivable, by claim type | Other current assets | Aged |
 | Scheme and claim income | Purchases, contra, or other operating income | Policy setting |
 | Discounts allowed | Income, contra | Cash and turnover discount |
@@ -398,7 +398,7 @@ See [organisation patterns](/multi-entity/patterns/).
 | Report | Question | How often |
 |---|---|---|
 | Bill-wise ageing by salesman and beat | Who should be visited for money? | Daily |
-| Credit limit and blocked orders | Which orders need release? | Daily |
+| Credit limit exceptions | Which orders went past a limit, or wait because the entity set stop? [decision SWEEP-SEC4-30] | Daily |
 | Trip settlement | Does load equal sales plus returns plus stock? | Each trip |
 | PDC and cheque register | What matures, what bounced? | Daily |
 | Claim ageing by principal | What has not been paid back? | Weekly |
@@ -439,18 +439,18 @@ Module detail is in [selling, buying and pricing](/domain-specs/trade-cycles/), 
 
 ## Requirements
 
-"Must" marks a requirement. Parameters live in [rule packs](/adaptability/rule-packs/).
+"Must" marks a requirement. Parameters live in [rule packs](/adaptability/rule-packs/). Checks named here are at the default level and the entity may raise them. When a user, API caller or agent goes on past a check, the override is recorded and shown on the exception list, under the [flexibility principle](/product/flexibility-principle/).
 
 ### Pricing, orders and schemes
 
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-WHL-R-001 | Price lists must be versioned by customer class, item, unit and effective date, and a bill must record which version priced each line. | Design decision: disputes and claims need the price used |
-| SEC-WHL-R-002 | Unit conversions (piece, box, case) must be exact; stock is held in the base unit and a fraction of a piece is refused unless the item allows it. | Design decision: stock must reconcile |
+| SEC-WHL-R-002 | Unit conversions (piece, box, case) must be exact; stock is held in the base unit and a fraction of a piece on an item that does not allow it is a check at level warn. [decision SWEEP-SEC4-43] | Design decision: stock must reconcile |
 | SEC-WHL-R-003 | A scheme must record who funds it, its dates, eligibility and whether it is given on the invoice or later. | `08-084` |
 | SEC-WHL-R-004 | Invoice discounts must reduce taxable value and print on the invoice. [India] | `01-047` |
 | SEC-WHL-R-005 | A free quantity given under a scheme must be tagged to the scheme, so it can be claimed and tested for credit treatment. [India] | `S-WHL-040`, `04-388` |
-| SEC-WHL-R-006 | An order that breaks the credit limit, overdue days or open bill count must be held for release by an authorised user, with reason. | `S-WHL-034` |
+| SEC-WHL-R-006 | An order that breaks the credit limit, overdue days or open bill count is a check at level warn. [decision SWEEP-SEC4-30] | `S-WHL-034` |
 | SEC-WHL-R-007 | Orders captured offline must post once, with the salesman, beat, time and price version kept. | `S-WHL-036` |
 
 ### Van sales, dispatch and e-way bills
@@ -458,11 +458,11 @@ Module detail is in [selling, buying and pricing](/domain-specs/trade-cycles/), 
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-WHL-R-008 | A van load must move stock to a vehicle location with a delivery challan when no invoice exists at removal, and every sale from it must raise an invoice. [India] | `S-WHL-011`, `S-WHL-012` |
-| SEC-WHL-R-009 | A trip must not close while opening load is not equal to invoiced, returned, damaged and closing quantities; a shortage posts to the salesman with approval. | `S-WHL-036` |
-| SEC-WHL-R-010 | Van invoices of a covered taxpayer must obtain the invoice reference number before being treated as final. [India] | `07-130` |
+| SEC-WHL-R-009 | Closing a trip while opening load is not equal to invoiced, returned, damaged and closing quantities is a check at level ask for a reason [decision SWEEP-SEC4-18]. A shortage posts to the salesman with a reason; the entity may set ask for approval. [decision SWEEP-SEC4-1] | `S-WHL-036` |
+| SEC-WHL-R-010 | Van invoices of a covered taxpayer must obtain the invoice reference number. One without it warns, posts and stays at e-invoice status pending with an exception until the portal gives the number. [India] [decision SWEEP-SEC4-9] | `07-130` |
 | SEC-WHL-R-011 | The system must test each consignment against `ewb.value_threshold` by state and movement type, using tax-inclusive value less exempt value. [India] | `01-110`, `01-111` |
 | SEC-WHL-R-012 | A vehicle with several consignments must be able to produce a consolidated e-way bill listing each number; invoices must never be merged to make one. [India] | `S-WHL-013` |
-| SEC-WHL-R-013 | Validity must be computed from distance and `ewb.km_per_day` and shown on the trip; generation on a document older than `ewb.document_age_days` must be refused. [India] | `01-116`, `S-WHL-033` |
+| SEC-WHL-R-013 | Validity must be computed from distance and `ewb.km_per_day` and shown on the trip; for a document older than `ewb.document_age_days` the user is warned before sending that the portal will not accept it; the document stays in the books. [decision SWEEP-SEC4-44] [India] | `01-116`, `S-WHL-033` |
 | SEC-WHL-R-014 | Goods sent on approval must be tracked and invoiced by `approval.max_months` at the latest. [India] | `S-WHL-009` |
 
 ### Collections, cheques and interest
@@ -470,23 +470,23 @@ Module detail is in [selling, buying and pricing](/domain-specs/trade-cycles/), 
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-WHL-R-015 | Every receipt must be allocated to bills or held as an unallocated advance; automatic allocation is oldest first and reversible. | `08-083` |
-| SEC-WHL-R-016 | A post-dated cheque must be registered without reducing the debt and post only on or after its date. | `S-WHL-035` |
+| SEC-WHL-R-016 | A post-dated cheque must be registered without reducing the debt and by default post on or after its date; posting it earlier is a check at level warn. [decision SWEEP-SEC4-42] | `S-WHL-035` |
 | SEC-WHL-R-017 | A bounced cheque must reopen exactly the bills it settled, with their original dates for ageing. | Design decision: ageing must not reset |
 | SEC-WHL-R-018 | The dishonour register must compute presentation validity, notice date and payment window from parameters and raise tasks; it must not send a legal notice itself. [India] | `S-WHL-027`, `S-WHL-028` |
 | SEC-WHL-R-019 | Overdue interest must be computed only where terms are recorded, shown as proposed, and taxed only when received. [India] | `S-WHL-007`, `11-051` |
-| SEC-WHL-R-020 | Cash received against one person, transaction or occasion at or above `it.cash_receipt_limit` must be refused. [India] | `02-137` |
-| SEC-WHL-R-021 | Salesman cash in hand must be limited and reconciled at day close before the next trip. | Design decision: cash custody |
+| SEC-WHL-R-020 | Cash received against one person, transaction or occasion at or above `it.cash_receipt_limit` must raise a check at level warn that shows the bar. [India] [decision SWEEP-SEC4-5] | `02-137` |
+| SEC-WHL-R-021 | Salesman cash in hand has a limit, and going over it is a check at level warn. It is reconciled at day close; starting the next trip unreconciled is a check at level ask for a reason. [decision SWEEP-SEC4-45] | Design decision: cash custody |
 
 ### Credit notes, discounts and claims
 
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-WHL-R-022 | Every credit note must be classed as tax or financial at creation; a financial note must carry no tax lines. [India] | `S-WHL-001`, `01-341` |
-| SEC-WHL-R-023 | For a tax credit note to a registered buyer, output tax reduction must stay provisional until acceptance or evidence of reversal; rejection must restore the liability and flag the bill. [India] | `S-WHL-003`, `01-158` |
-| SEC-WHL-R-024 | A tax credit note past `gst.cn_cutoff` must be refused and offered as a financial note. [India] | `01-070` |
+| SEC-WHL-R-023 | For a tax credit note to a registered buyer, output tax reduction stays provisional by default until acceptance or evidence of reversal, and taking it earlier is a check at level warn [decision SWEEP-SEC4-29]; rejection must restore the liability and flag the bill. [India] | `S-WHL-003`, `01-158` |
+| SEC-WHL-R-024 | A tax credit note past `gst.cn_cutoff` is offered as a financial note by default; going on with a tax note is a check at level warn, with the consequence shown before anything is sent. [India] [decision SWEEP-SEC4-15] | `01-070` |
 | SEC-WHL-R-025 | The discount rule must be chosen by the credit note date; notes for earlier supplies must be flagged for review. [India] | `S-WHL-002` |
 | SEC-WHL-R-026 | Incoming tax credit notes must be matched to IMS records and the reversal quantum recorded as full, partial or nil with a remark. [India] | `01-261` |
-| SEC-WHL-R-027 | A claim must hold evidence (invoices, quantities, photos of damage), amount claimed, approved and settled; difference after settlement must be written off only with approval. | `08-085` |
+| SEC-WHL-R-027 | A claim must hold evidence (invoices, quantities, photos of damage), amount claimed, approved and settled; writing off a difference after settlement asks for a reason (level: ask for a reason); the entity may set ask for approval. [decision SWEEP-SEC4-1] | `08-085` |
 | SEC-WHL-R-028 | A claim window from the principal's terms must raise a task before it lapses. | `08-085` |
 | SEC-WHL-R-029 | A payment for a defined promotional service must be invoiced as a supply, not netted as discount. [India] | `S-WHL-005` |
 | SEC-WHL-R-030 | Expired-goods returns must offer the two routes and record which was used; destruction must post the credit reversal. [India] | `S-WHL-015`, `S-WHL-016`, `04-388` |
@@ -516,7 +516,7 @@ Module detail is in [selling, buying and pricing](/domain-specs/trade-cycles/), 
 | SEC-WHL-R-044 | A sale statement to the principal must reconcile gross sales, expenses, commission, tax and net money for the period. | Design decision: it is the settlement document |
 | SEC-WHL-R-045 | Money collected for a principal must sit in a liability and never in income. | `S-WHL-019` |
 | SEC-WHL-R-046 | Where a del credere agent is a Schedule I agent, buyer interest must be added to the value of its supply. [India] | `S-WHL-022` |
-| SEC-WHL-R-047 | Benefits to dealers other than discounts and rebates must accumulate per recipient and deduct tax above the threshold before release. [India] | `02-045`, `S-WHL-031`, `S-WHL-032` |
+| SEC-WHL-R-047 | Benefits to dealers other than discounts and rebates must accumulate per recipient and deduct tax above the threshold before release; releasing without the deduction is a check at level warn. [decision SWEEP-SEC4-46] [India] | `02-045`, `S-WHL-031`, `S-WHL-032` |
 | SEC-WHL-R-048 | Scrap and other listed goods sales must collect at source unless a valid declaration is on file. [India] | `02-080`, `02-085` |
 | SEC-WHL-R-049 | The sale-of-goods collection that ceased must not be applied to any bill dated on or after `tcs.sale_of_goods.end_date`. [India] | `02-263` |
 | SEC-WHL-R-050 | Repacked or imported packages must print the required declarations from item and party masters. [India] | `S-WHL-029`, `S-WHL-030` |
@@ -524,22 +524,24 @@ Module detail is in [selling, buying and pricing](/domain-specs/trade-cycles/), 
 
 ## Edge cases and scenarios
 
+The levels named here are defaults; the entity may raise them.
+
 | No. | Situation | Treatment |
 |---|---|---|
 | 1 | Retailer returns expired biscuits after month end, batch expired, value ₹525 including 5% | Credit note: Dr Sales returns 500, Dr Output CGST 12.50, Dr Output SGST 12.50, Cr Customer 525. Destroyed stock: write off cost and reverse credit |
 | 2 | Customer rejects the tax credit note in IMS | Restore output tax: Dr Customer 4,200, Cr Discounts allowed 4,000, Cr Output CGST 100, Cr Output SGST 100; or convert to a financial note |
-| 3 | Discount agreed for March supplies, credit note issued in December after the year end | Past the cut-off: financial note only |
+| 3 | Discount agreed for March supplies, credit note issued in December after the year end | Past the cut-off: financial note by default; a tax note is a check at level warn [decision SWEEP-SEC4-15] |
 | 4 | Credit note issued in November 2026 for an October 2026 supply | No express transition rule found; flag for accountant, default to the rule in force on the note date |
 | 5 | Vehicle carries 30 invoices each below ₹50,000 but together above it | E-way obligation depends on each consignment value and the state rule. The rule that would make the transporter raise a bill on the total value carried was not brought into force (`S-WHL-042`), so do not demand one on the total alone; warn and let the user generate voluntarily |
-| 6 | Van sells more of an item than was loaded | Refuse the invoice; correct the load-out first |
-| 7 | Cheque bounces after goods were supplied again on the freed limit | Reopen bills, block further orders, keep later bills |
-| 8 | Customer offers ₹2,50,000 cash for old bills | Refuse if one transaction or one day; offer bank modes |
+| 6 | Van sells more of an item than was loaded | Warn and let the invoice through; the van stock shows negative on the exception list until the load-out is corrected [decision SWEEP-SEC4-7] |
+| 7 | Cheque bounces after goods were supplied again on the freed limit | Reopen bills and keep later bills; further orders get the credit check at level warn [decision SWEEP-SEC4-30] |
+| 8 | Customer offers ₹2,50,000 cash for old bills | If one transaction or one day, warn that the receipt is barred and offer bank modes; if the user goes on, it posts and shows on the exception list [decision SWEEP-SEC4-5] |
 | 9 | Principal short-pays a claim of ₹30,000 by ₹4,000 | Dr Principal payable 26,000, Cr Claims receivable 26,000; the 4,000 stays until disputed or written off: Dr Claims written off 4,000, Cr Claims receivable 4,000 |
 | 10 | Import shipment damaged in transit before receipt | Do not stock the lost part; record the insurance claim; review credit on lost goods |
 | 11 | Freight bill for an import arrives after half the goods are sold | Half to stock, half to cost of goods sold |
 | 12 | Trader supplier with Udyam certificate, unpaid 90 days | No 45-day disallowance; the 180-day credit rule still applies later |
 | 13 | Goods on approval not returned after six months | Raise the invoice at the six-month date |
-| 14 | Salesman collects but does not deposit | Trip stays open; Dr Salesman advance, Cr Salesman cash, with approval |
+| 14 | Salesman collects but does not deposit | The trip may close with a reason (level: ask for a reason); Dr Salesman advance, Cr Salesman cash; approval if the entity sets it [decision SWEEP-SEC4-18] |
 | 15 | Purchase return refunded after tax was deducted on purchase | Adjust deduction against the next purchase from that seller |
 
 ## Not verified and open questions

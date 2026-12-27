@@ -38,7 +38,7 @@ Table stakes (judgement) marks a statutory item that an Indian employer cannot d
 |---|---|---|---|---|---|
 | Payroll and HR: people and lifecycle | 26 | 14 | 6 | 6 | 0 |
 | Payroll and HR: time and leave | 25 | 16 | 4 | 5 | 0 |
-| Payroll and HR: pay calculation and close | 28 | 17 | 9 | 1 | 1 |
+| Payroll and HR: pay calculation and close | 28 | 18 | 9 | 0 | 1 |
 | Payroll and HR: statutory processing | 27 | 9 | 14 | 4 | 0 |
 | Payroll and HR: books and platform | 15 | 8 | 5 | 1 | 1 |
 | Manufacturing | 1 | 1 | 0 | 0 | 0 |
@@ -50,9 +50,9 @@ Table stakes (judgement) marks a statutory item that an Indian employer cannot d
 | Budgets and forecasts | 3 | 2 | 1 | 0 | 0 |
 | Banking | 12 | 11 | 0 | 1 | 0 |
 | Reports | 13 | 10 | 2 | 1 | 0 |
-| Total | 171 | 105 | 44 | 19 | 3 |
+| Total | 171 | 106 | 44 | 18 | 3 |
 
-Of the 63 gaps (partly or not covered), 4 are table stakes, 4 are table stakes by judgement, 13 are differentiators and 42 are niche.
+Of the 62 gaps (partly or not covered), 4 are table stakes, 4 are table stakes by judgement, 12 are differentiators and 42 are niche.
 
 The ten most important gaps, ordered by legal need first and then by our judgement of the effect on daily work. One further table stakes gap, the export formats, is small and appears further down.
 
@@ -152,7 +152,7 @@ The everyday accounting areas are in much better shape than payroll statutory ou
 | Flexible benefit plan with live tax effect | greytHR `14-013`; RazorpayX Payroll `14-087` `14-091` | PAY-R-340 to PAY-R-342, PAY-R-436 to PAY-R-439 | Covered | Niche |
 | Bonus | greytHR `14-018`; Zoho Payroll `14-071`; Pocket HRMS `14-108`; Frappe HR `14-175` | Incentive and retention bonus PAY-R-343, PAY-R-344; statutory limits from the pack and PST-10. Missing: the statutory bonus calculation | Partly | Differentiator |
 | Gratuity | Pocket HRMS `14-108`; TallyPrime `06-375` | PAY-R-350 to PAY-R-352; MOD-PAY-R-015 | Covered | Niche |
-| Supplementary and off-cycle runs, including differences while the regular run stays locked | greytHR `14-023`; Zoho Payroll `14-071`; RazorpayX Payroll `14-076` | Later changes use arrears and corrections (PAY-R-240, PAY-R-250). Missing: an off-cycle run; the module allows one live slip per employee and period ([Payroll and HR module](/modules/payroll-and-hr/), adoption of PAY-R-104) | Not covered | Differentiator |
+| Supplementary and off-cycle runs, including differences while the regular run stays locked | greytHR `14-023`; Zoho Payroll `14-071`; RazorpayX Payroll `14-076` | Later changes use arrears and corrections (PAY-R-240, PAY-R-250). The module keeps one live regular slip per employee and period and allows a typed off-cycle or supplementary slip for the same period alongside it ([Payroll and HR module](/modules/payroll-and-hr/), adoption of PAY-R-104) [decision SWEEP-PAY-1] | Covered | Differentiator |
 | Approval workflows with several approvers or criteria | Zoho Payroll `14-043`; RazorpayX Payroll `14-088`; Darwinbox `14-097`; Pocket HRMS `14-110` | DOC-06 decision tables, [Documents](/core/documents/) | Covered | Differentiator |
 | Hold or skip pay and resume later | Zoho Payroll `14-055`; RazorpayX Payroll `14-078` | PAY-R-230 to PAY-R-232 | Covered | Niche |
 | Payroll and record locking | greytHR `14-022`; Zoho Payroll `14-045` | Posted slips are never recalculated, MOD-PAY-R-013 | Deliberately different | Niche |
@@ -174,7 +174,7 @@ Covered in this table means a requirement states the behaviour. Where only a P2 
 | Non-contribution days in the PF return | TallyPrime `14-134` | No requirement | Not covered | Niche |
 | PF report export | Odoo India `14-184` | Component totals and register PAY-R-361. Missing: a PF report by month | Partly | Niche |
 | Voluntary PF as percentage or fixed amount | Zoho Payroll `14-061` | A component can carry it (PAY-R-005). Missing: the statutory rules for voluntary contributions | Partly | Niche |
-| Stopping payroll close on a PF mismatch | RazorpayX Payroll `14-084` | Zero-difference reconciliation and challan match, MOD-PAY-R-007, PST-01. Missing: a refusal before the run posts | Partly | Niche |
+| Stopping payroll close on a PF mismatch | RazorpayX Payroll `14-084` | Zero-difference reconciliation and challan match, MOD-PAY-R-007, PST-01. A PF mismatch found before the run posts is to be a check at level ask for a reason, not a refusal; the entity may raise it. An override is recorded and shown on the exception list [decision SWEEP-PLT-4]. Missing: that check before the run posts | Partly | Niche |
 | ESI calculation | Keka `14-001`; greytHR `14-017`; RazorpayX Payroll `14-079`; Pocket HRMS `14-107`; Kredily `14-112`; Saral PayPack `14-126`; Spine HR `14-130`; TallyPrime `14-133`; Frappe HR `14-157`; Odoo India `14-186` | PST-07, [Payroll statutory pack](/compliance/payroll-statutory/). Missing: calculation rules | Partly | Table stakes |
 | ESI coverage kept to the end of the contribution period | RazorpayX Payroll `14-086` | PST-07 names contribution and benefit periods | Covered | Niche |
 | ESI monthly statement, register, upload file and half-yearly form | greytHR `14-017`; Saral PayPack `14-126`; TallyPrime `14-135`; Frappe HR `14-161`; Odoo India `14-186` `14-187` | PST-11. Missing: layouts | Partly | Differentiator |
@@ -326,7 +326,7 @@ GST and tax return reports are outside this page.
 4. Proposed: Specify the Form 138 file with its salary annexures, the validation step, the check against challans, and that regeneration clears earlier validation.
 5. Proposed: Specify Form 130 (and Form 16 for earlier years) with its parts, signer, issue record and employee download, and the perquisite statement.
 6. Proposed: Hold UAN, provident fund number, insurance number, pension account number and Aadhaar with access limits, validate them, and list employees with missing values before a run or export.
-7. Proposed: Allow a typed off-cycle or supplementary run that pays a bonus, withheld pay or a difference without reopening posted slips, and keeps tax and contribution totals correct.
+7. Adopted on 27 December 2026 under the [flexibility principle](/product/flexibility-principle/) [decision SWEEP-PAY-1]: Allow a typed off-cycle or supplementary run that pays a bonus, withheld pay or a difference without reopening posted slips, and keeps tax and contribution totals correct.
 8. Proposed: Give each employee a phone and web view of payslips, tax to date, declarations, loan balance, leave and attendance, and name the tasks allowed there.
 9. Proposed: Add an effective-dated leave policy option that counts holidays and weekly offs between leave days, and reverses the count when attendance is corrected.
 10. Proposed: Specify consolidated statement layouts, elimination rules, ownership percentage and entities with different year ends.

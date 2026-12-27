@@ -42,13 +42,13 @@ flowchart TD
 | Overlapping categories | Apply each overlap rule. For covered tours, collection is excluded if the buyer is liable to deduct and has deducted (`02-083`) |
 | Lower or nil deduction certificates | Stored with validity dates, rate and amount limit (`02-109`, `02-112`, `02-289`); the limit is consumed per payment |
 | Invalid or missing tax identity | Check PAN at the deduction event, including earlier credit. Apply higher rates subject to exceptions (`02-020`, `02-113`, `02-114`) |
-| Non-residents | Treaty rate needs residency evidence on file; otherwise domestic rate; gross-up when the contract is net of tax |
+| Non-residents | Treaty rate expects residency evidence on file. Without it the domestic rate is the default, and applying the treaty rate is a check at level warn that shows the consequence; gross-up when the contract is net of tax [decision SWEEP-CMP-14] |
 | Goods purchases and specified sales | Qualifying buyers withhold on excess purchases. General seller collection ended from April 2025. Test specified §394 sales separately (`02-043`, `02-147`, `02-263`) |
 | Partners | Remuneration, interest and similar credits to partners have their own row and threshold |
 | Property and rent | Tests on consideration or stamp value; payer-type variations |
 | Advances | Deducted on payment; adjusted against the bill through lineage, never deducted twice |
 
-Where inputs conflict or a rule cannot be decided, the result is **unresolved** and routed to a person. The engine never guesses a category.
+Where inputs conflict or a rule cannot be decided, the result is **unresolved** and routed to a person. The engine never guesses a category. The document is not held: a person may set the category by hand with a reason, and an unattended posting posts the line with no withholding, marks it unresolved and raises an exception [decision SWEEP-CMP-15].
 
 An advance must pass the same threshold test as a bill, using the party's history. It must not be withheld merely because it is an advance. [gap GD-B-014]
 ## Ledgers and lifecycle
@@ -65,7 +65,7 @@ flowchart LR
 |---|---|
 | Withholding ledger | One line per deduction: party, concept code, legal reference in force, base, rate, amount, event date, source document |
 | Challan | Payment with its reference; allocated to deductions; unallocated balance visible |
-| Statement | Built from ledger lines and challan allocation for a deductor registration and quarter, in the form version of that period; validated with the official utility's rules before export |
+| Statement | Built from ledger lines and challan allocation for a deductor registration and quarter, in the form version of that period; checked with the official utility's rules before export. A failed rule is a check at level warn, and the user is told before the file is sent [decision SWEEP-CMP-16] |
 | Certificates | Form 131 generation on TRACES requires the quarterly statement to be filed (`12-014`, `02-102`); issue tracked per party |
 | Corrections | A correction is a new statement version on the original period's schema, linked to the original |
 | Defaults | Short deduction, late deposit and late filing computed with interest and fee by rule, so the cost of fixing later is visible now |
@@ -96,7 +96,7 @@ Where the entity is the collector (specified goods, certain services and remitta
 | Tax depreciation | Parallel depreciation area by block with the tax rules, beside the book area ([fixed assets](/workflows/fixed-assets/)) | P1 |
 | Presumptive schemes | Eligibility facts and history | P2 |
 | Tax audit data | Reports the auditor's form needs: cash payments above limits, payments to related parties, cash loan acceptances and repayments flagged for separate limit and mode checks (`02-138`, `02-324`), withholding compliance, small-supplier payments beyond time | P1 |
-| Cash transaction limits | Receipt and payment limits as validations with a reason required to override | P1 |
+| Cash transaction limits | Statutory receipt and payment limits are checks at level warn with the consequence shown; the entity may raise them [decision SWEEP-CMP-17] | P1 |
 | Deduction disallowed for late payment to small suppliers | Report of amounts unpaid beyond the statutory period at year-end | P0 |
 | Statement of specified financial transactions | Data extract where the entity is a reporting person | P2 |
 
@@ -104,7 +104,7 @@ Where the entity is the collector (specified goods, certain services and remitta
 
 ### Category and base per line
 
-The category of a line is taken in this order: the category set on the line, then the item or expense category's, then the party's. Finding a category must not overwrite one already on the line. A person may switch withholding off for a line only with a reason, which is audited. The base is each line's net amount, or net plus indirect tax where the provision says so, rounded and summed by category. [gap GD-A-054]
+The category of a line is taken in this order: the category set on the line, then the item or expense category's, then the party's. Finding a category must not overwrite one already on the line. A person may switch withholding off for a line. This is a check at level ask for a reason that shows the consequence; the entity may raise it. Who did it, when and the reason are recorded and shown on the exception list, as for every override of a check [decision SWEEP-CMP-18]. The base is each line's net amount, or net plus indirect tax where the provision says so, rounded and summed by category. [gap GD-A-054]
 
 ### Threshold tests
 
@@ -134,17 +134,18 @@ The withholding ledger is append-only. Each record links the document that bore 
 
 - A later document must match open records of the same party and category, oldest first. Tax is matched at the over-withheld record's rate, and capped at the tax still available.
 - Covered taxable amount = matched tax ÷ that rate. At a zero rate it is the smaller of the two taxable amounts. Matching stops when the tax on the remainder rounds to zero.
-- A request to adjust more than is open must be refused, naming the row and the unmatched amount.
+- A request to adjust more than is open is a check at level warn, naming the row and the unmatched amount. Only the open amount is matched, so no tax is matched twice; the rest stays unmatched. [decision SWEEP-CMP-19]
 - Cancelling a document must reopen the other side's matched balance by new records: the other document returns to under-withheld or over-withheld. Earlier records are never edited or deleted. [gap GD-A-052]
 
 ### Lower and nil deduction certificates
 
-- Both validity dates are inclusive and must fall inside one tax year. A single day is allowed.
-- The rate is zero or more and below 100 per cent. The amount limit must be above zero, even for a zero rate.
-- The platform must refuse a certificate that shares any day with another for the same deductor, payee (by tax identity) and category.
-- Once a posted deduction refers to a certificate, its deductor, payee, tax identity, category, rate and dates are frozen. The limit may change, as a new dated and audited version. A used certificate cannot be deleted.
+- Both validity dates are inclusive. A certificate that does not fall inside one tax year is a check at level warn; the entity may raise it. A single day is allowed. [decision SWEEP-CMP-20]
+- The rate is zero or more and below 100 per cent. The amount limit must be above zero, even for a zero rate. These stay because a value outside them is not valid input. [decision SWEEP-CMP-21]
+- A certificate that shares any day with another for the same deductor, payee (by tax identity) and category is a check at level warn. [decision SWEEP-CMP-22]
+- Once a posted deduction refers to a certificate, its deductor, payee, tax identity, category, rate and dates are frozen. The limit may change, as a new dated and audited version. A used certificate cannot be deleted. These stay because posted deductions rest on these values and posted history is corrected by a new entry; a wrong certificate is corrected by recording a new one. [decision SWEEP-CMP-23]
 - Unused capacity = limit less taxable amounts already covered by the certificate. With none left, the normal rate applies. An amount above the capacity is split: the covered part at the certificate rate, the rest at the normal rate. [gap GD-A-053]
-- Certificate capacity must stay under concurrency control, so two documents cannot use the same capacity. Because overlapping certificates are refused, at most one certificate applies; if imported data shows more than one, the result is **unresolved**. [gap GD-B-015]
+- Certificate capacity must stay under concurrency control, so two documents cannot use the same capacity. This stays because the same capacity is never counted twice. [decision SWEEP-CMP-24]
+- Where more than one certificate applies to a document, a person picks one. An unattended posting, including one on imported data, treats the result as **unresolved** [decision SWEEP-CMP-22]. [gap GD-B-015]
 
 ## Worked scenarios
 

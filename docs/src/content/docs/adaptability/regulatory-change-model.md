@@ -69,14 +69,14 @@ Three design consequences follow. First, about half of all changes are a value o
 ## Design rules that follow
 
 1. **Every number that law can change is data.** No rate, threshold or date appears in code or in a posting rule; rules refer to named reference values.
-2. **Dates are chosen by rule, not assumed.** Which date governs (supply, invoice, payment, credit, receipt) is itself a rule with a trace. A user override of that date needs a reason and approval.
+2. **Dates are chosen by rule, not assumed.** Which date governs (supply, invoice, payment, credit, receipt) is itself a rule with a trace. A user override of that date is at level ask for a reason; approval is an option the entity may set. [decision SWEEP-CMP-12] Every override of a check is recorded and shown on the exception list.
 3. **Two time axes.** Each rule row has the period it applies to and the period during which it was the known rule. See [rule packs](/adaptability/rule-packs/#two-time-axes-for-rules).
 4. **Facts are separate from rules.** "Aggregate turnover in any year since 2017-18" is a maintained fact with its own history; the threshold it is compared with is data; the comparison is a rule.
 5. **Stable concept codes.** Sections, form numbers and notification numbers are labels attached by date.
 6. **Announcement is not law.** Recommendation, notified text, clarification, technical enforcement and withdrawal are distinct statuses of a source. Only notified text activates a rule; the rest create watch items.
 7. **Portals move separately from law.** A portal may enforce later, earlier or differently. Connector behaviour is versioned on its own dates.
 8. **Old periods stay on old rules and old schemas.** A correction to a 2025 statement in 2027 uses the 2025 form.
-9. **Incomplete facts stop automation.** If a rule cannot be decided (missing classification, conflicting evidence, two rows matching), the result is "needs review", never a default.
+9. **Incomplete facts stop automation.** If a rule cannot be decided (missing classification, conflicting evidence, two rows matching), the result is "needs review", never a default. The document is not held: it posts with the undecided item marked and an exception raised, and a person may decide it by hand with a reason [decision SWEEP-CMP-15].
 10. **Nothing submitted is edited.** A correction is a new, linked submission.
 
 ## Readiness measures
@@ -98,7 +98,7 @@ Target: data and rule changes interpreted and released before their effective da
 |---|---|---|
 | REG-01 | Change taxonomy applied to every pack change, recorded on the change note | P0 |
 | REG-02 | All rates, thresholds, ceilings and due dates as named effective-dated reference values | P0 |
-| REG-03 | Date-selection rules with trace; overrides need reason and approval | P0 |
+| REG-03 | Date-selection rules with trace; overrides ask for a reason, and approval is optional [decision SWEEP-CMP-12] | P0 |
 | REG-04 | Maintained derived facts (turnover history, year-to-date payments) with their own history | P0 |
 | REG-05 | Source status model: recommended, notified, clarified, enforced, withdrawn | P1 |
 | REG-06 | Old-period corrections on the schema and rules of that period | P0 |

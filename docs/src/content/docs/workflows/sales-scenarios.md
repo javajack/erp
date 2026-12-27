@@ -14,6 +14,7 @@ Start with the situation and document. Letters distinguish cases that need diffe
 - **Law and portal practice.** Each cited proposition links a claim to its source. The evidence row lists the claims for that case. A portal instruction describes filing behaviour within its stated scope.
 - **Accounting.** Journal identifiers describe the book event. Use the applicable recognition policy and post only the legs supported by the facts.
 - **Design.** Field capture, routing, review holds, suggested reconciliations and checks are product choices. “None” describes the assumed transaction. Resolve flagged gaps before automating the affected decision.
+- **Check levels.** Each check below names its level. The entity may raise it. An override is recorded (who, when, what the check said, the reason) and shown on the exception list.
 
 GST means goods and services tax. CGST, SGST and IGST denote central, state and integrated tax respectively. GSTIN means GST identification number, ITC means input tax credit and IMS means Invoice Management System. GSTR denotes a GST return or statement. TDS and TCS mean tax deducted and collected at source respectively. PAN means permanent account number and HUF means Hindu undivided family. Business-to-business (B2B) and business-to-consumer (B2C) identify sales channels. HSN means Harmonised System of Nomenclature and SAC means services accounting code. SEZ means special economic zone, MRP means maximum retail price, IRN means invoice reference number and QR means quick response. EWB, CMP and RFD denote e-way bill, composition and refund forms.
 
@@ -116,7 +117,7 @@ Each identifier (ID) links to its scenario. Frequency is a design estimate for a
 | Accounting entry | `J001` debit customer for gross, credit sales and both output heads. `J150` debit cost of goods sold, credit inventory. |
 | Return and statement effect | Ordinary registered business invoice to GSTR-1 4A (`11-044`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/Creation_of_Outward_Supplies_Return_in_GSTR-1.htm)) and GSTR-3B 3.1(a) (`01-388`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm)). |
 | Deadlines and limits | Invoice moving goods by removal, otherwise by delivery or making available (`01-060`, [Maharashtra GST](https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf)). Ordinary GSTR-1 due on the 11th after the month or 13th after the quarter, subject to extensions (`01-140`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/GSTR_1.htm)). |
-| What the platform checks | Match dispatch quantity to order and stop a local split if the supply state differs. |
+| What the platform checks | Match dispatch quantity to order. A local split where the supply state differs is a check at level warn that shows the effect on the returns. [decision SWEEP-WF-12] |
 | Evidence | `01-035`, `01-036`, `01-042`, `01-043`, `01-046`, `01-060`, `01-062`, `01-064`, `01-140`, `01-388`, `02-043`, `11-001`, `11-040`, `11-044` |
 
 ### S02 Inter-state B2B goods sale
@@ -158,7 +159,7 @@ Each identifier (ID) links to its scenario. Frequency is a design estimate for a
 | Accounting entry | `J002` debit customer, credit earned service revenue and output tax. |
 | Return and statement effect | Ordinary registered business invoice to GSTR-1 4A (`11-044`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/Creation_of_Outward_Supplies_Return_in_GSTR-1.htm)) and GSTR-3B 3.1(a) (`01-388`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm)). |
 | Deadlines and limits | Ordinarily invoice within 30 days of supply, 45 for specified financial suppliers (`01-061`, [Tax board](https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf)). Use earlier payment or timely invoice, otherwise earlier payment or provision, with recipient-book fallback (`01-044`, [Maharashtra GST](https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf)). |
-| What the platform checks | Require service type and property or performance address where relevant. Flag a collection before completion. |
+| What the platform checks | A missing service type, or a missing property or performance address where relevant, is a check at level warn. [decision SWEEP-WF-13] Flag a collection before completion. |
 | Evidence | `01-035`, `01-039`, `01-040`, `01-044`, `01-061`, `01-064`, `01-388`, `11-001`, `11-040`, `11-044` |
 
 ### S05 Bill-to ship-to sale
@@ -172,7 +173,7 @@ Each identifier (ID) links to its scenario. Frequency is a design estimate for a
 | Accounting entry | `J001` debit directing buyer, credit sales and output IGST. `J150` debit cost of goods sold, credit stock. |
 | Return and statement effect | Ordinary registered business invoice to GSTR-1 4A (`11-044`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/Creation_of_Outward_Supplies_Return_in_GSTR-1.htm)) and GSTR-3B 3.1(a) (`01-388`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm)). |
 | Deadlines and limits | Invoice moving goods by removal, otherwise by delivery or making available (`01-060`, [Maharashtra GST](https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf)). Ordinary GSTR-1 due on the 11th after the month or 13th after the quarter, subject to extensions (`01-140`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/GSTR_1.htm)). |
-| What the platform checks | Keep buyer, consignee and directing party as separate records. Reject directions dated after delivery for this workflow. |
+| What the platform checks | Keep buyer, consignee and directing party as separate records. A direction dated after delivery is a check at level warn that shows the effect on the place of supply. [decision SWEEP-WF-12] |
 | Evidence | `01-035`, `01-036`, `01-060`, `01-062`, `01-064`, `01-140`, `01-388`, `02-043`, `11-001`, `11-044` |
 
 ## Classification and pricing
@@ -188,7 +189,7 @@ Each identifier (ID) links to its scenario. Frequency is a design estimate for a
 | Accounting entry | `J001` debit customer, credit sales by class and output only on taxable lines. For immediate cash `J003` debit till instead. |
 | Return and statement effect | Use GSTR-1 Table 8 for nil and exempt to GSTR-3B 3.1(c), non-GST to 3.1(e). Taxable domestic lines feed 3.1(a) (`01-388`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm)). |
 | Deadlines and limits | Ordinary GSTR-3B due on the 20th after the month or 22nd or 24th after the quarter by state (`01-144`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm)). |
-| What the platform checks | Require a dated classification before allowing zero tax. Split independent prices before testing S07. |
+| What the platform checks | Zero tax without a dated classification is a check at level warn that shows the effect on the returns. [decision SWEEP-WF-12] Split independent prices before testing S07. |
 | Evidence | `01-065`, `01-066`, `01-144`, `01-388`, `02-043`, `11-002` |
 
 ### S07 Composite and mixed supplies with incidentals
@@ -202,7 +203,7 @@ Each identifier (ID) links to its scenario. Frequency is a design estimate for a
 | Accounting entry | `J001` debit customer, credit sales, charge recoveries and output tax. For separately deferred licence and support `J017` debit customer, credit both deferred balances and output tax. |
 | Return and statement effect | Ordinary registered business invoice to GSTR-1 4A (`11-044`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/Creation_of_Outward_Supplies_Return_in_GSTR-1.htm)) and GSTR-3B 3.1(a) (`01-388`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm)). |
 | Deadlines and limits | Invoice moving goods by removal, otherwise by delivery or making available (`01-060`, [Maharashtra GST](https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf)). Ordinary GSTR-1 due on the 11th after the month or 13th after the quarter, subject to extensions (`01-140`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/GSTR_1.htm)). |
-| What the platform checks | Require a reason for bundling. Compare supplier freight with separately contracted freight and test pure agency under S38. |
+| What the platform checks | Bundling with no stated reason is a check at level warn. [decision SWEEP-WF-13] Compare supplier freight with separately contracted freight and test pure agency under S38. |
 | Evidence | `01-060`, `01-140`, `01-376`, `01-388`, `02-043`, `11-003`, `11-004`, `11-044`, `11-047`, `11-048` |
 
 ### S08 Tax-inclusive pricing and MRP
@@ -216,7 +217,7 @@ Each identifier (ID) links to its scenario. Frequency is a design estimate for a
 | Accounting entry | `J003` debit till ₹1,180, credit sales ₹1,000 and output tax ₹180. |
 | Return and statement effect | For local consumer sales consolidate (`01-151`, [GST Council](https://gstcouncil.gov.in/sites/default/files/2024-09/central-tax-12-2024-11072024.pdf)) in GSTR-1 Table 7 to GSTR-3B 3.1(a) (`01-388`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm)). |
 | Deadlines and limits | Invoice moving goods by removal, otherwise by delivery or making available (`01-060`, [Maharashtra GST](https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf)). Ordinary GSTR-1 due on the 11th after the month or 13th after the quarter, subject to extensions (`01-140`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/GSTR_1.htm)). |
-| What the platform checks | Recompose gross from net and each rounded component. Prevent a second tax addition to an inclusive ticket. |
+| What the platform checks | Recompose gross from net and each rounded component. Adding tax a second time to an inclusive ticket is a check at level warn. [decision SWEEP-WF-14] |
 | Evidence | `01-060`, `01-064`, `01-105`, `01-140`, `01-151`, `01-385`, `01-388`, `11-005` |
 
 ## Discounts, advances and adjustments
@@ -232,7 +233,7 @@ Each identifier (ID) links to its scenario. Frequency is a design estimate for a
 | Accounting entry | `J006` debit net invoice receivable, credit reduced sales and output tax. `J007` debit rebates, credit customer. If relief follows, `J008` debit output tax, credit customer or refund due. |
 | Return and statement effect | Registered tax notes go to GSTR-1 9B (`11-043`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/Creation_of_Outward_Supplies_Return_in_GSTR-1.htm)) with applicable outward adjustment in GSTR-3B (`01-388`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm)). Keep commercial-only amounts in the rebate register. |
 | Deadlines and limits | Declare in issue month by the earlier of 30 November following the supply financial year and relevant annual return filing (`01-070`, [Maharashtra GST](https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf)). |
-| What the platform checks | Version discount terms by supply and note date. Require evidence of actual credit reversed before releasing tax relief. |
+| What the platform checks | Version discount terms by supply and note date. Releasing tax relief without evidence of actual credit reversed is a check at level warn that shows the consequence. [decision SWEEP-WF-12] |
 | Evidence | `01-047`, `01-070`, `01-072`, `01-258`, `01-288`, `01-289`, `01-290`, `01-341`, `01-388`, `11-043` |
 
 ### S10 Goods and service advances
@@ -246,7 +247,7 @@ Each identifier (ID) links to its scenario. Frequency is a design estimate for a
 | Accounting entry | `J012` debit bank, credit advances. `J013` debit advance liability for tax, credit output. `J014` debit residual advance and prior output, credit invoiced customer. `J014` for an untaxed advance debit customer advances and credit the invoiced customer, with zero prior output. `J015` for a refund without tax balance debits advance and credits bank. |
 | Return and statement effect | GSTR-1 11A takes taxable advances without same-period invoice (`11-075`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/Creation_of_Outward_Supplies_Return_in_GSTR-1.htm)) and 11B later adjustment (`11-077`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/Creation_of_Outward_Supplies_Return_in_GSTR-1.htm)). Both reconcile to outward GSTR-3B 3.1(a) (`01-388`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm)). Match voucher, invoice and refund in the advance register. |
 | Deadlines and limits | Apply the service payment date (`01-044`, [Maharashtra GST](https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf)) or covered goods issue clock (`01-042`, [Maharashtra GST](https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf)) (`01-043`, [GST Council](https://www.gstcouncil.gov.in/sites/default/files/2024-05/notfctn-66-central-tax-english.pdf)). Ordinary GSTR-3B due on the 20th after the month or 22nd or 24th after the quarter by state (`01-144`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm)). |
-| What the platform checks | Block double application and demand an approved tax adjustment before refunding a taxed advance. |
+| What the platform checks | The same application of an advance is never posted twice. Applying more than the unapplied balance is a check at level warn: the application is capped at the balance and the rest of the invoice stays open, so one receipt is never counted twice. [decision SWEEP-WF-15] Refunding a taxed advance with no tax adjustment is a check at level ask for a reason; approval of the adjustment is an option the entity may set. [decision SWEEP-WF-16] |
 | Evidence | `01-042`, `01-043`, `01-044`, `01-065`, `01-066`, `01-067`, `01-144`, `01-388`, `02-020`, `11-075`, `11-077` |
 
 ### S11 Returns, rate differences and deficiencies
@@ -256,11 +257,11 @@ Each identifier (ID) links to its scenario. Frequency is a design estimate for a
 | Situation | Illustrative. A buyer sends back ₹5,000 of stock or agrees a reduction for deficient service. |
 | Document and key fields | Link the inspection and acceptance to a note with type, unique series, date, party, originals and tax change (`01-072`, [Tax board](https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf)). |
 | GST treatment | **A.** Excess value or tax, returns and deficiencies support a credit note against one or more originals (`01-069`, [Maharashtra GST](https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf)). Relief fails if a registered buyer retains attributable credit it took, or otherwise if incidence has passed on (`01-071`, [India Code](https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content)). **B.** Keep an unsupported commercial allowance outside the tax calculation (`01-341`, [GST Council](https://gstcouncil.gov.in/sites/default/files/2025-10/september_newsletter.pdf)). |
-| Income-tax withholding or collection | Reconcile prior TDS separately. Require buyer confirmation before reducing an evidenced tax asset. |
+| Income-tax withholding or collection | Reconcile prior TDS separately. Reducing an evidenced tax asset without buyer confirmation is a check at level warn. [decision SWEEP-WF-13] |
 | Accounting entry | `J009` debit sales returns and reversed output, credit customer. `J010` debit goods, credit cost of goods sold for recovered stock. `J007` debit rebate, credit customer for commercial relief alone. |
 | Return and statement effect | Registered note to GSTR-1 9B (`11-043`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/Creation_of_Outward_Supplies_Return_in_GSTR-1.htm)) and applicable domestic adjustment to GSTR-3B 3.1(a) (`01-388`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm)). |
 | Deadlines and limits | Declare in issue month by the earlier of 30 November following the supply financial year and relevant annual return filing (`01-070`, [Maharashtra GST](https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf)). |
-| What the platform checks | Cap the reversal at original tax less prior notes. Require stock inspection only for physical returns. |
+| What the platform checks | Reversing more than the original tax less prior notes is a check at level ask for a reason. If the user goes on, the tax reversed stays [capped at the original tax less earlier notes](/workflows/sales-and-receivables/#returns-and-credit-notes), so no tax is reversed twice. [decision SWEEP-WF-15] Stock inspection is expected only for physical returns; a missing one is a check at level warn. [decision SWEEP-WF-13] |
 | Evidence | `01-069`, `01-070`, `01-071`, `01-072`, `01-341`, `01-388`, `11-043` |
 
 ### S12 Debit note or supplementary invoice
@@ -274,7 +275,7 @@ Each identifier (ID) links to its scenario. Frequency is a design estimate for a
 | Accounting entry | `J011` debit incremental customer balance, credit sales and additional output tax. |
 | Return and statement effect | Registered note to GSTR-1 9B (`11-043`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/Creation_of_Outward_Supplies_Return_in_GSTR-1.htm)), domestic change to GSTR-3B 3.1(a) (`01-388`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm)). |
 | Deadlines and limits | Report in issue month (`01-069`, [Maharashtra GST](https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf)). Check the S15 reporting window for covered notes (`01-103`, [Invoice portal](https://einvoice6.gst.gov.in/content/release-notes/)). |
-| What the platform checks | Require approval for the delta. Match quantity already issued so a price correction cannot dispatch stock again. |
+| What the platform checks | The delta asks for a reason by default; approval is an option the entity may set. [decision SWEEP-WF-16] Match quantity already issued so a price correction cannot dispatch stock again. |
 | Evidence | `01-045`, `01-046`, `01-069`, `01-072`, `01-103`, `01-388`, `02-043`, `11-043`, `11-091` |
 
 ## Exports and special customers
@@ -304,7 +305,7 @@ Each identifier (ID) links to its scenario. Frequency is a design estimate for a
 | Accounting entry | `J001` debit customer, credit goods sales and any applicable output. Use `J002` for earned services with the same debit and service revenue credit. |
 | Return and statement effect | GSTR-1 6B for SEZ and 6C for deemed exports (`11-044`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/Creation_of_Outward_Supplies_Return_in_GSTR-1.htm)) feed GSTR-3B 3.1(b) and 3.1(a) respectively (`01-388`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm)). |
 | Deadlines and limits | Ordinary refund window is two years from relevant date, using the section 39 due date for SEZ (`01-300`, [India Code](https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content)). |
-| What the platform checks | Reject zero rating based only on a postal address. Track the endorsed amount independently of order value. |
+| What the platform checks | Zero rating based only on a postal address is a check at level warn that shows the consequence. [decision SWEEP-WF-12] Track the endorsed amount independently of order value. |
 | Evidence | `01-035`, `01-292`, `01-293`, `01-294`, `01-300`, `01-388`, `02-043`, `11-041`, `11-044`, `11-050` |
 
 ## Registration and movement
@@ -320,7 +321,7 @@ Each identifier (ID) links to its scenario. Frequency is a design estimate for a
 | Accounting entry | `J001` debit customer, credit sales and output on the qualifying sale. Registration retries have no separate debit or credit. |
 | Return and statement effect | Reconcile registered invoices and notes including exports and SEZ (`01-326`, [GST portal](https://tutorial.gst.gov.in/downloads/news/pamphlet_e_invoice_overview_updated_on_17_08_2023_approved_final.pdf)) to GSTR-1 (`01-388`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm)) by number and IRN. |
 | Deadlines and limits | Cancel within 24 hours of IRN generation (`01-206`, [Invoice portal](https://www.cgsthyderabadzone.gov.in/pages/news/1248einvoicefaq.pdf)). Active or verified movement records block cancellation, with no partial cancellation, portal amendment or number reuse (`01-328`, [Invoice portal](https://www.cgsthyderabadzone.gov.in/pages/news/1248einvoicefaq.pdf)). From 1 April 2025 turnover of at least ₹10 crore triggers a 30-day document window for invoices and both notes, then registration is blocked (`01-103`, [Invoice portal](https://einvoice6.gst.gov.in/content/release-notes/)). An April 1 document ends April 30 (`01-331`, [Maharashtra GST](https://www.mahagst.gov.in/public/uploads/gstnadvisory/1760531580_293%20Advisory%20Time%20Limit%20for%20Reporting%20e%20Invoice%20on%20the%20IRP%20Portal%20%20Lowering%20of%20Threshold%20to%20AATO%2010%20Crores%20and%20Above.pdf)). |
-| What the platform checks | Hold issue on failure. Query status before retrying, quarantine duplicates and route expired windows for review. |
+| What the platform checks | If registration fails or the reporting window has passed, the invoice stands in the books, marked not registered, with an exception. Releasing it as a tax invoice is a check at level warn that shows it lacks invoice status, and the user is told where the portal will refuse it. The platform never makes up a reference number or QR code. [decision SWEEP-WF-17] Query status before retrying and quarantine duplicate responses, so one invoice is never registered twice. |
 | Common mistakes | One filer reported an invalid postal code error on IRP submission (`07-014`, [Report](https://help.zoho.com/portal/en/community/topic/e-way-bill-and-e-invoice-query)). |
 | Evidence | `01-002`, `01-074`, `01-075`, `01-076`, `01-077`, `01-081`, `01-084`, `01-100`, `01-103`, `01-206`, `01-325`, `01-326`, `01-328`, `01-331`, `01-333`, `01-334`, `01-388`, `01-397`, `07-014` |
 
@@ -335,7 +336,7 @@ Each identifier (ID) links to its scenario. Frequency is a design estimate for a
 | Accounting entry | `J154` debit stock at worker, credit materials. On approved external sale `J001` debit customer, credit sales and output. `J164` for trial custody debit stock on approval, credit trading stock. Reverse on return or use `J150` on sale. |
 | Return and statement effect | Complete EWB-01 Part A before covered movement (`01-110`, [Tax board](https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf)). ITC-04 is half-yearly above ₹5 crore preceding turnover, otherwise annual (`01-193`, [GST Council](https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-35-central-tax-english-2021.pdf)), due by the 25th following the period subject to extension (`01-194`, [Tax board](https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf)). Sold lines follow GSTR-1 (`01-388`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm)). |
 | Deadlines and limits | Approval invoice by earlier of supply or six months from removal (`01-060`, [Maharashtra GST](https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf)). Job inputs normally return or qualify for onward supply within one year, capital goods three, subject to tools exclusions and extensions. Failure can deem dispatch-date supply (`01-195`, [Maharashtra GST](https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf)). |
-| What the platform checks | Check the portal’s 180-day document age limit (`01-125`, [GST portal](https://docs.ewaybillgst.gov.in/Documents/Advisory_on_Updates_to_EWB-updated.pdf)) and model ordinary 200 kilometre validity bands (`01-116`, [GST Council](https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-94-central-tax-english-2020.pdf)) with partial bands rounded up (`01-117`, [Tax board](https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf)). Separate trial stock from revenue. Match each return to its original lot and block dispatch with a missing required vehicle record. |
+| What the platform checks | Check the portal’s 180-day document age limit (`01-125`, [GST portal](https://docs.ewaybillgst.gov.in/Documents/Advisory_on_Updates_to_EWB-updated.pdf)) and model ordinary 200 kilometre validity bands (`01-116`, [GST Council](https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-94-central-tax-english-2020.pdf)) with partial bands rounded up (`01-117`, [Tax board](https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf)). Separate trial stock from revenue. Match each return to its original lot. Dispatch with a missing required vehicle record is a check at level warn that tells the user before sending what the portal and the law require. [decision SWEEP-WF-17] |
 | Evidence | `01-060`, `01-068`, `01-110`, `01-111`, `01-112`, `01-113`, `01-116`, `01-117`, `01-125`, `01-193`, `01-194`, `01-195`, `01-388`, `02-038` |
 
 ## Transfers, gifts and disposals
@@ -365,7 +366,7 @@ Each identifier (ID) links to its scenario. Frequency is a design estimate for a
 | Accounting entry | `J001` debit group customer, credit sales and output for goods. `J119` debit group receivable, credit recharge income and output for earned services. |
 | Return and statement effect | Ordinary registered business invoice to GSTR-1 4A (`11-044`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/Creation_of_Outward_Supplies_Return_in_GSTR-1.htm)) and GSTR-3B 3.1(a) (`01-388`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm)). |
 | Deadlines and limits | Invoice moving goods by removal, otherwise by delivery or making available (`01-060`, [Maharashtra GST](https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf)). Ordinary GSTR-1 due on the 11th after the month or 13th after the quarter, subject to extensions (`01-140`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/GSTR_1.htm)). |
-| What the platform checks | Require a comparable date and reviewer. Block resale valuation for goods routed to production. |
+| What the platform checks | A missing comparable date is a check at level warn. [decision SWEEP-WF-13] A missing reviewer asks for a reason; review by a second person is an option the entity may set. [decision SWEEP-WF-16] Resale valuation for goods routed to production is a check at level warn that shows the consequence. [decision SWEEP-WF-12] |
 | Evidence | `01-048`, `01-049`, `01-050`, `01-060`, `01-140`, `01-388`, `02-043`, `11-044` |
 
 ### S19 Samples, gifts and free supplies
@@ -393,7 +394,7 @@ Each identifier (ID) links to its scenario. Frequency is a design estimate for a
 | Accounting entry | `J090` debit customer and accumulated depreciation, credit gross asset, output and gain. `J091` instead debits any loss, with no gain credit. |
 | Return and statement effect | Reconcile the taxable invoice to GSTR-1 and GSTR-3B (`01-388`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm)) and retire the asset in the fixed asset register. |
 | Deadlines and limits | Apply goods issue timing (`01-060`, [Maharashtra GST](https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf)) and count partial quarters (`11-053`, [Tax board](https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf)). |
-| What the platform checks | Block margin valuation by default on own equipment. Require review where the reduced-credit amount exceeds invoice tax. |
+| What the platform checks | Margin valuation on own equipment is not applied by default; choosing it is a check at level warn that shows the consequence. [decision SWEEP-WF-12] Where the reduced-credit amount exceeds invoice tax, ask for a reason; review by a second person is an option the entity may set. [decision SWEEP-WF-16] |
 | Evidence | `01-060`, `01-388`, `02-043`, `11-011`, `11-012`, `11-053`, `11-086`, `11-087`, `11-088` |
 
 ## Who pays, deducts or collects
@@ -409,7 +410,7 @@ Each identifier (ID) links to its scenario. Frequency is a design estimate for a
 | Accounting entry | `J002` debit customer, credit service revenue for the fee. Set supplier output to zero for confirmed recipient liability. |
 | Return and statement effect | GSTR-1 4B (`11-044`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/Creation_of_Outward_Supplies_Return_in_GSTR-1.htm)). Covered issuers still register outward reverse-charge invoices (`01-327`, [Invoice portal](https://www.cgsthyderabadzone.gov.in/pages/news/1248einvoicefaq.pdf)). Registered supplier reverse-charge records bypass IMS and flow to GSTR-2B (`01-348`, [GST portal](https://tutorial.gst.gov.in/downloads/news/final_faqs_on_ims_22_09_2024.pdf)). |
 | Deadlines and limits | Normal service invoice limit 30 days (`01-061`, [Tax board](https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf)). Preserve the recipient clock separately (`01-057`, [Maharashtra GST](https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf)). |
-| What the platform checks | Require the client eligibility assessment and reject supplier output on a confirmed recipient-liability line. |
+| What the platform checks | A missing client eligibility assessment is a check at level warn. [decision SWEEP-WF-13] Supplier output on a confirmed recipient-liability line is a check at level warn that shows the consequence. [decision SWEEP-WF-12] |
 | Evidence | `01-039`, `01-055`, `01-057`, `01-061`, `01-064`, `01-327`, `01-348`, `02-021`, `02-040`, `04-138`, `11-044`, `11-052`, `11-106`, `11-107`, `11-108`, `11-109` |
 
 ### S22 Customer deducts income tax
@@ -423,7 +424,7 @@ Each identifier (ID) links to its scenario. Frequency is a design estimate for a
 | Accounting entry | `J055` debit bank ₹54,000 and TDS suffered ₹6,000, credit customer ₹60,000. |
 | Return and statement effect | Match resident non-salary Form 140 (`02-090`, [Tax department](https://www.incometax.gov.in/iec/foportal/newformpage/forms/form140-um?mobile-app=1)) to ordinary certificate 131 (`02-102`, [Tax department](https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf)) and the customer ledger. |
 | Deadlines and limits | Ordinary certificate within 15 days of statement due date (`02-102`, [Tax department](https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf)). Quarter dates are 31 July, 31 October, 31 January and 31 May respectively (`02-095`, [Tax department](https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf)). |
-| What the platform checks | Keep unexplained short receipts open until evidence arrives. Prevent a second tax asset when the certificate imports. |
+| What the platform checks | Keep unexplained short receipts open by default until evidence arrives; closing one without evidence is a check at level warn. [decision SWEEP-WF-13] Prevent a second tax asset when the certificate imports. |
 | Evidence | `01-044`, `01-046`, `02-020`, `02-021`, `02-040`, `02-043`, `02-090`, `02-095`, `02-102` |
 
 ### S23 GST deduction by government and notified customers
@@ -437,7 +438,7 @@ Each identifier (ID) links to its scenario. Frequency is a design estimate for a
 | Accounting entry | `J166` debit bank net and GST TDS receivable, credit customer gross. On confirmation debit GST cash balance, credit GST TDS receivable. |
 | Return and statement effect | Reconcile invoice-level GSTR-7 (`01-345`, [Maharashtra GST](https://www.mahagst.gov.in/public/uploads/gstnadvisory/1760514457_373%20Invoice-wise%20Reporting%20Functionality%20in%20Form%20GSTR-7%20on%20portal-reg.pdf)) to GSTR-2A (`01-196`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/View_of_Inward_Supplies_Returns_1.htm)) and claim the reflected deduction in the cash ledger (`01-187`, [Maharashtra GST](https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf)). |
 | Deadlines and limits | Deductor remits within ten days after month-end (`01-182`, [Maharashtra GST](https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf)) and files GSTR-7 by day ten (`01-199`, [GST Council](https://gstcouncil.gov.in/sites/default/files/2024-10/ct-20-2024.pdf)). |
-| What the platform checks | Accumulate by contract across instalments. Require the three-location check and match each deduction head. |
+| What the platform checks | Accumulate by contract across instalments. A missing three-location check is a check at level warn. [decision SWEEP-WF-13] Match each deduction head. |
 | Evidence | `01-181`, `01-182`, `01-184`, `01-187`, `01-196`, `01-199`, `01-268`, `01-345`, `01-346` |
 
 ### S24 Seller collects income tax
@@ -481,7 +482,7 @@ Each identifier (ID) links to its scenario. Frequency is a design estimate for a
 | Accounting entry | `J016` debit customer, credit deferred subscriptions and output due. `J018` debit deferred subscriptions, credit earned revenue each interval. |
 | Return and statement effect | Ordinary registered business invoice to GSTR-1 4A (`11-044`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/Creation_of_Outward_Supplies_Return_in_GSTR-1.htm)) and GSTR-3B 3.1(a) (`01-388`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm)). |
 | Deadlines and limits | For qualifying continuous services invoice by ascertainable due date, otherwise on receipt or applicable event completion. On cessation bill performance to date (`01-324`, [India Code](https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content)). |
-| What the platform checks | Reject gaps or overlapping service periods. Stop releases on termination and recompute the outstanding balance. |
+| What the platform checks | A gap or overlap in service periods is a check at level warn. [decision SWEEP-WF-18] Stop releases on termination and recompute the outstanding balance. |
 | Evidence | `01-039`, `01-044`, `01-324`, `01-388`, `02-027`, `11-044` |
 
 ### S27 Vouchers and gift cards
@@ -495,7 +496,7 @@ Each identifier (ID) links to its scenario. Frequency is a design estimate for a
 | Accounting entry | `J167` debit bank ₹2,000, credit voucher liability. At redemption debit liability ₹1,500, credit retail sales and applicable output totalling ₹1,500. On approved expiry debit liability ₹500, credit voucher breakage income. |
 | Return and statement effect | Reconcile card movements separately. Route taxable domestic redemption sales to GSTR-1 and GSTR-3B 3.1(a) (`01-388`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm)). |
 | Deadlines and limits | Use the underlying goods invoice clock (`01-060`, [Maharashtra GST](https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf)) or service test (`01-044`, [Maharashtra GST](https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf)). Track contractual expiry separately. |
-| What the platform checks | Reject duplicate redemptions, negative balances and premature releases of expired value. |
+| What the platform checks | The same redemption is never posted twice. A negative card balance or an early release of expired value is a check at level warn; a negative balance shows on the exception list. [decision SWEEP-WF-18] |
 | Evidence | `01-044`, `01-060`, `01-388`, `02-021`, `02-025`, `11-056`, `11-057`, `11-058`, `11-059` |
 
 ### S28 Composition seller
@@ -509,7 +510,7 @@ Each identifier (ID) links to its scenario. Frequency is a design estimate for a
 | Accounting entry | `J001` debit customer, credit sales only. `J168` debit composition levy expense, credit composition levy payable. |
 | Return and statement effect | Quarterly CMP-08 and annual GSTR-4 (`01-169`, [Tax board](https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf)). Split operator-liable services in the annual breakdown (`01-359`, [Source](https://ifsca.gov.in/CommonDirect/ViewFile?fileName=central_tax_05_gst_27102026_20261104_1153.pdf&id=850da50e42b9c192894a42a7d2ca5719)). |
 | Deadlines and limits | CMP-08 by the 18th after quarter (`01-169`, [Tax board](https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf)). Annual GSTR-4 by 30 June from financial year 2024–25 (`01-170`, [GST Council](https://gstcouncil.gov.in/sites/default/files/2024-09/central-tax-12-2024-11072024.pdf)). |
-| What the platform checks | Monitor national turnover and destination before issue. Block separate tax collection and request review on a threshold crossing. |
+| What the platform checks | Monitor national turnover and destination before issue. Separate tax collection is a check at level warn that shows the consequence. [decision SWEEP-WF-12] Request review on a threshold crossing. |
 | Evidence | `01-012`, `01-014`, `01-015`, `01-065`, `01-066`, `01-169`, `01-170`, `01-359`, `02-043` |
 
 ### S29 Correcting a reported invoice
@@ -523,7 +524,7 @@ Each identifier (ID) links to its scenario. Frequency is a design estimate for a
 | Accounting entry | No debit or credit for a reporting-only fix. `J011` debit customer, credit sales and output for a real increase. `J009` debit returns and reversed output, credit customer for an approved return. |
 | Return and statement effect | GSTR-1A updates supplier GSTR-3B and next-period recipient GSTR-2B (`01-150`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/GSTR_1.htm)). Earlier registered outward invoices have GSTR-1 9A (`11-076`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/Creation_of_Outward_Supplies_Return_in_GSTR-1.htm)). |
 | Deadlines and limits | Once after later of GSTR-1 filing and due date, before same-period GSTR-3B (`01-150`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/GSTR_1.htm)). Rectification closes at earlier of 30 November after the relevant financial year or annual filing (`11-083`, [India Code](https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content)). For a credit note apply S11 (`01-070`, [Maharashtra GST](https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf)). |
-| What the platform checks | Freeze the filed version. Compare corrected portal liability with ledger deltas before unlocking close. |
+| What the platform checks | Freeze the filed version. Unlocking close before corrected portal liability is compared with ledger deltas is a check at level ask for a reason. [decision SWEEP-WF-11] |
 | Evidence | `01-069`, `01-070`, `01-149`, `01-150`, `01-206`, `01-343`, `02-005`, `11-076`, `11-083` |
 
 ## Collections and invoice controls
@@ -539,7 +540,7 @@ Each identifier (ID) links to its scenario. Frequency is a design estimate for a
 | Accounting entry | `J063` debit allowance ₹8,000 and uncovered loss ₹12,000, credit customer ₹20,000. `J064` on recovery debit bank, credit recovery income. |
 | Return and statement effect | Reconcile write-offs to the income computation (`11-061`, [Tax department](https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf)) and retain any independently justified tax note in the GSTR-1 bridge (`11-043`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/Creation_of_Outward_Supplies_Return_in_GSTR-1.htm)). |
 | Deadlines and limits | Test the tax year of actual write-off (`11-061`, [Tax department](https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf)). Review any separate credit note by its own deadline (`01-070`, [Maharashtra GST](https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf)). |
-| What the platform checks | Require independent approval. Keep a recovery key after clearing the open item. |
+| What the platform checks | The write-off asks for a reason by default; independent approval is an option the entity may set. [decision SWEEP-WF-16] Keep a recovery key after clearing the open item. |
 | Evidence | `01-069`, `01-070`, `01-290`, `11-043`, `11-060`, `11-061`, `11-062`, `11-063`, `11-098`, `11-116`, `11-125` |
 
 ### S31 Interest and late fees
@@ -553,7 +554,7 @@ Each identifier (ID) links to its scenario. Frequency is a design estimate for a
 | Accounting entry | `J169` debit bank for the amount collected, credit late-fee income and applicable output tax. |
 | Return and statement effect | Map taxable domestic additions to the outward reconciliation (`01-388`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm)) and registered debit notes to GSTR-1 9B (`11-043`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/Creation_of_Outward_Supplies_Return_in_GSTR-1.htm)). |
 | Deadlines and limits | Use actual receipt for the tax trigger (`11-051`, [Tax board](https://cbic-gst.gov.in/pdf/CGST-Act-2017-amended-01012022.pdf)) (`11-013`, [India Code](https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content)) and track issue month for a debit note (`01-069`, [Maharashtra GST](https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf)). |
-| What the platform checks | Split the incoming amount between principal and late charge. Stop duplicate accrual and receipt postings. On cancelling a reminder notice, cancel each uncollected charge document it raised, or credit it where its freeze level bars cancellation, with tax as the rule pack in force requires; refuse while any of its charges has been collected. [gap GP-C-014] |
+| What the platform checks | Split the incoming amount between principal and late charge. Stop duplicate accrual and receipt postings. On cancelling a reminder notice, cancel each uncollected charge document it raised, or credit it where its freeze level bars cancellation, with tax as the rule pack in force requires. Where any of its charges has been collected, cancelling is a check at level ask for a reason, and if the user goes on, each collected charge document is cancelled or credited in the same way, the receipt is released from it and the amount becomes an unallocated credit of the customer, so it counts once. [gap GP-C-014] [decision SWEEP-WF-19] |
 | Evidence | `01-046`, `01-069`, `01-072`, `01-388`, `02-037`, `11-013`, `11-043`, `11-051` |
 
 ### S32 Invoice series, fields, rounding and signature
@@ -597,7 +598,7 @@ Each identifier (ID) links to its scenario. Frequency is a design estimate for a
 | Accounting entry | `J171` debit bank, credit refundable cash deposits. `J021` debit retention receivable, credit contract asset when the conditional right becomes unconditional. |
 | Return and statement effect | Track deposits and retentions separately. Bridge taxable domestic bills to GSTR-3B 3.1(a) (`01-388`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm)). |
 | Deadlines and limits | Diary contractual release and check continuous billing milestones (`01-324`, [India Code](https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content)) independently of collection. |
-| What the platform checks | Block automatic revenue on a refundable deposit. Require signed release or appropriation and maintain retention ageing. |
+| What the platform checks | No revenue is posted by itself on a refundable deposit; booking it as revenue by hand is a check at level warn that shows the consequence. [decision SWEEP-WF-12] A release or appropriation that is not signed is a check at level warn. [decision SWEEP-WF-13] Maintain retention ageing. |
 | Evidence | `01-044`, `01-046`, `01-324`, `01-388`, `02-027`, `02-138`, `11-016`, `11-094`, `11-095` |
 
 ### S35 Works contracts and running-account bills
@@ -625,7 +626,7 @@ Each identifier (ID) links to its scenario. Frequency is a design estimate for a
 | Accounting entry | Agent books `J023` debit bank, credit principal payable. `J024` debit principal payable, credit commission and output. `J025` debit principal payable, credit bank for the balance. |
 | Return and statement effect | Keep custody separate from earned fees. Map each issuer’s taxable registered business invoices to GSTR-1 4A (`11-044`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/Creation_of_Outward_Supplies_Return_in_GSTR-1.htm)). |
 | Deadlines and limits | Test goods invoice by removal where supply involves movement (`01-060`, [Maharashtra GST](https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf)) and fee invoice ordinarily within 30 days (`01-061`, [Tax board](https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf)). |
-| What the platform checks | Require the agency contract and sample customer invoice. Prevent both parties recognising the same cash collection as own revenue. |
+| What the platform checks | A missing agency contract or sample customer invoice is a check at level warn. [decision SWEEP-WF-13] Warn when a collection made for the other party is booked as own revenue. [decision SWEEP-WF-14] |
 | Evidence | `01-039`, `01-060`, `01-061`, `02-021`, `02-025`, `11-019`, `11-044`, `11-054`, `11-055`, `11-112`, `11-113` |
 
 ### S37 Consumer dynamic QR code
@@ -653,7 +654,7 @@ Each identifier (ID) links to its scenario. Frequency is a design estimate for a
 | Accounting entry | `J001` debit customer, credit sales and output on approved value. `J150` debit cost of goods sold, credit stock. `J172` for a pure agent outlay debit customer outlays recoverable, credit bank. Reverse on reimbursement. |
 | Return and statement effect | Bridge invoice consideration to taxable domestic turnover in GSTR-3B 3.1(a) (`01-388`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm)) with separate cost and pass-through columns. |
 | Deadlines and limits | Use ordinary goods (`01-060`, [Maharashtra GST](https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf)) or service issue timing (`01-061`, [Tax board](https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf)) after choosing the document route. |
-| What the platform checks | Prevent negative margins reducing other items. Require the underlying receipt to agree to the exact amount recovered. |
+| What the platform checks | A negative margin is not set off against other items by default; setting it off is a check at level warn that shows the consequence. [decision SWEEP-WF-12] An underlying receipt that does not agree to the amount recovered is a check at level warn. [decision SWEEP-WF-13] |
 | Evidence | `01-060`, `01-061`, `01-388`, `02-040`, `02-043`, `11-020`, `11-021`, `11-022`, `11-023`, `11-024`, `11-034`, `11-035`, `11-036`, `11-037` |
 
 ## Period end
@@ -669,7 +670,7 @@ Each identifier (ID) links to its scenario. Frequency is a design estimate for a
 | Accounting entry | `J019` debit contract asset, credit progress revenue. `J018` debit deferred subscriptions, credit earned subscriptions for elapsed service. |
 | Return and statement effect | Start with invoiced sales, subtract opening unbilled amounts invoiced now and add closing unbilled revenue. Compare with books sales. Reconcile advances, notes, exempt lines and exports through GSTR-1 to GSTR-3B (`01-388`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm)). Check GSTR-9C turnover adjustments (`01-358`, [Source](https://ifsca.gov.in/CommonDirect/ViewFile?fileName=central_tax_05_gst_27102026_20261104_1153.pdf&id=850da50e42b9c192894a42a7d2ca5719)). |
 | Deadlines and limits | Covered annual filing by 31 December after year-end with GSTR-9C above ₹5 crore subject to exclusions (`01-172`, [GST Council](https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-30-central-tax-english-2021.pdf)). Check annual exemption through ₹2 crore from 2024–25 (`01-173`, [Source](https://gst.karnataka.gov.in/Documents/NOTIFICATIONS/CTN1519092025.pdf)). |
-| What the platform checks | Reconcile in both directions by registration. Require reason, amount and expected clearing month for every difference. |
+| What the platform checks | Reconcile in both directions by registration. Ask for the reason, amount and expected clearing month of every difference; a difference without them is a check at level warn and stays on the exception list. [decision SWEEP-WF-13] |
 | Evidence | `01-043`, `01-044`, `01-070`, `01-172`, `01-173`, `01-358`, `01-388`, `02-003`, `02-090` |
 
 ### S40 Customer confirmations and ageing
@@ -683,7 +684,7 @@ Each identifier (ID) links to its scenario. Frequency is a design estimate for a
 | Accounting entry | No debit or credit for confirmation. `J062` debit credit loss expense, credit loss allowance on approved remeasurement. |
 | Return and statement effect | Schedule III receivable ageing (`04-029`, [India Code](https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content)) separates disputed and credit-quality categories, unbilled amounts and bands below six months, six to twelve months, one to two, two to three and over three years (`02-165`, [India Code](https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content)). |
 | Deadlines and limits | Take a reporting-date snapshot and set an internal reply deadline. Test actual tax notes separately (`01-070`, [Maharashtra GST](https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf)). |
-| What the platform checks | Tie band totals plus separate amounts to control. Require independent evidence for differences and recheck collections after close. |
+| What the platform checks | Tie band totals plus separate amounts to control. A difference without independent evidence is a check at level warn. [decision SWEEP-WF-13] Recheck collections after close. |
 | Evidence | `01-069`, `01-070`, `02-102`, `02-165`, `04-029` |
 
 ## Rules that changed recently or will change

@@ -284,7 +284,7 @@ The input credit on the abnormal part is flagged for review against the blocked-
 | Job work with no specific rate | 18% | gst.jobwork.residual_rate | `S-TEX-014` |
 | Broker or commission agent in wholesale goods | 18% | gst.rate by service code | `S-TEX-046` |
 
-The revised goods rates apply from 22 September 2025 (`S-TEX-008`). The value slab is tested per piece on each line, so one invoice can carry both rates. An older state FAQ treated dress sets as apparel-like articles under heading 6307 (`S-TEX-011`); a later central circular treats cut fabric as fabric (`S-TEX-010`). The pack follows the circular for cut fabric and asks for a reviewed classification for stitched or made-up sets.
+The revised goods rates apply from 22 September 2025 (`S-TEX-008`). The value slab is tested per piece on each line, so one invoice can carry both rates. An older state FAQ treated dress sets as apparel-like articles under heading 6307 (`S-TEX-011`); a later central circular treats cut fabric as fabric (`S-TEX-010`). The pack follows the circular for cut fabric and asks for a reviewed classification for stitched or made-up sets. Billing does not wait for the review. [decision SWEEP-SEC3-39]
 
 ### Composition, registration and exemptions
 
@@ -314,7 +314,7 @@ Inverted duty means the tax rate on inputs is higher than on outputs. Accumulate
 - Goods on approval must be invoiced at acceptance or six months from removal, whichever is earlier (`S-TEX-022`). They move on a challan with an e-way bill where applicable (`S-TEX-023`). A salesman who carries goods into another State and sells there makes an inter-State supply (`S-TEX-024`).
 - The e-way threshold is ₹50,000 as a general rule (`S-TEX-025`), but inter-State job work movement needs a bill at any value (`S-TEX-026`, `01-112`). States vary the intra-State rule: Gujarat exempts intra-State job work movement of hank, yarn, fabric and garments (`S-TEX-028`); West Bengal applies ₹50,000 from 1 June 2026, with job work exemptions (`01-285`).
 - A bill cannot be raised on a base document older than 180 days (`01-125`). This matters when approval or job work challans are old.
-- Bill-to and ship-to differ often, for instance when a mill sends finished goods straight to the buyer. A principal may supply from the job worker's premises only if it has declared them as its own additional place of business or a statutory exception applies; check the registration before allowing it. The statutory exceptions include a registered job worker (`S-TEX-067`).
+- Bill-to and ship-to differ often, for instance when a mill sends finished goods straight to the buyer. A principal may supply from the job worker's premises only if it has declared them as its own additional place of business or a statutory exception applies; the system checks the registration at level warn, and the user may go on [decision SWEEP-SEC3-30]. The statutory exceptions include a registered job worker (`S-TEX-067`).
 
 ### Job work
 
@@ -439,14 +439,16 @@ Context only; not a product comparison.
 
 ## Requirements
 
+Checks on this page follow the [flexibility principle](/product/flexibility-principle/). The levels are off, inform, warn, ask for a reason, ask for approval and stop. The product sets none to stop, and the entity may raise any check. Each override is recorded (who, when, what the check said, the reason) and shown on the exception list.
+
 ### Classification and pricing
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-TEX-R-001 | [India] The system must find the GST rate from HSN, form of goods, taxable value per piece and date of supply, never from a number typed into an item. | `S-TEX-002`, `S-TEX-008` |
+| SEC-TEX-R-001 | [India] The system must find the GST rate from HSN, form of goods, taxable value per piece and date of supply, never from a number typed into an item. A person may override the computed figure with a reason, as the [tax engine](/core/tax-engine/#stored-once-never-recomputed) allows. [decision SWEEP-SEC3-4] | `S-TEX-002`, `S-TEX-008` |
 | SEC-TEX-R-002 | [India] For apparel and made-ups it must test each line's unit value after on-invoice discount against gst.apparel.value_slab or gst.madeup.value_slab; a value equal to the slab takes the lower rate. | `S-TEX-004`, `S-TEX-006`, `S-TEX-007`; Design decision: unit value after discount |
 | SEC-TEX-R-003 | [India] It must not apply a value slab to fabric, sarees or cut dress material classified as fabric. | `S-TEX-002`, `S-TEX-010`, `S-TEX-012` |
-| SEC-TEX-R-004 | [India] A stitched or multi-piece set must carry a reviewed classification before first sale; unreviewed sets must be held from billing. | `S-TEX-011`, `S-TEX-010` |
+| SEC-TEX-R-004 | [India] A stitched or multi-piece set should carry a reviewed classification before first sale. An unreviewed set is billed at the rate found from its HSN, marked "classification not reviewed", and an exception asks for the review. [decision SWEEP-SEC3-39] | `S-TEX-011`, `S-TEX-010` |
 | SEC-TEX-R-005 | [India] Sales before and after a rate change must use the rate for their own time of supply; stored documents must not be recomputed. | `S-TEX-008` |
 
 ### Stock by lot and piece
@@ -455,20 +457,20 @@ Context only; not a product comparison.
 |---|---|---|
 | SEC-TEX-R-006 | Items must support design, colour, size set and unit conversions between metre, piece, set and kilogram with a stated factor per quality. | `15-069`; Design decision: mills and buyers use different units |
 | SEC-TEX-R-007 | Stock must be traceable by lot and bale, with each than's length, from purchase through process to sale and return. | `S-TEX-063` |
-| SEC-TEX-R-008 | A bale invoice must be buildable from the packing slip, and quantities must equal the sum of piece lengths to two decimals. | Design decision: prevents short-billing |
+| SEC-TEX-R-008 | A bale invoice must be buildable from the packing slip, and a quantity that differs from the sum of piece lengths to two decimals must be a check at level warn. [decision SWEEP-SEC3-40] | Design decision: prevents short-billing |
 | SEC-TEX-R-009 | Matrix entry must allow one line per size and colour combination and print a size-wise summary. | `S-TEX-065` |
-| SEC-TEX-R-010 | A return must be matched to the original lot or bale where known; an unmatched return must be received into a separate status and valued only after review. | `08-083`; Design decision |
+| SEC-TEX-R-010 | A return must be matched to the original lot or bale where known; an unmatched return must be received into a separate status at a provisional value, the item's current value at that location, with an exception until it is reviewed. [decision SWEEP-SEC3-41] | `08-083`; Design decision |
 
 ### Credit, discount, interest and deductions
 
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-TEX-R-011 | Each sale must keep its agreed credit days, cash discount table and interest rate as they stood at billing. | Design decision: later master changes must not alter old bills |
-| SEC-TEX-R-012 | A receipt must be applied bill-wise and must show cash discount eligibility and interest due for that date before posting; the user approves or waives each. | `S-TEX-060` |
-| SEC-TEX-R-013 | [India] A post-supply discount must default to a financial credit note with no tax effect; a tax credit note must require evidence that the buyer reversed credit. | `S-TEX-032`, `S-TEX-033` |
+| SEC-TEX-R-012 | A receipt must be applied bill-wise and must show cash discount eligibility and interest due for that date before posting; the user accepts or waives each. A receipt with no choice still posts, books neither discount nor interest, and is listed for a choice. [decision SWEEP-SEC3-42] | `S-TEX-060` |
+| SEC-TEX-R-013 | [India] A post-supply discount must default to a financial credit note with no tax effect; issuing a tax credit note without evidence that the buyer reversed credit must be a check at level warn that shows the statutory consequence. [decision SWEEP-SEC3-43] | `S-TEX-032`, `S-TEX-033` |
 | SEC-TEX-R-014 | [India] Interest or penalty received for delayed payment must be taxed at the rate of the underlying goods on the date of receipt, computed tax-inclusive when the terms say so. | `S-TEX-030`, `S-TEX-031` |
 | SEC-TEX-R-015 | A deduction taken by a buyer must stay as a disputed open item against the bill until accepted or rejected; it must never be netted off silently. | `S-TEX-058`, `08-085` |
-| SEC-TEX-R-016 | Credit limit and overdue blocks must be tested when a challan or invoice is raised, with a named override. | Design decision: controls exposure on long credit |
+| SEC-TEX-R-016 | Credit limit and overdue checks must run when a challan or invoice is raised, at level warn. [decision SWEEP-SEC3-44] | Design decision: controls exposure on long credit |
 
 ### Approval and sale or return
 
@@ -476,16 +478,16 @@ Context only; not a product comparison.
 |---|---|---|
 | SEC-TEX-R-017 | [India] An approval dispatch must create a challan and move stock to a party-wise approval location without posting revenue or tax. | `S-TEX-021`, `S-TEX-023` |
 | SEC-TEX-R-018 | [India] Each approval line must carry a last invoice date of removal date plus gst.approval.invoice_months (six on 27 Dec 2026) and warn before it. | `S-TEX-022` |
-| SEC-TEX-R-019 | [India] On that date, unreturned pieces must be queued for invoicing; the system must not let the period be extended. | `S-TEX-022` |
+| SEC-TEX-R-019 | [India] On that date, unreturned pieces must be queued for invoicing; the last invoice date does not move. An invoice dated after it is a check at level warn that shows the statutory consequence. [decision SWEEP-SEC3-45] | `S-TEX-022` |
 | SEC-TEX-R-020 | [India] A sale made by a travelling salesman outside the home State must be invoiced with integrated tax and place of supply taken from where the goods are delivered. | `S-TEX-024` |
 
 ### Job work: principal
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-TEX-R-021 | [India] Issue to a processor must need a numbered challan of the principal with lot, quality, quantity, value and HSN. | `S-TEX-019`, `S-TEX-020` |
-| SEC-TEX-R-022 | [India] It must track each challan line's return date against gst.jobwork.return_months, plus any recorded extension order, and, on expiry without return, prepare the deemed supply dated at dispatch for approval. | `S-TEX-016`, `S-TEX-017` |
-| SEC-TEX-R-023 | Each process must carry a loss norm; loss within the norm must be absorbed into lot cost and loss above it posted to abnormal loss with a claim option. | `S-TEX-064`; Design decision |
+| SEC-TEX-R-021 | [India] Issue to a processor uses a numbered challan of the principal with lot, quality, quantity, value and HSN. A missing challan or field is a check at level warn: the movement posts, the challan is kept as a draft for completion and an exception lists it. [decision SWEEP-SEC3-27] | `S-TEX-019`, `S-TEX-020` |
+| SEC-TEX-R-022 | [India] It must track each challan line's return date against gst.jobwork.return_months, plus any recorded extension order, and, on expiry without return, prepare the deemed supply dated at dispatch for approval. [decision SWEEP-SEC3-29] | `S-TEX-016`, `S-TEX-017` |
+| SEC-TEX-R-023 | Each process must carry a loss norm; loss within the norm must be absorbed into lot cost and by default loss above it is posted to abnormal loss with a claim option. The user may reclassify any loss with a reason. [decision SWEEP-SEC3-31] | `S-TEX-064`; Design decision |
 | SEC-TEX-R-024 | Lot cost must include grey cost, process bills and freight; a later process bill must adjust stock still held and cost of sales for stock sold. | Design decision: mill bills arrive after receipt |
 | SEC-TEX-R-025 | [India] Movement from one process house to another must keep the original dispatch date for the time limit; goods sent straight from a supplier to a processor count from the processor's receipt. | `S-TEX-016`, `05-093` |
 | SEC-TEX-R-026 | [India] It must produce ITC-04 data for gst.itc04.period from the challan register. | `01-193`, `01-194` |
@@ -495,7 +497,7 @@ Context only; not a product comparison.
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-TEX-R-027 | Principals' goods must be held as quantity only, with no stock value in the processor's books. | `S-TEX-015`, `S-TEX-018` |
-| SEC-TEX-R-028 | [India] The processing invoice must use the textile job work rate only where the goods belong to a registered principal; other cases must be held for rate review. | `S-TEX-013`, `S-TEX-015` |
+| SEC-TEX-R-028 | [India] The processing invoice must use the textile job work rate only where the goods belong to a registered principal; in other cases the invoice is raised at `gst.jobwork.residual_rate` as a provisional rate, marked for rate review, with an exception. [decision SWEEP-SEC3-46] | `S-TEX-013`, `S-TEX-015` |
 | SEC-TEX-R-029 | The processor must bill from returned quantity or issued quantity as the contract says, and show shrinkage on the challan back. | Design decision: trade contracts differ |
 
 ### E-way bill and movement
@@ -504,14 +506,14 @@ Context only; not a product comparison.
 |---|---|---|
 | SEC-TEX-R-030 | [India] The e-way check must use supplier State, route, movement reason, goods and value: ewb.threshold, job work override and State exemptions. | `S-TEX-025`, `S-TEX-026`, `S-TEX-028` |
 | SEC-TEX-R-031 | [India] It must prepare e-way data from challans as well as invoices. | `S-TEX-027`, `S-TEX-023` |
-| SEC-TEX-R-032 | [India] It must refuse to prepare an e-way bill on a base document older than ewb.max_document_age (180 days). | `01-125` |
+| SEC-TEX-R-032 | [India] The portal does not take an e-way bill on a base document older than ewb.max_document_age (180 days). The system must warn before sending; the document still stands in the books. [decision SWEEP-SEC3-47] | `01-125` |
 
 ### Brokers and agents
 
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-TEX-R-033 | Each agent must have one declared role that decides whose invoice is raised and whether principal-agent movement is a supply. | `S-TEX-043`, `S-TEX-044` |
-| SEC-TEX-R-034 | [India] An agent supplying for others must not be set up without a GSTIN. | `S-TEX-045` |
+| SEC-TEX-R-034 | [India] Setting up an agent who supplies for others without a GSTIN must be a check at level warn that shows the registration duty; the record is saved and listed. [decision SWEEP-SEC3-48] | `S-TEX-045` |
 | SEC-TEX-R-035 | Brokerage must accrue on billing or collection as agreed, reverse on returns where agreed, and tie to invoice lines. | `08-193`, `08-194` |
 | SEC-TEX-R-036 | [India] Tax must be deducted on brokerage when the payee's yearly total crosses tds.threshold, excluding separately shown GST from the base. | `02-025`; Design decision: base excludes GST as usual practice, reviewer confirms |
 
@@ -519,9 +521,9 @@ Context only; not a product comparison.
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-TEX-R-037 | [India] A sales return must choose between the seller's credit note and the buyer's return invoice; the two must never both be booked. | `S-TEX-036`; Design decision: circular written for drugs, used here as a reviewed option |
-| SEC-TEX-R-038 | [India] After the gst.creditnote.cutoff the system must issue a financial credit note only and show any tax left as a cost. | `S-TEX-034` |
-| SEC-TEX-R-039 | Returned stock must be graded (fresh, soiled, seconds) before it rejoins saleable stock. | Design decision: protects valuation |
+| SEC-TEX-R-037 | [India] A sales return must choose between the seller's credit note and the buyer's return invoice; the two must never both be booked. [decision SWEEP-SEC3-49] | `S-TEX-036`; Design decision: circular written for drugs, used here as a reviewed option |
+| SEC-TEX-R-038 | [India] After the gst.creditnote.cutoff the system must by default issue a financial credit note and show any tax left as a cost. Choosing a tax credit note is a check at level warn that shows the tax cannot be taken back. [decision SWEEP-SEC3-26] | `S-TEX-034` |
+| SEC-TEX-R-039 | Returned stock must be graded (fresh, soiled, seconds) before it rejoins saleable stock. Moving or selling it ungraded is a check at level warn. [decision SWEEP-SEC3-50] | Design decision: protects valuation |
 
 ### Payables and compliance watch
 
@@ -529,19 +531,19 @@ Context only; not a product comparison.
 |---|---|---|
 | SEC-TEX-R-040 | [India] For each unpaid taxable purchase it must warn before gst.itc.payment_days and prepare reversal of the unpaid share, with re-credit on payment. | `S-TEX-029`, `01-225` |
 | SEC-TEX-R-041 | [India] MSME coverage must need Udyam class micro or small and a non-trader activity, with the check date stored. | `S-TEX-047`, `02-219` |
-| SEC-TEX-R-042 | [India] The due date for a covered bill must be the earlier of the written date and acceptance plus msme.max_payment_days (45); longer terms in the master must be capped and flagged. | `02-214` |
+| SEC-TEX-R-042 | [India] The due date for a covered bill must be the earlier of the written date and acceptance plus msme.max_payment_days (45); longer terms stay in the master as typed, the date for this rule is still capped, and the difference is flagged. [decision SWEEP-SEC3-51] | `02-214` |
 | SEC-TEX-R-043 | [India] At year end it must list covered amounts unpaid beyond the due date, with interest computed separately from principal. | `02-215`, `02-216`, `02-219` |
-| SEC-TEX-R-044 | [India] It must refuse to record a cash receipt that would reach cash.receipt_limit by person and day, by bill or by occasion. | `02-137` |
+| SEC-TEX-R-044 | [India] A cash receipt that would reach cash.receipt_limit by person and day, by bill or by occasion must be a check at level warn that shows the statutory bar and its consequence. Cash already received is still recorded. [decision SWEEP-SEC3-5] | `02-137` |
 | SEC-TEX-R-045 | [India] Cash payments above cash.payment_limit to one payee in a day must be flagged as disallowable. | `02-139` |
 | SEC-TEX-R-046 | [India] Reverse charge must be raised for silk yarn, raw cotton and agency freight from the supplier's type, with the self-invoice where required, queued for an invoice reference number for covered persons once the rule is in force. | `S-TEX-037`, `S-TEX-038`, `S-TEX-039`, `S-TEX-068` |
 | SEC-TEX-R-047 | [India] Samples, gifts, lost and written-off goods must prompt a credit reversal computation. | `S-TEX-035` |
-| SEC-TEX-R-048 | [India] Inverted duty refund must be computed from actual inward and outward rates, with credit classes included by the date they were availed, and offered only where inputs carry the higher rate. | `S-TEX-041`, `S-TEX-042`, `01-305`, `01-316` |
+| SEC-TEX-R-048 | [India] Inverted duty refund must be computed from actual inward and outward rates, with credit classes included by the date they were availed, and offered where inputs carry the higher rate. Elsewhere the working shows no inversion, and preparing a claim is a check at level warn that shows the statutory consequence. [decision SWEEP-SEC3-52] | `S-TEX-041`, `S-TEX-042`, `01-305`, `01-316` |
 
 ### Documents, stores and reports
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-TEX-R-049 | [India] Invoices must print HSN digits by turnover band and, for covered suppliers, carry IRN and QR before dispatch. | `01-029`, `S-TEX-052` |
+| SEC-TEX-R-049 | [India] Invoices must print HSN digits by turnover band and, for covered suppliers, carry IRN and QR before dispatch. Dispatching without them is a check at level warn that shows the consequence; the system never makes up an IRN. [decision SWEEP-SEC3-53] | `01-029`, `S-TEX-052` |
 | SEC-TEX-R-050 | [India] Labels for loose garments must carry name and address of maker or brand owner (with origin if imported), consumer care email and phone, size with cm or m, and MRP. | `S-TEX-051` |
 | SEC-TEX-R-051 | A store or large-retailer sale report must import without duplicating earlier periods and must drive invoicing of SOR pieces. | `08-081`; Design decision |
 | SEC-TEX-R-052 | Outstanding reports must group by party, broker, station and age, and tie to the control account. | `S-TEX-062` |
@@ -555,18 +557,18 @@ Context only; not a product comparison.
 | 1 | A kurta priced ₹2,800 is billed with a ₹400 on-invoice discount | Unit value ₹2,400: lower apparel rate (`S-TEX-004`). A discount given later would not change the slab retrospectively |
 | 2 | One invoice has shirts at ₹1,800 and ₹3,200 | Two rates on two lines (`S-TEX-005`, `S-TEX-006`) |
 | 3 | A ₹9,000 silk saree | Fabric rate, no value slab (`S-TEX-012`) |
-| 4 | Goods on approval are still with the buyer when six months end | Invoice dated within the limit (journal as in 5); refuse extension (`S-TEX-022`) |
+| 4 | Goods on approval are still with the buyer when six months end | Invoice dated within the limit (journal as in 5); the limit does not move (`S-TEX-022`). A later invoice date is a check at level warn [decision SWEEP-SEC3-45] |
 | 5 | The buyer returns approval pieces after that invoice | It is now a sales return: credit note as in journal 8 |
 | 6 | Grey sent to a dyer is not back after one year | Deemed supply dated at dispatch with tax and interest; Dr receivable from job worker or tax expense, Cr output tax, for reviewer approval (`S-TEX-017`) |
 | 7 | Mill returns 8% short against a 4% norm | Absorb 4%, post the rest to abnormal loss, raise a claim: Dr claim receivable, Cr abnormal loss, only when the mill accepts |
-| 8 | A buyer pays after 150 days and deducts 5% as discount | Keep as disputed; on owner's approval Dr cash discount allowed, Cr receivable; no tax change (`S-TEX-033`) |
+| 8 | A buyer pays after 150 days and deducts 5% as discount | Keep as disputed; a write-off is a check at level ask for a reason (the entity may require the owner's approval); then Dr cash discount allowed, Cr receivable; no tax change (`S-TEX-033`) [decision SWEEP-SEC3-11] |
 | 9 | Unsold stock comes back in the following December | Past the cut-off: financial credit note as journal 9 (`S-TEX-034`), or a reviewed return invoice by the buyer |
 | 10 | A composition retailer returns cloth | Return on a bill of supply or our credit note; no input credit on its bill of supply (`S-TEX-036`, `01-015`) |
 | 11 | Purchase disputed for quality and unpaid at 180 days | Reverse the unpaid share's credit (journal 10); reclaim on payment (`S-TEX-029`) |
 | 12 | A wholesaler with a Udyam number presses for payment in 45 days | Trader activity: not covered by the MSME rule in the pack; show the basis (`S-TEX-047`) |
 | 13 | An embroiderer, a micro service enterprise, is paid on day 70 | Covered: interest accrues; if unpaid at year end the deduction moves to the payment year (`02-215`, `02-219`) |
-| 14 | A dalal asks to receive ₹2,50,000 in cash from a buyer for one bill | Refused (`02-137`) |
-| 15 | Finished fabric goes from the mill straight to the buyer | Sale invoice with ship-from the mill; refuse if the mill is neither registered nor declared as the seller's place, unless a notified exception applies |
+| 14 | A dalal asks to receive ₹2,50,000 in cash from a buyer for one bill | Warn that the law bars the receipt (`02-137`) and offer another mode. Cash already taken is recorded and listed [decision SWEEP-SEC3-5] |
+| 15 | Finished fabric goes from the mill straight to the buyer | Sale invoice with ship-from the mill; warn if the mill is neither registered nor declared as the seller's place, unless a notified exception applies [decision SWEEP-SEC3-30] |
 | 16 | Salesman's parcel worth ₹35,000 goes to another State for job work | E-way bill required despite the value (`S-TEX-026`) |
 
 ## Not verified and open questions

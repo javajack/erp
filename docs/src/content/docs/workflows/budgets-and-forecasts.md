@@ -18,14 +18,16 @@ sidebar:
 
 ## Budget control
 
-| Mode | Behaviour when a document would exceed the budget |
+| Level | Behaviour when a document would exceed the budget |
 |---|---|
+| Off | No test |
 | Inform | Shows remaining budget on purchase and expense documents |
-| Warn | Requires a reason to proceed |
-| Approve | Routes to the budget owner |
-| Block | Refuses until budget is revised |
+| Warn (default) | Shows the excess; the user may go on |
+| Ask for a reason | Requires a reason to proceed |
+| Ask for approval | Routes to the budget owner |
+| Stop | Refuses until the budget is revised. Applies only where the entity sets it |
 
-The check counts actuals plus approved-but-unposted commitments. Mode is set per account group and scope.
+The check counts actuals plus approved-but-unposted commitments. The level is set per account group and scope; the entity may raise it. An override is recorded (who, when, what the check said, the reason) and shown on the exception list. [decision SWEEP-WF-1]
 
 ## Forecasts
 
@@ -65,22 +67,22 @@ The finance administrator sets budgets' control modes and the budget settings be
 
 ### Budget records and versions
 
-- A budget line must have an amount above zero and must name accounts and dimension values that belong to its entity. Otherwise saving must be refused, naming the field. [gap GP-A-001]
-- At most one version of a budget may control spending for the same entity, account or account group, dimension values and period. A second budget for them whose period overlaps, even by one day, must be refused; a revision of the same budget is not a second budget, and cancelled budgets are ignored. The system must enforce this with a constraint, so that two concurrent saves cannot both succeed. [gap GP-A-002]
+- A budget line must name accounts and dimension values that belong to its entity. Otherwise saving must be refused, naming the field. An amount of zero or less is a check at level warn. [gap GP-A-001] [decision SWEEP-WF-2]
+- Only one version of a budget controls at a time. A second budget for the same entity, account or account group, dimension values and period, overlapping even by one day, is a check at level warn; a revision of the same budget is not a second budget, and cancelled budgets are ignored. Where two such budgets cover a line, the one that leaves more remaining applies, and the result says so. Two concurrent saves must not leave one budget with two controlling versions. [gap GP-A-002] [decision SWEEP-WF-3]
 - While a revision is in draft or awaiting approval, the earlier approved version must keep controlling. Approving the revision switches control to it in one atomic step. [gap GP-B-006]
-- Activating a budget or a revision whose annual amount is below the amount already used (as counted in [what counts against a limit](#what-counts-against-a-limit)) must show the used amount. [gap GP-A-003] Activation is then refused (the default) or, where the entity's setting allows it, approved explicitly with the shortfall recorded. An amount equal to the used amount passes. The test runs at every activation, revisions included. [gap GP-A-003]
+- Activating a budget or a revision whose annual amount is below the amount already used (as counted in [what counts against a limit](#what-counts-against-a-limit)) must show the used amount. [gap GP-A-003] Activation is then a check at level warn by default: the user may go on, and the shortfall is recorded. An amount equal to the used amount passes. The test runs at every activation, revisions included. [gap GP-A-003] [decision SWEEP-WF-4]
 
 ### Period shares
 
 - Each budget states the frequency of its period shares: monthly (default), quarterly, half-yearly or yearly. Periods start with the budget's first month, and the last one ends on the budget's end date. [gap GP-C-001] An equal share is the annual amount divided by the number of periods, rounded to the currency precision; the last share takes the residue, so the shares add up to the annual amount exactly. [gap GP-C-001]
-- Manual shares and seasonality patterns must total exactly the annual amount and exactly 100 percent at every save and again at approval. [gap GP-C-002] Changing the annual amount must rescale manual shares by their percentages, rounded as above, with the last share taking the residue. Old share amounts are never kept. [gap GP-C-002]
-- A budget that spans several fiscal years must carry a separate annual amount, with its own shares, for each year, so that each limit and the use compared with it cover the same window. A multi-year budget with only one total must be refused. [gap GP-C-003]
+- Manual shares and seasonality patterns are expected to total exactly the annual amount and exactly 100 percent. A difference is a check at level warn at every save and again at approval; the annual test uses the annual amount and the monthly test uses the shares as entered. [gap GP-C-002] [decision SWEEP-WF-5] Changing the annual amount must rescale manual shares by their percentages, rounded as above, with the last share taking the residue. Old share amounts are never kept. [gap GP-C-002]
+- A budget that spans several fiscal years must carry a separate annual amount, with its own shares, for each year, so that each limit and the use compared with it cover the same window. A multi-year budget with only one total is kept as a draft that controls nothing until the amount for each year is entered, and an exception asks for them. [gap GP-C-003] [decision SWEEP-WF-6]
 
 ### Control policy and messages
 
-- A budget control policy must say which mode applies, or that there is no control, for each class of event (request, order, actual posting) and for each of the two limits. [gap GP-A-004] A policy that controls requests or orders but has no control on actual postings must be refused. [gap GP-A-004]
-- The default mode for each limit and event class is a named setting (configurable default: Block for the annual limit, Warn for the accumulated monthly limit). A change of mode follows [effective dates](/core/configuration-model/#effective-dates): the mode in force on the document's business date applies. [gap GP-C-006]
-- No role, held company-wide or otherwise, turns a Block or Approve result into a warning. [gap GP-B-005]
+- A budget control policy must say which mode applies, or that there is no control, for each class of event (request, order, actual posting) and for each of the two limits. [gap GP-A-004] A policy that controls requests or orders but has no control on actual postings is a check at level warn. [gap GP-A-004] [decision SWEEP-WF-7]
+- The default mode for each limit and event class is a named setting (configurable default: warn for both the annual and the accumulated monthly limit) [decision SWEEP-WF-1]. A change of mode follows [effective dates](/core/configuration-model/#effective-dates): the mode in force on the document's business date applies. [gap GP-C-006]
+- Where the entity has set ask for approval or stop, no role, held company-wide or otherwise, turns that result into a warning. [gap GP-B-005] [decision SWEEP-WF-1]
 - A budget refusal or warning must return the budget, the limit tested, the excess and the amounts by component (requests, orders, actuals and this document), with links to the records. [gap GP-A-007]
 
 ## Requirements

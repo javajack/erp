@@ -26,7 +26,7 @@ flowchart LR
   S[Spend happens] --> C[Capture: photo, forward, card feed, UPI message]
   C --> X[Extract and classify]
   X --> P[Policy check]
-  P --> A[Approve]
+  P --> A[Approve, on by default]
   A --> J[Post]
   J --> R[Reimburse or settle card]
 ~~~
@@ -36,13 +36,17 @@ flowchart LR
 | Rule | Example |
 |---|---|
 | Limits | Hotel per night by city tier and grade; meals per day |
-| Evidence | Receipt mandatory above an amount; tax invoice in the company's name needed for credit |
+| Evidence | Receipt expected above an amount; tax invoice in the company's name needed for credit |
 | Time | Claim within a number of days of the spend |
-| Category restrictions | No alcohol; personal items rejected |
-| Approver | Manager, then finance above an amount; project owner for billable spends |
+| Category restrictions | No alcohol; personal items flagged |
+| Approver | While approval is on (the default): manager, then finance above an amount; project owner for billable spends |
 | Billable | Recharged to a customer with or without markup |
 
-Violations are shown to the claimant before submission, then to the approver with the rule that was breached.
+Each policy rule is a check at level warn by default; the entity may raise it, up to stop. An override is recorded (who, when, what the check said, the reason) and shown on the exception list. [decision SWEEP-WF-8]
+
+A claim pays money to the person who raised it, so by default it is approved by someone else: the level is ask for approval. This is a separation of duties, which is an access right and not a business rule. The entity may lower it to ask for a reason (the business purpose), for example where the owner is the only user, and may name the approvers. Self-approval stays blocked while approval is on. [decision SWEEP-WF-9]
+
+Violations are shown to the claimant before submission, then to any approver with the rule that was breached.
 
 ## Tax points
 

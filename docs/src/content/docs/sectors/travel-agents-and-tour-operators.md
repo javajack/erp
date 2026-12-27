@@ -420,34 +420,36 @@ See [organisation patterns](/multi-entity/patterns/).
 
 ## Requirements
 
+Checks on this page follow the [flexibility principle](/product/flexibility-principle/). Each names its level, and the entity may raise any of them for itself. An override is recorded (who, when, what the check said and any reason given) and shown on the exception list.
+
 ### Bookings and files
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-TRV-R-001 | Every sale and cost must belong to a file, except office expenses. | Design decision: margin and refunds are per booking |
-| SEC-TRV-R-002 | A file must record destination type, travel dates, travellers and customer type before invoicing. | `S-TRV-013`, `02-083` |
-| SEC-TRV-R-003 [India] | Each service item must carry agent, principal or pure agent status; posting must follow it and refuse an item with none. | `S-TRV-039`, `S-TRV-006` |
-| SEC-TRV-R-004 | A ticket number must be unique per airline; a duplicate must be refused. | Design decision: prevents double billing |
-| SEC-TRV-R-005 | A file must not be closed with unmatched supplier bills, refunds or advances unless an approver records a reason. | Design decision: true margin |
+| SEC-TRV-R-001 | Every sale and cost must belong to a file, except office expenses. One with no file is accepted and raised as an exception until a file is set. [decision SWEEP-SEC2-51] | Design decision: margin and refunds are per booking |
+| SEC-TRV-R-002 | A file should record destination type, travel dates, travellers and customer type before invoicing. Invoicing without them is a check at level warn with an exception, and no exemption is assumed from a missing fact. [decision SWEEP-SEC2-52] | `S-TRV-013`, `02-083` |
+| SEC-TRV-R-003 [India] | Each service item must carry agent, principal or pure agent status, and posting must follow it. A line for an item with none posts to the unassigned postings account with an exception. [decision SWEEP-SEC2-53] | `S-TRV-039`, `S-TRV-006` |
+| SEC-TRV-R-004 | A ticket number is unique per airline and identifies one ticket, so the same ticket is not recorded as sold twice. A reissue, refund or exchange is a linked event on it. [decision SWEEP-SEC2-54] | Design decision: prevents double billing |
+| SEC-TRV-R-005 | Closing a file with unmatched supplier bills, refunds or advances is a check at level ask for a reason; approval is an option the entity may set. [decision SWEEP-SEC2-55] | Design decision: true margin |
 
 ### GST determination
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-TRV-R-006 [India] | The valuation method for air tickets must be a parameter per registration and financial year, printed in the working; mixed use in one year needs accountant approval. | `S-TRV-001`; design decision on consistency |
+| SEC-TRV-R-006 [India] | The valuation method for air tickets must be a parameter per registration and financial year, printed in the working; mixed use in one year is a check at level ask for a reason, with accountant approval an option the entity may set. [decision SWEEP-SEC2-56] | `S-TRV-001`; design decision on consistency |
 | SEC-TRV-R-007 [India] | Deemed value must apply parameter gst.air_agent_deemed_value, by domestic or international booking, to basic fare only, rounded to the paisa per ticket. | `S-TRV-001`, `S-TRV-002` |
 | SEC-TRV-R-008 [India] | A refunded or voided ticket must reverse its deemed value by credit note. | `S-TRV-028` |
-| SEC-TRV-R-009 [India] | A package invoice at the conditioned tour operator rate must print the inclusive-gross wording and must not be issued without it. | `S-TRV-008` |
-| SEC-TRV-R-010 [India] | For tour services at the conditioned rate, input credit must be blocked except on tour operator input services. | `S-TRV-007` |
+| SEC-TRV-R-009 [India] | A package invoice at the conditioned tour operator rate must print the inclusive-gross wording. Issuing it without the wording is a check at level warn that shows the effect on the rate. [decision SWEEP-SEC2-57] | `S-TRV-008` |
+| SEC-TRV-R-010 [India] | For tour services at the conditioned rate, input credit is not taken by default except on tour operator input services; taking it is a check at level warn. [decision SWEEP-SEC2-5] | `S-TRV-007` |
 | SEC-TRV-R-011 [India] | Common credit must be apportioned treating no-credit-rate and exempt supplies as exempt, with a monthly working. | `S-TRV-041`, `S-TRV-013` |
-| SEC-TRV-R-012 [India] | A pure agent line must need a recorded authorisation and supplier proof, print separately and equal cost; any markup must move it into taxable value. | `S-TRV-005`, `S-TRV-006` |
+| SEC-TRV-R-012 [India] | A pure agent line should have a recorded authorisation and supplier proof, print separately and equal cost. Without them it is a check at level warn. Any markup moves it into taxable value. [decision SWEEP-SEC2-58] | `S-TRV-005`, `S-TRV-006` |
 | SEC-TRV-R-013 [India] | Inbound exemption must be computed from day counts using the part-day rule, capped at parameter gst.inbound_tour.exemption_cap. | `S-TRV-013`, `S-TRV-014` |
-| SEC-TRV-R-014 [India] | Exemption must be refused unless the customer is marked a foreign tourist and the tour is partly outside India. | `S-TRV-013` |
+| SEC-TRV-R-014 [India] | Exemption is not applied by default unless the customer is marked a foreign tourist and the tour is partly outside India; applying it otherwise is a check at level warn. [decision SWEEP-SEC2-59] | `S-TRV-013` |
 | SEC-TRV-R-015 [India] | Place of supply must be derived from customer registration, address, residency and service type, and shown before posting. | `S-TRV-015`, `S-TRV-016`, `S-TRV-018` |
 | SEC-TRV-R-016 [India] | A foreign-supplier bill must be classified by place of supply; hotel abroad must not raise reverse charge; platform and software fees must. | `S-TRV-017`, `S-TRV-019`, `S-TRV-022` |
 | SEC-TRV-R-017 [India] | From parameter einvoice.rcm.effective_from, a covered taxpayer's self-invoice for import of services must be sent for e-invoice registration. | `01-309` |
 | SEC-TRV-R-018 [India] | Intermediary services must take the place-of-supply rule in force on their time of supply, from dated parameter gst.intermediary.pos_rule. | `01-287`, `S-TRV-042` |
-| SEC-TRV-R-019 [India] | Money changing must be available only when a licence is recorded, with the valuation option locked for the year. | `S-TRV-004`, `S-TRV-032` |
+| SEC-TRV-R-019 [India] | Money changing without a recorded licence is a check at level warn that shows what the law requires. The valuation option is kept for the year by default; changing it within the year is also a check at level warn. [decision SWEEP-SEC2-60] | `S-TRV-004`, `S-TRV-032` |
 | SEC-TRV-R-020 [India] | An advance must raise a receipt voucher and tax; the invoice must adjust it without double tax. | `S-TRV-024`, `11-077` |
 
 ### TCS, TDS and remittance
@@ -456,12 +458,12 @@ See [organisation patterns](/multi-entity/patterns/).
 |---|---|---|
 | SEC-TRV-R-021 [India] | An overseas package must compute TCS from parameters it.tcs.overseas_tour.rate and threshold and show it separately from price and GST. | `02-083` |
 | SEC-TRV-R-022 [India] | TCS must not apply to a domestic or inbound file, or where an exempt-buyer or buyer-deducted record exists. | `02-083`, `02-310` |
-| SEC-TRV-R-023 [India] | PAN of the buyer must be captured before the first collection for an overseas package. | `02-083`; design decision for timing |
+| SEC-TRV-R-023 [India] | PAN of the buyer is asked for before the first collection for an overseas package. Collecting without it is a check at level warn with an exception. [decision SWEEP-SEC2-2] | `02-083`; design decision for timing |
 | SEC-TRV-R-024 [India] | TCS rate must be chosen by the collection date from the rule pack, with collections before the new Act commenced kept under the old law. | `02-007` |
 | SEC-TRV-R-025 [India] | A cancellation must show TCS already collected and whether it is returned or left for the buyer to claim; the rule is a reviewed setting. | Design decision: treatment not verified |
 | SEC-TRV-R-026 [India] | The pack must give the data for Form 143 and certificates, reconciled to the TCS payable account. | `02-093`, `02-103` |
 | SEC-TRV-R-027 [India] | Airline TDS must be booked per commission line and matched to the tax credit statement. | `02-025` |
-| SEC-TRV-R-028 [India] | Cash receipts must be blocked at or above parameter it.cash_receipt.limit per person per day, transaction or occasion. | `02-137` |
+| SEC-TRV-R-028 [India] | A cash receipt at or above parameter it.cash_receipt.limit per person per day, transaction or occasion is a check at level warn. [decision SWEEP-SEC2-1] | `02-137` |
 | SEC-TRV-R-029 [India] | Forex remittances must record purpose, traveller PAN and LRS use declared by the traveller. | `S-TRV-030`, `S-TRV-031` |
 
 ### BSP, suppliers and refunds
@@ -474,8 +476,8 @@ See [organisation patterns](/multi-entity/patterns/).
 | SEC-TRV-R-033 | Supplier deposits must show balance by supplier and currency and warn below a minimum. | `S-TRV-038` |
 | SEC-TRV-R-034 | A cancellation must record separately the supplier's charge, the agency's charge and the refund due, each with tax. | `S-TRV-023` |
 | SEC-TRV-R-035 [India] | Cancellation and no-show charges must take the principal supply's rate. | `S-TRV-023` |
-| SEC-TRV-R-036 [India] | After the credit note time limit the refund must not reduce GST, and the user must be told first. | `S-TRV-026` |
-| SEC-TRV-R-037 | A refund to a customer must not be paid before the supplier refund is received unless approved. | Design decision: cash protection |
+| SEC-TRV-R-036 [India] | After the credit note time limit the refund reduces no GST by default, and the user must be told first. Reducing it is a check at level warn. [decision SWEEP-SEC2-22] | `S-TRV-026` |
+| SEC-TRV-R-037 | Paying a customer refund before the supplier refund is received is a check at level ask for a reason; approval is an option the entity may set. [decision SWEEP-SEC2-7] | Design decision: cash protection |
 | SEC-TRV-R-038 | Refunds must go to the original payment mode where possible, with the reference. | Design decision: fraud control |
 
 ### Currency, credit and platforms
@@ -483,7 +485,7 @@ See [organisation patterns](/multi-entity/patterns/).
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-TRV-R-039 | Foreign currency bills must store currency, rate and INR value; settlement difference posts to exchange gain or loss. | `S-TRV-030`; design decision using core multi-currency |
-| SEC-TRV-R-040 | Corporate credit must be limited per customer; a sale above the limit needs approval. | `S-TRV-038` |
+| SEC-TRV-R-040 | Corporate credit must be limited per customer; a sale above the limit is a check at level warn. [decision SWEEP-SEC2-38] | `S-TRV-038` |
 | SEC-TRV-R-041 [India] | A platform operator must compute GST tax collected at source on partner supplies, and income-tax deduction under Table 8(v), from separate parameters. | `01-190`, `02-046` |
 | SEC-TRV-R-042 [India] | A platform selling rooms of hotels not liable to register must raise the tax itself. | `S-TRV-040` |
 | SEC-TRV-R-043 | Sub-agent accounts must keep deposit, sales, commission share and balance. | Design decision: consolidator working |
@@ -492,10 +494,12 @@ See [organisation patterns](/multi-entity/patterns/).
 
 ## Edge cases and scenarios
 
+The entity may raise any check named below. Overrides are recorded as described under Requirements.
+
 | Situation | Correct treatment |
 |---|---|
 | 1. Ticket voided on the day of issue | Reverse the sale and BSP line; no invoice stands; if invoiced, credit note |
-| 2. Airline refunds after the agency's GST credit-note date has passed | Refund the customer the agreed sum; no GST reduction (`S-TRV-026`) |
+| 2. Airline refunds after the agency's GST credit-note date has passed | Refund the customer the agreed sum; by default no GST reduction (`S-TRV-026`) [decision SWEEP-SEC2-22] |
 | 3. No-show on a non-refundable ticket | The forfeited amount takes the fare's rate (`S-TRV-023`); the airline accounts for it |
 | 4. ADM raised three months after travel | ADM expense; recover from the customer only under terms, as a new taxable charge for review |
 | 5. Customer cancels an overseas tour after TCS was deposited | Refund per terms; TCS treatment per the reviewed setting; do not net it silently |
@@ -505,10 +509,10 @@ See [organisation patterns](/multi-entity/patterns/).
 | 9. Leg outside India of 8 hours | Counts as half a day (`S-TRV-014`) |
 | 10. Agency adds a margin on a visa fee | Not a pure agent; whole amount is taxable (`S-TRV-006`) |
 | 11. Economy and business tickets on one invoice | Fare tax is the airline's; agent's value by rule 32(3) on each basic fare |
-| 12. Supplier collapses with a deposit balance | Write off with approval; do not net against customer advances; customers' files stay open |
+| 12. Supplier collapses with a deposit balance | Write off with a reason (approval if the entity asks for it) [decision SWEEP-SEC2-17]; do not net against customer advances; customers' files stay open |
 | 13. Tour straddles 1 April 2026 with advances before and after | Old TCS law for earlier collections, section 394 after (`02-007`) |
 | 14. Rupee moves between booking and payment to a foreign hotel | Exchange difference posts to profit and loss; package price is unchanged |
-| 15. Cash of ₹2,50,000 offered for a package | Refuse (`02-137`) |
+| 15. Cash of ₹2,50,000 offered for a package | Warn and ask for a banking mode (`02-137`) [decision SWEEP-SEC2-1] |
 
 ## Not verified and open questions
 

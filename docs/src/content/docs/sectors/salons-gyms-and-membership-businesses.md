@@ -62,7 +62,7 @@ flowchart TD
 | Session or visit redemption | Check-in or appointment record | Daily | Front desk, system |
 | Recurring collection | Mandate debit file, gateway settlement | On due dates | System, accountant |
 | Failed debit follow-up | Bank or gateway return | Daily | Front desk, accounts |
-| Freeze, transfer, upgrade, cancel | Signed request and approval | As requested | Manager |
+| Freeze, transfer, upgrade, cancel | Signed request; approval if the entity sets it | As requested | Manager [decision SWEEP-SEC4-1] |
 | Stylist and trainer commission | Commission statement | Weekly or monthly | Accounts |
 | Product and consumable purchase | Supplier invoice | Weekly | Manager |
 | Franchise royalty | Sales statement, royalty invoice | Monthly | Franchisor, franchisee |
@@ -407,7 +407,7 @@ See [organisation patterns](/multi-entity/patterns/).
 | Franchisor operates, investor owns (managed) | Operator collects; settlement to owner by contract |
 | Chain-wide membership or card | Selling outlet holds the liability; the serving outlet earns it on redemption through an inter-outlet settlement |
 
-Where the selling and serving outlets are different legal persons, a brand-wide gift card pays for a third party's service. The closed system test (`S-MEM-028`) may then not be met. The pack must flag this and ask for a legal view before enabling it.
+Where the selling and serving outlets are different legal persons, a brand-wide gift card pays for a third party's service. The closed system test (`S-MEM-028`) may then not be met. The pack must flag this; enabling it with no legal view recorded is a check at level warn, and the entity may raise it. [decision SWEEP-SEC4-36]
 
 ## Reports owners and accountants expect
 
@@ -453,11 +453,13 @@ Where the selling and serving outlets are different legal persons, a brand-wide 
 
 ## Requirements
 
+Checks named here are at the default level and the entity may raise them. When a user, API caller or agent goes on past a check, the override is recorded and shown on the exception list, under the [flexibility principle](/product/flexibility-principle/).
+
 ### Plans and sales
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-MEM-R-001 [India] | Every plan must have a type (time, count, stored value or hybrid) that fixes its tax and revenue rule; a sale with no type must be refused. | `S-MEM-016`, `S-MEM-004` |
+| SEC-MEM-R-001 [India] | Every plan must have a type (time, count, stored value or hybrid) that fixes its tax and revenue rule. A sale with no type goes through: the money is held unreleased in deferred revenue, tax follows the plan's tax class (else it is marked "tax undetermined"), and an exception asks for the type. [decision SWEEP-SEC4-37] | `S-MEM-016`, `S-MEM-004` |
 | SEC-MEM-R-002 | A sale must snapshot the plan terms and terms version; later plan edits must not change sold contracts. | Design decision: refunds and disputes turn on the terms agreed |
 | SEC-MEM-R-003 | The contract document must print price with tax, validity, freeze, transfer, upgrade, refund, cancellation and expiry terms. | `S-MEM-029`, `S-MEM-030` |
 | SEC-MEM-R-004 [India] | Every payment received must produce a tax invoice, bill of supply, receipt voucher or gift card receipt before the transaction closes. | `S-MEM-008`, `S-MEM-031` |
@@ -473,9 +475,9 @@ Where the selling and serving outlets are different legal persons, a brand-wide 
 | SEC-MEM-R-009 | Time plans must release revenue per active day; the last release must absorb rounding so that released total equals the deferred amount. | Design decision: exact clearing of the liability |
 | SEC-MEM-R-010 | Count plans must release the per-session value on each recorded redemption; the last session absorbs rounding. | `S-MEM-050` |
 | SEC-MEM-R-011 | A joining or registration fee must be deferred with the plan unless a distinct service is delivered for it and documented. | `S-MEM-036` |
-| SEC-MEM-R-012 | Redemption must be refused for an expired, frozen, cancelled or fully used plan, unless an authorised user overrides with a reason. | Design decision: protects the liability register |
+| SEC-MEM-R-012 | Redemption against an expired, frozen, cancelled or fully used plan is a check at level warn; the person or caller may go on. [decision SWEEP-SEC4-38] | Design decision: the record protects the liability register |
 | SEC-MEM-R-013 | Free or bonus sessions must be added to the count and the price spread over all sessions. | Design decision: no zero-value session hides consideration |
-| SEC-MEM-R-014 | The deferred revenue register must reconcile to the ledger balance at every period close; close must stop on a difference. | Design decision: control account rule |
+| SEC-MEM-R-014 | The deferred revenue register must reconcile to the ledger balance at every period close; a difference is a check at level ask for a reason. [decision SWEEP-SEC4-18] | Design decision: control account rule |
 | SEC-MEM-R-015 | On expiry the unused value must move to breakage income by a dated job with a preview; an estimate-based method must be opt-in with its rate stored. | `S-MEM-035` |
 | SEC-MEM-R-016 [India] | Package expiry must not reverse GST already paid; stored-value expiry must not create GST. | `S-MEM-018`, `S-MEM-021` |
 
@@ -485,9 +487,9 @@ Where the selling and serving outlets are different legal persons, a brand-wide 
 |---|---|---|
 | SEC-MEM-R-017 [India] | A gift card sale must post to a liability with no GST and must not print as a tax invoice. | `S-MEM-016` |
 | SEC-MEM-R-018 [India] | Redemption must tax the underlying service or product at the rate on the redemption date. | `S-MEM-016` |
-| SEC-MEM-R-019 | A card balance can never go negative; a part-payment by card must be one tender in a split payment. | Design decision: stored value cannot be overspent |
-| SEC-MEM-R-020 [India] | Cards must be restricted to the issuing legal entity unless a recorded legal approval allows other sellers. | `S-MEM-028` |
-| SEC-MEM-R-021 | Cards must not be redeemed for cash unless the terms and an approver allow it. | Design decision: fraud control |
+| SEC-MEM-R-019 | A redemption that would take a card balance below zero is a check at level warn, and the negative balance shows on the exception list; a part-payment by card must be one tender in a split payment. [decision SWEEP-SEC4-31] | Design decision: overspending must be visible |
+| SEC-MEM-R-020 [India] | Cards are for the issuing legal entity by default; allowing other sellers with no recorded legal approval is a check at level warn that shows the consequence. [decision SWEEP-SEC4-36] | `S-MEM-028` |
+| SEC-MEM-R-021 | Redeeming a card for cash where the terms do not allow it asks for a reason (level: ask for a reason); the entity may set ask for approval. [decision SWEEP-SEC4-1] | Design decision: fraud control |
 | SEC-MEM-R-022 [India] | Commission paid to a card reseller acting as agent must be booked as a purchase of service; a principal-to-principal sale at discount must book the discount, not a service. | `S-MEM-017` |
 
 ### GST determination
@@ -507,23 +509,23 @@ Where the selling and serving outlets are different legal persons, a brand-wide 
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-MEM-R-031 | A freeze must stop revenue release and mandate billing where the terms say so, extend the end date by the frozen days and enforce the plan's limits. | `S-MEM-037`, `S-MEM-038` |
+| SEC-MEM-R-031 | A freeze must stop revenue release and mandate billing where the terms say so, extend the end date by the frozen days and check the plan's limits; a freeze beyond them is a check at level warn. [decision SWEEP-SEC4-39] | `S-MEM-037`, `S-MEM-038` |
 | SEC-MEM-R-032 [India] | Freeze, transfer and upgrade fees must be invoiced as separate taxable lines. | Design decision: each is consideration charged to the member |
 | SEC-MEM-R-033 | A transfer must move the remaining liability to the new member with both histories linked and no new revenue. | Design decision: same obligation, new holder |
 | SEC-MEM-R-034 | An upgrade must credit the unserved value of the old plan against the new one and invoice only the difference. | Design decision: avoids double tax and double revenue |
 | SEC-MEM-R-035 [India] | A refund after invoice must issue a credit note; before invoice, a refund voucher. | `S-MEM-019`, `S-MEM-020` |
-| SEC-MEM-R-036 [India] | After the credit note time limit, the software must refund without reducing GST and say so before approval. | `S-MEM-012` |
+| SEC-MEM-R-036 [India] | After the credit note time limit, the software refunds by default without reducing GST and says so before the user confirms; reducing GST is a check at level warn. [decision SWEEP-SEC4-15] | `S-MEM-012` |
 | SEC-MEM-R-037 [India] | Cancellation and late fees must be taxed at the rate of the plan, with tax on a late fee falling due only on receipt; a cheque dishonour penalty must be booked without GST. | `S-MEM-021`, `S-MEM-022`, `S-MEM-023`, `S-MEM-052` |
-| SEC-MEM-R-038 | Every refund must show a computation (paid, used, fees, tax, net) and need approval above a set limit. | Design decision: dispute evidence |
+| SEC-MEM-R-038 | Every refund must show a computation (paid, used, fees, tax, net). Above a set limit it asks for a reason (level: ask for a reason); the entity may set ask for approval. [decision SWEEP-SEC4-1] | Design decision: dispute evidence |
 | SEC-MEM-R-039 [India] | An online-sold plan must be cancellable online. | `S-MEM-032` |
 
 ### Recurring collection
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-MEM-R-040 [India] | A mandate record must hold rail, reference, maximum, validity and status; a debit above the maximum or past validity must not be sent. | `S-MEM-025` |
+| SEC-MEM-R-040 [India] | A mandate record must hold rail, reference, maximum, validity and status; a debit above the maximum or past validity must not be sent. This stays a block: the mandate is the customer's permission to debit, and no more than it gives may be drawn. [decision SWEEP-SEC4-40] | `S-MEM-025` |
 | SEC-MEM-R-041 [India] | For card and UPI debits above the free limit parameter, the software must expect customer authentication and not treat the debit as collected until confirmed. | `S-MEM-027` |
-| SEC-MEM-R-042 [India] | A debit date must be at least mandate.predebit_notice_hours after the request to the issuer. | `S-MEM-026` |
+| SEC-MEM-R-042 [India] | A debit date should be at least mandate.predebit_notice_hours after the request to the issuer; an earlier date is a check at level warn, and the user is told before the request is sent. [decision SWEEP-SEC4-41] | `S-MEM-026` |
 | SEC-MEM-R-043 | A failed debit must reopen the receivable, store the reason, stop retries after a set number and suspend access only as the terms allow. | Design decision: no surprise debits or lockouts |
 | SEC-MEM-R-044 | Withdrawal of a mandate must stop future debits but must not cancel the contract by itself. | Design decision: payment permission and contract are separate |
 | SEC-MEM-R-045 | Gateway settlements must reconcile gross, fee, GST on fee and net, item by item. | Design decision: core bank reconciliation |
@@ -543,8 +545,8 @@ Where the selling and serving outlets are different legal persons, a brand-wide 
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-MEM-R-052 [India] | Cash receipts must be blocked at or above parameter it.cash_receipt.limit per person per day, transaction or occasion. | `02-137` |
-| SEC-MEM-R-053 [India] | Refundable deposits at or above parameter it.loan_deposit.mode_limit, counting outstanding amounts, must be accepted and repaid only by banked modes. | `02-138` |
+| SEC-MEM-R-052 [India] | A cash receipt at or above parameter it.cash_receipt.limit per person per day, transaction or occasion must raise a check at level warn that shows the bar. [decision SWEEP-SEC4-5] | `02-137` |
+| SEC-MEM-R-053 [India] | Refundable deposits at or above parameter it.loan_deposit.mode_limit, counting outstanding amounts, are accepted and repaid by banked modes by default; a cash one is a check at level warn that shows the breach. [decision SWEEP-SEC4-5] | `02-138` |
 | SEC-MEM-R-054 | The pack must give the reports in the reports section, each tracing to vouchers. | Design decision: core audit trail |
 | SEC-MEM-R-055 | Health notes, photos and biometrics must not be copied into accounting records. | Design decision: finance needs only identity and amounts |
 
@@ -558,6 +560,8 @@ Where the selling and serving outlets are different legal persons, a brand-wide 
 
 ## Edge cases and scenarios
 
+The levels named here are defaults; the entity may raise them.
+
 | Situation | Correct treatment |
 |---|---|
 | 1. Member cancels an annual plan sold last financial year, after 30 November | Refund the agreed amount; no credit note reducing tax (`S-MEM-012`). Debit the deferred balance; the GST share is a cost |
@@ -567,15 +571,15 @@ Where the selling and serving outlets are different legal persons, a brand-wide 
 | 5. Customer pays with a gift card for a product and returns it | Credit note for the product; restore the card balance, not cash |
 | 6. Debit fails on the 5th; member keeps attending | Invoice stands (`S-MEM-006`); receivable open; revenue still releases, with a doubtful-debt review under AS 9 collection doubt (`S-MEM-051`) |
 | 7. Debit succeeds twice | Second amount is a liability to the member; refund or adjust on consent |
-| 8. Freeze requested after sessions already booked | Cancel the bookings first; freeze does not reverse used sessions |
+| 8. Freeze requested after sessions already booked | Warn that sessions are booked and offer to cancel the bookings first; freeze does not reverse used sessions [decision SWEEP-SEC4-39] |
 | 9. Corporate buys 50 annual gym passes | B2B invoice with GSTIN; tell the buyer credit is generally blocked (`S-MEM-011`); place of supply is the outlet (`S-MEM-013`) |
-| 10. Cash of ₹2,40,000 offered for a spa package | Refuse the cash at or above the limit (`02-137`) |
+| 10. Cash of ₹2,40,000 offered for a spa package | Warn that the receipt is barred at or above the limit (`02-137`); if the user goes on, it posts and shows on the exception list [decision SWEEP-SEC4-5] |
 | 11. Stylist leaves; her clients' packages remain | Liability stays with the business; reassign provider; commission on redemption goes to the person who serves |
 | 12. Commission already paid, then sale refunded | Recover in the next payout; show as negative line |
-| 13. Member dies or relocates | Apply the contract; transfer or refund with documents; record approval |
+| 13. Member dies or relocates | Apply the contract; transfer or refund with documents; record the reason, and approval if the entity sets it [decision SWEEP-SEC4-1] |
 | 14. Turnover crosses ₹50 lakh mid-year under composition | Composition lapses that day (`01-015`); start tax invoices at 5% and take no retrospective change to earlier bills of supply |
-| 15. Franchisee-sold brand card redeemed at another franchisee | Block unless approved (SEC-MEM-R-020); if approved, settle between the two entities |
-| 16. Owner offers an unlimited lifetime plan | Refuse a plan with no term unless a release period is chosen and approved by the accountant |
+| 15. Franchisee-sold brand card redeemed at another franchisee | Warn that no legal approval is on record (SEC-MEM-R-020); if the redemption goes on, settle between the two entities [decision SWEEP-SEC4-36] |
+| 16. Owner offers an unlimited lifetime plan | The sale goes through. Until a release period is chosen the money is held unreleased in deferred revenue, and an exception asks the accountant for it [decision SWEEP-SEC4-37] |
 
 ## Not verified and open questions
 

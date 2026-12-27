@@ -30,10 +30,10 @@ The coverage check searched the specifications by term and read the matching req
 
 | Verdict | Features | Table stakes | Differentiator | Niche |
 |---|---|---|---|---|
-| Covered | 56 | 18 | 19 | 19 |
+| Covered | 57 | 18 | 19 | 20 |
 | Partly covered | 14 | 4 | 7 | 3 |
 | Not covered | 6 | 1 | 2 | 3 |
-| Deliberately different | 6 | 0 | 2 | 4 |
+| Deliberately different | 5 | 0 | 2 | 3 |
 | Total | 82 | 23 | 30 | 29 |
 
 The ten most important gaps, detailed under [Gaps to close first](#gaps-to-close-first):
@@ -64,7 +64,7 @@ The ten most important gaps, detailed under [Gaps to close first](#gaps-to-close
 | Batch tracking with manufacture date, expiry and vendor batch number | TallyPrime (`15-037`), Marg ERP (`15-063`), BUSY (`15-226`), Vyapar (`15-050`), myBillBook (`15-056`), Zoho Inventory (`15-319`), Unicommerce (`15-078`), Ginesys (`15-265`), LOGIC ERP (`15-070`) | INV-R-086 to INV-R-092 | Covered | Table stakes |
 | Serial and IMEI tracking | BUSY (`15-267`), Vyapar (`15-052`), myBillBook (`15-221`), Zoho Inventory (`15-106`), Swipe (`15-081`), Ginesys (`15-265`), ERPNext (`15-014`), Odoo (`15-113`) | INV-R-094 to INV-R-105; SEC-RET-R-043 | Covered | Table stakes |
 | Warranty and sale history for each unit | myBillBook (`15-221`), Vyapar (`15-055`, date kept in the description) | INV-R-097 | Covered | Differentiator |
-| Barcode scanning at entry and in counts | Vyapar (`15-055`), myBillBook (`15-222`), Zoho Inventory (`15-210`), ERPNext (`15-008`) | INV-R-223, TRD-R-265; duplicate barcodes refused by INV-R-011 | Covered | Table stakes |
+| Barcode scanning at entry and in counts | Vyapar (`15-055`), myBillBook (`15-222`), Zoho Inventory (`15-210`), ERPNext (`15-008`) | INV-R-223, TRD-R-265; a barcode already on another item is a check at level ask for a reason, and a scan that matches more than one item asks which; this revises the refusal in INV-R-011 [decision SWEEP-PLT-10] | Covered | Table stakes |
 | Barcode generation and label printing | Vyapar (`15-224`), myBillBook (`15-059`, `15-223`), Zoho Inventory (`15-102`), Ginesys (`15-076`), LOGIC ERP (`15-071`, `15-073`) | None found. INV-R-011 stores and validates barcodes; [print templates](/ai/human-experience/) cover documents, not item labels | Not covered | Table stakes |
 | Shared GS1 product barcode library | Vyapar (`15-224`) | None found | Not covered | Niche |
 | Item master import from a spreadsheet | LOGIC ERP (`15-071`) | HUX-02 on [human experience](/ai/human-experience/) | Covered | Niche |
@@ -76,10 +76,10 @@ The ten most important gaps, detailed under [Gaps to close first](#gaps-to-close
 | Consignment and goods held by or for another party | TallyPrime (`15-227`, `15-228`), Odoo (`15-116`) | Party as owner or holder on [inventory](/modules/inventory/); INV-R-004; SEC-WHL-R-042, SEC-WHL-R-043 (agent side). Missing: one general flow for our own stock consigned to an agent outside the sector packs | Partly covered | Differentiator |
 | Physical count with adjustment, and reasons for loss or damage | TallyPrime (`15-229`), Vyapar (`15-054`), Zoho Inventory (`15-210`), Swipe (`15-257`), ERPNext (`15-008`) | STK-R-240 to STK-R-249; J151; SEC-RET-R-040 | Covered | Table stakes |
 | Counting on a phone | Zoho Inventory (`15-209`) | Counts are specified (STK-R-240). Missing: a phone counting screen with scan entry | Partly covered | Niche |
-| Expired stock blocked from sale, FEFO picking | Unicommerce (`15-079`), Swipe (`15-260`), ERPNext (`15-015`), Odoo (`15-115`) | INV-R-089, INV-R-107; SEC-PHA-R-014 | Covered | Table stakes |
+| Expired stock blocked from sale, FEFO picking | Unicommerce (`15-079`), Swipe (`15-260`), ERPNext (`15-015`), Odoo (`15-115`) | INV-R-089, INV-R-107; SEC-PHA-R-014. An expired batch on a sale or dispatch is a check at level warn that shows the consequence, and at level ask for a reason for a pharmacy (SEC-PHA-R-014); the entity may raise it. An override is recorded and shown on the exception list [decision SWEEP-PLT-5] | Covered | Table stakes |
 | Near-expiry warning and expiry-range stock report | TallyPrime (`15-153`), myBillBook (`15-061`), Swipe (`15-260`), Marg ERP (`15-046`) | SEC-PHA-R-015 and the retail report list on [retail](/sectors/retail-counter-and-chains/). Missing: warning days and an expiry report in the inventory module for other trades | Partly covered | Table stakes |
 | Breakage and expiry returns to the supplier, and scrap store | Marg ERP (`15-046`, `15-048`, `15-049`) | INV-R-099; SEC-PHA-R-040, SEC-PHA-R-041, SEC-PHA-R-044; SEC-WHL-R-030 | Covered | Niche |
-| Negative stock control | Ginesys (`15-076`), Zoho Books (`15-091`), ERPNext (`15-014`) | INV-R-054 to INV-R-056; off by default | Covered | Differentiator |
+| Negative stock control | Ginesys (`15-076`), Zoho Books (`15-091`), ERPNext (`15-014`) | INV-R-054 to INV-R-056; offered, as a check at level warn by default; an entity may set stop [decision INV-1] [decision SWEEP-PLT-6] | Covered | Differentiator |
 | Reorder level with automatic purchase requests, by warehouse | TallyPrime (`15-119`), ERPNext (`15-239`, `15-240`), Odoo (`15-243`) | INV-R-043, INV-R-044; TRD-R-069 for minimum order quantity | Covered | Differentiator |
 | Low-stock or reorder-status list | TallyPrime (`15-120`), Vyapar (`15-051`), myBillBook (`15-057`), Swipe (`15-258`) | INV-R-043 raises requests and INV-R-059 computes projected quantity. Missing: a list of items below level | Partly covered | Table stakes |
 | Reorder quantity informed by sales and margin, or a replenishment planner | Marg ERP (`15-047`), Ginesys (`15-077`, through an add-on) | INV-R-043 uses level and projected quantity only. Production planning forecasts are on [manufacturing](/modules/manufacturing/) | Not covered | Differentiator |
@@ -95,7 +95,7 @@ The ten most important gaps, detailed under [Gaps to close first](#gaps-to-close
 | Comparing closing stock value across methods | TallyPrime (`15-032`) | None found | Not covered | Niche |
 | Landed cost: freight, duty and insurance added to stock | ERPNext (`15-016`, `15-007`) | STK-R-130 to STK-R-132; added-cost events on [selling and buying](/modules/trade/); SEC-WHL-R-038 | Covered | Niche |
 | Back-dated entries revalue stock | RealBooks (`15-087`), ERPNext (`15-011`) | [Adjustment entries, not reposting](/modules/module-contract/#back-dated-stock-movements); posted figures are not rewritten | Deliberately different | Differentiator |
-| Choice of periodic or perpetual inventory | Odoo (`15-114`) | A module entity keeps perpetual inventory; others use a feed, see [inventory](/modules/inventory/) | Deliberately different | Niche |
+| Choice of periodic or perpetual inventory | Odoo (`15-114`) | The entity chooses perpetual accounting (the default) or periodic accounting, and quantities are tracked either way, see [inventory](/modules/inventory/) [decision INV-7] [decision SWEEP-PLT-7] | Covered | Niche |
 | Separate physical and accounting stock moved by different documents | Zoho Inventory (`15-096`, `15-097`) | One stock ledger. Unbilled receipts post an accrual, see [selling and buying](/modules/trade/) | Deliberately different | Niche |
 | Stock summary and item movement history | TallyPrime (`15-152`), Vyapar (`15-225`), Swipe (`15-261`), ERPNext (`15-237`) | `stock.balance` and `stock.ledger` on [inventory](/modules/inventory/); stock value summary and RPT-R-320 on [books and registers](/reports/books-and-registers/) | Covered | Table stakes |
 | Gross profit and margin by item, invoice line and party | TallyPrime (`15-152`), ERPNext (`15-200`), Zoho Inventory (`15-102`), Vyapar (`15-053`, `06-354`) | TRD-R-237 (orders and quotations); gross margin as a measure on [reporting](/workflows/reporting/); store margin in the [retail pack](/sectors/retail-counter-and-chains/). Missing: a defined report of margin on posted sales by item, invoice line and party | Partly covered | Table stakes |

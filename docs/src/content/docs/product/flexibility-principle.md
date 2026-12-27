@@ -9,7 +9,7 @@ This page states the principle that decides every open design question in this s
 
 > We never become a rigid system. We always remain flexible in all possibilities, and we never block users with rule gating in conflicting situations.
 
-The rest of this page says what that means in practice. The rules F1 to F9 and the list of what stays firm are this specification's reading of the principle, written so that builders and agents can apply it the same way each time.
+The rest of this page says what that means in practice. The rules F1 to F10 and the list of what stays firm are this specification's reading of the principle, written so that builders and agents can apply it the same way each time.
 
 ## The rules
 
@@ -24,6 +24,7 @@ The rest of this page says what that means in practice. The rules F1 to F9 and t
 | F7 | Statutory rules are advice with the consequence shown | The pack tells the user what the law expects and what the choice does to the statutory reports. The user decides. Where a government system would reject the document, the user is told before it is sent, and the document still stands in the books. |
 | F8 | The answer is the same for people, API callers and agents | Every check runs on the server. How far an agent may go on its own is a separate matter, set in the [agent model](/ai/agent-model/). |
 | F9 | Build order is not a product limit | A feature scheduled for later must not be designed out by what is built first. |
+| F10 | A check that protects someone outside the business asks for a reason | Where a check protects a patient, money held for a client or subscriber, a lender or a donor, the default level is ask for a reason instead of warn, and the screen states the consequence in plain words. The user is still not blocked. |
 
 ## What stays firm
 
@@ -31,7 +32,7 @@ Five things are not open to override. They are what make the flexibility safe: b
 
 1. **A journal balances.** Debits equal credits. A difference the user cannot place goes to round-off within its bound, or to the unassigned postings account if the user chooses.
 2. **Posted history is corrected by a new entry.** A posted entry is never edited or deleted; a reversal or adjustment is posted instead. Indian company law also requires this audit trail.
-3. **Access rights.** Who may see and do what is set by the entity. This principle is about business rules, not about permissions or the separation between tenants.
+3. **Access rights.** Who may see and do what is set by the entity. This principle is about business rules, not about permissions or the separation between tenants. Separation of duties belongs here too: who may approve a payment, a bank detail change, or a claim that pays the person who raised it.
 4. **An outside system's answer cannot be invented.** An invoice reference number, an e-way bill number, a bank acknowledgement or a filing acknowledgement comes only from the system that issues it.
 5. **An event is counted once, from figures that can be worked out.** The same document or feed session is never posted twice, two documents never share one identity, and no amount is worked out from a zero or negative exchange rate. This is about identity, not likeness: two different documents that merely look alike, such as a second supplier bill with the same number, are an ordinary check that the user may pass with a reason.
 
@@ -53,13 +54,18 @@ Five things are not open to override. They are what make the flexibility safe: b
 
 - [Module decisions](/modules/open-decisions/): 52 decisions, 11 further points, 25 older refusals revised and 53 posting rules.
 - [Finance core decisions](/domain-specs/open-decisions/): 15 decisions, 16 further points, 28 older refusals revised, and the design decisions on defects found in the source code.
+- [Flexibility register](/product/flexibility-register/): 391 older refusals on the sector, workflow, compliance, platform and product pages, each with what the system does now.
 
-## Older pages
+## How far the revision has gone
 
-Pages written before 27 December 2026 were not written under this principle. Three things have been done so far:
+The specification was written before this principle. On 27 December 2026 it was revised in three steps:
 
-1. Every point that had been left as an open decision is decided, on the two pages above.
-2. The 31 pages those decisions touch were rewritten to state the decided behaviour, then read in full by independent reviewers.
-3. The 53 most significant refusals the reviewers found on those pages were decided. Three were kept whole and one in part, each with its reason; the rest were revised.
+1. Every point that had been left as an open decision was decided, and the 31 core and module pages those decisions touch were rewritten and then read in full by independent reviewers.
+2. The 53 most significant refusals the reviewers found on those pages were decided. Three were kept whole and one in part, each with its reason; the rest were revised.
+3. The other pages that contained refusals (25 sector packs, workflows and scenarios, reports, compliance, adaptability, platform, AI and product pages) were read in full and revised, and the result is the register. Independent audits then checked a sample of each part, and every record for the workflow pages.
 
-What is not done: the remaining pages (sector packs, reports, compliance, multi-entity, platform, and the generated domain specifications and knowledge base, which describe how the source system behaves) have not been revised one by one. A keyword count before this work found about 460 statements across the specification that refuse or block something. Where an older page conflicts with this page, this page wins.
+What is not revised:
+
+- The generated domain specifications and the source knowledge base. They describe how the source applications behave, refusals included. The [guide for coding agents](/domain-specs/agent-guide/) says how to read a refusal there: as a check with a level, not a wall.
+- Pages on which a keyword search found no refusal were not re-read.
+- On the revised pages, a refusal may remain where no reviewer or editor noticed it. Where any page conflicts with this page, this page wins.

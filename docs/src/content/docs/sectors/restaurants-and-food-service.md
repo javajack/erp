@@ -413,7 +413,7 @@ See [organisation patterns](/multi-entity/patterns/) for the royalty engine. Rep
 | Day-close | Do bills, tenders and cash agree? | Daily |
 | Payout reconciliation | Which orders are unpaid or wrongly charged? | Each payout |
 | Food cost: recipe against actual | Where is stock leaking? | Weekly and monthly |
-| Wastage, voids and complimentary | Who approved and why? | Daily, monthly |
+| Wastage, voids and complimentary | Who allowed it and why? [decision SWEEP-SEC2-41] | Daily, monthly |
 | Item and channel margin | Which dishes and channels earn after commission? | Monthly |
 | Outlet profit and loss | Which outlet earns? | Monthly |
 | Tips register | Were tips received and paid out? | Weekly |
@@ -455,33 +455,35 @@ See [organisation patterns](/multi-entity/patterns/) for the royalty engine. Rep
 
 ## Requirements
 
+Checks on this page follow the [flexibility principle](/product/flexibility-principle/). Each names its level, and the entity may raise any of them for itself. An override is recorded (who, when, what the check said and any reason given) and shown on the exception list.
+
 ### Premises, items and rates
 
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-RST-R-001 | The system must hold specified-premises status per premises and financial year, with the basis (room value or declaration) and reference. [India] | `S-RST-001`, `S-RST-002` |
-| SEC-RST-R-002 | It must warn from 1 January to 31 March that next year's status is open to declaration, and must not offer the declaration for a stand-alone restaurant. [India] | `S-RST-002`, `S-RST-003` |
+| SEC-RST-R-002 | It must warn from 1 January to 31 March that next year's status is open to declaration, and a declaration recorded for a stand-alone restaurant is a check at level warn that shows what the law does not allow. [India] [decision SWEEP-SEC2-42] | `S-RST-002`, `S-RST-003` |
 | SEC-RST-R-003 | It must take every rate from a dated parameter keyed by supply type, HSN or SAC, premises status and business date, never from the menu item alone. | Design decision: rates change by date and premises |
 | SEC-RST-R-004 | A change of premises status must apply from 1 April and must not recompute posted bills. [India] | `S-RST-001`; Design decision: posted entries are never edited |
 | SEC-RST-R-005 | Each menu item must be marked restaurant service, goods or liquor, with an override by channel that records who set it. [India] | `S-RST-009`, `S-RST-012`, `S-RST-013` |
 | SEC-RST-R-006 | For a business with both a restaurant and a sweet counter, the system must keep separate sales series or channel tags and separate input records. [India] | `S-RST-043` |
-| SEC-RST-R-007 | It must refuse to apply a GST rate to an item marked as alcoholic liquor. [India] | `S-RST-013` |
+| SEC-RST-R-007 | A GST rate applied to an item marked as alcoholic liquor is a check at level warn. [India] [decision SWEEP-SEC2-43] | `S-RST-013` |
 
 ### Orders and billing
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-RST-R-008 | Every billed line must trace to an order; a cancelled or changed KOT line must keep user, time and reason. | Design decision: control against unbilled food |
-| SEC-RST-R-009 | The system must report KOT lines not billed at day close, and must not close the shift without an approval for them. | Design decision: same control |
+| SEC-RST-R-008 | Every billed line should trace to an order, and billing one without an order is a check at level warn. A cancelled or changed KOT line must keep user, time and reason. [decision SWEEP-SEC2-63] | Design decision: control against unbilled food |
+| SEC-RST-R-009 | The system must report KOT lines not billed at day close. Closing the shift with them is a check at level ask for a reason; approval is an option the entity may set. [decision SWEEP-SEC2-44] | Design decision: same control |
 | SEC-RST-R-010 | It must support split, merge and table transfer without losing the KOT trail. | Design decision: ordinary table service |
 | SEC-RST-R-011 | It must compute tax on each rate group of the bill and round each tax component to the paisa; any whole-rupee bill rounding goes to the round-off account. | Design decision: core posting convention |
 | SEC-RST-R-012 | Invoice and bill-of-supply numbers must be unique within a financial year and at most sixteen characters, with a series per outlet or till. [India] | `S-RST-021` |
-| SEC-RST-R-013 | It must print the FSSAI number on every invoice, receipt, cash memo and bill, and block the series if no number is set for a food premises. [India] | `S-RST-050`; Design decision: blocking prevents a non-compliant print |
-| SEC-RST-R-014 | A composition outlet must print a bill of supply headed with the required words and must show no tax. [India] | `S-RST-018`, `S-RST-019` |
+| SEC-RST-R-013 | It must print the FSSAI number on every invoice, receipt, cash memo and bill. If no number is set for a food premises, the document still prints without it, with a warning and an exception. [India] [decision SWEEP-SEC2-45] | `S-RST-050`; Design decision: the exception gets the number set |
+| SEC-RST-R-014 | A composition outlet must print a bill of supply headed with the required words and show no tax by default; charging tax is a check at level warn. [India] [decision SWEEP-SEC2-39] | `S-RST-018`, `S-RST-019` |
 | SEC-RST-R-015 | Where small unregistered sales are not individually invoiced, it must raise one consolidated invoice per day. [India] | `S-RST-020` |
-| SEC-RST-R-016 | It must not add a service charge automatically and must refuse a configuration that does. [India] | `S-RST-044` |
+| SEC-RST-R-016 | It must add no service charge by default. A configuration that adds one automatically is a check at level warn that shows what the consumer protection rule forbids. [India] [decision SWEEP-SEC2-46] | `S-RST-044` |
 | SEC-RST-R-017 | A tip given voluntarily must be recorded outside the bill value as a payable to staff, with a payout register; it must not be posted to income. | `S-RST-047`; Design decision: it is not the restaurant's money |
-| SEC-RST-R-018 | A complimentary item or void must need a reason and an approver, and must still consume recipe stock if the food was made. | Design decision: food cost control |
+| SEC-RST-R-018 | A complimentary item or void is a check at level ask for a reason, with approval an option the entity may set, and must still consume recipe stock if the food was made. [decision SWEEP-SEC2-41] | Design decision: food cost control |
 
 ### Aggregators and settlements
 
@@ -493,7 +495,7 @@ See [organisation patterns](/multi-entity/patterns/) for the royalty engine. Rep
 | SEC-RST-R-022 | An order with restaurant food and other goods must be split, with tax and collection at source handled per line. [India] | `S-RST-036` |
 | SEC-RST-R-023 | Sales on which the operator pays must count towards aggregate turnover. [India] | `S-RST-035` |
 | SEC-RST-R-024 | It must report them in GSTR-1 Table 14(b) and GSTR-3B 3.1.1(ii), by operator GSTIN. [India] | `S-RST-037` |
-| SEC-RST-R-025 | A payout import must match by order identifier and refuse a statement whose lines do not add to the net amount. | Design decision: control totals, as in [external sub-ledgers](/core/external-subledgers/) |
+| SEC-RST-R-025 | A payout import must match by order identifier. A statement whose lines do not add to the net amount is kept unposted with the difference shown. A user may post it with the difference on the unassigned postings account, with a reason; an API caller may ask for the same. A corrected statement can be loaded at any time. A feed message that does not meet its control totals is still refused, as for every [feed](/core/external-subledgers/). [decision SWEEP-SEC2-47] | Design decision: control totals, as in [external sub-ledgers](/core/external-subledgers/) |
 | SEC-RST-R-026 | It must show commission, advertising, penalties, GST on fees, tax deducted and tax collected as separate lines. | `S-RST-058` |
 | SEC-RST-R-027 | It must check tax deducted against the dated `it.tds.eco` rate and raise an exception for a difference above one rupee. | `02-046`; Design decision: tolerance is a setting |
 | SEC-RST-R-028 | It must age unsettled orders against the contract payout cycle and warn before the dispute window closes. | `08-172`, `S-RST-058` |
@@ -530,8 +532,8 @@ See [organisation patterns](/multi-entity/patterns/) for the royalty engine. Rep
 | SEC-RST-R-044 | Stock records of a regular taxpayer must show opening, receipts, supplies, losses, gifts and wastage. [India] | `S-RST-030` |
 | SEC-RST-R-045 | Staff meals given under the employment contract must not create a GST supply; any recovery from pay must be flagged for review. [India] | `S-RST-026` |
 | SEC-RST-R-046 | A transfer within one GSTIN must issue a delivery challan and post no revenue. [India] | `S-RST-029` |
-| SEC-RST-R-047 | A transfer to another GSTIN must issue a tax invoice at a valuation-rule value, and must not default to cost where the recipient lacks full credit. [India] | `S-RST-027`, `S-RST-028` |
-| SEC-RST-R-048 | It must demand an e-way bill where consignment value crosses `gst.ewb.threshold`. [India] | `01-110`, `01-111` |
+| SEC-RST-R-047 | A transfer to another GSTIN must issue a tax invoice at a valuation-rule value, and must not default to cost where the recipient lacks full credit; choosing cost there is a check at level warn. [India] [decision SWEEP-SEC2-48] | `S-RST-027`, `S-RST-028` |
+| SEC-RST-R-048 | Where consignment value crosses `gst.ewb.threshold`, moving goods without an e-way bill is a check at level warn, and the user is told before dispatch. No e-way bill number is ever made up. [India] [decision SWEEP-SEC2-49] | `01-110`, `01-111` |
 
 ### Liquor
 
@@ -540,14 +542,14 @@ See [organisation patterns](/multi-entity/patterns/) for the royalty engine. Rep
 | SEC-RST-R-049 | Liquor stock, sales and tax must be held apart from GST supplies, with state VAT from a state parameter. [India] | `S-RST-013`, `S-RST-054` |
 | SEC-RST-R-050 | It must keep opening, receipt, sale, breakage and closing quantity by brand and pack size, with the extra entries (such as bottle opening) set by a per-state register parameter. [India] | Design decision: liquor registers vary by state and current rules were not verified |
 | SEC-RST-R-051 | It must record tax collected on liquor purchases as a tax credit and match it to the annual credit statement. [India] | `02-080`, `02-266` |
-| SEC-RST-R-052 | It must refuse to elect composition while any liquor item is active. [India] | `S-RST-017` |
+| SEC-RST-R-052 | Electing composition while any liquor item is active is a check at level warn that shows what the law does not allow. [India] [decision SWEEP-SEC2-50] | `S-RST-017` |
 
 ### Compliance and reporting
 
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-RST-R-053 | It must track turnover against composition, FSSAI, e-invoice and audit thresholds and warn before each is crossed. [India] | `01-012`, `S-RST-048`, `01-084`, `02-130` |
-| SEC-RST-R-054 | It must refuse or hold a cash receipt that takes one person, day or event to `it.cash.receipt.limit` or above, counting earlier receipts. [India] | `02-137` |
+| SEC-RST-R-054 | A cash receipt that takes one person, day or event to `it.cash.receipt.limit` or above, counting earlier receipts, is a check at level warn. [India] [decision SWEEP-SEC2-1] | `02-137` |
 | SEC-RST-R-055 | It must flag a cash payment to one payee in one day above the expense limit. [India] | `02-139` |
 | SEC-RST-R-056 | It must show calories, veg or non-veg mark and allergens on menu output where the business is covered. [India] | `S-RST-053` |
 | SEC-RST-R-057 | It must print or label a best-before date for loose sweets on tray labels. [India] | `S-RST-052` |
@@ -561,9 +563,11 @@ See [organisation patterns](/multi-entity/patterns/) for the royalty engine. Rep
 | SEC-RST-R-060 | Royalty must be computed from a dated contract on its defined base, and a late refund must adjust the affected statement. | Design decision: see [organisation patterns](/multi-entity/patterns/) |
 | SEC-RST-R-061 | The royalty invoice must carry GST, and the franchisee's entry must deduct tax where it is a deductor. [India] | `01-276`, `02-040`, `02-021` |
 | SEC-RST-R-062 | Network sales reports must keep franchisee sales apart from the franchisor's revenue. | Design decision: the franchisee is the seller |
-| SEC-RST-R-063 | It must not close a cash receipt above the parameter `it.pan.cash.hospitality` until the payer's PAN or a Form 97 declaration is captured. [India] | `S-RST-060` |
+| SEC-RST-R-063 | Closing a cash receipt above the parameter `it.pan.cash.hospitality` without the payer's PAN or a Form 97 declaration is a check at level warn; the receipt stays on the exception list until captured. [India] [decision SWEEP-SEC2-2] | `S-RST-060` |
 
 ## Edge cases and scenarios
+
+The entity may raise any check named below. Overrides are recorded as described under Requirements.
 
 | # | Situation | Treatment |
 |---|---|---|
@@ -571,17 +575,17 @@ See [organisation patterns](/multi-entity/patterns/) for the royalty engine. Rep
 | 2 | An app cancels an order after the food was made | Reverse the J2 sale if no payment is due; move the recipe cost to wastage. If the operator pays compensation, book it as other income and send its GST treatment for review. |
 | 3 | A refund appears in a later month's payout | Post a sales return in the month of the refund, linked to the order; report net in Table 14(b) or 14A(b) as the portal allows. |
 | 4 | A hotel restaurant's room value crossed ₹7,500 once last year | The premises is specified for this whole year: 18% with credit, and app orders are taxed by the restaurant (`S-RST-001`, `S-RST-033`). |
-| 5 | A stand-alone restaurant wants 18% to recover credit | Refuse (`S-RST-003`). |
-| 6 | A composition cafe adds a beer licence in June | Refuse the liquor item until the cafe leaves composition from a date before the first sale (`S-RST-017`). |
+| 5 | A stand-alone restaurant wants 18% to recover credit | Warn that the law does not allow it (`S-RST-003`). [decision SWEEP-SEC2-42] |
+| 6 | A composition cafe adds a beer licence in June | Warn on the liquor item that the cafe must first leave composition, from a date before the first sale (`S-RST-017`). [decision SWEEP-SEC2-50] |
 | 7 | A composition restaurant crosses the ceiling mid-year | Composition lapses that day (`01-012`; CGST section 10(3)). Switch the series to tax invoices and flag opening-stock credit for review. |
-| 8 | A banquet of ₹3,00,000 is paid partly as ₹2,10,000 cash across two days | Refuse cash that takes the event to the limit; ask for a banking mode (`02-137`). |
+| 8 | A banquet of ₹3,00,000 is paid partly as ₹2,10,000 cash across two days | Warn on cash that takes the event to the limit and ask for a banking mode (`02-137`). [decision SWEEP-SEC2-1] |
 | 9 | A booking advance is received in March and the event is in May | Tax in March with a receipt voucher; adjust on the May invoice (`S-RST-023`). |
 | 10 | A customer cancels and the whole advance is refunded | Refund voucher and reversal of the advance entry and tax: Dr Customer advances ₹50,000, Dr CGST ₹1,250, Dr SGST ₹1,250; Cr Bank ₹52,500. |
 | 11 | A sweet shop takes an advance for 200 boxes for a wedding | Goods: no tax on receipt for a non-composition seller (`01-043`). If the order includes catering service, treat as a service advance. |
-| 12 | A central kitchen sends food to an outlet in another state at cost | Stop: value under the distinct-persons rule, not cost (`S-RST-028`). |
+| 12 | A central kitchen sends food to an outlet in another state at cost | Warn: the law values it under the distinct-persons rule, not at cost (`S-RST-028`). [decision SWEEP-SEC2-48] |
 | 13 | An outlet buys 5% restaurant service from another cloud kitchen to fill an order | From 1 November 2026 the credit is allowed if the supplier is not at specified premises (`S-RST-006`); before that date, add the tax to cost. |
 | 14 | A franchisee restates last month's sales after royalty was billed | Recompute the statement; raise a credit or debit note; correct the tax deducted in the next payment. |
-| 15 | A tray of sweets passes its best-before date | Block sale, write off to wastage, reverse any credit taken (J11; `S-RST-016`, `S-RST-052`). |
+| 15 | A tray of sweets passes its best-before date | Selling it is a check at level ask for a reason [decision SWEEP-SEC2-12]; the normal route is to write off to wastage, reverse any credit taken (J11; `S-RST-016`, `S-RST-052`). |
 | 16 | A guest insists the printed bill's service charge be removed | It must not have been added (`S-RST-044`). If an old setting added it, refund it, reverse its posting and tax by credit note, and fix the setting. |
 | 17 | A till is short by ₹300 | Post to cash short or over with the cashier's name; do not reduce sales. |
 

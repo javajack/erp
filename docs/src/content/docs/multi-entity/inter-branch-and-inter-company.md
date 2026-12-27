@@ -11,7 +11,7 @@ Two different things are often confused:
 |---|---|---|
 | Between | Branches of **one** legal entity | **Different** legal entities under common control |
 | Books | One set of books; optional self-balancing per branch | Two sets of books |
-| Legal document needed | Distinct registrations may require invoices. Even within one registration check for a challan or e-way bill (`01-068`, `01-110`) | Platform requires a supporting document such as an invoice, debit note or loan agreement |
+| Legal document needed | Distinct registrations may require invoices. Even within one registration check for a challan or e-way bill (`01-068`, `01-110`) | Platform expects a supporting document such as an invoice, debit note or loan agreement. Without one the entry still posts and an exception asks for it [decision SWEEP-CMP-38] |
 | Eliminated when | Producing the entity's own statements (always nets to nil) | Consolidating the group |
 | Typical items | Stock transfers, cash transfers, head-office expense allocation, central payments | Sales and purchases, management fees, royalty, loans and interest, shared staff, asset transfers |
 
@@ -115,7 +115,7 @@ A group often pays from one entity's bank for everyone. The payment document nam
 |---|---|
 | Related-party flag | Derived from group structure and maintained on parties outside the group (directors, relatives, their firms) |
 | Approval | Transactions with related parties can require a specific approver or reference to a board or shareholder approval record |
-| Statutory limits | Loans to directors and related entities, and limits on loans and investments, are checked by the country pack |
+| Statutory limits | Loans to directors and related entities, and limits on loans and investments, are checked by the country pack at level warn, with the consequence shown; the entity may raise them [decision SWEEP-CMP-17] |
 | Disclosure register | Related-party transactions and balances by nature, ready for the notes to accounts and the tax audit |
 
 ### Reconciliation
@@ -126,7 +126,7 @@ A group often pays from one entity's bank for everyone. The payment document nam
 | Unmatched items | Documents posted on one side only, or with different amounts or dates |
 | Ageing of differences | How long a mismatch has stood |
 
-Mirroring prevents most mismatches. The remainder come from documents created outside the mirror flow, timing across period ends, and currency. The close checklist requires the matrix to be clean or explained before consolidation.
+Mirroring prevents most mismatches. The remainder come from documents created outside the mirror flow, timing across period ends, and currency. The close checklist asks for the matrix to be clean or explained before consolidation. Consolidating without that is at level ask for a reason; the entity may raise it [decision SWEEP-CMP-7].
 
 ## Franchise and other cross-tenant relationships
 
@@ -148,9 +148,9 @@ Ownership models and who books revenue, cost and assets in each are in [Organisa
 
 The finance administrator of the buying entity changes the settings below; each change is dated and audited.
 
-- The party on each side must be the one that stands for the other entity: the customer on the sales document represents the buying entity, and the supplier on the purchase document represents the selling entity. Any other party or entity is refused, naming both. [gap GD-A-014]
-- The two documents link to each other in both directions. An inter-company purchase bill or goods receipt that is not a return must name its counterpart, and every line must link to a counterpart line; the refusal names the first line without a link. [gap GL-A-107]
-- Both documents must use the same document currency. A different currency is refused, naming the counterpart and the required currency. [gap GL-A-107]
+- The party on each side must be the one that stands for the other entity: the customer on the sales document represents the buying entity, and the supplier on the purchase document represents the selling entity. Any other party or entity is a check at level warn, naming both, and the pair shows as unmatched. The entity may raise the checks in this section. [decision SWEEP-CMP-39] Every override of a check is recorded and shown on the exception list. [gap GD-A-014]
+- The two documents link to each other in both directions. An inter-company purchase bill or goods receipt that is not a return is expected to name its counterpart, with every line linked to a counterpart line. A missing link does not stop it: it posts, shows as unmatched, and an exception names the first line without a link [decision SWEEP-CMP-40]. [gap GL-A-107]
+- Both documents are expected to use the same document currency. A different currency is a check at level warn, naming the counterpart and the expected currency, and the difference shows in the inter-company matrix [decision SWEEP-CMP-41]. [gap GL-A-107]
 - A rate check on linked lines is a setting (off by default). A line mismatches when the absolute difference of the two unit rates, rounded to the rate's precision, is at least the tolerance (configurable default 0.01). The setting chooses warn or stop. Under stop, all mismatched lines are refused together with both rates, unless the user holds the override role. Lines with no link are not compared. [gap GL-A-107]
 - Cancelling either document must clear the other side's link to it and return the pair to unmatched. Both keep the shared reference. The surviving document is not cancelled; a task asks its entity to correct it, and a mirror proposal not yet posted is withdrawn. If another posted document still points to the survivor, the link moves to the newest one. [gap GD-A-014]
 

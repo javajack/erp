@@ -47,7 +47,8 @@ Nothing here has been reviewed by a chartered accountant, a tax professional or 
 - **Stock and money move together.** A document that changes stock value must post to the stock ledger and the general ledger as one unit, or not at all.
 - **Order matters for stock.** Valuation depends on the order of movements for an item in a warehouse. Apply them in posting order, and recompute what follows when a movement is inserted or removed in the past.
 - **A retry must not post twice.** Every posting request needs an idempotency key.
-- **Refusals are part of the behaviour.** Each refusal in a rule is a requirement. Return it as a structured error that says what to fix.
+- **A refusal in the source is a check, not a wall.** The domain pages describe how the source applications behave, and they refuse often. This product follows the [flexibility principle](/product/flexibility-principle/), set on 27 December 2026: build each such refusal as a check with a level (off, inform, warn, ask for a reason, ask for approval, stop). The default is warn, the user may go on, and the override is recorded. Keep a hard refusal only where going on would break one of the five things that stay firm on that page: a journal that does not balance, editing posted history, access rights, inventing an outside system's answer, or counting an event twice. The [module decisions](/modules/open-decisions/) and [finance core decisions](/domain-specs/open-decisions/) are the precedents.
+- **A check still returns a structured result.** Say what the check found, its level, and what would clear it, so that a person, an API caller or an agent can act on it.
 - **Statutory rules change.** Keep rates, thresholds, formats and due dates in dated rule packs, not in code.
 - **India-specific behaviour is tagged [India].** Keep it separable from the general behaviour.
 

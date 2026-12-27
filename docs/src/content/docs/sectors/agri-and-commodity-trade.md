@@ -86,7 +86,7 @@ Dimensions: lot, season, crop, market, centre, member, godown or chamber.
 
 ### Valuation and revenue
 
-Agency lots are not stock of the agent `04-052`. Own produce is valued under the book policy using weighted average by grade or lot; write down to net realisable value. Dryage and moisture loss change quantity and cost and need an approved reason. Agency commission is earned when the auction sale is made; storage rent accrues over time. Common practice, not sourced: pledged stock remains in the owner's books.
+Agency lots are not stock of the agent `04-052`. Own produce is valued under the book policy using weighted average by grade or lot; write down to net realisable value. Dryage and moisture loss change quantity and cost and ask for a reason (level: ask for a reason); the entity may set ask for approval. [decision SWEEP-SEC4-1] Agency commission is earned when the auction sale is made; storage rent accrues over time. Common practice, not sourced: pledged stock remains in the owner's books.
 
 ### Worked journals
 
@@ -266,7 +266,7 @@ Purchases from a commission agent raise questions about whose sale it is for the
 |---|---|---|
 | Market licence and returns (State) | Licence number on vouchers; Form M return in Haryana | `S-AGR-019` |
 | Market fee payment | Due date and receipt register | `S-AGR-020` |
-| Fertiliser authorisation and records | Sale blocked without authorisation; memo, stock board, Form N | `S-AGR-029` to `S-AGR-032` |
+| Fertiliser authorisation and records | A sale with no authorisation on file is a check at level warn that shows the consequence, and the entity may raise it; memo, stock board, Form N [decision SWEEP-SEC4-2] | `S-AGR-029` to `S-AGR-032` |
 | Seed dealer display | Daily stock and price list | `S-AGR-034` |
 | Insecticide digital registers | Insecticide-wise digital registers; monthly returns by makers and importers | `S-AGR-035` |
 | Warehouse registration | Needed for negotiable receipts | `S-AGR-036` |
@@ -314,6 +314,8 @@ See [pack architecture](/compliance/pack-architecture/) and [external sub-ledger
 
 ## Requirements
 
+Checks named here are at the default level and the entity may raise them. When a user, API caller or agent goes on past a check, the override is recorded and shown on the exception list, under the [flexibility principle](/product/flexibility-principle/). Checks that protect a patient, a client's money, a lender or a donor are at ask for a reason by default.
+
 ### Masters and lots
 
 | Id | Requirement | Basis |
@@ -331,8 +333,8 @@ See [pack architecture](/compliance/pack-architecture/) and [external sub-ledger
 | SEC-AGR-R-006 | An agency sale must post gross produce value to the principal payable and only commission and agent charges to income. | `S-AGR-013`, `S-AGR-028` |
 | SEC-AGR-R-007 | The system must produce the buyer bill and the seller sale voucher from one auction record, with State-specific form numbers as rule-pack data (Haryana Forms I and J). | `S-AGR-018` |
 | SEC-AGR-R-008 | [India] For a principal who is an agriculturist and whose produce is exempt, the system must not treat the commission agent as compulsorily registrable on the agency alone; it must flag review when reverse charge applies. | `S-AGR-014` |
-| SEC-AGR-R-009 | [India] Where the agent invoices the buyer in its own name for a taxable supply of a taxable principal, the system must route it as a Schedule I agency supply and require registration. | `S-AGR-013`, `S-AGR-014` |
-| SEC-AGR-R-010 | [India] Market fee and other market levies must be rule-pack parameters by State, market and commodity, with who bears them; the system must refuse to bill a market-yard sale with no rate on file. | Design decision: rates vary by State and were not verified beyond the form and due-date rule in `S-AGR-018`, `S-AGR-020`. |
+| SEC-AGR-R-009 | [India] Where the agent invoices the buyer in its own name for a taxable supply of a taxable principal, the system must route it as a Schedule I agency supply and tell the user that registration is required (level warn). The invoice still posts. [decision SWEEP-SEC4-3] | `S-AGR-013`, `S-AGR-014` |
+| SEC-AGR-R-010 | [India] Market fee and other market levies must be rule-pack parameters by State, market and commodity, with who bears them. A market-yard sale with no rate on file is still billed: it takes the latest earlier rate marked provisional or, where there is none, carries no fee line and is marked "market fee undetermined". An exception asks for the rate, and a person may enter the fee by hand with a reason. [decision SWEEP-SEC4-4] | Design decision: rates vary by State and were not verified beyond the form and due-date rule in `S-AGR-018`, `S-AGR-020`. |
 | SEC-AGR-R-011 | [India] Market fee payable must have a due date from the State parameter (seven days in Haryana) and a payment register. | `S-AGR-020` |
 | SEC-AGR-R-012 | The system must export the daily dealer return of purchases and sales with fee status (Haryana Form M). | `S-AGR-019` |
 | SEC-AGR-R-013 | A settlement to a principal must net advances, interest, charges and prior payments and show each on the statement. | `S-AGR-018` |
@@ -343,9 +345,9 @@ See [pack architecture](/compliance/pack-architecture/) and [external sub-ledger
 |---|---|---|
 | SEC-AGR-R-014 | [India] A purchase of unshelled cashew, tendu leaves, tobacco leaves or raw cotton from an agriculturist by a registered person must post reverse charge and create the required self-invoice. | `S-AGR-011`, `S-AGR-012`, `01-058` |
 | SEC-AGR-R-015 | [India] A self-invoice must be dated within `gst.selfinvoice_days` (30) of receipt, and a payment voucher issued on payment. | `01-059`, `01-058`, `S-AGR-043` |
-| SEC-AGR-R-016 | [India] A cash payment above ₹10,000 in a day must be allowed only when the payee is the cultivator, grower or producer of listed produce or another listed exception applies; the evidence must be kept. | `S-AGR-025` |
-| SEC-AGR-R-017 | [India] Cash receipt of ₹2,00,000 or more from one person in a day, for one transaction or event, must be refused at entry, including receipts by a farmer on a sale recorded by the agent. | `S-AGR-026` |
-| SEC-AGR-R-018 | [India] A cash loan or deposit of ₹20,000 or more must be refused unless the recorded agricultural-income exception applies to both sides. | `S-AGR-027` |
+| SEC-AGR-R-016 | [India] A cash payment above ₹10,000 in a day passes without a warning when the payee is the cultivator, grower or producer of listed produce or another listed exception applies, and the evidence is kept. Otherwise it is a check at level warn that shows the expense will be disallowed; a missing piece of evidence goes on the exception list. [decision SWEEP-SEC4-5] | `S-AGR-025` |
+| SEC-AGR-R-017 | [India] Cash receipt of ₹2,00,000 or more from one person in a day, for one transaction or event, must raise a check at level warn at entry that shows the Act bars the receipt, including receipts by a farmer on a sale recorded by the agent. A receipt the user goes on to record posts and stays on the exception list. [decision SWEEP-SEC4-5] | `S-AGR-026` |
+| SEC-AGR-R-018 | [India] A cash loan or deposit of ₹20,000 or more must raise a check at level warn that shows the bar, unless the recorded agricultural-income exception applies to both sides. [decision SWEEP-SEC4-5] | `S-AGR-027` |
 | SEC-AGR-R-019 | [India] Purchases from one seller above ₹50 lakh in a tax year must deduct 0.1% on the excess when the buyer turnover parameter (₹10 crore) is met; advances and credit must both count. | `S-AGR-021`, `S-AGR-022` |
 | SEC-AGR-R-020 | [India] Commission paid by a specified person must test 2% deduction above ₹20,000 a year. | `S-AGR-023` |
 | SEC-AGR-R-021 | [India] Cash withdrawals must be tracked against the bank-side limit (₹1 crore; ₹3 crore for a co-operative society) and the deduction posted as tax credit. | `S-AGR-024` |
@@ -361,7 +363,7 @@ See [pack architecture](/compliance/pack-architecture/) and [external sub-ledger
 | SEC-AGR-R-026 | [India] Commission-agent, market committee, loading, packing and storage services for agricultural produce must be exempt only when the item meets the produce definition; processed goods must be sent for review. | `S-AGR-015`, `S-AGR-016` |
 | SEC-AGR-R-027 | [India] Interest on advances must be shown separately and treated as exempt interest. | `S-AGR-017` |
 | SEC-AGR-R-028 | [India] Job work on food products (milling) must charge tax on the job charge at the parameter rate (5%), not on the owner grain value. | `S-AGR-042` |
-| SEC-AGR-R-029 | [India] Input credit must be apportioned between exempt and taxable supplies, and refund of inverted-duty credit must be blocked for edible oils. | `S-AGR-041`; Design decision: apportionment uses the core reversal method. |
+| SEC-AGR-R-029 | [India] Input credit must be apportioned between exempt and taxable supplies, and a refund working must leave out inverted-duty credit for edible oils by default and say that the refund is barred; adding it is a check at level warn, and the user is told before anything is sent. [decision SWEEP-SEC4-6] | `S-AGR-041`; Design decision: apportionment uses the core reversal method. |
 | SEC-AGR-R-030 | [India] Exempt-only dealers must print a bill of supply; mixed dealers must print the correct document per line. | Design decision: core document rules decide the form. |
 
 ### Milk, storage and inputs
@@ -370,12 +372,12 @@ See [pack architecture](/compliance/pack-architecture/) and [external sub-ledger
 |---|---|---|
 | SEC-AGR-R-031 | Milk collection must capture member, shift, quantity, fat and SNF, and price by the rate chart effective on that date. | `S-AGR-039`, `S-AGR-040` |
 | SEC-AGR-R-032 | A payment cycle of one day, a week or ten days must produce one settlement per member, netting feed, advances and other deductions. | `S-AGR-038` |
-| SEC-AGR-R-033 | Storage rent must compute from lot, weight or packages, period and season rate, with release only against the lot balance. | Design decision: release control prevents over-delivery. |
+| SEC-AGR-R-033 | Storage rent must compute from lot, weight or packages, period and season rate. A release above the lot balance is a check at level warn, and the negative balance shows on the exception list. [decision SWEEP-SEC4-7] | Design decision: the check shows over-delivery. |
 | SEC-AGR-R-034 | [India] Fertiliser sales must record the PoS transaction id, buyer and quantity, and must not post subsidy as dealer income. | `S-AGR-033` |
 | SEC-AGR-R-035 | [India] The fertiliser stock register, memo (Form M), record (Form N) and daily stock and price board must be producible for any date. | `S-AGR-030`, `S-AGR-031`, `S-AGR-032` |
 | SEC-AGR-R-036 | [India] Seed stock and price lists must print daily. | `S-AGR-034` |
 | SEC-AGR-R-037 | [India] Insecticide stock and sales registers must be insecticide-wise and digital, with batch and expiry. | `S-AGR-035`; Design decision: batch and expiry support recalls. |
-| SEC-AGR-R-038 | [India] A warehouse receipt must record depositor, goods, quantity, grade and endorsement or pledge; pledged quantity must not be released without the lender release. | `S-AGR-036`, `S-AGR-037` |
+| SEC-AGR-R-038 | [India] A warehouse receipt must record depositor, goods, quantity, grade and endorsement or pledge. Releasing pledged quantity with no lender release on record is a check at level ask for a reason by default. The screen states in plain words that the lender has not released the goods. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. The system never records a lender release that was not given. [decision SWEEP-SEC4-8] | `S-AGR-036`, `S-AGR-037` |
 
 ### Reports and integrations
 
@@ -386,24 +388,26 @@ See [pack architecture](/compliance/pack-architecture/) and [external sub-ledger
 | SEC-AGR-R-041 | Commission turnover for audit tests must be shown separately from principal sales. | `S-AGR-028` |
 | SEC-AGR-R-042 | Every agency settlement and reversal must keep the original auction record and reason. | Design decision: corrections are by new entries. |
 | SEC-AGR-R-043 | [India] Seed storage must be exempt from the effective date of the rule, using the seed flag on the lot. | `S-AGR-045` |
-| SEC-AGR-R-044 | [India] From 1 January 2027, reverse charge self-invoices of covered taxpayers must be sent for e-invoicing, and purchases must be blocked from final posting until the reference number is stored or an exception is logged. | `S-AGR-046`; Design decision: the block prevents unreported invoices. |
+| SEC-AGR-R-044 | [India] From 1 January 2027, reverse charge self-invoices of covered taxpayers must be sent for e-invoicing. A purchase with no reference number still posts: the self-invoice stays at e-invoice status pending with an exception, and the user is warned. The reference number comes only from the portal. [decision SWEEP-SEC4-9] | `S-AGR-046`; Design decision: the exception list shows unreported invoices. |
 
 ## Edge cases and scenarios
 
-1. **A buyer pays a farmer ₹2,50,000 in cash on a sale recorded by the agent.** Refuse the entry `S-AGR-026`.
+The levels named here are defaults; the entity may raise them.
+
+1. **A buyer pays a farmer ₹2,50,000 in cash on a sale recorded by the agent.** Warn that the Act bars the receipt `S-AGR-026`; if the user goes on, it posts and shows on the exception list. [decision SWEEP-SEC4-5]
 2. **Farmer asks for ₹15,000 cash for his own wheat.** Allow with producer evidence `S-AGR-025`; record who received it.
-3. **Cash to a middleman who is not the grower, ₹15,000.** The producer exception does not apply; block or route to bank.
-4. **Rice in 26 kg bags.** Exempt `S-AGR-003`; 25 kg labelled bags are taxed. Refuse one rate for both.
-5. **Wheat sold as seed without seed flag.** Treat as grain; refuse the seed exemption `S-AGR-005`.
+3. **Cash to a middleman who is not the grower, ₹15,000.** The producer exception does not apply; warn that the expense will be disallowed and offer payment by bank. [decision SWEEP-SEC4-5]
+4. **Rice in 26 kg bags.** Exempt `S-AGR-003`; 25 kg labelled bags are taxed. The tax engine rates each by pack; applying one rate to both is a check at level warn. [decision SWEEP-SEC4-6]
+5. **Wheat sold as seed without seed flag.** Treat as grain by default; applying the seed exemption without the flag is a check at level warn `S-AGR-005`. [decision SWEEP-SEC4-6]
 6. **Raw cotton bought from a registered trader.** No reverse charge; post the trader's invoice `S-AGR-012`.
 7. **Commission agent takes possession and bills in own name for a taxable trader.** Flag registration `S-AGR-013`, `S-AGR-014`.
-8. **Moisture dispute after settlement.** Do not edit; post Dr Farmer advance 2,000, Cr Purchases 2,000 with a signed note, or waive with approval.
+8. **Moisture dispute after settlement.** Do not edit; post Dr Farmer advance 2,000, Cr Purchases 2,000 with a signed note, or waive with a reason (level: ask for a reason; the entity may set ask for approval). [decision SWEEP-SEC4-1]
 9. **Milk fat reading changed after payment.** Reprice from the chart; post the difference Dr Member payable, Cr Milk purchases, and recover next cycle.
-10. **Pledged bags requested for release.** Refuse until the lender releases `S-AGR-037`.
-11. **Fertiliser sale recorded in books but failed on PoS.** Hold the invoice as exception; do not treat as subsidised sale `S-AGR-033`.
+10. **Pledged bags requested for release.** Releasing them is a check at level ask for a reason by default, and the screen states that the lender has not released the bags `S-AGR-037`. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC4-8]
+11. **Fertiliser sale recorded in books but failed on PoS.** The invoice stands in the books with an exception. It is not treated or reported as a subsidised sale until the PoS confirms it `S-AGR-033`. [decision SWEEP-SEC4-10]
 12. **Seller reaches ₹50 lakh mid-invoice.** Deduct only on the excess `S-AGR-021`.
 13. **Buyer defaults on a mandi sale.** The farmer payable stays; charge bad debt to the agent only if the agent guaranteed it: Dr Bad debts 10,000, Cr Buyer 10,000.
-14. **Cold store rents space for processed frozen food.** Do not apply the produce exemption; review `S-AGR-016`.
+14. **Cold store rents space for processed frozen food.** By default do not apply the produce exemption, and flag for review `S-AGR-016`; applying it is a check at level warn. [decision SWEEP-SEC4-6]
 
 ## Not verified and open questions
 

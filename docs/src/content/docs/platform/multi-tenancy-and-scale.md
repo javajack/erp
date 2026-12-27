@@ -83,7 +83,7 @@ A substantial share of small establishments work with unreliable connectivity; i
 | What does not | Statutory registration of documents, payments, filings, approvals |
 | Numbering | Each device holds a reserved block from its series; unused numbers are returned and reported |
 | Sync | Each offline document is an idempotent command with a client-generated key; conflicts go to a review queue |
-| Trust | Device clock is not trusted for locks; the server applies period and rule checks at sync and reports rejections |
+| Trust | Device clock is not trusted for locks; the server applies period and rule checks at sync. A date in a closed or locked period is never refused: an actor with the right to post there posts on the date, and otherwise it posts in the first open period, linked to the intended date, with a note. A business check does not reject the document; it shows as an exception, and an override is recorded and shown on the exception list. A sync that fails technically is held as an exception, and nothing is dropped [decision SWEEP-PLT-2] |
 | Statutory documents | Created offline as drafts awaiting registration; the printed copy says so until the reference is obtained, where the law requires one |
 
 ## Data portability

@@ -12,7 +12,7 @@ A **pack** is a versioned bundle of everything jurisdiction- or industry-specifi
 | Artefact | What it is | Example (India pack) |
 |---|---|---|
 | Reference data | Effective-dated tables | Tax rates by classification; state codes; withholding rates and thresholds; statutory wage ceilings; due dates; holiday calendars |
-| Decision tables | Conditions to outcomes | Which tax components apply; credit eligibility; reverse charge applicability; e-invoice applicability; which approval is mandatory |
+| Decision tables | Conditions to outcomes | Which tax components apply; credit eligibility; reverse charge applicability; e-invoice applicability; which approval applies where the entity has set approval, the default being to ask for a reason [decision SWEEP-CMP-12] |
 | Formulas | Named computations | Interest on late payment; depreciation methods; rounding conventions |
 | Posting rules | Event to journal templates | Tax lines, withholding lines, statutory payroll liabilities |
 | Document definitions | Types, mandatory fields, statutory sub-states, number-series constraints | Tax invoice, bill of supply, self-invoice, receipt voucher |
@@ -140,7 +140,7 @@ flowchart LR
 | Sandbox preview | Run their own documents under the upcoming version |
 | Overrides | At extension points; tested against pack tests on every pack update |
 | Interpretation choices | Where the law allows options (for example, rounding, a valuation method), the pack exposes a setting with the default most businesses use |
-| Pinning | A tenant may not stay on an expired statutory version; pinning is limited to the notice window |
+| Pinning | Pinning is meant for the notice window. Staying on an expired statutory version after it is a check at level warn that shows what the old rules do to the statutory reports; the entity may raise it. [decision SWEEP-CMP-29] Every override of a check is recorded and shown on the exception list. |
 
 ## Detailed rules
 

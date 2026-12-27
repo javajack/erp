@@ -52,7 +52,7 @@ flowchart TD
 | Finance event | Source document | How often | Who does it |
 |---|---|---|---|
 | Counter sale | Tax invoice, bill of supply or invoice-cum-bill of supply | Every sale | Cashier |
-| Sale return or exchange | Credit note and new invoice | Daily | Cashier with approval |
+| Sale return or exchange | Credit note and new invoice | Daily | Cashier; approval if the entity sets it [decision SWEEP-SEC4-1] |
 | Shift close | Counter-wise cash count against expected tender totals (`S-RET-041`) | Each shift | Cashier and supervisor |
 | Cash deposit | Deposit slip | Daily or a few times a week | Manager |
 | UPI and card settlement | Acquirer or aggregator settlement report | Daily | Accountant or agent |
@@ -60,7 +60,7 @@ flowchart TD
 | Distributor purchase | Supplier invoice, scheme free goods | Several times a week | Store keeper, accountant |
 | Supplier scheme, damage and rate claims | Claim sheet and supplier credit note (`08-085`) | Weekly to monthly | Accountant |
 | Store transfer | Delivery challan or tax invoice | As needed | Warehouse or store |
-| Stock count | Count sheet and adjustment | Rolling or periodic | Store staff, approved by owner |
+| Stock count | Count sheet and adjustment | Rolling or periodic | Store staff; approval by the owner if the entity sets it [decision SWEEP-SEC4-1] |
 | Royalty and franchise dues | Royalty statement | Monthly | Franchisor and franchisee |
 | GST returns | Books | Monthly or quarterly | Accountant |
 
@@ -92,7 +92,7 @@ flowchart TD
 | Gift voucher | Sale of a voucher | Value, validity, terms. It is not a tax invoice |
 | Shift report | Shift close | Counter, cashier, float, sales by tender, paid-outs, counted cash, difference |
 
-Food sellers must also print the FSSAI number on bills (`S-RET-032`). The maximum retail price is a ceiling: the bill must never charge more for a packaged item (`S-RET-028`).
+Food sellers must also print the FSSAI number on bills (`S-RET-032`). The maximum retail price is a ceiling: a bill that charges more for a packaged item raises a check at level warn that shows the breach (`S-RET-028`); the entity may raise it. [decision SWEEP-SEC4-22]
 
 ## Accounting treatment
 
@@ -129,7 +129,7 @@ The pack enables the Retail chain overlay described in [chart of accounts](/core
 
 ### Dimensions and cost centres
 
-Store, counter, shift, cashier, salesperson, product category and channel. Store is mandatory on every income, stock and tender line.
+Store, counter, shift, cashier, salesperson, product category and channel. Every income, stock and tender line carries the store; a line without one takes the entity's default, else is left blank, with an exception. [decision SWEEP-SEC4-23]
 
 ### Worked journals
 
@@ -391,7 +391,7 @@ State levies such as professional tax, shop registration fees and local trade li
 |---|---|
 | FSSAI registration or licence for food sellers | Stores number, category, status and fee-paid-up period, and prints the number (`S-RET-032`). Licences and registrations issued from 1 April 2026 do not expire and need no renewal, though fees are still paid (`S-RET-045`). Bands from 1 April 2026: registration up to ₹1.5 crore, state licence up to ₹50 crore, central above (`08-204`, `08-205`, `08-206`, `08-207`) |
 | Weighing scales | Register of scales with last and next verification date. Beam scales and counter machines 24 months; other weights and measures 12 months (`S-RET-031`) |
-| Packaged goods price | MRP ceiling, revised lower price after a tax cut, no alteration of MRP (`S-RET-028`, `S-RET-029`, `S-RET-030`) |
+| Packaged goods price | MRP ceiling and revised lower price after a tax cut, each checked at level warn (the entity may raise it) [decision SWEEP-SEC4-22]; no alteration of MRP (`S-RET-028`, `S-RET-029`, `S-RET-030`) |
 | GST stock account | Opening, receipt, supply, loss, gift and balance, except composition taxpayers (`S-RET-017`) |
 | Edit log | Every edit and deletion in electronic records (`S-RET-018`) |
 | Retention | 72 months from the annual return due date under GST (`S-RET-019`) |
@@ -459,7 +459,7 @@ Related module detail is in [selling, buying and pricing](/domain-specs/trade-cy
 
 ## Requirements
 
-"Must" marks a requirement. Parameters live in [rule packs](/adaptability/rule-packs/).
+"Must" marks a requirement. Parameters live in [rule packs](/adaptability/rule-packs/). Checks named here are at the default level and the entity may raise them. When a user, API caller or agent goes on past a check, the override is recorded and shown on the exception list, under the [flexibility principle](/product/flexibility-principle/).
 
 ### Billing and tax at the counter
 
@@ -467,17 +467,17 @@ Related module detail is in [selling, buying and pricing](/domain-specs/trade-cy
 |---|---|---|
 | SEC-RET-R-001 | A price list must state whether prices include tax. For an inclusive price the system must back out each tax component by the inclusive formula and keep the bill total equal to the price charged. [India] | `11-005` |
 | SEC-RET-R-002 | The rate must come from `gst.rate` by HSN, date and, where the schedule requires, sale value per piece or pair. A change of value across the threshold on one line must change only that line. [India] | `S-RET-001`, `S-RET-002`, `S-RET-003`, `S-RET-044` |
-| SEC-RET-R-003 | Billing a packaged item above its MRP must be refused, naming the item, batch MRP and attempted price. No role may override. [India] | `S-RET-028` |
-| SEC-RET-R-004 | Where a tax reduction has lowered a price, the system must cap the selling price at the revised price for stock of any packing month. [India] | `S-RET-029` |
+| SEC-RET-R-003 | Billing a packaged item above its MRP must raise a check at level warn that names the item, batch MRP and attempted price and shows the breach. [India] [decision SWEEP-SEC4-22] | `S-RET-028` |
+| SEC-RET-R-004 | Where a tax reduction has lowered a price, the system must offer the revised price for stock of any packing month, and a higher price is a check at level warn. [India] [decision SWEEP-SEC4-22] | `S-RET-029` |
 | SEC-RET-R-005 | The same item at two MRPs must be sold at the MRP of the batch or lot picked. A scanned barcode matching several MRPs must ask the cashier. | `S-RET-030` |
-| SEC-RET-R-006 | A tax invoice must require the buyer's name, address, delivery address and State when the taxable value is at least `invoice.b2c_details_min`, and on request below it. [India] | `S-RET-013` |
-| SEC-RET-R-007 | Invoice numbers must be no longer than `invoice.serial_max_length`, unique per registration and financial year, with a series per counter allowed. Offline counters must receive reserved series so that no number repeats. [India] | `S-RET-014` |
+| SEC-RET-R-006 | A tax invoice must ask for the buyer's name, address, delivery address and State when the taxable value is at least `invoice.b2c_details_min`, and on request below it. A missing detail is a check at level warn; the bill goes through with an exception. [India] [decision SWEEP-SEC4-24] | `S-RET-013` |
+| SEC-RET-R-007 | Invoice numbers are unique per registration and financial year, with a series per counter allowed; two documents never share a number. A series longer than `invoice.serial_max_length` is a check at level warn that says the portal may not accept it. Offline counters must receive reserved series so that no number repeats. [India] [decision SWEEP-SEC4-25] | `S-RET-014` |
 | SEC-RET-R-008 | A supply below `invoice.small_value_limit` to an unregistered buyer who asks for no invoice may be billed without one, and the system must then produce one consolidated invoice per counter at day close. [India] | `S-RET-015` |
 | SEC-RET-R-009 | HSN digits printed must follow turnover: the `hsn.digits` value for the turnover band, with the consumer-invoice relaxation as a setting. [India] | `S-RET-016` |
-| SEC-RET-R-010 | A composition registration must issue only bills of supply carrying the declaration, must charge no tax and must be refused an inter-state sale. [India] | `S-RET-010`, `01-015`, `S-RET-012` |
+| SEC-RET-R-010 | A composition registration must issue bills of supply carrying the declaration and charge no tax by default; charging tax, or an inter-state sale, is a check at level warn that shows the consequence for the scheme. [India] [decision SWEEP-SEC4-14] | `S-RET-010`, `01-015`, `S-RET-012` |
 | SEC-RET-R-011 | Taxed and exempt lines for an unregistered buyer must print on one invoice-cum-bill of supply. [India] | `11-002` |
-| SEC-RET-R-012 | A food store's bills must print the FSSAI number; a missing number must block printing for that store's food lines with a clear message. [India] | `S-RET-032` |
-| SEC-RET-R-013 | E-invoice must be required for business buyers when turnover passes `einvoice.threshold`, and never requested for consumer bills. The counter must not print a final tax invoice for a covered buyer without the reference number, but may hold the sale as pending. [India] | `07-130`, `13-410` |
+| SEC-RET-R-012 | A food store's bills must print the FSSAI number; a missing number is a check at level warn with a clear message, and the bill still prints, with an exception. [India] [decision SWEEP-SEC4-2] | `S-RET-032` |
+| SEC-RET-R-013 | E-invoice must be required for business buyers when turnover passes `einvoice.threshold`, and never requested for consumer bills. A bill for a covered buyer with no reference number warns that it is not yet a valid e-invoice; it posts, stays at e-invoice status pending with an exception, and the cashier may instead hold the sale as pending. The reference number comes only from the portal. [India] [decision SWEEP-SEC4-9] | `07-130`, `13-410` |
 | SEC-RET-R-014 | A dynamic payment QR must be available as a parameter for taxpayers above `qr.b2c_threshold`. [India] | `01-086`, `01-090` |
 | SEC-RET-R-015 | Retail-sale-price valued goods must compute tax from the declared price even when sold below it, and the bill must show the price charged. [India] | `S-RET-009` |
 | SEC-RET-R-016 | Billing must work with no network and post each bill once after reconnection, keyed by store, counter and number. | `07-055` |
@@ -486,12 +486,12 @@ Related module detail is in [selling, buying and pricing](/domain-specs/trade-cy
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-RET-R-017 | A bill may split across tenders; the tender total must equal the bill total after round-off or the bill is refused. | `S-RET-042` |
-| SEC-RET-R-018 | Each counter must open a shift with a float and close it with counted cash by denomination; only one shift per counter may be open. | Design decision: accountability for differences |
-| SEC-RET-R-019 | The difference between counted and expected cash must post to cash short and over with cashier and reason; above a set limit it needs approval. | `S-RET-041` |
-| SEC-RET-R-020 | Money paid out from the till must be recorded as an expense or advance with a voucher before the shift closes. | `S-RET-041` |
-| SEC-RET-R-021 | A cash receipt that would take one person's cash for a day, a transaction or an occasion to the limit in `it.cash_receipt_limit` or more must be refused. Splitting bills must not defeat the test where the customer is identified. [India] | `02-137` |
-| SEC-RET-R-022 | Each UPI and card receipt must carry the provider reference and remain in clearing until matched to a settlement line. | Design decision: deposit must never book a second sale |
+| SEC-RET-R-017 | A bill may split across tenders. Where the tender total is short of the bill total after round-off, the rest posts as owed by the customer, or to the walk-in customer account with an exception; an excess is given as change or held as a customer advance. [decision SWEEP-SEC4-26] | `S-RET-042` |
+| SEC-RET-R-018 | Each counter must open a shift with a float and close it with counted cash by denomination; one shift per counter is open at a time by default. Opening a second is a check at level warn: each bill still belongs to one shift, each shift records only the float it adds, so no cash is counted twice, and where two shifts share a drawer the screen says that the drawer is counted once and a person records whose any difference is, with a reason. [decision SWEEP-SEC4-27] | Design decision: accountability for differences |
+| SEC-RET-R-019 | The difference between counted and expected cash must post to cash short and over with cashier and reason; above a set limit the default level is ask for a reason, and the entity may set ask for approval. [decision SWEEP-SEC4-1] | `S-RET-041` |
+| SEC-RET-R-020 | Money paid out from the till must be recorded as an expense or advance with a voucher; closing the shift with a payout not yet recorded is a check at level ask for a reason. [decision SWEEP-SEC4-18] | `S-RET-041` |
+| SEC-RET-R-021 | A cash receipt that would take one person's cash for a day, a transaction or an occasion to the limit in `it.cash_receipt_limit` or more must raise a check at level warn that shows the bar. The test counts split bills together where the customer is identified. [India] [decision SWEEP-SEC4-5] | `02-137` |
+| SEC-RET-R-022 | Each UPI and card receipt must carry the provider reference and remain in clearing until matched to a settlement line. A missing reference is a check at level warn. [decision SWEEP-SEC4-28] | Design decision: deposit must never book a second sale |
 | SEC-RET-R-023 | Settlement matching must book fees and tax on fees from the provider's invoice and leave short or unmatched items in an exception queue. | `08-096` |
 | SEC-RET-R-024 | The system must not add a surcharge for debit card payment. [India] | `S-RET-034` |
 | SEC-RET-R-025 | Debit card fee checks must use `mdr.debit.cap` by merchant turnover and acceptance type; a UPI fee rule must stay off until a dated parameter switches it on. [India] | `S-RET-033`, `S-RET-035` |
@@ -500,11 +500,11 @@ Related module detail is in [selling, buying and pricing](/domain-specs/trade-cy
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-RET-R-026 | A return must reference the original bill where found and use its rate and price. A return without a bill needs a role-limited approval and a recorded reason. | `01-069` |
-| SEC-RET-R-027 | A tax-reducing credit note must be refused after the date set by `gst.cn_cutoff`; the refund may still be given as a credit note without tax. [India] | `01-070` |
-| SEC-RET-R-028 | For a registered buyer, output tax must not be reduced until the buyer's reversal is evidenced. [India] | `S-RET-023` |
+| SEC-RET-R-026 | A return must reference the original bill where found and use its rate and price. A return without a bill asks for a reason (level: ask for a reason); the entity may limit the refund to a voucher or set ask for approval. [decision SWEEP-SEC4-1] | `01-069` |
+| SEC-RET-R-027 | After the date set by `gst.cn_cutoff` the refund is given by default as a credit note without tax; a tax-reducing note is a check at level warn, with the consequence shown before anything is sent. [India] [decision SWEEP-SEC4-15] | `01-070` |
+| SEC-RET-R-028 | For a registered buyer, the output tax reduction stays provisional by default until the buyer's reversal is evidenced; taking it earlier is a check at level warn. [India] [decision SWEEP-SEC4-29] | `S-RET-023` |
 | SEC-RET-R-029 | An exchange must post as a return and a new sale, netting only the money. | Design decision: rates and HSN differ between the two goods |
-| SEC-RET-R-030 | Udhaar must be an open item on the customer, with limit and overdue blocks that warn or refuse by setting, and receipts allocated to chosen bills or oldest first. | Design decision: open-item core |
+| SEC-RET-R-030 | Udhaar must be an open item on the customer, with limit and overdue checks at level warn [decision SWEEP-SEC4-30], and receipts allocated to chosen bills or oldest first. | Design decision: open-item core |
 
 ### Schemes, vouchers and loyalty
 
@@ -512,8 +512,8 @@ Related module detail is in [selling, buying and pricing](/domain-specs/trade-cy
 |---|---|---|
 | SEC-RET-R-031 | Schemes must be dated rules (item, quantity, value, buyer group) applied before tax, with the discount printed on the bill. | `01-047` |
 | SEC-RET-R-032 | Free goods in a buy-X-get-Y offer must reduce stock at cost and carry no credit reversal; goods given away with no purchase must be flagged as gift and reverse credit. [India] | `S-RET-026`, `04-388` |
-| SEC-RET-R-033 | A voucher sale must create a liability and no tax; redemption must tax the goods supplied. A voucher must never be redeemed twice or beyond its balance, enforced by the database. | `11-056`, `S-RET-036` |
-| SEC-RET-R-034 | Lapsed voucher value may move to income only on a dated policy, with no tax. | `11-059` |
+| SEC-RET-R-033 | A voucher sale must create a liability and no tax; redemption must tax the goods supplied. The same redemption is never counted twice, enforced by the database. A redemption beyond the balance is a check at level warn, and the negative balance shows on the exception list. [decision SWEEP-SEC4-31] | `11-056`, `S-RET-036` |
+| SEC-RET-R-034 | Lapsed voucher value moves to income on a dated policy, with no tax; moving it with no dated policy is a check at level warn. [decision SWEEP-SEC4-32] | `11-059` |
 | SEC-RET-R-035 | Loyalty accounting must be a setting: allocate at sale (Ind AS) or account at redemption, with the policy named on the statements. | `S-RET-037`, `S-RET-038` |
 
 ### Purchases, stock and claims
@@ -521,13 +521,13 @@ Related module detail is in [selling, buying and pricing](/domain-specs/trade-cy
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-RET-R-036 | A purchase line must take billed and free quantity; cost must spread over total units received. | Design decision: cost per unit must reflect free goods |
-| SEC-RET-R-037 | Claims on suppliers (scheme, damage, expiry, rate difference) must be registered with evidence, aged, and closed only against a credit note, replacement or write-off. | `08-085` |
+| SEC-RET-R-037 | Claims on suppliers (scheme, damage, expiry, rate difference) must be registered with evidence, aged, and closed against a credit note, replacement or write-off; closing without one is a check at level warn. [decision SWEEP-SEC4-33] | `08-085` |
 | SEC-RET-R-038 | A supplier discount after supply must record whether it arrived as a tax credit note or a financial credit note; only the former reverses input credit. [India] | `S-RET-024`, `01-341` |
-| SEC-RET-R-039 | A scale barcode must be decoded by a configurable layout (prefix, look-up code, weight or price) and refused where the decoded item is not weighed. | `S-RET-043` |
-| SEC-RET-R-040 | A stock count must freeze the book quantity at a time, accept sales after that time without distorting variance, and require approval before posting. | Design decision: sales continue during a count |
+| SEC-RET-R-039 | A scale barcode must be decoded by a configurable layout (prefix, look-up code, weight or price). Where the decoded item is not weighed, the counter warns and asks the cashier to confirm the item and quantity. [decision SWEEP-SEC4-34] | `S-RET-043` |
+| SEC-RET-R-040 | A stock count must freeze the book quantity at a time, accept sales after that time without distorting variance, and ask for a reason before posting; the entity may set ask for approval. [decision SWEEP-SEC4-1] | Design decision: sales continue during a count |
 | SEC-RET-R-041 | Posting shrinkage, damage, expiry or gift write-off must compute the input credit reversal from the purchase tax of those goods and feed the return. [India] | `04-388`, `01-154` |
 | SEC-RET-R-042 | The stock register must give opening, receipt, supply, loss, gift and closing by item for regular taxpayers. [India] | `S-RET-017` |
-| SEC-RET-R-043 | Serialised goods must be sold, returned and exchanged by serial or IMEI; a serial not in stock at that store is refused. | `15-050` |
+| SEC-RET-R-043 | Serialised goods must be sold, returned and exchanged by serial or IMEI; a serial not in stock at that store is a check at level warn, and it is marked "not yet received" and shows as an exception. [decision SWEEP-SEC4-7] | `15-050` |
 
 ### Stores, franchise and compliance
 
@@ -548,18 +548,20 @@ Related module detail is in [selling, buying and pricing](/domain-specs/trade-cy
 
 ## Edge cases and scenarios
 
+The levels named here are defaults; the entity may raise them.
+
 | No. | Situation | Treatment |
 |---|---|---|
 | 1 | Customer returns, after month end, a packet whose batch has since expired. Price ₹525 including 5%, cost ₹400 | Credit note at the original rate: Dr Sales returns 500, Dr Output CGST 12.50, Dr Output SGST 12.50, Cr Cash 525. Dr Trading stock (expired bin) 400, Cr Cost of goods sold 400. Write-off: Dr Expiry loss 420, Cr Trading stock 400, Cr Input CGST 10, Cr Input SGST 10. The return goes into the current period's GSTR-1 |
 | 2 | Return in December of a sale made in March of the previous financial year | Time limit passed (`01-070`): no tax reduction. Refund ₹1,180: Dr Sales returns 1,180, Cr Cash 1,180 |
 | 3 | Shirt tagged ₹2,800, discounted on the bill to ₹2,400 | Design reading: value is after invoice discount, so the 5% slab applies. Flag for accountant confirmation |
-| 4 | Old stock carries the higher pre-cut MRP | Charge not more than the reduced price (`S-RET-029`). Block the old price |
-| 5 | Cashier tries to take ₹2,50,000 cash for a television | Refuse (`02-137`). Offer other modes |
+| 4 | Old stock carries the higher pre-cut MRP | Offer the reduced price (`S-RET-029`); charging the old price is a check at level warn [decision SWEEP-SEC4-22] |
+| 5 | Cashier tries to take ₹2,50,000 cash for a television | Warn that the receipt is barred (`02-137`) and offer other modes; if the user goes on, it posts and shows on the exception list [decision SWEEP-SEC4-5] |
 | 6 | UPI shows success at the counter but no settlement arrives | Item stays in UPI clearing, ages into the exception queue. No reversal of the sale until the provider confirms failure; then Dr Customer, Cr UPI clearing |
 | 7 | Customer pays twice by UPI for one bill | Second receipt: Dr UPI clearing, Cr Customer advances. Refund later reverses it |
 | 8 | Voucher of ₹2,000 used for a ₹1,500 purchase, no cash back | ₹1,500 redeemed with tax on the goods; ₹500 stays as liability |
 | 9 | Offline counter and online store sell the last piece | Both bills post; negative stock is flagged for count. No bill is silently deleted |
-| 10 | Count finds 5 extra pieces of an item | Reverse earlier write-off only with evidence; otherwise Dr Trading stock, Cr stock gain, with no input credit taken |
+| 10 | Count finds 5 extra pieces of an item | Reverse the earlier write-off where there is evidence; reversing it without evidence is a check at level warn. The default without evidence is Dr Trading stock, Cr stock gain, with no input credit taken [decision SWEEP-SEC4-35] |
 | 11 | Distributor's credit note arrives for a discount on goods already sold | J10 or J11 by type. Margin of the earlier period is not restated; post in the current open period |
 | 12 | Composition shop crosses the ceiling mid-year | Warn before the limit. From the date it lapses (`01-015`), new bills are tax invoices; earlier bills of supply stay |
 | 13 | Exchange of an old phone against a new one | Record the old phone as a purchase from the customer and the new phone as a sale at full value; net the money. Tax treatment of resale of used goods follows the margin scheme where its conditions are met (`11-020`, `11-021`) |

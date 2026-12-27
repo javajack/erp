@@ -111,7 +111,7 @@ Start from agency commission (`R234`) and agent principal payable (`L136`) in th
 | Unclaimable input GST | Expenses | From the reversal for reverse-charge turnover |
 | TDS suffered by tax year and section | Income tax | |
 
-No client-money account is opened for premiums, investments or securities. See [client money](#client-money).
+By default no client-money account is opened for premiums, investments or securities; recording such a receipt is a check at level ask for a reason by default. See [client money](#client-money). [decision SWEEP-SEC5-29]
 
 ### Revenue timing
 
@@ -328,7 +328,7 @@ Agency business and commission are excluded from presumptive business taxation (
 - Mutual fund money and units move directly between investor and fund; distributors must not pool them (`S-FIN-034`).
 - An AP may not receive or pay money or securities in its own name (`S-FIN-035`), is paid only by the broker and must not charge clients (`S-FIN-036`).
 - Distributors must not rebate commission (`S-FIN-028`).
-- For insurance agents and DSAs no rule on handling premiums or borrower money was confirmed from a primary source. Design decision: the pack books no client money for them either.
+- For insurance agents and DSAs no rule on handling premiums or borrower money was confirmed from a primary source. Design decision: by default the pack books no client money for them either; recording such a receipt is a check at level ask for a reason by default. [decision SWEEP-SEC5-29]
 
 ### Mutual fund specifics
 
@@ -382,6 +382,8 @@ Context only.
 
 Rates and limits come from rule-pack parameters. Tax payable is rounded to the nearest rupee, 50 paise upward (`11-014`, `11-015`).
 
+Checks on this page follow the [flexibility principle](/product/flexibility-principle/). Each names its level, and the entity may raise any of them for itself. An override is recorded (who, when, what the check said and any reason given) and shown on the exception list.
+
 ### Registrations and masters
 
 | Id | Requirement | Basis |
@@ -389,9 +391,9 @@ Rates and limits come from rule-pack parameters. Tax payable is rounded to the n
 | SEC-FIN-R-001 | [India] Each registration must be stored with type, number, principal and validity, and printed on documents that require it. | `S-FIN-012`, `S-FIN-016`, `S-FIN-024` |
 | SEC-FIN-R-002 | [India] Business sourced under a lapsed registration must be flagged; expected commission on it must be shown as withheld. | `S-FIN-027` |
 | SEC-FIN-R-003 | [India] A second life, general or health agency for one individual must raise a warning. | `S-FIN-011` |
-| SEC-FIN-R-004 | [India] A second broker for an AP on the same exchange must be refused. | `S-FIN-037` |
-| SEC-FIN-R-005 | [India] Mutual fund records must carry ARN and EUIN. | `S-FIN-025` |
-| SEC-FIN-R-006 | [India] A POSP sale record must carry the POSP's PAN or Aadhaar reference, stored masked. | `S-FIN-015`; Design decision: protect identity numbers |
+| SEC-FIN-R-004 | [India] A second broker for an AP on the same exchange is a check at level warn that says the exchange would not approve it. [decision SWEEP-SEC5-18] | `S-FIN-037` |
+| SEC-FIN-R-005 | [India] Mutual fund records expect ARN and EUIN. A record without one saves, marked "not recorded", with an exception until completed. [decision SWEEP-SEC5-19] | `S-FIN-025` |
+| SEC-FIN-R-006 | [India] A POSP sale record expects the POSP's PAN or Aadhaar reference, stored masked. A record without it saves with an exception until completed. [decision SWEEP-SEC5-19] | `S-FIN-015`; Design decision: protect identity numbers |
 | SEC-FIN-R-007 | [India] Printed mutual fund material from the platform must carry the tagline with name and ARN at no less than the font size in parameter fin.arn_tagline_min_font. | `S-FIN-024` |
 
 ### Commission statements and matching
@@ -401,29 +403,29 @@ Rates and limits come from rule-pack parameters. Tax payable is rounded to the n
 | SEC-FIN-R-008 | Principal statements must be imported without edit, with file, date and totals retained. | Design decision: evidence |
 | SEC-FIN-R-009 | Each line must match a business record; unmatched lines must stay visible and must not be dropped. | `S-FIN-040` |
 | SEC-FIN-R-010 | The system must show expected, received and difference by principal, product and reference. | `S-FIN-040` |
-| SEC-FIN-R-011 | Gross commission, recoveries, TDS, GST and net must be posted separately; netting into income is refused. | Design decision: reconciliation and tax |
+| SEC-FIN-R-011 | Gross commission, recoveries, TDS, GST and net are posted separately by default. Booking income net is a check at level warn. [decision SWEEP-SEC5-20] | Design decision: reconciliation and tax |
 | SEC-FIN-R-012 | [India] Insurance commission must be dated to policy commencement or renewal. | `S-FIN-010` |
 | SEC-FIN-R-013 | Trail must carry the period it relates to; unpaid trail at month end must be accrued where the amount is known. | Design decision: period accuracy |
 | SEC-FIN-R-014 | [India] Commission on the distributor's own investments must be excluded from expectations and flagged if received. | `S-FIN-023` |
-| SEC-FIN-R-015 | [India] Upfront mutual fund commission must not be a configurable income type after the trail-only rule; the new-investor incentive must be a separate type. | `S-FIN-022`, `S-FIN-031` |
+| SEC-FIN-R-015 | [India] Upfront mutual fund commission is not offered as an income type after the trail-only rule; setting one up is a check at level warn. The new-investor incentive must be a separate type. [decision SWEEP-SEC5-21] | `S-FIN-022`, `S-FIN-031` |
 
 ### Clawback
 
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-FIN-R-016 | Each principal and product must store a clawback window, trigger and method with effective dates. | `S-FIN-038` |
-| SEC-FIN-R-017 | A recovery must link to the original payout and its sub-agent share. | `S-FIN-029`; Design decision: traceability |
-| SEC-FIN-R-018 | Recovery of sub-agent share must be proposed only where the sub-agent's terms allow. | Design decision: contract |
+| SEC-FIN-R-017 | A recovery links to the original payout and its sub-agent share. One whose payout cannot be found saves unlinked, with an exception until linked. [decision SWEEP-SEC5-22] | `S-FIN-029`; Design decision: traceability |
+| SEC-FIN-R-018 | Recovery of sub-agent share is proposed only where the sub-agent's terms allow. Entering one the terms do not allow is a check at level warn. [decision SWEEP-SEC5-23] | Design decision: contract |
 | SEC-FIN-R-019 | A provision for likely clawback must be optional and reversible. | Design decision: accounting policy |
-| SEC-FIN-R-020 | A forward-charge clawback must issue a credit note only within the tax time limit; later ones must not reduce output tax. | `01-070` |
+| SEC-FIN-R-020 | A forward-charge clawback issues a tax credit note within the tax time limit. After it, the default is no reduction of output tax; a tax-reducing note is a check at level warn that shows the consequence before sending. [decision SWEEP-SEC5-24] | `01-070` |
 
 ### GST
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-FIN-R-021 | [India] Charge mechanism must be derived from supply type, supplier's constitution and recipient type. | `S-FIN-001`, `S-FIN-002` |
-| SEC-FIN-R-022 | [India] An individual DSA's supply to a bank or NBFC must not add output tax; the same supply by a firm, LLP or company must. | `S-FIN-002` |
-| SEC-FIN-R-023 | [India] POSP treatment must be an explicit setting with no silent default. | `S-FIN-003`; Design decision: unconfirmed law |
+| SEC-FIN-R-021 | [India] Charge mechanism is derived by default from supply type, supplier's constitution and recipient type. Changing it by hand is a check at level warn. [decision SWEEP-SEC5-25] | `S-FIN-001`, `S-FIN-002` |
+| SEC-FIN-R-022 | [India] By default an individual DSA's supply to a bank or NBFC adds no output tax, and the same supply by a firm, LLP or company does. Changing either by hand is a check at level warn. [decision SWEEP-SEC5-25] | `S-FIN-002` |
+| SEC-FIN-R-023 | [India] POSP treatment must be an explicit setting with no silent default. A document raised while it is unset saves, marked "tax undetermined", with an exception. [decision SWEEP-SEC5-26] | `S-FIN-003`; Design decision: unconfirmed law |
 | SEC-FIN-R-024 | [India] Aggregate turnover must include reverse-charge commission and warn before the registration threshold. | `S-FIN-005`, `S-FIN-043` |
 | SEC-FIN-R-025 | [India] An entity marked exempt as reverse-charge only must be warned on the first other taxable supply. | `S-FIN-006` |
 | SEC-FIN-R-026 | [India] Place of supply must default to the principal's registered location, giving integrated tax across States. | `S-FIN-042` |
@@ -441,33 +443,33 @@ Rates and limits come from rule-pack parameters. Tax payable is rounded to the n
 | SEC-FIN-R-033 | [India] A Form 121 declaration must be recorded with principal and tax year. | `02-105`, `02-285` |
 | SEC-FIN-R-034 | [India] TDS suffered must reconcile with the annual statement by tax year. | `02-009` |
 | SEC-FIN-R-035 | [India] Non-cash rewards must be captured at value with any TDS. | `02-045` |
-| SEC-FIN-R-036 | [India] The system must not offer presumptive business computation for commission income. | `02-126` |
+| SEC-FIN-R-036 | [India] Presumptive business computation is not applied to commission income by default; choosing it is a check at level warn. [decision SWEEP-SEC5-21] | `02-126` |
 
 ### Sub-agents
 
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-FIN-R-037 | A share rule must vary by principal, product and sub-agent with effective dates. | `S-FIN-039` |
-| SEC-FIN-R-038 | A payout must default to being released only after the principal has paid. | Design decision: cash protection |
-| SEC-FIN-R-039 | [India] A mutual fund sub-distributor without a valid ARN must not be paid. | Design decision from the AMFI code: principal must not engage one |
+| SEC-FIN-R-038 | A payout is by default released only after the principal has paid. Releasing it earlier is a check at level warn. [decision SWEEP-SEC5-27] | Design decision: cash protection |
+| SEC-FIN-R-039 | [India] Paying a mutual fund sub-distributor without a valid ARN is a check at level warn. [decision SWEEP-SEC5-28] | Design decision from the AMFI code: principal must not engage one |
 | SEC-FIN-R-040 | [India] TDS on sub-agent payouts must apply only for a specified-person payer above the threshold. | `02-021`, `02-025` |
 
 ### Money handling and compliance
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-FIN-R-041 | [India] A receipt from a client towards an investment, premium, loan or trade must be refused, unless the accountant records the authority that permits it. | `S-FIN-034`, `S-FIN-035`; Design decision for agents and DSAs |
-| SEC-FIN-R-042 | [India] An AP must be refused a charge billed to a client for broking. | `S-FIN-036` |
-| SEC-FIN-R-043 | [India] A commission rebate to an investor must be refused. | `S-FIN-028` |
+| SEC-FIN-R-041 | [India] A receipt from a client towards an investment, premium, loan or trade is a check at level ask for a reason by default, unless the accountant records the authority that permits it. The screen states in plain words that the money is owed to the principal and is not income, and shows the rule under [client money](#client-money) where one applies. If the user goes on, it posts as money owed to the principal, never as income. The reason, the user and the time are recorded and shown on the exception list, and the entity may raise the check to ask for approval or stop. [decision SWEEP-SEC5-29] | `S-FIN-034`, `S-FIN-035`; Design decision for agents and DSAs |
+| SEC-FIN-R-042 | [India] A charge billed by an AP to a client for broking is a check at level warn that shows what the rule forbids. [decision SWEEP-SEC5-30] | `S-FIN-036` |
+| SEC-FIN-R-043 | [India] A commission rebate to an investor is a check at level warn that shows what the code forbids. [decision SWEEP-SEC5-30] | `S-FIN-028` |
 | SEC-FIN-R-044 | [India] The calendar must raise the self-certification before the due date in parameter fin.dsc_due_date and show withheld and forfeiture dates. | `S-FIN-026` |
-| SEC-FIN-R-045 | [India] A broker's insurance records must refuse remuneration where agency commission is payable on the same insurance. | `S-FIN-018` |
+| SEC-FIN-R-045 | [India] In a broker's insurance records, remuneration where agency commission is payable on the same insurance is a check at level warn. [decision SWEEP-SEC5-31] | `S-FIN-018` |
 | SEC-FIN-R-046 | Commission limits must be rule-pack data with effective dates so that new limits need no code change. | `S-FIN-020` |
 
 ### Changes from 2027
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-FIN-R-047 | [India] For a broker or corporate agent, each policy record from the date in parameter fin.irdai_tagging_from must hold the salesperson's name and functional identity and the branch phone and email. | `S-FIN-046` |
+| SEC-FIN-R-047 | [India] For a broker or corporate agent, each policy record from the date in parameter fin.irdai_tagging_from expects the salesperson's name and functional identity and the branch phone and email. A record without them saves with an exception until completed. [decision SWEEP-SEC5-19] | `S-FIN-046` |
 | SEC-FIN-R-048 | [India] The calendar must raise the fresh-registration application and the annual registration fee for brokers and corporate agents, with dates held as rule-pack parameters. | `S-FIN-047` |
 
 ## Edge cases and scenarios
@@ -477,13 +479,13 @@ Rates and limits come from rule-pack parameters. Tax payable is rounded to the n
 3. **Free-look cancellation after month end.** Journal 3 in the month of recovery; the earlier month is not reopened.
 4. **Clawback larger than the month's payout.** The excess stays in clawback payable; no negative income receipt is created.
 5. **TDS deducted on the net after recovery, or on the gross.** Post what the statement shows; the annual statement decides. List differences.
-6. **AMC pays base but rejects the GST invoice.** The receivable for GST stays open. If it lapses, write it off only with approval, and remember output tax was already declared.
+6. **AMC pays base but rejects the GST invoice.** The receivable for GST stays open. If it lapses, a write-off asks for a reason (approval is an option the entity may set); remember output tax was already declared. [decision SWEEP-SEC5-32]
 7. **ARN renewed four months late.** Trail withheld for the lapsed period is forfeited, and trail resumes only from the renewal date (`S-FIN-027`); reverse any accrual for it. Renewal within three months would have allowed release.
 8. **Self-certification missed.** Show withheld commission as receivable until 30 September, then reverse it.
 9. **Investor shifts distributor.** Stop expectation from the code change; the new distributor expects nothing for 12 months (`S-FIN-030`).
-10. **Loan foreclosed in month five.** Recovery per the lender's window; sub-DSA already paid: recover only if the terms say so.
-11. **Client hands a premium cheque in the agent's name.** Refuse to record it as a receipt; the premium belongs to the insurer.
-12. **Distributor dies.** Trail on eligible assets may pass to a nominee or heir; the pack must not post it to the closed entity's income after the date of death. The accountant opens the successor's receivable.
+10. **Loan foreclosed in month five.** Recovery per the lender's window; sub-DSA already paid: recover if the terms say so; a recovery the terms do not allow warns. [decision SWEEP-SEC5-23]
+11. **Client hands a premium cheque in the agent's name.** Ask for a reason, showing that the premium belongs to the insurer. If it is recorded, it posts as money owed to the insurer, not as income. [decision SWEEP-SEC5-29]
+12. **Distributor dies.** Trail on eligible assets may pass to a nominee or heir; by default the pack does not post it to the closed entity's income after the date of death, and doing so by hand warns. [decision SWEEP-SEC5-33] The accountant opens the successor's receivable.
 13. **Insurer in another State.** Reverse charge is the insurer's matter; record the insurer's State for the turnover statement and invoice.
 14. **Reward trip below the threshold.** No TDS, still income; capture the value.
 

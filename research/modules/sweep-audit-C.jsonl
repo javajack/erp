@@ -1,0 +1,20 @@
+{"id":"SWEEP-WF-2","verdict":"ok","class":"","note":"Page matches the record; no law, figure or firm-point problem found.","fixed":false}
+{"id":"SWEEP-WF-5","verdict":"ok","class":"","note":"Page matches the record; no law, figure or firm-point problem found.","fixed":false}
+{"id":"SWEEP-WF-8","verdict":"ok","class":"","note":"Matches; page was read, not edited (another editor holds it).","fixed":false}
+{"id":"SWEEP-WF-11","verdict":"problem","class":"level wording","note":"finance-routines said open items never stop a filing, although the entity may raise the check to stop (F2); reworded as the default.","fixed":true}
+{"id":"SWEEP-WF-14","verdict":"problem","class":"firm point","note":"Four places in purchase-scenarios let a matched event be counted twice at warn; matched events now count once, look-alikes stay at warn.","fixed":true}
+{"id":"SWEEP-WF-17","verdict":"ok","class":"","note":"Page matches the record; no law, figure or firm-point problem found.","fixed":false}
+{"id":"SWEEP-WF-20","verdict":"ok","class":"","note":"Page matches the record; no law, figure or firm-point problem found.","fixed":false}
+{"id":"SWEEP-WF-23","verdict":"ok","class":"","note":"Page matches the record; no law, figure or firm-point problem found.","fixed":false}
+{"id":"SWEEP-WF-24","verdict":"ok","class":"","note":"Page matches the record; no law, figure or firm-point problem found.","fixed":false}
+{"id":"SWEEP-WF-25","verdict":"ok","class":"","note":"Page matches the record; no law, figure or firm-point problem found.","fixed":false}
+{"id":"SWEEP-WF-26","verdict":"ok","class":"","note":"Kept as access control; whether product-required maker-checker and review should be optional is an owner question.","fixed":false}
+{"id":"SWEEP-WF-27","verdict":"ok","class":"","note":"Page matches the record; no law, figure or firm-point problem found.","fixed":false}
+{"id":"SWEEP-WF-28","verdict":"ok","class":"","note":"Page matches the record; no law, figure or firm-point problem found.","fixed":false}
+{"id":"SWEEP-PLT-2","verdict":"ok","class":"","note":"Page matches the record; no law, figure or firm-point problem found.","fixed":false}
+{"id":"SWEEP-PLT-5","verdict":"problem","class":"level and case","note":"Trade parity gave warn for expired batches while SEC-PHA-R-014 sets ask for a reason for pharmacy; added, case h to c.","fixed":true}
+{"id":"SWEEP-PLT-8","verdict":"ok","class":"","note":"Kept as access control and agent limit; sole-owner labelling exists in security page. Same owner question as WF-26.","fixed":false}
+{"id":"SWEEP-PLT-9","verdict":"ok","class":"","note":"Page matches the record; no law, figure or firm-point problem found.","fixed":false}
+{"id":"SWEEP-PLT-10","verdict":"problem","class":"case (wrong kept)","note":"Duplicate barcode breaks none of the five firm points; now a check at ask for a reason. Not kept.","fixed":true}
+{"id":"SWEEP-PLT-11","verdict":"problem","class":"matches","note":"Parity row said one live slip only, but the module also allows off-cycle slips; row, record and coverage counts corrected.","fixed":true}
+{"id":"SWEEP-PLT-12","verdict":"ok","class":"","note":"Kept as agent limit; the page does not say who may release a Controller hold.","fixed":false}

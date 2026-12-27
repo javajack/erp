@@ -60,7 +60,7 @@ flowchart TD
 | Brokerage sanctioned | Sanction note (`S-BRK-038`) | On milestone | Developer issues; accounts records |
 | Brokerage billing | Tax invoice | Monthly or per milestone | Accounts |
 | Collection net of TDS | Bank statement, payment advice | Weekly | Accounts |
-| Sub-broker settlement | Sub-broker invoice or payout statement | On collection | Owner approves |
+| Sub-broker settlement | Sub-broker invoice or payout statement | On collection | Owner; approval if the entity sets it [decision SWEEP-SEC4-1] |
 | Clawback | Developer's debit advice, credit note | On cancellation | Accounts |
 | Rent collection and remittance | Rent demand, receipt, owner statement | Monthly | Rental desk |
 | TDS statement match | Form 168 and Form 131 (`02-009`, `02-100`) | Quarterly | Accountant |
@@ -107,7 +107,7 @@ The library already has agency commission (`R234`) and agent principal payable (
 | Brokerage reversals and clawback | Revenue from operations (contra) | Keeps gross and reversals visible |
 | Clawback payable to developers | Other current liabilities | Set off against later bills |
 | Sub-brokerage and referral cost | Expenses | By deal |
-| Client money bank | Restricted deposits | Never used for own expenses |
+| Client money bank | Restricted deposits | Not for own expenses; such a payment is a check at level ask for a reason by default. The screen states that the money is held for others and is not the agent's own. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC4-11] |
 | Client money payable, by principal | Other current liabilities (`L136`) | Equals the client bank |
 | Advance brokerage | Contract liabilities | Tax already paid on it |
 | Brokerage accrued, not yet invoiced | Contract assets | Only where earned |
@@ -283,7 +283,7 @@ A deposit is not payment for a supply unless applied as consideration (`S-BRK-03
 
 ### Rent run for landlords
 
-The GST on a landlord's rent is the landlord's or tenant's matter, not the agent's income. Where a registered tenant rents a non-residential property from an unregistered landlord, the tenant pays the tax under reverse charge (`S-BRK-048`); a tenant under the composition levy is excluded (`S-BRK-049`). The rent demand must therefore not add GST for an unregistered landlord. Residential letting follows separate entries that this page has not checked.
+The GST on a landlord's rent is the landlord's or tenant's matter, not the agent's income. Where a registered tenant rents a non-residential property from an unregistered landlord, the tenant pays the tax under reverse charge (`S-BRK-048`); a tenant under the composition levy is excluded (`S-BRK-049`). The rent demand therefore adds no GST for an unregistered landlord by default; a user who adds it gets a check at level warn that states the reverse charge rule. [decision SWEEP-SEC4-6] Residential letting follows separate entries that this page has not checked.
 
 ### Input credit
 
@@ -339,12 +339,12 @@ State levies such as professional tax apply as for any employer and are not spec
 
 | Duty | Effect on software | Basis |
 |---|---|---|
-| Register before facilitating sales in a registered project | Block the deal without a live number | `S-BRK-002` |
+| Register before facilitating sales in a registered project | A deal without a live number is a check at level warn that shows the consequence; the entity may raise it [decision SWEEP-SEC4-12] | `S-BRK-002` |
 | One registration per State | Numbers held by State | `S-BRK-003` |
 | Quote the number in every sale | Print rule | `S-BRK-004` |
-| Do not sell in an unregistered project | Project number mandatory | `S-BRK-005` |
+| Do not sell in an unregistered project | A missing project number or an unregistered project is a check at level warn [decision SWEEP-SEC4-12] | `S-BRK-005` |
 | Keep prescribed books and records | Retention | `S-BRK-006` |
-| No false or misleading claims | Approval before advertising | `S-BRK-007` |
+| No false or misleading claims | A reason is asked before advertising text is released (level: ask for a reason); the entity may set ask for approval [decision SWEEP-SEC4-1] | `S-BRK-007` |
 | Help the buyer get documents at booking | Document checklist on the deal | `S-BRK-046` |
 
 Failure to register or to follow these duties costs ₹10,000 a day, up to 5% of the unit's cost (`S-BRK-008`). A promoter cannot take more than 10% as advance without a registered agreement (`S-BRK-009`), so a developer's booking receipt above that before agreement is a warning sign.
@@ -412,6 +412,8 @@ Context only.
 
 ## Requirements
 
+Checks named here are at the default level and the entity may raise them. When a user, API caller or agent goes on past a check, the override is recorded and shown on the exception list, under the [flexibility principle](/product/flexibility-principle/). Checks that protect a patient, a client's money, a lender or a donor are at ask for a reason by default.
+
 Rates and limits come from rule-pack parameters. Amounts are rounded as the tax engine rounds: tax payable to the nearest rupee, 50 paise upward (`11-014`, `11-015`).
 
 ### Registration and parties
@@ -419,8 +421,8 @@ Rates and limits come from rule-pack parameters. Amounts are rounded as the tax 
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-BRK-R-001 | [India] The entity must hold one agent registration number per State with its validity dates. | `S-BRK-003` |
-| SEC-BRK-R-002 | [India] A sale deal in a RERA-registered project must be refused invoicing when the entity has no registration valid on the facilitation date in that State. | `S-BRK-002` |
-| SEC-BRK-R-003 | [India] A primary-sale deal must require the project registration number; a project marked unregistered must be refused. | `S-BRK-005` |
+| SEC-BRK-R-002 | [India] Invoicing a sale deal in a RERA-registered project when the entity has no registration valid on the facilitation date in that State must raise a check at level warn that shows the consequence. The invoice still posts. [decision SWEEP-SEC4-12] | `S-BRK-002` |
+| SEC-BRK-R-003 | [India] A primary-sale deal must ask for the project registration number; a missing number or a project marked unregistered is a check at level warn. [decision SWEEP-SEC4-12] | `S-BRK-005` |
 | SEC-BRK-R-004 | [India] The system must warn before expiry at a configurable lead not shorter than the State renewal lead, parameter rera.agent_renewal_lead_days held by State. | `S-BRK-013` |
 | SEC-BRK-R-005 | [India] Where the State requires a competency certificate, the number and validity must be recorded. | `S-BRK-015` |
 
@@ -433,7 +435,7 @@ Rates and limits come from rule-pack parameters. Amounts are rounded as the tax 
 | SEC-BRK-R-008 | A booking must create an expected fee that posts no journal. | Design decision: nothing is earned yet |
 | SEC-BRK-R-009 | Meeting the milestone must create a sanction note showing base, rate, slab, amount and expected release date. | `S-BRK-038` |
 | SEC-BRK-R-010 | A slab step reached later must produce a true-up line per earlier deal, linked to its invoice. | Design decision: traceability |
-| SEC-BRK-R-011 | A slab fall on cancellation must recompute the other deals and show the difference for approval before posting. | Design decision: contracts differ |
+| SEC-BRK-R-011 | A slab fall on cancellation must recompute the other deals and show the difference before posting, with a reason (level: ask for a reason; the entity may set ask for approval). [decision SWEEP-SEC4-1] | Design decision: contracts differ |
 | SEC-BRK-R-012 | Fee income must never include the property price or money held for others. | `04-059` |
 | SEC-BRK-R-013 | Client registration with a developer must record date, time and expiry, and flag two claims on one buyer. | `S-BRK-043` |
 
@@ -443,13 +445,13 @@ Rates and limits come from rule-pack parameters. Amounts are rounded as the tax 
 |---|---|---|
 | SEC-BRK-R-014 | [India] Place of supply must default from the property's State, not the recipient's address. | `S-BRK-024` |
 | SEC-BRK-R-015 | [India] Property outside India with both parties in India must default to the recipient's location. | `S-BRK-025` |
-| SEC-BRK-R-016 | [India] A fee covering property in several States must be split by the contract values; where the contract gives none, by the area in each State, and invoicing must be refused until the areas are recorded. | `S-BRK-026`, `S-BRK-047` |
-| SEC-BRK-R-017 | [India] A brokerage invoice for Indian property must not be markable as export, whatever the currency. | `S-BRK-027` |
+| SEC-BRK-R-016 | [India] A fee covering property in several States must be split by the contract values; where the contract gives none, by the area in each State. Until the areas are recorded the invoice is kept as a draft and an exception asks for them; a user may instead enter the split by hand, with a reason. [decision SWEEP-SEC4-13] | `S-BRK-026`, `S-BRK-047` |
+| SEC-BRK-R-017 | [India] A brokerage invoice for Indian property is not treated as an export, whatever the currency. Marking it as export is a check at level warn that shows the place of supply. [decision SWEEP-SEC4-6] | `S-BRK-027` |
 | SEC-BRK-R-018 | [India] Invoices for a RERA project must print the agent and project registration numbers. | `S-BRK-004`, `S-BRK-012` |
-| SEC-BRK-R-019 | [India] A 6% scheme entity must issue bills of supply, charge no tax and be refused an inter-State supply. | `S-BRK-033` |
+| SEC-BRK-R-019 | [India] A 6% scheme entity must issue bills of supply and charge no tax by default; charging tax, or an inter-State supply, is a check at level warn that shows the consequence for the scheme. [decision SWEEP-SEC4-14] | `S-BRK-033` |
 | SEC-BRK-R-020 | [India] The system must track aggregate turnover and warn before the registration, scheme, e-invoice and PMLA thresholds. | `S-BRK-030`, `01-013`, `07-130`, `S-BRK-016` |
 | SEC-BRK-R-021 | [India] An advance against own fee must issue a receipt voucher and post tax, reversed on the final invoice. | `01-044`, `01-066` |
-| SEC-BRK-R-022 | [India] A credit note after the tax cut-off must post without reducing output tax and say so on the document. | `01-070` |
+| SEC-BRK-R-022 | [India] A credit note after the tax cut-off posts by default without reducing output tax and says so on the document; reducing the tax is a check at level warn, with the consequence shown before anything is sent. [decision SWEEP-SEC4-15] | `01-070` |
 
 ### Clawback
 
@@ -464,11 +466,11 @@ Rates and limits come from rule-pack parameters. Amounts are rounded as the tax 
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-BRK-R-027 | A deal must support several shares, by percentage or amount, totalling no more than the fee unless the owner approves a loss. | Design decision: co-broking |
+| SEC-BRK-R-027 | A deal must support several shares, by percentage or amount. A total above the fee is a check at level ask for a reason; the entity may set ask for approval. [decision SWEEP-SEC4-1] | Design decision: co-broking |
 | SEC-BRK-R-028 | A share must say whether it is payable on invoice or only on collection, and whether it is recovered on clawback. | Design decision: contracts differ |
 | SEC-BRK-R-029 | [India] TDS on shares must be computed only where the entity is a specified person and the year's total crosses the threshold, on the value excluding GST shown separately. | `02-021`, `02-025`, `S-BRK-045` |
 | SEC-BRK-R-030 | [India] A payee without a valid PAN must attract the higher rate. | `02-113` |
-| SEC-BRK-R-031 | [India] Sales staff incentives must go through payroll, not sub-brokerage. | Design decision: salary has its own deduction rules |
+| SEC-BRK-R-031 | [India] Sales staff incentives go through payroll by default; paying them as sub-brokerage is a check at level warn. [decision SWEEP-SEC4-16] | Design decision: salary has its own deduction rules |
 | SEC-BRK-R-032 | A share to a person without an agent registration, on a RERA project sale, must raise a warning. | `S-BRK-002` |
 
 ### Client money and cash
@@ -476,10 +478,10 @@ Rates and limits come from rule-pack parameters. Amounts are rounded as the tax 
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-BRK-R-033 | Money received for another person must post to client money payable with principal and deal, never to income. | `S-BRK-031`, `04-059` |
-| SEC-BRK-R-034 | The client bank balance must be reconciled daily with the sum of client payables; a payment that would overdraw one principal must be refused. | Design decision: one client's money must not fund another |
-| SEC-BRK-R-035 | Taking a fee from client money must require a recorded authority and an invoice. | Design decision: consent and audit |
-| SEC-BRK-R-036 | [India] A cash receipt taking one person to the limit in parameter it.cash_receipt_limit or above, for a day, transaction or occasion, must be refused. | `02-137` |
-| SEC-BRK-R-037 | [India] A property advance or its repayment in cash at or above parameter it.cash_loan_limit, including amounts outstanding, must be refused. | `02-138` |
+| SEC-BRK-R-034 | The client bank balance must be reconciled daily with the sum of client payables. A payment that would overdraw one principal is a check at level ask for a reason by default. The screen states that one client's money would be funding another. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. The negative balance also shows on the exception list. [decision SWEEP-SEC4-11] | Design decision: one client's money should not fund another |
+| SEC-BRK-R-035 | Taking a fee from client money with no recorded authority or no invoice is a check at level ask for a reason by default. The screen states that the money belongs to the principal and that the authority or invoice is missing. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC4-11] | Design decision: consent and audit |
+| SEC-BRK-R-036 | [India] A cash receipt taking one person to the limit in parameter it.cash_receipt_limit or above, for a day, transaction or occasion, must raise a check at level warn that shows the bar. [decision SWEEP-SEC4-5] | `02-137` |
+| SEC-BRK-R-037 | [India] A property advance or its repayment in cash at or above parameter it.cash_loan_limit, including amounts outstanding, must raise a check at level warn that shows the bar. [decision SWEEP-SEC4-5] | `02-138` |
 
 ### TDS received and reconciliation
 
@@ -495,17 +497,17 @@ Rates and limits come from rule-pack parameters. Amounts are rounded as the tax 
 |---|---|---|
 | SEC-BRK-R-041 | [India] A buyer worksheet must test parameter tds.property_threshold on consideration and stamp value across all buyers and sellers and apportion by person. | `02-028`, `02-295` |
 | SEC-BRK-R-042 | [India] A tenant worksheet must pick the case by the tenant's category and show rate, month of deduction and due date. | `02-026`, `02-027`, `S-BRK-034` |
-| SEC-BRK-R-043 | [India] A non-resident seller or landlord must stop the worksheet and route it to the accountant. | `02-149` |
+| SEC-BRK-R-043 | [India] A non-resident seller or landlord falls outside the worksheet: it warns, leaves the tax amount blank, marks the case for the accountant and raises an exception. A user may enter the amount by hand, with a reason. [decision SWEEP-SEC4-17] | `02-149` |
 | SEC-BRK-R-044 | Worksheets must be labelled as the client's duty; the agent must not show the tax as its own liability. | Design decision: the deductor is the client |
 
 ### PMLA
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-BRK-R-045 | [India] When the entity is a reporting entity, a deal must not close without due diligence of buyer and seller, including beneficial owners. | `S-BRK-016`, `S-BRK-022` |
+| SEC-BRK-R-045 | [India] When the entity is a reporting entity, closing a deal without due diligence of buyer and seller, including beneficial owners, is a check at level ask for a reason. [decision SWEEP-SEC4-18] | `S-BRK-016`, `S-BRK-022` |
 | SEC-BRK-R-046 | [India] The system must aggregate cash through its books by client and month and list those above the report parameter, due by the 15th. | `S-BRK-020` |
 | SEC-BRK-R-047 | [India] Suspicious-transaction notes must be visible only to the officers named, and never on client documents. | `S-BRK-021`, `S-BRK-019` |
-| SEC-BRK-R-048 | [India] Deletion of transaction and identity records must be blocked within the retention period. | `S-BRK-023` |
+| SEC-BRK-R-048 | [India] Deletion of transaction and identity records must be blocked within the retention period. This stays a block: posted history and records held by law are not deleted. [decision SWEEP-SEC4-19] | `S-BRK-023` |
 
 ### Records, advertising and management
 
@@ -515,18 +517,20 @@ Rates and limits come from rule-pack parameters. Amounts are rounded as the tax 
 | SEC-BRK-R-050 | [India] Advertisement text generated by the platform must include the agent and project numbers. | `S-BRK-012` |
 | SEC-BRK-R-051 | A deal must carry a document checklist for what the buyer is entitled to at booking. | `S-BRK-046` |
 | SEC-BRK-R-052 | A managed property must run monthly demand, receipt, fee, expense and remittance, with an owner statement. | Design decision: rental agents' daily cycle |
-| SEC-BRK-R-053 | A security deposit held for a landlord or tenant must stay in client payables until refunded or adjusted under a signed statement. | `S-BRK-031` |
-| SEC-BRK-R-054 | [India] A rent demand raised for a landlord must carry GST only as the landlord's registration and the tax engine decide; for a non-residential letting by an unregistered landlord it must add none and must flag reverse charge to a registered tenant not under composition. | `S-BRK-048`, `S-BRK-049` |
+| SEC-BRK-R-053 | A security deposit held for a landlord or tenant stays in client payables until refunded or adjusted under a signed statement; doing either without one is a check at level ask for a reason by default. The screen states that the deposit is held for the landlord or tenant and that there is no signed statement. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC4-11] | `S-BRK-031` |
+| SEC-BRK-R-054 | [India] A rent demand raised for a landlord must carry GST only as the landlord's registration and the tax engine decide; for a non-residential letting by an unregistered landlord it adds none by default, adding it being a check at level warn, and it must flag reverse charge to a registered tenant not under composition. [decision SWEEP-SEC4-6] | `S-BRK-048`, `S-BRK-049` |
 
 ## Edge cases and scenarios
 
+The levels named here are defaults; the entity may raise them.
+
 1. **Cancellation after the credit note cut-off.** Booked in 2025-26, cancelled in January 2027. Post journal 5. Output tax is not reduced.
 2. **Cancellation drops the slab.** Eleven bookings earned the higher slab; two cancel. Recompute all, show the difference, and post only what the contract recovers.
-3. **Developer set off a clawback short.** It deducts ₹1,88,800 from a later payment without any paper. Hold the difference as an unallocated deduction on the developer ledger; do not write it off.
+3. **Developer set off a clawback short.** It deducts ₹1,88,800 from a later payment without any paper. Hold the difference as an unallocated deduction on the developer ledger; writing it off is a check at level ask for a reason. [decision SWEEP-SEC4-1]
 4. **TDS deducted on the GST too.** Record what was actually deducted; flag the excess for the developer to correct.
-5. **Two brokers claim the buyer.** Freeze both shares until the owner records the split rule applied.
-6. **Registration lapsed between booking and invoice.** The facilitation date decides: if it was valid then, allow the invoice with a note; a new booking is refused.
-7. **Buyer pays ₹2,50,000 token in cash.** Refuse (journal not posted). Splitting it over two days for one transaction is also refused.
+5. **Two brokers claim the buyer.** Mark both shares as disputed; paying one before the owner records the split rule is a check at level warn. [decision SWEEP-SEC4-20]
+6. **Registration lapsed between booking and invoice.** The facilitation date decides: if it was valid then, allow the invoice with a note; a new booking is a check at level warn that shows the lapse. [decision SWEEP-SEC4-12]
+7. **Buyer pays ₹2,50,000 token in cash.** Warn that the Act bars the receipt; if the user goes on, the journal posts and shows on the exception list. Splitting it over two days for one transaction gets the same warning. [decision SWEEP-SEC4-5]
 8. **Token forfeited.** Money moves from client payable to whoever is contractually entitled. If the broker keeps part, raise an invoice or income entry and let the accountant decide the GST treatment.
 9. **Non-resident pays brokerage in dollars for a flat in India.** Domestic tax by property location; no export.
 10. **Developer in State A, project in State B, broker in State A.** Invoice carries integrated tax with place of supply B. The developer's credit position is its own matter.
@@ -534,7 +538,7 @@ Rates and limits come from rule-pack parameters. Amounts are rounded as the tax 
 12. **Agent firm below ₹20 lakh last year crosses it mid-year.** PMLA and possibly GST duties start; the system raises tasks and does not rewrite past entries.
 13. **Developer cancels the empanelment with fees unbilled.** Sanctioned notes stay as claims; unsanctioned expected fees are closed with a reason.
 14. **Flat bought by three co-owners from two sellers for ₹60 lakh.** The test applies to the total, then shares are apportioned (`02-028`).
-15. **Rent for part of a month.** The tenant worksheet applies the per month or part test and does not prorate the limit without the accountant.
+15. **Rent for part of a month.** The tenant worksheet applies the per month or part test and does not prorate the limit by default; prorating it is a check at level warn, marked for the accountant. [decision SWEEP-SEC4-21]
 
 ## Not verified and open questions
 

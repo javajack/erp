@@ -1,0 +1,15 @@
+{"id":"SWEEP-WF-1","verdict":"ok","class":"","note":"Page matches the record; no law, figure or firm-point problem found.","fixed":false}
+{"id":"SWEEP-WF-3","verdict":"ok","class":"","note":"Page matches the record; no law, figure or firm-point problem found.","fixed":false}
+{"id":"SWEEP-WF-4","verdict":"ok","class":"","note":"Page matches the record; no law, figure or firm-point problem found.","fixed":false}
+{"id":"SWEEP-WF-6","verdict":"ok","class":"","note":"Page matches the record; no law, figure or firm-point problem found.","fixed":false}
+{"id":"SWEEP-WF-7","verdict":"ok","class":"","note":"Page matches the record; no law, figure or firm-point problem found.","fixed":false}
+{"id":"SWEEP-WF-9","verdict":"problem","class":"matches","note":"Page text (expenses table and flowchart, finance-routines) made approval look opt-in; reworded as on by default. The decision itself left as set.","fixed":true}
+{"id":"SWEEP-WF-10","verdict":"ok","class":"","note":"Page matches the record; no law, figure or firm-point problem found.","fixed":false}
+{"id":"SWEEP-WF-12","verdict":"problem","class":"firm point","note":"P08 let the same tax sit in depreciation base and credit at warn; now one or the other. Also small consequence-shown and grammar fixes (P18, P38, RPT-R-005).","fixed":true}
+{"id":"SWEEP-WF-13","verdict":"problem","class":"level wording","note":"P04 conflicting composition evidence raised an exception with no level; level warn stated.","fixed":true}
+{"id":"SWEEP-WF-15","verdict":"problem","class":"firm point","note":"S11 allowed tax to be reversed beyond the original less prior notes, against the cap on the returns page; tax now capped.","fixed":true}
+{"id":"SWEEP-WF-16","verdict":"ok","class":"","note":"Page matches the record; no law, figure or firm-point problem found.","fixed":false}
+{"id":"SWEEP-WF-18","verdict":"problem","class":"firm point","note":"P27 allocation above the ISD pool and P33 journal repeating invoice tax were only warnings; pool capped, tax never posted again.","fixed":true}
+{"id":"SWEEP-WF-19","verdict":"problem","class":"firm point","note":"Collected charge stayed in place while its receipt became customer credit (S31, open items), counting the money twice; charge now cancelled or credited.","fixed":true}
+{"id":"SWEEP-WF-21","verdict":"ok","class":"","note":"Page matches the record; no law, figure or firm-point problem found.","fixed":false}
+{"id":"SWEEP-WF-22","verdict":"problem","class":"firm point","note":"P05 claim before duplicate search passed could claim one credit twice; barred. P09 wording of warn clarified.","fixed":true}

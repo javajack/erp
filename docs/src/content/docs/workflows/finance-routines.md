@@ -75,7 +75,7 @@ For worked examples, see the [sales and receivables scenarios](/workflows/sales-
 | Enter supplier bills | Types each bill | Reads bills from mailbox, chat and the tax portal; checks duplicates, registration and arithmetic; codes; decides credit eligibility, reverse charge and withholding | Input credit conditions, blocked credits, reverse charge, withholding rate and threshold | [Purchases and payables](/workflows/purchases-and-payables/), [scenario catalogue](/workflows/purchase-scenarios/) |
 | Pay suppliers and expenses | Logs in to the bank, pays one by one | Proposes payments by due date and legal priority; a person approves and releases | Small-supplier payment deadline; withholding split; cash-payment limits | [Purchases and payables](/workflows/purchases-and-payables/#paying) |
 | Cash and counter | Counts the till, writes the cash book | Day-close with tender counts, deposit slip, short or excess posting | Cash receipt and payment limits | [Banking and cash](/workflows/banking-and-cash/#cash) |
-| Bank reconciliation | Ticks the statement weekly or monthly | Feed arrives daily; matches by rule; leaves only exceptions | Unexplained debits wait for a bill, not booked to expenses | [Banking and cash](/workflows/banking-and-cash/) |
+| Bank reconciliation | Ticks the statement weekly or monthly | Feed arrives daily; matches by rule; leaves only exceptions | Unexplained debits are parked with a task and by default are not booked to expenses while they wait for a bill; booking one earlier is a check at level warn [decision SWEEP-WF-10] | [Banking and cash](/workflows/banking-and-cash/) |
 | Dispatch paperwork | Generates movement documents on the portal | Generates with the invoice; warns on distance, validity and vehicle details | Movement document thresholds and validity | [GST pack](/compliance/gst/) |
 | Answer questions | Looks up a ledger when the owner calls | Owner asks in chat and gets the figure with proof | None | [Reporting](/workflows/reporting/) |
 | Review queue | Not applicable | A person clears what agents proposed: one key per decision | Autonomy limits per agent | [Agent model](/ai/agent-model/) |
@@ -87,7 +87,7 @@ For worked examples, see the [sales and receivables scenarios](/workflows/sales-
 | Collections | Review overdue list; reminders go out; promises and disputes logged | Interest on late payment where terms allow | [Sales and receivables](/workflows/sales-and-receivables/#credit-control-and-collections) |
 | Payment run | One approved batch instead of ad-hoc payments | Legal due dates first; withholding computed per bill | [Purchases and payables](/workflows/purchases-and-payables/#paying) |
 | Supplier follow-up | Chase suppliers whose invoices are missing from the tax portal | Credit at risk until the supplier reports | [GST pack](/compliance/gst/) |
-| Expense claims | Staff submit; manager approves; reimbursed with the run | Credit eligibility per receipt | [Expenses](/workflows/expenses-and-reimbursements/) |
+| Expense claims | Staff submit; manager approves (the default); reimbursed with the run [decision SWEEP-WF-9] | Credit eligibility per receipt | [Expenses](/workflows/expenses-and-reimbursements/) |
 | Cash position | Balance, dues in and out for the next two weeks | None | [Budgets and forecasts](/workflows/budgets-and-forecasts/) |
 | Exceptions | Unmatched bank lines, unallocated receipts, bills without orders | Suspense must trend to zero | [Period close](/workflows/period-close/) |
 
@@ -101,7 +101,7 @@ For worked examples, see the [sales and receivables scenarios](/workflows/sales-
 | Payroll booking | After the payroll run | Register arrives from the payroll module or by feed; salary, deductions and employer contributions posted; statutory payables set up | [Payroll accounting](/workflows/payroll-accounting/) |
 | Provident fund and state insurance | By the 15th | Payables matched to challans from the payroll module or external payroll system | `03-070`, `03-089` |
 | Outward statement | By the 11th | Books, e-invoice records and the draft statement compared three ways; differences cleared; a person files | `01-140` |
-| Purchase matching | From the 14th | Credit statement fetched; bills matched; accept or reject eligible invoices, or keep them pending where allowed and within the applicable window; ineligible and unmatched credit held back | `01-148` `01-159` `01-259` `01-349` |
+| Purchase matching | From the 14th | Credit statement fetched; bills matched; accept or reject eligible invoices, or keep them pending where allowed and within the applicable window; ineligible and unmatched credit held back by default, and claiming it anyway is a check at level warn that shows the consequence [decision SWEEP-WF-22] | `01-148` `01-159` `01-259` `01-349` |
 | Summary return and payment | By the 20th | Liability, eligible credit, reversals and set-off computed with a full trail; a person approves payment and filing; period locked for tax | `01-144` |
 | Small-supplier check | Continuous | Bills nearing the legal payment limit are flagged before the payment run | [Company law pack](/compliance/company-law-and-entities/) |
 
@@ -185,8 +185,8 @@ flowchart LR
 
 | Element | Behaviour |
 |---|---|
-| Today | Each person opens to their own list: what is due, what agents have prepared, what is blocked and by whom |
-| Readiness | Each obligation shows how ready it is (for example "summary return: 3 unmatched suppliers, ₹42,000 credit held back, payment not yet approved") |
+| Today | Each person opens to their own list: what is due, what agents have prepared, what is waiting and on whom |
+| Readiness | Each obligation shows how ready it is (for example "summary return: 3 unmatched suppliers, ₹42,000 credit held back, payment not yet approved"). By default open items do not stop a filing: filing with items open is a check at level ask for a reason, and the entity may raise it. An override is recorded (who, when, what the check said, the reason) and shown on the exception list. [decision SWEEP-WF-11] |
 | Checklists | Templates for daily close, weekly run, month-end and year-end, tailored by entity profile and editable; each step links to the screen or operation that completes it and records who did it |
 | Reminders | To the person responsible, then their backup, then the owner, on in-app and messaging channels |
 | Cost of delay | Late fee and interest rules from the pack shown beside an overdue obligation |
@@ -200,7 +200,7 @@ flowchart LR
 | RTN-01 | "Today" worklist per user, built from calendar obligations, checklist steps, events and agent proposals | P0 |
 | RTN-02 | Checklist templates for daily, weekly, month-end, quarter-end and year-end, selected by entity profile, editable per tenant | P0 |
 | RTN-03 | Each checklist step linked to an operation and completed with recorded evidence | P0 |
-| RTN-04 | Readiness score and blocking items for every statutory obligation | P0 |
+| RTN-04 | Readiness score and open items for every statutory obligation | P0 |
 | RTN-05 | Escalating reminders with backup owners | P1 |
 | RTN-06 | Event-triggered tasks for the cases in "When something happens" | P1 |
 | RTN-07 | Practice-wide readiness view across client books | P1 |

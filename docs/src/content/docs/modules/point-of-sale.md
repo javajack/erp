@@ -72,7 +72,7 @@ All documents follow the [core lifecycle](/core/documents/#lifecycle). A counter
 
 ### Counter and shift
 
-1. A cashier opens a shift on a counter by counting the opening float per cash tender. One open shift per counter and per cashier (E-ACC-SINV-026), (E-ACC-SINV-027). Opening needs a connection.
+1. A cashier opens a shift on a counter by counting the opening float per cash tender. One open shift per counter and per cashier is the default (E-ACC-SINV-026), (E-ACC-SINV-027). Opening a second is a check at level warn; each shift records only the float it adds, so no cash is counted twice. [decision SWEEP-SEC4-27] Opening needs a connection.
 2. Every bill, return and till movement carries the shift id. The shift's content is not worked out later from owner and time (E-ACC-SINV-046).
 3. At close the cashier counts each tender. Expected per tender is the float plus receipts and paid-ins, less change, refunds, paid-outs and drops. Change comes from cash (E-ACC-SINV-048).
 4. Closing checks that every bill of the shift has reached the platform, matched by device sequence range, count and tender totals (E-ACC-SINV-038). A gap is a check at level warn: the shift can close, and the override is recorded (who, when, what the check said, any reason) and shown on the exception list. A bill that arrives later posts on the first open date, linked to its bill date. [decision SWEEP-R1-9]

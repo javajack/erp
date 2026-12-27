@@ -67,7 +67,7 @@ The table is a design illustration for an ordinary business; the pack generates 
 
 ## Dependencies
 
-Obligations are ordered. The summary return depends on the outward return. Reconcile covered invoices from the IRP before outward filing (`12-026`, `06-263`). Check remittance before the withholding statement, allowing for government book transfers (`02-334`). TRACES requires the quarterly statement for Form 131 (`02-102`, `12-014`). The calendar shows the chain and blocks out-of-order steps where the portal would.
+Obligations are ordered. The summary return depends on the outward return. Reconcile covered invoices from the IRP before outward filing (`12-026`, `06-263`). Check remittance before the withholding statement, allowing for government book transfers (`02-334`). TRACES requires the quarterly statement for Form 131 (`02-102`, `12-014`). The calendar shows the chain. An out-of-order step is a check at level warn that shows the consequence, and where the portal would reject it the user is told before it is sent. The entity may raise it. [decision SWEEP-CMP-1] Every override of a check is recorded and shown on the exception list.
 
 ## Extensions and changes
 
