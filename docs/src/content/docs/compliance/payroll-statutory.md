@@ -5,7 +5,7 @@ sidebar:
   order: 5
 ---
 
-The platform **books** payroll from a register ([payroll accounting](/workflows/payroll-accounting/)) at P0 and can **compute** statutory payroll as an optional pack at P2. Either way the finance side needs a correct model of the liabilities, their bases and their due dates. For the dated figures see [payroll and labour rules](/evidence/payroll-and-labour-rules/).
+The platform **books** payroll from a register ([payroll accounting](/workflows/payroll-accounting/)) at P0 and can **compute** statutory payroll in the optional [payroll and HR module](/modules/payroll-and-hr/) at P2. Either way the finance side needs a correct model of the liabilities, their bases and their due dates. For the dated figures see [payroll and labour rules](/evidence/payroll-and-labour-rules/).
 
 :::caution[Unsettled ground]
 The four labour codes commenced on 21 November 2025 and central rules were published in May 2026, but state rules are uneven and several state schedules could not be confirmed from primary sources. The pack's [certainty labels](/compliance/pack-architecture/#certainty-labels) matter most here: unverified state rules never drive an automatic deduction.

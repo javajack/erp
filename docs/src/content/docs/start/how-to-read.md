@@ -14,6 +14,8 @@ sidebar:
 | Product | For whom, on what principles, in what priority |
 | Core | The kernel every other part depends on |
 | Workflows | Finance processes built on the kernel |
+| Modules | First-party optional modules on the same kernel |
+| Sector packs | What an industry adds on top of the core and modules |
 | Multi-entity | Branches, registrations, companies, franchises |
 | India compliance | Statutory behaviour, delivered as packs |
 | AI, API and MCP | How people and agents use the system |
@@ -33,6 +35,7 @@ Each page ends with a requirements table. Identifiers are a page prefix and a nu
 | **P1** | Needed by a large minority, or builds a differentiator on P0 |
 | **P2** | Narrow reach or deferrable |
 | **Sector** | Delivered as an industry overlay |
+| **Module** | Delivered as a first-party optional module; not scored |
 
 The reasoning behind each band is in the [capability map](/product/capability-map/).
 

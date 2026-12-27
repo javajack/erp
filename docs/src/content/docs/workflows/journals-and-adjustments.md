@@ -47,11 +47,11 @@ Keyboard-first entry, account lookup by typing, repeat-last-narration, quick par
 | Deferred income | Invoiced or received in advance | On invoice: Cr deferred revenue; each period: Dr deferred revenue, Cr revenue |
 | Depreciation | Asset register | See [Fixed assets](/workflows/fixed-assets/) |
 | Provision for doubtful debts | Ageing rule or specific identification | Dr provision expense, Cr provision |
-| Employee benefit provisions | Payroll system or actuary | Dr employee cost, Cr provision for gratuity or leave |
+| Employee benefit provisions | Payroll module, external payroll system or actuary | Dr employee cost, Cr provision for gratuity or leave |
 | Bonus and incentives | Policy rate on wages or scheme | Dr employee cost, Cr bonus payable |
 | Interest | Loan and deposit schedules | Dr or Cr interest accrued |
 | Exchange revaluation | Open foreign-currency items and balances | Dr or Cr unrealised exchange difference |
-| Inventory | Stock feed or count | See [External sub-ledgers](/core/external-subledgers/#stock-valuation-movement) |
+| Inventory | Inventory module, stock feed or count | See [External sub-ledgers](/core/external-subledgers/#stock-valuation-movement) |
 | Income-tax provision | Computation from statutory and tax layers | Dr tax expense, Cr provision for tax; advance tax and tax credits set off |
 | Deferred tax | Timing differences between layers | Dr or Cr deferred tax |
 | Prior-period items | Errors found after the year is locked | Posted in the current year to a prior-period account with disclosure |

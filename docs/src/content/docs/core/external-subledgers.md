@@ -1,11 +1,13 @@
 ---
 title: "External sub-ledgers"
-description: "How inventory, point-of-sale, property management, e-commerce and payroll systems feed accounting without living inside it."
+description: "How outside inventory, point-of-sale, property management, e-commerce and payroll systems feed accounting; first-party modules use the same posting contract."
 sidebar:
   order: 10
 ---
 
-Inventory and operational processes differ so much between a pharmacy, a hotel and a factory that building them into the accounting platform would make it worse for all three. The platform instead acts as an **accounting hub**: operational systems own their detail and send accounting events; the hub posts, reconciles and reports.
+Feeds are the path for a business that keeps an outside stock, till, payroll or other operational system. The platform's [first-party modules](/modules/module-contract/) use the same posting contract, and for each value stream of an entity only one of the two is the source in a period.
+
+Inventory and operational processes differ so much between a pharmacy, a hotel and a factory that none of them is built into the kernel. The kernel instead acts as an **accounting hub**: [first-party modules](/modules/module-contract/) or external operational systems own their detail and send accounting events; the hub posts, reconciles and reports.
 
 ## The contract
 
@@ -61,7 +63,7 @@ Result: one journal per summary. Collections go to **clearing accounts** per ten
 
 Result: journals between inventory, goods received not billed, cost of goods sold, work in progress and adjustment accounts. The hub checks that opening value plus movements equals the closing value sent.
 
-A business with no stock system can instead post **periodic inventory**: purchases expense through the year and a closing-stock entry at period end from a counted or estimated value.
+A business with no stock system and without the [inventory module](/modules/inventory/) can instead post **periodic inventory**: purchases expense through the year and a closing-stock entry at period end from a counted or estimated value.
 
 ### Settlement report
 
@@ -116,8 +118,8 @@ A **mapping** converts the source vocabulary (their tender codes, their categori
 
 - The stock-to-ledger check also gates the year-end close, with its tolerance, confirmation and closing statement; see [stock agreement before year-end](/workflows/period-close/#stock-agreement-before-year-end). [gap GL-A-032]
 - A daily sales summary must carry the source system's session identifier. The inbox accepts one summary per source system and session: a second one under a different source key is refused, naming the message already accepted. A new version under the same key is a correction. The test is enforced by a uniqueness constraint, so two messages arriving together cannot both post. [gap GD-C-032]
-- Approved billable time arrives as a feed: each entry carries project, customer (may be blank), start and end, hours, amount and currency, and is billed under the [billable time rules](/workflows/sales-and-receivables/#billable-time), once only. [gap GD-A-013]
-- For each stock line of a purchase bill, the platform sends the stock system the line's cost (net plus capitalised amounts) with a reference to the bill line, as set out in [landed cost and capitalised tax](/workflows/purchases-and-payables/#landed-cost-and-capitalised-tax). Cancelling the bill sends the reversal. [gap GD-A-036]
+- Approved billable time arrives from the [fixed assets and projects module](/modules/assets-and-projects/) or as a feed: each entry carries project, customer (may be blank), start and end, hours, amount and currency, and is billed under the [billable time rules](/workflows/sales-and-receivables/#billable-time), once only. [gap GD-A-013]
+- For each stock line of a purchase bill, the platform sends the stock system (the [inventory module](/modules/inventory/), or an external one through its feed) the line's cost (net plus capitalised amounts) with a reference to the bill line, as set out in [landed cost and capitalised tax](/workflows/purchases-and-payables/#landed-cost-and-capitalised-tax). Cancelling the bill sends the reversal. [gap GD-A-036]
 
 ## Requirements
 

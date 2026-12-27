@@ -18,7 +18,7 @@ Statutory dates below are taken from the audited research and carry claim identi
 | Billing or receivables executive | The accountant | Raises invoices, chases collections | Workbench, collections worklist |
 | Payables executive | The accountant | Enters bills, prepares payment runs | Workbench, bill inbox |
 | Cashier or counter staff | Owner or a clerk | Handles cash, deposits, counter billing | Counter |
-| Payroll or HR | Outsourced or the accountant | Runs payroll in a payroll system | Feed into the platform |
+| Payroll or HR | Outsourced or the accountant | Runs payroll in the payroll module or an outside system | [Payroll and HR module](/modules/payroll-and-hr/), or a feed into the platform |
 | External chartered accountant (CA) | Files returns, finalises accounts, audits | Reviews, files, audits | Practice workspace |
 | Agents | Do the reading, matching, chasing and preparing | Same, at volume | Review queue |
 
@@ -98,8 +98,8 @@ For worked examples, see the [sales and receivables scenarios](/workflows/sales-
 | Step | When | What happens | Evidence |
 |---|---|---|---|
 | Deposit tax deducted and collected | By the 7th | Liability by section from the withholding ledger; challan created; payment approved by a person; challan reference stored | `02-096` |
-| Payroll booking | After the payroll run | Register arrives by feed; salary, deductions and employer contributions posted; statutory payables set up | [Payroll accounting](/workflows/payroll-accounting/) |
-| Provident fund and state insurance | By the 15th | Payables matched to challans from the payroll system | `03-070`, `03-089` |
+| Payroll booking | After the payroll run | Register arrives from the payroll module or by feed; salary, deductions and employer contributions posted; statutory payables set up | [Payroll accounting](/workflows/payroll-accounting/) |
+| Provident fund and state insurance | By the 15th | Payables matched to challans from the payroll module or external payroll system | `03-070`, `03-089` |
 | Outward statement | By the 11th | Books, e-invoice records and the draft statement compared three ways; differences cleared; a person files | `01-140` |
 | Purchase matching | From the 14th | Credit statement fetched; bills matched; accept or reject eligible invoices, or keep them pending where allowed and within the applicable window; ineligible and unmatched credit held back | `01-148` `01-159` `01-259` `01-349` |
 | Summary return and payment | By the 20th | Liability, eligible credit, reversals and set-off computed with a full trail; a person approves payment and filing; period locked for tax | `01-144` |
@@ -145,7 +145,7 @@ For worked examples, see the [sales and receivables scenarios](/workflows/sales-
 | Company financial statements and annual return after the annual general meeting | Within 30 and 60 days of the meeting | `02-175`, `02-179` |
 | GST annual return (exempt for a year with turnover up to ₹2 crore) and reconciliation statement (above ₹5 crore) | 31 December | `01-172`, `01-173` |
 | Statutory bonus | Within eight months of year-end | `03-046` |
-| Year-end close: stock value from the external system, provisions, tax computation, statutory formats, audit support | March to September | [Period close](/workflows/period-close/), [entity packs](/compliance/company-law-and-entities/) |
+| Year-end close: stock value from the inventory module or external system, provisions, tax computation, statutory formats, audit support | March to September | [Period close](/workflows/period-close/), [entity packs](/compliance/company-law-and-entities/) |
 
 Which of these apply depends on the entity's profile: a proprietor below the audit limit has a fraction of this list. The calendar is generated from the [entity profile](/compliance/company-law-and-entities/), so each business sees only its own.
 

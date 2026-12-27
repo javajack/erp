@@ -61,9 +61,9 @@ Invoices need lines; lines need a description, a tax classification and a price.
 | Tax class | Drives tax determination; rate is looked up by date, never stored on the item |
 | Income category, expense category | Drive account determination |
 | Default price, price lists | Optional |
-| External reference | The item's key in the POS, inventory or e-commerce system that owns stock |
+| External reference | The item's key in an external POS, inventory or e-commerce system, where one owns stock |
 
-Stock quantities, batches, serials, bins, bills of material and valuation remain in the operational system. Their accounting effect arrives through the [external sub-ledger interface](/core/external-subledgers/).
+Stock quantities, batches, serials, bins, bills of material and valuation belong to the [inventory](/modules/inventory/) and [manufacturing](/modules/manufacturing/) modules, or remain in an external system whose accounting effect arrives through the [external sub-ledger interface](/core/external-subledgers/).
 
 ## Banks, cash and payment instruments
 
@@ -83,7 +83,7 @@ Stock quantities, batches, serials, bins, bills of material and valuation remain
 | Income and expense categories | The business vocabulary that account determination maps to accounts |
 | Asset categories | Depreciation method and life per layer |
 | Withholding categories | Stable internal codes for kinds of payment, mapped by the country pack to the legal provision in force on the date |
-| Employee | Minimal record for payroll accounting, claims and advances; full HR data stays in the payroll system |
+| Employee | Minimal record for payroll accounting, claims and advances; full HR data stays in the [payroll and HR module](/modules/payroll-and-hr/) or the external payroll system |
 | Loan and facility | Lender, limit, rate, schedule, security |
 | Document templates | Print and e-mail layouts per document type, branch and language |
 

@@ -32,7 +32,7 @@ sidebar:
 
 | Report | Source |
 |---|---|
-| Stock and book-debt statement for drawing power | Receivables ageing from open items; stock value from the stock feed; margins applied by rule |
+| Stock and book-debt statement for drawing power | Receivables ageing from open items; stock value from the inventory module or stock feed; margins applied by rule |
 | Covenant tests | Ratios from the semantic layer with the lender's definitions saved per facility |
 | Periodic financial information | Statements from the report engine |
 | End-use and utilisation | Tagged payments from the loan |
@@ -86,7 +86,7 @@ Grant-date fair value, vesting schedule and forfeitures come from a valuation or
 |---|---|---|
 | LON-01 | Loan and facility master with schedules and versioned resets | P1 |
 | LON-02 | Instalment split and reconciliation to lender statement | P1 |
-| LON-03 | Drawing-power statement from receivables and stock feed | P2 |
+| LON-03 | Drawing-power statement from receivables and stock value (inventory module or feed) | P2 |
 | LON-04 | Covenant definitions and tests per facility | P2 |
 | LON-05 | Capital, drawings and partner current accounts with deed-based appropriations | P0 |
 | LON-06 | Share capital, securities premium and convertible instrument events | P1 |

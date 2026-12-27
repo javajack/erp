@@ -87,7 +87,7 @@ These map directly onto the bill-wise practice accountants already use, so migra
 
 - **Contra**: where a party is both customer and supplier, receivable and payable items can be set off by a contra settlement with a journal between the two control accounts.
 - **Central payment**: one entity or branch pays on behalf of another; the settlement spans branches or entities and the engine adds inter-branch or inter-company lines.
-- **Automatic netting**: an entity may link a party's two sides (or two records of one business) and name one side as primary. The setting is off by default; a user with accounting configuration permission changes it, and the change is dated and audited. When on, posting an invoice on the secondary side with a non-zero balance moves that balance to the primary side by a system journal on the invoice's posting date, recorded as a settlement. Amounts are rounded to the currency's precision at posting-date rates; a missing rate is refused. Invoices on the primary side are not moved. [gap GL-A-071]
+- **Automatic netting**: an entity may link a party's two sides (or two records of one business) and name one side as primary. The setting is off by default; a user with accounting configuration permission changes it, and the change is dated and audited. When on, posting an invoice on the secondary side with a non-zero balance moves that balance to the primary side by a system journal on the invoice's posting date, recorded as a settlement. Amounts are rounded to the currency's precision at posting-date rates; a missing rate is refused. Invoices on the primary side are not moved. [gap GL-A-071] The link must be an effective-dated, audited record naming the primary side. Each customer or supplier side may belong to at most one active link, on either side of it, and a second is refused. Ending a link does not move balances already netted. [gap GP-A-040]
 - The netting settlement must be undone, and its journal reversed, when the invoice is reversed. Cancellation of either side must never leave the transfer standing. [gap GD-A-015]
 
 ## Detailed rules
@@ -186,6 +186,17 @@ A user with accounting configuration permission may change the setting; the chan
 ### Reminder notices
 
 - A reminder notice must be a record of the instalments it chases and any charge it adds, with a status of unresolved or resolved. It is reviewed whenever a chased balance changes: it resolves when nothing it chases is overdue and its charge is collected, and reopens when a reversal makes an amount overdue again. A waiver resolves it by hand and stays while nothing it chases is overdue. An earlier notice with only its charge unpaid is also resolved by a later notice (dated no earlier) to the same customer, in the same currency, that covers all its instalments with at least the same charge and is itself fully paid. The earlier notice records its successor. [gap GL-A-070]
+- Posting a notice must be refused unless every row passes these tests: [gap GP-A-022]
+
+| Test | Rule |
+|---|---|
+| Invoice | Posted, not cancelled, not a return, of the same party, entity and currency as the notice [gap GP-A-022] |
+| Instalment | Belongs to that invoice, its terms agree with the schedule, and it appears only once on the notice [gap GP-A-022] |
+| Due | Due strictly before the notice date [gap GP-A-022] |
+| Amount | Above zero and not above the current balance of the instalment; the rows of one invoice together not above its balance. Equal passes [gap GP-A-022] |
+
+- Each row must carry its reminder level: one plus the number of rows for the same invoice and instalment on other posted notices that were not cancelled, resolved ones included. A policy may select text, fee and escalation by level. [gap GP-A-023]
+- Cancelling a notice must, in the same transaction, cancel each uncollected charge document it raised, or credit it where its [freeze level](/core/documents/#freeze-levels) bars cancellation, with tax as the rule pack in force requires. It must be refused while any of its charges has been collected, naming the receipt. [gap GP-C-014]
 
 ### Opening items
 

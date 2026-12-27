@@ -9,7 +9,7 @@ When two good ideas conflict, these decide. Each is tied to something the resear
 
 | # | Principle | In practice | Why |
 |---|---|---|---|
-| 1 | **Finance core, not ERP** | Ledger, receivables, payables, bank, tax, close, reporting, multi-entity. Stock quantities, production, point of sale, property and clinic systems connect through feeds | Operations differ by industry; money and compliance do not. 38 of 102 finance use cases are shared by at least 80% of the 30 business types studied |
+| 1 | **Finance core, optional modules** | Ledger, receivables, payables, bank, tax, close, reporting, multi-entity. Stock, production, point of sale, payroll and assets are [optional modules](/modules/module-contract/) or external systems through feeds; property and clinic systems connect through feeds | Operations differ by industry; money and compliance do not. 38 of 102 finance use cases are shared by at least 80% of the 30 business types studied |
 | 2 | **One book on day one, a group when needed** | Entity, registration and branch identifiers exist from the start behind defaults; turning on a branch or a second company is configuration | Micro enterprises are over 99% of registrations, yet branches, multiple registrations and multiple companies are documented in four or five of five leading product families |
 | 3 | **Compliance is content** | Rates, thresholds, forms and workflows are versioned, dated pack data with tests | The e-invoice threshold fell five times in under three years (`10-078` to `10-083`); an entire Income-tax Act was replaced in 2026 |
 | 4 | **Agents propose, policy disposes, people remain accountable** | Proposals with evidence; autonomy per capability; payments and filings always released by a person | Existing finance AI connectors differ on whether writes are confirmed; returns require an authorised signatory |
@@ -24,9 +24,9 @@ When two good ideas conflict, these decide. Each is tied to something the resear
 
 | Not building | Instead |
 |---|---|
-| Inventory management, warehouse, manufacturing execution | Stock valuation feed and item catalogue for billing |
-| Point of sale, restaurant, hotel, clinic, school systems | Daily sales and settlement feeds |
-| A payroll engine at launch | Payroll register feed; optional statutory pack later |
+| Inventory, warehouse and manufacturing inside the core | [Optional modules](/modules/module-contract/), or a stock valuation feed; item catalogue for billing |
+| Point of sale inside the core; hotel, clinic and school operational systems beyond the sector packs | [Point-of-sale module](/modules/point-of-sale/) and [sector packs](/sectors/), or daily sales and settlement feeds |
+| A payroll engine at launch | Payroll register feed; optional [payroll and HR module](/modules/payroll-and-hr/) later |
 | Payment aggregation or holding customer funds | Connections to the customer's bank and authorised providers |
 | Autonomous filing | Preparation by agents, release by a signatory |
 | A general-purpose low-code platform | A bounded [extensibility ladder](/adaptability/extensibility/) |

@@ -1,0 +1,217 @@
+[
+ {
+  "id": "GP-A-008",
+  "file": "finance-gap-periodic.md",
+  "where": "core/documents, Recurring and scheduled documents; workflows/sales-and-receivables, Documents (recurring invoi"
+ },
+ {
+  "id": "GP-A-009",
+  "file": "finance-gap-periodic.md",
+  "where": "core/documents, Recurring and scheduled documents. Present: gaps and overlaps in service periods are rejected "
+ },
+ {
+  "id": "GP-A-010",
+  "file": "finance-gap-periodic.md",
+  "where": "core/documents, Recurring and scheduled documents. Present: no gaps or overlaps between service periods (workf"
+ },
+ {
+  "id": "GP-A-011",
+  "file": "finance-gap-periodic.md",
+  "where": "core/documents, Recurring and scheduled documents; workflows/period-close, The close checklist (templates that"
+ },
+ {
+  "id": "GP-A-012",
+  "file": "finance-gap-periodic.md",
+  "where": "core/documents, Recurring and scheduled documents; core/ledger-kernel, K9. Present: one idempotency key yields"
+ },
+ {
+  "id": "GP-A-013",
+  "file": "finance-gap-periodic.md",
+  "where": "core/documents, Recurring and scheduled documents; workflows/sales-and-receivables, Payment terms and due date"
+ },
+ {
+  "id": "GP-A-014",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/sales-and-receivables, Revenue timing; core/posting-rule-catalogue, J016 to J018. Present: service d"
+ },
+ {
+  "id": "GP-A-015",
+  "file": "finance-gap-periodic.md",
+  "where": "core/documents, Recurring and scheduled documents. Present: templates create drafts or proposals (Recurring an"
+ },
+ {
+  "id": "GP-A-016",
+  "file": "finance-gap-periodic.md",
+  "where": "core/documents, Recurring and scheduled documents. Present: a credit limit, and an overdue-amount limit that i"
+ },
+ {
+  "id": "GP-A-017",
+  "file": "finance-gap-periodic.md",
+  "where": "core/documents, Recurring and scheduled documents"
+ },
+ {
+  "id": "GP-A-018",
+  "file": "finance-gap-periodic.md",
+  "where": "core/documents, Recurring and scheduled documents; workflows/sales-scenarios covers termination for services. "
+ },
+ {
+  "id": "GP-A-019",
+  "file": "finance-gap-periodic.md",
+  "where": "core/documents, Recurring and scheduled documents; workflows/sales-and-receivables, Documents"
+ },
+ {
+  "id": "GP-A-020",
+  "file": "finance-gap-periodic.md",
+  "where": "core/documents, Recurring and scheduled documents. Present: in a run that posts many journals each item commit"
+ },
+ {
+  "id": "GP-A-021",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/sales-and-receivables, Overdue charges (by rule). Present: overdue interest by a rule per party or g"
+ },
+ {
+  "id": "GP-A-022",
+  "file": "finance-gap-periodic.md",
+  "where": "core/open-items, Reminder notices. Present: when an instalment is overdue, and collection lists show only the "
+ },
+ {
+  "id": "GP-A-023",
+  "file": "finance-gap-periodic.md",
+  "where": "core/open-items, Reminder notices; workflows/sales-and-receivables, Getting paid, Reminders"
+ },
+ {
+  "id": "GP-A-024",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/sales-and-receivables, Reminders. Present: print and e-mail layouts per document type, branch and la"
+ },
+ {
+  "id": "GP-A-025",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/sales-and-receivables, Payment requests and links; core/open-items, Reminder notices. Present: a pay"
+ },
+ {
+  "id": "GP-A-026",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/sales-and-receivables, Credit control and collections; core/open-items, What open items power. Prese"
+ },
+ {
+  "id": "GP-A-027",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/sales-and-receivables, Customer statement. Present: statements show whether a linked note reduces an"
+ },
+ {
+  "id": "GP-A-028",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/sales-and-receivables, Customer statement; workflows/banking-and-cash, Cheques and instruments. Pres"
+ },
+ {
+  "id": "GP-A-029",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/sales-and-receivables, Customer statement. Present: statements go by e-mail or message (platform/int"
+ },
+ {
+  "id": "GP-A-030",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/sales-and-receivables, Customer statement (on demand and at period end). Present: on demand and at p"
+ },
+ {
+  "id": "GP-A-040",
+  "file": "finance-gap-periodic.md",
+  "where": "core/open-items, Netting and group settlement; core/master-data, Party. Present: one party record carries the "
+ },
+ {
+  "id": "GP-B-007",
+  "file": "finance-gap-periodic.md",
+  "where": "templates create drafts or proposals"
+ },
+ {
+  "id": "GP-B-008",
+  "file": "finance-gap-periodic.md",
+  "where": "raised as a debit note, with their tax, and not booked only when collected"
+ },
+ {
+  "id": "GP-B-009",
+  "file": "finance-gap-periodic.md",
+  "where": "the same instalment and days must never be charged twice"
+ },
+ {
+  "id": "GP-B-010",
+  "file": "finance-gap-periodic.md",
+  "where": "automatic (on by default) and also available on request"
+ },
+ {
+  "id": "GP-C-007",
+  "file": "finance-gap-periodic.md",
+  "where": "core/documents, Recurring and scheduled documents; workflows/sales-and-receivables, Pricing and charges. Prese"
+ },
+ {
+  "id": "GP-C-008",
+  "file": "finance-gap-periodic.md",
+  "where": "core/documents, Recurring and scheduled documents; workflows/sales-and-receivables, Requirements SAL-09. Prese"
+ },
+ {
+  "id": "GP-C-009",
+  "file": "finance-gap-periodic.md",
+  "where": "core/documents, Recurring and scheduled documents (nothing on manual runs)"
+ },
+ {
+  "id": "GP-C-010",
+  "file": "finance-gap-periodic.md",
+  "where": "core/documents, Recurring and scheduled documents; core/documents, Settlement status of invoices. Present: inv"
+ },
+ {
+  "id": "GP-C-011",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/sales-and-receivables, Overdue charges (by rule). Present: each charge records the instalments and d"
+ },
+ {
+  "id": "GP-C-012",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/sales-and-receivables, Overdue charges; core/dimensions-and-books, Finding an exchange rate. Present"
+ },
+ {
+  "id": "GP-C-013",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/sales-and-receivables, Reminders. Present: e-mail layouts per language (core/master-data, Other mast"
+ },
+ {
+  "id": "GP-C-014",
+  "file": "finance-gap-periodic.md",
+  "where": "core/open-items, Reminder notices; core/documents, Cancelling a posted document. Present: cancelling a documen"
+ },
+ {
+  "id": "GP-C-015",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/sales-and-receivables, Credit control and collections (ageing by due or bill date). Present: ageing "
+ },
+ {
+  "id": "GP-C-016",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/sales-and-receivables, Customer statement and balance confirmation. Present: a confirmation freezes "
+ },
+ {
+  "id": "GP-C-017",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/sales-and-receivables, Customer statement"
+ },
+ {
+  "id": "GP-C-018",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/sales-and-receivables, Customer statement; core/dimensions-and-books, One currency per party. Presen"
+ },
+ {
+  "id": "GP-C-019",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/sales-and-receivables, Customer statement; platform delivery. Present: delivery history for messages"
+ },
+ {
+  "id": "GP-C-021",
+  "file": "finance-gap-periodic.md",
+  "where": "core/posting-rule-catalogue, Deferral proration (a stop date may not be after the service end). Present: relea"
+ },
+ {
+  "id": "GP-C-022",
+  "file": "finance-gap-periodic.md",
+  "where": "core/posting-rule-catalogue, Deferral proration. Present: the same rounded month formula (Deferral proration) "
+ }
+]

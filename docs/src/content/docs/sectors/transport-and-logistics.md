@@ -1,0 +1,551 @@
+---
+title: "Transport and logistics"
+description: "Sector pack for goods transport agencies, fleet owners, couriers, freight forwarders, warehouses and passenger operators."
+sidebar:
+  order: 13
+---
+
+This page specifies configuration and thin additions on top of the core books. It does not change the [posting engine](/core/posting-engine/). Law is stated as at 27 December 2026; every rate and limit is a [rule-pack parameter](/adaptability/rule-packs/).
+
+Terms used here. A goods transport agency (GTA) carries goods by road and issues a consignment note `S-TRN-001`. A lorry receipt (LR) is that note. Reverse charge (RCM) means the recipient pays the GST; forward charge means the agency pays it. POD is proof of delivery.
+
+## Who this covers
+
+| Sub-type | Typical size and structure | Who keeps books | Accountant visits |
+|---|---|---|---|
+| Truck owner with a few vehicles | Proprietor, 1 to 10 goods carriages | Owner with a clerk | Monthly or at return time |
+| Goods transport agency | Booking office plus destination branches | Booking clerk and accountant | Weekly |
+| Fleet owner or contract carrier | Company or firm, many vehicles | Accounts team | Resident accountant |
+| Courier and express operator | Hub and franchise counters | Branch staff and accountant | Daily at hub |
+| Freight forwarder or customs broker | Job-wise files | Job accountant | Weekly |
+| Warehousing and third-party logistics | Sites with client stock | Site clerk and accountant | Weekly |
+| Passenger transport operator | Buses, cabs, contract and stage service | Cashier and accountant | Weekly |
+
+Common practice, not sourced: sizes and visit patterns vary widely and only guide screen design.
+
+## How money moves
+
+~~~mermaid
+flowchart TD
+  A["Booking and lorry receipt"] --> B["Driver advance and FASTag balance"]
+  B --> C["Trip: fuel, toll, loading"]
+  C --> D["Delivery and proof of delivery"]
+  D --> E["Freight bill or to-pay collection"]
+  E --> F["Receipt net of tax deducted and claims"]
+  F --> G["Trip settlement and vehicle profit"]
+  G --> H["Monthly GST, deductions and vehicle loan EMI"]
+~~~
+
+| Finance event | Source document | How often | Who |
+|---|---|---|---|
+| Booking freight | Goods forwarding note, lorry receipt | Daily | Booking clerk |
+| Driver advance | Advance voucher | Daily | Cashier |
+| Fuel and toll | Pump bill, FASTag statement | Daily | Driver, clerk |
+| Trip settlement | Trip sheet `S-TRN-038` | Per trip | Accountant |
+| Freight bill | Bill with LR list and POD | Weekly or monthly | Accountant |
+| Hired vehicle payment | Owner bill, declaration | Per trip or weekly | Accountant |
+| EMI, insurance, road tax | Loan schedule, policy, challan | Monthly or yearly | Accountant |
+| GST and tax deducted | Returns and challans | Monthly or quarterly | CA |
+
+## Masters and documents
+
+| Master | Extra fields |
+|---|---|
+| Party | GSTIN, constitution class, pays freight or not, contract rates, credit days, detention free time |
+| Vehicle | Registration number, class, gross and unladen weight, heavy goods flag, ownership, FASTag id, insurance, permit, tax and fitness expiry, loan reference |
+| Driver | Licence number and expiry, advance balance, payroll link |
+| Attached owner | PAN, vehicle count, declaration and tax year, bank details |
+| Route | Origin, destination, distance, standard fuel and toll |
+| Item or goods | HSN, description, exempt-freight class, dangerous flag |
+| Branch and franchise | Number series, GSTIN, commission terms, settlement account |
+
+| Document | Fields the pack must print or keep |
+|---|---|
+| Goods forwarding note | Value, dangerous goods declaration, consignor indemnity `S-TRN-048` |
+| Lorry receipt (goods receipt) | Three copies, original to consignor, liability undertaking `S-TRN-027`; Form 8 under the 2011 Rules `S-TRN-029` |
+| GTA tax invoice | Gross weight, consignor, consignee, vehicle number, goods, origin, destination, GSTIN of person liable `S-TRN-012` |
+| E-way bill | Part A and vehicle Part B `01-110`, `01-113` |
+| Trip sheet | Vehicle, driver, advance, diesel with odometer, toll, loading, halting, balance `S-TRN-038` |
+| POD | Receiver, date, condition, shortage |
+| Hired vehicle declaration | PAN and vehicle count `S-TRN-032` |
+
+One freight bill may cover many lorry receipts. Common practice, not sourced: the three freight terms are paid (consignor pays at booking), to-pay (consignee pays on delivery) and to-be-billed (billed later to a credit customer).
+
+## Accounting treatment
+
+### Chart of accounts overlay
+
+See [chart of accounts](/core/chart-of-accounts/). The library already has freight revenue, subcontract cost, freight outward and vehicle depreciation accounts.
+
+| Core group | Added accounts |
+|---|---|
+| Current assets | Driver advances, FASTag wallet, toll clearing, to-pay freight receivable, pure agent recoverable, tyre stock, fuel stock, prepaid insurance and tax |
+| Fixed assets | Goods carriages, passenger vehicles, trailers |
+| Liabilities | Freight received in advance, attached owner payable, vehicle loans, branch and franchise settlement, RCM output tax |
+| Income | Freight income, detention and accessorial income, courier income, storage income, forwarding fee, passenger fare |
+| Direct expense | Diesel, toll, driver allowance, loading, repairs, tyres, hired vehicle charges, claims |
+| Indirect expense | Penalties, permits and road tax, insurance, vehicle loan interest |
+
+Dimensions: vehicle, trip, route, branch, client job and customer contract. Fuel stock exists only where the business holds its own diesel. Tyres are stocked and charged to a vehicle when fitted; long-life tyres with serial tracking are a design choice.
+
+Revenue timing: freight is earned as transport is performed `04-108`. Money taken at booking is held in advance until then. An unfinished trip at month end is a cut-off item.
+
+### Worked journals
+
+Figures are illustrative. Tax rates come from the rule pack.
+
+**J1. Freight billed under reverse charge (agency charges no GST).**
+
+| Account | Dr ₹ | Cr ₹ |
+|---|---|---|
+| Customer (registered company) | 50,000 | |
+| Freight income | | 50,000 |
+
+**J2. Freight billed under forward charge at 5% without input credit, within one State.**
+
+| Account | Dr ₹ | Cr ₹ |
+|---|---|---|
+| Customer | 52,500 | |
+| Freight income | | 50,000 |
+| Output CGST | | 1,250 |
+| Output SGST | | 1,250 |
+
+**J3. The same freight in the shipper's books under reverse charge, where credit is allowed.**
+
+| Account | Dr ₹ | Cr ₹ |
+|---|---|---|
+| Freight inward | 50,000 | |
+| GTA payable | | 50,000 |
+| Input CGST (reverse charge) | 1,250 | |
+| Input SGST (reverse charge) | 1,250 | |
+| CGST payable (reverse charge) | | 1,250 |
+| SGST payable (reverse charge) | | 1,250 |
+
+**J4. Driver advance and trip settlement.** Advance ₹15,000; driver spends diesel ₹9,800, loading ₹800, allowance ₹1,500, repair ₹600 and returns ₹2,300.
+
+| Account | Dr ₹ | Cr ₹ |
+|---|---|---|
+| Driver advance | 15,000 | |
+| Cash | | 15,000 |
+| Diesel | 9,800 | |
+| Loading charges | 800 | |
+| Driver allowance | 1,500 | |
+| Repairs | 600 | |
+| Cash | 2,300 | |
+| Driver advance | | 15,000 |
+
+**J5. FASTag toll from the wallet, matched to the trip.**
+
+| Account | Dr ₹ | Cr ₹ |
+|---|---|---|
+| Toll expense | 2,100 | |
+| FASTag wallet | | 2,100 |
+
+**J6. Hired vehicle, owner is an individual with more than ten goods carriages.** Deduction at 1% `S-TRN-033`.
+
+| Account | Dr ₹ | Cr ₹ |
+|---|---|---|
+| Hired vehicle charges | 60,000 | |
+| Attached owner | | 59,400 |
+| Tax deducted payable | | 600 |
+
+**J7. Same hire, owner has ten or fewer and has given the declaration with PAN.** No deduction `S-TRN-032`.
+
+| Account | Dr ₹ | Cr ₹ |
+|---|---|---|
+| Hired vehicle charges | 60,000 | |
+| Attached owner | | 60,000 |
+
+**J8. Freight paid at booking, then delivered.**
+
+| Account | Dr ₹ | Cr ₹ |
+|---|---|---|
+| Cash | 12,000 | |
+| Freight received in advance | | 12,000 |
+| Freight received in advance | 12,000 | |
+| Freight income | | 12,000 |
+
+**J9. To-pay freight collected at the destination franchise, commission ₹1,200 kept by it.** Tax is left out here; it follows the line treatment.
+
+| Account | Dr ₹ | Cr ₹ |
+|---|---|---|
+| To-pay freight receivable | 12,000 | |
+| Freight income | | 12,000 |
+| Franchise settlement | 12,000 | |
+| To-pay freight receivable | | 12,000 |
+| Booking commission | 1,200 | |
+| Franchise settlement | | 1,200 |
+| Bank | 10,800 | |
+| Franchise settlement | | 10,800 |
+
+**J10. Customer pays a ₹50,000 bill after a ₹4,000 shortage claim and 2% deduction (agency is a firm).**
+
+| Account | Dr ₹ | Cr ₹ |
+|---|---|---|
+| Bank | 45,000 | |
+| Tax deducted receivable | 1,000 | |
+| Shortage and damage claims | 4,000 | |
+| Customer | | 50,000 |
+
+**J11. Forwarder pays port charges as pure agent and bills its own fee.** The 18% on the fee is illustrative.
+
+| Account | Dr ₹ | Cr ₹ |
+|---|---|---|
+| Pure agent recoverable | 25,000 | |
+| Bank | | 25,000 |
+| Customer | 36,800 | |
+| Pure agent recoverable | | 25,000 |
+| Forwarding fee income | | 10,000 |
+| Output CGST | | 900 |
+| Output SGST | | 900 |
+
+**J12. Tyres bought where input credit is not available, then one fitted.** Four tyres ₹80,000 plus 18% `S-TRN-041`.
+
+| Account | Dr ₹ | Cr ₹ |
+|---|---|---|
+| Tyre stock | 94,400 | |
+| Tyre supplier | | 94,400 |
+| Tyre expense (vehicle) | 23,600 | |
+| Tyre stock | | 23,600 |
+
+**J13. Truck bought with a loan, no input credit.** Price ₹30,00,000 plus 18% `S-TRN-041`.
+
+| Account | Dr ₹ | Cr ₹ |
+|---|---|---|
+| Goods carriage | 35,40,000 | |
+| Bank (margin) | | 5,40,000 |
+| Vehicle loan | | 30,00,000 |
+
+**J14. Loan instalment of ₹77,500, of which interest is ₹22,500.**
+
+| Account | Dr ₹ | Cr ₹ |
+|---|---|---|
+| Vehicle loan | 55,000 | |
+| Interest on vehicle loan | 22,500 | |
+| Bank | | 77,500 |
+
+**J15. Third party insurance, ₹40,000 plus 5% with credit taken** `S-TRN-013`, then one month charged.
+
+| Account | Dr ₹ | Cr ₹ |
+|---|---|---|
+| Prepaid insurance | 40,000 | |
+| Input GST | 2,000 | |
+| Insurer | | 42,000 |
+| Insurance expense | 3,333 | |
+| Prepaid insurance | | 3,333 |
+
+Where the business takes no input credit, the ₹2,000 goes into prepaid insurance instead. Monthly spreading puts the rounding difference in the last month.
+
+## GST
+
+### Treatments
+
+| Supply | Treatment | Source |
+|---|---|---|
+| Road goods transport without a consignment note, not courier | Exempt | `S-TRN-006` |
+| GTA, recipient in the listed classes | 5%, recipient pays under RCM | `S-TRN-002`, `S-TRN-005`, `S-TRN-045` |
+| GTA opting forward charge | 5% without credit, or 18% with credit | `S-TRN-002`, `01-384` |
+| GTA to unregistered person outside listed classes | Exempt | `S-TRN-009` |
+| GTA carrying agricultural produce, milk, salt, food grain, flour, pulses, rice, organic manure and other listed goods | Exempt | `S-TRN-007` |
+| Hire of goods vehicle to a GTA | Exempt | `S-TRN-010` |
+| GTA service to an unregistered person for goods supplied through an e-commerce operator (from 1 November 2026) | Not exempt | `S-TRN-049` |
+| Passenger transport by electric vehicle, or renting of electric vehicles for passengers or goods, charging cost included (from 1 November 2026) | 5% restricted credit, or 18% | `S-TRN-050` |
+| Fuel-inclusive passenger vehicle renting to a body corporate by a non-corporate supplier not charging 9% central tax | Reverse charge; rate reference corrected from 1 November 2026 | `S-TRN-051` |
+| Renting a goods carriage with fuel to others | 5% restricted credit, or 18% | `S-TRN-047` |
+| Courier and local delivery | 18% | `S-TRN-014` |
+| Delivery through an e-commerce operator by an unregistered supplier, or for goods supplied through one (from 1 November 2026) | 5% without input credit | `S-TRN-014` |
+| Multimodal goods transport | 5% restricted credit without an air leg; 18% with one | `S-TRN-016` |
+| Passenger road transport with fuel | 5% restricted credit, or 18% | `S-TRN-017` |
+| Non air-conditioned stage and contract carriage (not tour, charter or hire) | Exempt | `S-TRN-018` |
+| Passenger vehicle renting with fuel | 5% or 18% | `S-TRN-046` |
+| Toll, including the higher toll for no FASTag | Exempt | `S-TRN-011` |
+| Storage of agricultural produce, cereals, pulses, fruit and vegetables, and (from 1 November 2026) seeds for sowing | Exempt | `S-TRN-043`, `S-TRN-044` |
+| Third party insurance of goods carriage (purchase) | 5% with credit | `S-TRN-013` |
+
+The older exemption for freight up to ₹1,500 per consignment or ₹750 per consignee has been gone since 18 July 2022 `S-TRN-008`. Do not build it.
+
+### Forward charge choice
+
+The option is exercised from 1 January to 31 March before the financial year `S-TRN-003` and continues until a reversion declaration (Annexure VI) is filed `S-TRN-004`. A new or newly liable agency has its own window `S-TRN-040`. The pack keeps one choice per GSTIN per year.
+
+### Credit, composition and documents
+
+- At the 5% GTA rate the agency takes no input credit `S-TRN-002`; tax on its purchases becomes cost.
+- Passenger vehicles of up to thirteen seats carry a credit block with stated exceptions `01-214`.
+- Agencies and passenger operators are outside e-invoicing `S-TRN-042`. Other businesses in this pack that are covered by e-invoicing (for example a forwarder) must from 1 January 2027 also report reverse charge self-invoices and import of services `S-TRN-052`.
+- A bill of supply applies to exempt lines; core document rules decide its form.
+- Composition eligibility for transport businesses was not researched.
+
+### E-way bill
+
+A bill is needed above ₹50,000 `01-110`. Validity runs at 200 km a day `01-116`. Part B may be left out up to 50 km within a State `S-TRN-023`. Extension is possible from eight hours before to eight hours after expiry `01-423`. The recipient is taken to accept after 72 hours `S-TRN-024`. Ship-to GSTIN and closure changes are on hold `S-TRN-025`.
+
+### Place of supply traps
+
+For freight within India the registered recipient's location applies, else the handover point `01-368`. When the supplier or recipient is outside India, the default rule of the recipient's location applies `S-TRN-020` and the old destination rule is gone `01-374`. Outbound international freight stopped being exempt after 30 September 2022 `S-TRN-021`. Zero rating needs the export conditions and a bond or letter of undertaking route `01-293`.
+
+### Returns
+
+Exempt lines go to the nil and exempt columns, forward charge lines to normal outward tables, and the recipient's reverse charge to GSTR-3B table 3.1(d) with credit in table 4(A) `01-239`. How the agency reports its own reverse charge sales in GSTR-1 was not verified.
+
+E-commerce: the operator pays tax on omnibus passenger bookings unless the supplier is a company `S-TRN-019`, and from 1 November 2026 on delivery services of unregistered suppliers `S-TRN-015`.
+
+## Income tax and other levies
+
+| Matter | Rule | Old section | Source |
+|---|---|---|---|
+| Freight and hire are contract work | Section 402(47) | 194C `02-038` | `S-TRN-031` |
+| Contract deduction | Payer who is a designated person deducts 1% individual or HUF, 2% others, above ₹30,000 a sum or ₹1,00,000 a year, under section 393(1) | 194C `10-026` | `S-TRN-033` |
+| Small fleet owner exemption | Ten or fewer goods carriages, declaration with PAN, section 393(4) | not confirmed | `S-TRN-032` |
+| Missing PAN | Higher rate, section 397(2) | 206AA `11-096` | `02-113` |
+| Cash payment limit for goods carriage hire | ₹35,000 a day, section 36(6); ₹10,000 otherwise | not confirmed | `S-TRN-034` |
+| Presumptive income | Up to ten goods carriages; ₹1,000 per tonne of gross or unladen weight (heavy), ₹7,500 per vehicle (other), for each month or part, section 58(2) | not confirmed | `S-TRN-035` |
+| Depreciation on hire vehicles | 30% | Rules 2026 appendix | `S-TRN-036` |
+
+State road tax, goods tax, passenger tax and professional tax vary by State and are parameters of a State pack; no rates are asserted here.
+
+## Licences, registers and regulators
+
+| Item | What it changes in software | Source |
+|---|---|---|
+| Common carrier registration (includes booking agents and courier agencies) | Registration number on documents; refusal if missing | `S-TRN-026` |
+| Goods receipt and transaction register (Form 8, Form 5 under the 2011 Rules) | Numbered series and register export | `S-TRN-029` |
+| Carrier liability (ten times freight under the 2011 Rules, subject to declared value) | Claim cap | `S-TRN-029` |
+| Unclaimed consignment | 30 days from notice, 24 hours for perishables | `S-TRN-028` |
+| Customs broker records | Keep at least five years | `S-TRN-030` |
+| Overloading | Penalty ₹20,000 plus ₹2,000 per extra tonne; vehicle held until excess removed | `S-TRN-037` |
+
+Vehicle permits, fitness, pollution certificates and State road tax are tracked as expiry fields; their rules were not researched.
+
+## Branches, chains and franchises
+
+A booking office keeps paid collections; a destination office or franchise keeps to-pay collections. Each owes head office the freight less its commission. Use the settlement account and the patterns in [multi-entity patterns](/multi-entity/patterns/). Branches in different States need their own GSTIN and number series. A franchise under its own GSTIN is a separate business: record its commission or principal arrangement in the contract and post accordingly.
+
+## Reports
+
+| Report | Question it answers | How often |
+|---|---|---|
+| Vehicle profit and loss | Which trucks earn or lose | Monthly |
+| Route and customer profit | Which lanes and contracts pay | Monthly |
+| Trip settlement pending | Which advances are open | Daily |
+| Driver advance ageing | Who holds cash | Weekly |
+| Delivered but not billed | What revenue is stuck | Daily `08-166` |
+| POD pending | Which bills cannot be raised | Daily |
+| To-pay outstanding by branch | What destinations owe | Daily |
+| Fuel kilometres per litre | Which vehicle is off norm | Weekly |
+| Document expiry | Insurance, permit, licence due | Weekly |
+| Hired vehicle deductions | Who declared, who was deducted | Monthly |
+
+## Pain points and tools in use today
+
+Vendor pages show transport software that records lorry receipts and logs fuel, toll and driver advances against trips `S-TRN-039`, and links trip finance with delivery proof `08-166` with trip cost views `08-167`. Common practice, not sourced: paper PODs returning late delay billing, and drivers' cash is settled from handwritten slips. These are vendor claims and context only, not proof of demand.
+
+## What the pack contains
+
+| Capability | Provided by | Artefact | Priority |
+|---|---|---|---|
+| Ledgers, taxes, parties, documents | Core | Configuration | Day one |
+| Transport account overlay and dimensions | Sector pack | CoA overlay | Day one |
+| Lorry receipt, freight terms, POD | Sector pack | Document types and fields | Day one |
+| GTA tax determination and option register | Sector pack | Rule-pack parameters and posting rules | Day one |
+| Trip sheet and driver advance | Sector pack | Register and posting rules | Day one |
+| Vehicle master and expiry alerts | Fixed assets module plus pack fields | Master extension | Day one |
+| Attached owner deduction and declaration | Core withholding plus pack | Master and report | Day one |
+| FASTag and fuel card import | Sector pack | Integration | Next |
+| E-way bill | Core GST integration | Integration | Next |
+| Route and vehicle profit | Sector pack | Reports | Next |
+| Forwarding and customs job files | Projects module plus pack | Job register | Later |
+| Warehousing and storage receipts | Inventory module plus pack | Third-party stock | Later |
+| Passenger ticketing | External system | Daily summary import | Later |
+| Agent skill for trip settlement and pending POD | Sector pack | Agent skill | Later |
+
+Third-party stock in a warehouse is held in quantity only and never enters the operator's balance sheet. Summaries from ticketing or courier systems come in as [external sub-ledger](/core/external-subledgers/) feeds. Pack structure follows [pack architecture](/compliance/pack-architecture/).
+
+## Requirements
+
+### Parties, vehicles and masters
+
+| Id | Requirement | Basis |
+|---|---|---|
+| SEC-TRN-R-001 | [India] A customer or consignor master must hold GSTIN, registration status, constitution class (factory, society, body corporate, partnership firm, other) and whether it pays or is liable to pay freight, because these decide who accounts for GTA tax. | `S-TRN-005`, `S-TRN-045`, `S-TRN-009` |
+| SEC-TRN-R-002 | [India] The vehicle master must hold registration number, goods or passenger class, gross vehicle weight and unladen weight, heavy goods vehicle flag, ownership (own, hired, attached), owner party and document expiry dates. | `S-TRN-035` for weight and class; Design decision: expiry dates are needed for alerts. |
+| SEC-TRN-R-003 | The system must keep the count of goods carriages owned at any time in the tax year and refuse to apply a transporter benefit limited to ten vehicles when the count exceeds the rule-pack limit. | `S-TRN-035`, `S-TRN-032` |
+| SEC-TRN-R-004 | A route master must hold origin, destination, approved distance and contracted rate basis (per trip, per tonne, per kilometre, per package). | Design decision: distance drives e-way bill validity checks and route costing. |
+| SEC-TRN-R-005 | [India] An attached-vehicle owner master must hold PAN, the declaration of vehicles owned, its date and tax year. | `S-TRN-032`, `S-TRN-033` |
+
+### Booking and consignment note
+
+| Id | Requirement | Basis |
+|---|---|---|
+| SEC-TRN-R-006 | [India] A goods transport agency booking must produce a serially numbered consignment note (lorry receipt) with consignor, consignee, origin, destination, goods, weight, packages, declared value, vehicle number, freight terms and liability undertaking, in the copies set by the rule pack (three, original to consignor). | `S-TRN-001`, `S-TRN-027`, `S-TRN-012` |
+| SEC-TRN-R-007 | The booking must capture the goods forwarding note with declared value and a dangerous goods declaration before the receipt is issued. | `S-TRN-048` |
+| SEC-TRN-R-008 | Each consignment must carry one freight term: paid, to-pay or to-be-billed; changing it after issue must need an authorised amendment with the old value kept. | Design decision: the term decides who owes and where cash is collected. |
+| SEC-TRN-R-009 | Freight revenue must be recognised when transport is performed under the book policy; money received before that must sit in freight received in advance. | `04-108` |
+| SEC-TRN-R-010 | [India] The system must refuse to issue a freight document without a common carrier registration number when the rule pack marks the business as a common carrier. | `S-TRN-026` |
+| SEC-TRN-R-011 | Proof of delivery must be captured with date, receiver, condition, shortage or damage and an attachment; a consignment without it must appear in the pending POD register. | `08-166` |
+| SEC-TRN-R-012 | An undelivered consignment must be flagged as possibly unclaimed after the rule-pack period from the notice date (30 days; 24 hours for perishables), with no automatic disposal. | `S-TRN-028` |
+
+### GST determination
+
+| Id | Requirement | Basis |
+|---|---|---|
+| SEC-TRN-R-013 | [India] Every freight line must resolve to one treatment, with the facts used stored on the line: exempt, reverse charge by recipient, forward charge 5% without input credit, or forward charge 18% with input credit. | `S-TRN-002`, `S-TRN-005`, `S-TRN-007` |
+| SEC-TRN-R-014 | [India] GTA rates must come from rule-pack parameters `gst.rate.gta_no_itc` and `gst.rate.gta_itc` (5% and 18% from 22 September 2025). | `S-TRN-002` |
+| SEC-TRN-R-015 | [India] The forward charge choice must be held per financial year, with the Annexure V filing date; the choice must carry to later years until an Annexure VI reversion is recorded. | `S-TRN-003`, `S-TRN-004` |
+| SEC-TRN-R-016 | [India] The system must accept an option only if filed in the parameter window (1 January to 31 March of the preceding year) or, for a new or newly registered agency, within the later of 45 days from applying or one month from registration. | `S-TRN-003`, `S-TRN-040` |
+| SEC-TRN-R-017 | [India] Where forward charge applies, the invoice must carry the declaration required for that option; where it does not, the invoice must state that the recipient pays tax and show no GST charged by the agency. | `01-384` |
+| SEC-TRN-R-018 | [India] The system must not apply any small-value freight exemption; the old ₹1,500 and ₹750 limits must not be seeded as current parameters. | `S-TRN-008` |
+| SEC-TRN-R-019 | [India] GTA freight for agricultural produce, milk, salt, food grain including flour, pulses and rice, organic manure and other listed goods must be marked exempt from the goods code, and mixed loads must be split line by line or sent for review. | `S-TRN-007`; Design decision: splitting avoids exempting taxable goods. |
+| SEC-TRN-R-020 | [India] GTA freight to an unregistered person outside the listed recipient classes must be marked exempt. | `S-TRN-009` |
+| SEC-TRN-R-021 | [India] Road transport by a person who issues no consignment note (not a GTA and not a courier) must be classed under the exempt road transport entry. | `S-TRN-006`, `S-TRN-001` |
+| SEC-TRN-R-022 | [India] Freight agencies and passenger operators must be excluded from e-invoice generation by a rule-pack flag, while their other supplies must be checked separately. | `S-TRN-042` |
+| SEC-TRN-R-023 | [India] A GTA invoice must print gross weight, consignor, consignee, vehicle registration number, goods, origin, destination and the GSTIN of the person liable to pay tax. | `S-TRN-012` |
+| SEC-TRN-R-024 | [India] Under reverse charge the recipient ledger must post the tax as both input tax and output liability, and payment of the liability must be in cash. | `S-TRN-045`, `04-138`; Design decision: cash payment follows the core reverse charge posting rule. |
+
+### E-way bill
+
+| Id | Requirement | Basis |
+|---|---|---|
+| SEC-TRN-R-025 | [India] The system must require an e-way bill before movement when the consignment value exceeds `ewb.value_threshold` (₹50,000) or an override applies, and must refuse to mark dispatch without it. | `01-110` |
+| SEC-TRN-R-026 | [India] Vehicle number (Part B) must be captured and every change logged with reason; omission must be allowed only within `ewb.partb_exempt_km` (50 km) within the State. | `S-TRN-023`, `01-113`, `13-331` |
+| SEC-TRN-R-027 | [India] Validity must be computed from `ewb.km_per_day` (200 km for ordinary cargo), and an extension must be offered only from eight hours before to eight hours after expiry to the current transporter. | `01-116`, `01-423` |
+| SEC-TRN-R-028 | [India] The system must block a second e-way bill for the same document and must allow a consolidated bill for one vehicle without merging invoices. | `13-330`, `13-240`, `01-398` |
+| SEC-TRN-R-029 | [India] Proposed ship-to GSTIN and closure features must stay switched off until the rule pack records them as in force. | `S-TRN-025` |
+
+### Trips, advances, fuel and tolls
+
+| Id | Requirement | Basis |
+|---|---|---|
+| SEC-TRN-R-030 | A trip sheet must link vehicle, driver, route, consignments, opening and closing odometer, advance, fuel entries, tolls, loading, halting, repairs and settlement. | `S-TRN-038`, `S-TRN-039` |
+| SEC-TRN-R-031 | A driver advance must be an asset until settled by trip; settlement must show balance to recover or pay, and a new advance above the rule-pack limit with an unsettled trip must need approval. | `S-TRN-038`; Design decision: the approval limit controls leakage. |
+| SEC-TRN-R-032 | [India] FASTag statement lines must import with transaction id, vehicle, plaza, time and amount, post once, and match to trips; unmatched lines must stay in toll clearing. | Design decision: statement-to-trip matching; toll exemption `S-TRN-011` |
+| SEC-TRN-R-033 | Fuel entries must record litres, rate, odometer and pump bill, and the system must report kilometres per litre per vehicle and flag variance from the vehicle norm. | `S-TRN-038`; Design decision: norms are business settings. |
+| SEC-TRN-R-034 | Trip profit must be freight revenue less fuel, toll, driver cost, hire, loading, claims and allocated standing costs, shown with and without standing costs. | Design decision: allocation hides cash margin if only one figure is shown. |
+| SEC-TRN-R-035 | Vehicle costs without a trip (insurance, tax, permit, interest, depreciation) must post with a vehicle dimension. | Design decision: vehicle profit needs them. |
+
+### Hired vehicles, deductions and income tax
+
+| Id | Requirement | Basis |
+|---|---|---|
+| SEC-TRN-R-036 | [India] Where the tenant is flagged as a designated person, payment to a vehicle contractor must test deduction at `tds.contract_rate` (1% individual or HUF, 2% others) when a sum exceeds ₹30,000 or the year total exceeds ₹1,00,000. | `S-TRN-031`, `S-TRN-033` |
+| SEC-TRN-R-037 | [India] No tax may be deducted where the contractor has declared, with PAN, that it owns ten or fewer goods carriages; the system must keep the declaration and report these particulars. | `S-TRN-032` |
+| SEC-TRN-R-038 | [India] Where PAN is missing, the higher rate rule must apply and the exemption must be refused. | `02-113`, `S-TRN-032` |
+| SEC-TRN-R-039 | [India] Cash paid to one person in a day for goods carriage hire must be refused or flagged above `cash.limit.transport` (₹35,000); other cash expenses must use the general limit (₹10,000). | `S-TRN-034` |
+| SEC-TRN-R-040 | [India] For an owner choosing presumptive taxation, the system must compute ₹1,000 per tonne of gross vehicle weight or unladen weight per month for heavy goods vehicles and ₹7,500 per month for other goods carriages, counting a part month as a month, and allow a higher declared profit. | `S-TRN-035` |
+| SEC-TRN-R-041 | [India] Tax depreciation for vehicles run on hire must use a separate rate parameter (30%), independent of book depreciation. | `S-TRN-036` |
+
+### Claims, detention and accessorial charges
+
+| Id | Requirement | Basis |
+|---|---|---|
+| SEC-TRN-R-042 | Detention, halting, loading and unloading charges must be separate lines carrying the start and end times or the basis, linked to the consignment. | Design decision: customers dispute detention without time evidence. |
+| SEC-TRN-R-043 | A shortage or damage claim must be recorded against the consignment, limited by the declared value and the carrier liability rule in the pack, and offset against freight only with an approval. | `S-TRN-029` |
+| SEC-TRN-R-044 | Overload penalty payments must post to a penalties account that is not deductible by default and must be linked to vehicle and trip. | `S-TRN-037`; Design decision: the deductibility flag needs CA confirmation. |
+
+### Courier, warehousing, forwarding and passenger
+
+| Id | Requirement | Basis |
+|---|---|---|
+| SEC-TRN-R-045 | [India] Courier and local delivery sales must use the courier rate parameter (18%) and not the GTA treatments; delivery through an e-commerce operator by an unregistered supplier, or for goods supplied through one, must use its own parameter (5% without input credit from 1 November 2026). | `S-TRN-014`, `S-TRN-015` |
+| SEC-TRN-R-046 | [India] Storage lines for agricultural produce, for cereals, pulses, fruits and vegetables and, from the parameter date, for seeds for sowing must be marked exempt, with goods class captured on the storage receipt. | `S-TRN-043`, `S-TRN-044` |
+| SEC-TRN-R-047 | [India] A pure agent payment may be excluded from taxable value only when the authorisation is on record, the amount is separately shown on the invoice and the own service is billed; otherwise the system must include it in value. | `S-TRN-022` |
+| SEC-TRN-R-048 | [India] Place of supply for freight within India must use the registered recipient location, else the handover point; with a party outside India it must use the recipient location, else the supplier location. | `01-368`, `S-TRN-020` |
+| SEC-TRN-R-049 | [India] Outbound international freight must be treated as taxable unless a current exemption parameter says otherwise. | `S-TRN-021` |
+| SEC-TRN-R-050 | A customs broker file must keep each job with its records for at least five years. | `S-TRN-030` |
+| SEC-TRN-R-051 | [India] Passenger fares must resolve air-conditioned or not, contract or stage carriage and tour or hire before applying exempt, 5% or 18% treatment. | `S-TRN-018`, `S-TRN-017` |
+| SEC-TRN-R-052 | [India] Bookings through an e-commerce operator must record whether the operator pays the tax, so the operator-paid sales are not taxed again by the operator of the vehicle. | `S-TRN-019`, `S-TRN-015` |
+
+### Branches, reports and integrations
+
+| Id | Requirement | Basis |
+|---|---|---|
+| SEC-TRN-R-053 | Each branch and franchise booking office must have its own number series and a freight settlement account showing collections of paid and to-pay freight due to head office. | Design decision: to-pay cash is collected at the destination. |
+| SEC-TRN-R-054 | The pack must give pending POD, unbilled delivered trips, to-pay outstanding, driver advance ageing, vehicle profit and route profit reports. | `08-166`, `08-167` |
+| SEC-TRN-R-055 | [India] Passenger vehicles up to thirteen seats including the driver must have input credit blocked unless used for a listed taxable use; goods carriages must not be blocked by this rule. | `01-214` |
+| SEC-TRN-R-056 | [India] From the effective date in the rule pack, a GTA consignment of goods supplied through an e-commerce operator must not be treated as exempt merely because the recipient is unregistered. | `S-TRN-049` |
+| SEC-TRN-R-057 | [India] Electric-vehicle passenger transport and renting must use their own rate parameters, with the 5% or 18% choice held per business. | `S-TRN-050` |
+| SEC-TRN-R-058 | [India] For fuel-inclusive passenger vehicle renting to a body corporate, reverse charge must be tested with the parameter rate for the supply date (9% central tax from 1 November 2026) and earlier dates flagged for review. | `S-TRN-051` |
+
+## Edge cases and scenarios
+
+1. **Same truck load has rice and cement.** Split lines; rice is exempt freight `S-TRN-007`, cement is not. Refuse a single exempt line for the mixed load.
+2. **Consignment worth ₹900 freight.** No small-value exemption `S-TRN-008`; apply the normal treatment.
+3. **Unregistered individual books household goods.** Exempt `S-TRN-009`; print a bill of supply.
+4. **Agency opted forward charge, customer also books reverse charge.** Refuse the RCM posting against an invoice carrying the forward charge declaration `01-384`.
+5. **Option filed on 5 April.** Refuse for that year unless the new-agency window applies `S-TRN-040`.
+6. **Owner declares ten vehicles but the master holds eleven hired under the same PAN.** Flag; refuse the exemption pending review `S-TRN-032`.
+7. **Cash ₹40,000 to a truck owner in one day.** Refuse or route to bank `S-TRN-034`; if already paid, post with a disallowance flag.
+8. **Vehicle breaks down, goods transhipped.** Update Part B with reason `01-113`; a second e-way bill is refused `13-330`.
+9. **E-way bill expired nine hours ago.** Refuse extension `01-423`; escalate, do not mark dispatched.
+10. **To-pay consignee refuses delivery.** Reverse nothing until terms decide; hold goods, start the notice clock `S-TRN-028` and raise return freight as a new line.
+11. **Shortage claim exceeds ten times freight.** Cap under the pack rule `S-TRN-029` and record the excess as disputed, not as an automatic expense.
+12. **Freight credit note after monthly billing.** Credit note against the original bill: Dr Freight income 2,000; Cr Customer 2,000, with tax lines where forward charge applied.
+13. **Driver loses ₹3,000 of advance.** Keep it in Driver advance until approved; on write-off Dr Loss on cash 3,000, Cr Driver advance 3,000. Wage recovery needs legal review.
+14. **FASTag double debit at a plaza.** Second line stays in toll clearing: Dr Toll clearing 2,100; Cr FASTag wallet 2,100; reverse on refund.
+15. **Truck moves from hired to owned mid-year.** Ownership is dated; the ten-vehicle count uses the maximum at any time `S-TRN-035`.
+16. **Export container freight billed to a foreign customer.** Refuse automatic exemption `S-TRN-021`; apply place of supply `S-TRN-020` and route to export checks.
+
+## Not verified and open questions
+
+- The 1 November 2026 and 1 January 2027 changes rest on an advisory note and a report of one notification; the gazette texts were not opened.
+- Treatment between 22 September 2025 and 31 October 2026 of vehicle renting charged at 18% to a body corporate.
+- Treatment and rate of detention, halting, loading and demurrage charges when billed separately.
+- The general warehousing rate for non-agricultural goods and the standard rate for freight forwarding services.
+- GSTR-1 table placement of a GTA's reverse charge sales, and credit reversal mechanics on them.
+- Wording of the forward charge invoice declaration and its current annexure text after the 2025 rate change.
+- Official text of the Carriage by Road Rules, 2011; the page relies on a secondary gist for Form 8, Form 5 and the liability cap.
+- E-way bill rule 138 is read from a reproduction; the official consolidated text was not opened.
+- Hire of a vehicle without driver: whether contract or rent rate applies for deduction.
+- Deduction rates and thresholds for payments to couriers, forwarders' reimbursements and warehouse rent.
+- State road tax, permit and passenger tax rules; FASTag issuer statement formats.
+- Motor third party premium accounting and claim treatment.
+- Composition eligibility of transport suppliers.
+- Deductibility of overload penalties: confirm with a CA.
+
+## Verification
+
+Independently checked on 27 December 2026. 48 statutory claims were re-opened: 44 confirmed, 4 corrected, 0 unconfirmed. One claim was added (`S-TRN-052`).
+
+- Courier and local delivery at 18%: from 1 November 2026, specified delivery connected with e-commerce operators is 5% without input credit.
+- Contractor deduction at 1% or 2%: applies only where the payer is a designated person.
+- Warehousing exemption: now also covers seeds for sowing from 1 November 2026.
+- Electric vehicle option: also covers renting for goods.
+
+## Sources
+
+### Primary
+
+- [Notification 15/2025-Central Tax (Rate), 17 Sep 2025 (copy of CBIC text)](https://cdn.taxo.online/wp-content/uploads/2025/09/15-2025-CTR-eng.pdf)
+- [Notification 6/2023-Central Tax (Rate)](https://gstcouncil.gov.in/sites/default/files/2024-05/06-2023-ctr-eng.pdf)
+- [Notification 13/2017-Central Tax (Rate), consolidated to 1 April 2019](https://gstcouncil.gov.in/sites/default/files/2024-02/13-reverse_charge-cgst-01.04.2019-revised.pdf)
+- [Notification 12/2017-Central Tax (Rate), consolidated to 1 April 2019](https://gstcouncil.gov.in/sites/default/files/2024-02/12-exemption_cgst-01.04.2019-revised.pdf)
+- [Notification 4/2022-Central Tax (Rate)](https://gstcouncil.gov.in/sites/default/files/2024-05/04_2022-ctr-eng_1.pdf)
+- [CBIC Circular 177/09/2022-TRU](https://cbic-gst.gov.in/pdf/cir-177-08-2022-cgst.pdf)
+- [Press release on the 56th GST Council meeting](https://gstcouncil.gov.in/sites/default/files/2025-09/press_release_press_information_bureau_0.pdf)
+- [Notification 16/2023-Central Tax (Rate)](https://gstcouncil.gov.in/sites/default/files/2024-05/16-2023-ctr-eng.pdf)
+- [CBIC Circular 203/15/2023-GST](https://gstcouncil.gov.in/sites/default/files/2024-06/circular-no-203-15-2023.pdf)
+- [Carriage by Road Act, 2007 (copy)](https://prsindia.org/files/bills_acts/acts_parliament/2007/the-carriage-by-road-act-2007.pdf)
+- [Income-tax Act, 2025 as amended by Finance Act, 2026 (departmental booklet, hosted copy)](https://a2ztaxcorp.net/wp-content/uploads/2026/04/IT_Act_2025_with_index.pdf)
+- [Income-tax Rules, 2026 (notified, 20 March 2026)](https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf)
+- [Notification 9/2025-Central Tax (Rate), 17 Sep 2025 (gazette copy)](https://a2ztaxcorp.net/wp-content/uploads/2025/09/CBIC-N-No.-9-2025-Central-Tax-Rate.pdf)
+
+### Product documentation
+
+- [Report on e-way bill changes put on hold, 2026](https://busy.in/business-updates/e-way-bill-changes-2026-gstn-puts-august-updates-on-hold/)
+- [Trip sheet utility page](https://fleetsetu.com/utilities/trip-sheet-generator)
+- [Transport management software page](https://sunrisesoftware.in/transport-management-software/)
+
+### Secondary
+
+- [Advisory note on the 57th GST Council notifications and circulars (November 2026)](https://www.dhruvaadvisors.com/wp-content/uploads/2026/11/57th-GST-Council-Meeting.pdf)
+- [CBIC FAQs on the 56th Council decisions (reproduced)](https://taxguru.in/goods-and-service-tax/faqs-decisions-56th-gst-council-meeting.html)
+- [CGST rule 54 (reproduction)](https://gst.taxbykk.com/gst-library/centre-gst-law/cgst-bare-rules/rule-54/)
+- [Report on Notification 9/2026-Central Tax (Rate)](https://taxguru.in/goods-and-service-tax/gst-notification-no-09-2026-revises-commerce-operator-liability-delivery-services-1-november-2026.html)
+- [Article: export freight exemption not extended](https://taxguru.in/goods-and-service-tax/export-freight-gst-exemption-withdrawn-exporter-hire-foreign-shipping-line.html)
+- [CGST rule 33 (reproduction)](https://gst.taxbykk.com/gst-library/centre-gst-law/cgst-bare-rules/rule-33/)
+- [CGST rule 138 (reproduction)](https://gst.taxbykk.com/gst-library/centre-gst-law/cgst-bare-rules/rule-138/)
+- [Explainer: Carriage by Road Rules, 2011](https://taxguru.in/corporate-law/carriage-road-rules-2011-a-gist.html)
+- [Customs Brokers Licensing Regulations, 2018 (copy)](https://advocatetanmoy.com/wp-content/uploads/2024/01/Customs-Brokers-Licensing-Regulations-2018.pdf)
+- [Motor Vehicles (Amendment) Act, 2019, section 194 changes (reproduction)](https://www.aaptaxlaw.com/motor-vehicles-act-2019/section-194-194a-194b-194c-194d-194e-194f-of-motor-vehicles-amendment-act-2019.html)
+- [Report on Notification 5/2023-Central Tax (Rate)](https://taxguru.in/goods-and-service-tax/time-limit-opt-charge-mechanism-transporters-extended.html)
+- [Explainer: e-invoicing exempt classes](https://www.indiafilings.com/learn/gst-e-invoicing-recent-amendment)

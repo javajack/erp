@@ -39,7 +39,7 @@ flowchart TB
 1. Every posting account has exactly one type and one role (a custom account takes the role of the library account it specialises, or a declared "custom" role in an allowed group).
 2. An account with history cannot change type; it can be renamed, regrouped, or closed to new postings. A control, tax, bank, fixed-asset or inventory account that has posted lines, or stock movements mapped to it, also keeps its sub-type: a change that removes it is refused. [gap GL-A-046]
 3. Deleting is allowed only with no postings (reversed ones count) and no child accounts; otherwise deactivate. [gap GL-A-042]
-4. For inventory values, choose **one** of periodic (purchases and change in stock) or perpetual (cost of goods sold from the valuation feed) presentation. The two routes are never summed. See [Inventory accounts](#inventory-accounts).
+4. For inventory values, choose **one** of periodic (purchases and change in stock) or perpetual (cost of goods sold from the [inventory module](/modules/inventory/) or the valuation feed) presentation. The two routes are never summed. See [Inventory accounts](#inventory-accounts).
 5. Never activate both allowance approaches (incurred-loss and expected-loss) for the same exposure.
 6. No suspense plug: the opening-balance difference account must be zero before the first period can be closed.
 7. Translation and other comprehensive income reserves, inventory changes and reconciliation differences may carry either sign.
@@ -111,9 +111,9 @@ The library below is a **proposed starter set** produced in the research: one ro
 | `A035` | Prepayments | Deferred service costs | Dr | Other current assets | Other current assets |
 | `A036` | Lending | Staff loans | Dr | Short-term loans & advances | Financial assets → loans |
 | `A037` | Lending | Group loans current | Dr | Short-term loans & advances | Financial assets → loans |
-| `A038` | Deposits | Rental security | Dr | Long-term loans & advances | Other financial assets NC |
-| `A039` | Deposits | Utility security | Dr | Long-term loans & advances | Other financial assets NC |
-| `A040` | Deposits | Tender deposit | Dr | Long-term loans & advances | Other financial assets NC |
+| `A038` | Deposits | Rental security | Dr | Other non-current assets | Other financial assets NC |
+| `A039` | Deposits | Utility security | Dr | Other non-current assets | Other financial assets NC |
+| `A040` | Deposits | Tender deposit | Dr | Other non-current assets | Other financial assets NC |
 | `A041` | Group | Due from affiliates | Dr | Other current assets | Other financial assets |
 | `A042` | Group | Recharge receivable | Dr | Other current assets | Other financial assets |
 | `A043` | Tax credits | Input CGST | Dr | Other current assets | Other current assets |
@@ -457,13 +457,13 @@ The library below is a **proposed starter set** produced in the research: one ro
 
 ## Industry overlays
 
-An overlay enables a subset of the library, adds dimensions and feed mappings, and states the reconciliation that keeps the industry's sub-ledger honest. Operations stay in external systems.
+An overlay enables a subset of the library, adds dimensions and feed mappings, and states the reconciliation that keeps the industry's sub-ledger honest. Operations sit in [first-party modules](/modules/module-contract/) or in external systems.
 
 | Industry | Accounts enabled or added | Interface and dimensions | Rule or reconciliation | Evidence |
 |---|---|---|---|---|
-| **Trading and wholesale** | Trading stock, inbound freight, rebates, goods in transit | Supplier bill, freight allocation and title evidence by lot. Match receipt accrual before posting AP. | Reconcile owned stock to valued feed. Split rebates between sold and held units. | 04-052, 04-054, 04-231 |
+| **Trading and wholesale** | Trading stock, inbound freight, rebates, goods in transit | Supplier bill, freight allocation and title evidence by lot. Match receipt accrual before posting AP. | Reconcile owned stock to the valued stock ledger or feed. Split rebates between sold and held units. | 04-052, 04-054, 04-231 |
 | **Retail chain** | Till by outlet, cash in transit, card and UPI clearing, returns | POS close by branch, GSTIN, terminal, shift and tender. One event per source batch. | Match clearing to payouts and shortages. Never book sales again at deposit. | 04-142, 04-173, 04-176 |
-| **Pharmacy** | Medicine inventory, expiry allowance, vendor returns, patient AR | External lot valuation, recall ID, rebate note and expiry certificate | Review destruction for ITC separately. Keep claim against vendor separate from write-down. | 04-052, 04-088, 04-144 |
+| **Pharmacy** | Medicine inventory, expiry allowance, vendor returns, patient AR | Lot valuation (module or external), recall ID, rebate note and expiry certificate | Review destruction for ITC separately. Keep claim against vendor separate from write-down. | 04-052, 04-088, 04-144 |
 | **Manufacturing** | Materials, WIP, finished goods, by-products, absorbed and idle overhead | Valuation by cost centre, production batch, normal capacity and equivalent completion | Reconcile opening WIP + inputs + conversion − output − approved losses to closing. Expense abnormal waste. | 04-053, 04-219, 04-231, 04-232 |
 | **Job work** | Principal stock at processor, conversion charges, service fee income | Dispatch, returns, sub-processor chain and extension record by owner and challan | Exclude third-party custody from worker assets. Track exceptions and principal responsibility. | 04-228, 04-229, 04-280 |
 | **Consulting and services** | Service AR, retainers, unbilled rights, staff costs | Engagement, timesheet acceptance, deliverable and billing right | Decide milestone versus progress before releasing fees. Keep refundable deposits separate. | 04-060, 04-085, 04-108, 04-114 |
@@ -531,7 +531,7 @@ Every balance query must answer the same way: [gap GL-A-036]
 
 ### Inventory accounts
 
-With perpetual presentation, inventory accounts accept lines only from stock events (those of the [external sub-ledger](/core/external-subledgers/), and documents that receive or return stock, such as bills and supplier notes), the opening import and reversals of these. A manual journal touching one is refused, naming the account. [gap GL-A-103]
+With perpetual presentation, inventory accounts accept lines only from stock events (those of the [inventory module](/modules/inventory/) or the [external sub-ledger](/core/external-subledgers/), and documents that receive or return stock, such as bills and supplier notes), the opening import and reversals of these. A manual journal touching one is refused, naming the account. [gap GL-A-103]
 
 With periodic presentation, the closing adjustment is prepared per inventory account as stock value less ledger balance on the posting date, rounded to currency precision. A positive difference debits inventory and credits the inventory change account; a negative one is the reverse; zero is skipped with a notice. Preparing it for a perpetual entity, or without a difference account, is refused.
 

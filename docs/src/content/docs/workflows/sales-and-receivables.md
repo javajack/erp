@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-Scope: billing a customer and collecting the money. Quotations, orders and delivery are optional lead-ins; many users start at the invoice. Stock movement is outside the platform (see [External sub-ledgers](/core/external-subledgers/)).
+Scope: billing a customer and collecting the money. Quotations, orders and delivery are optional lead-ins; many users start at the invoice. Stock movement belongs to the [inventory module](/modules/inventory/), or to an external system through a feed (see [External sub-ledgers](/core/external-subledgers/)).
 
 ## Documents
 
@@ -128,9 +128,9 @@ Unless a rule says otherwise, the settings and limits below are changed by an ac
 
 ### Pricing and charges
 
-- Price-list lookup, typed discounts and free items are applied on the platform. Automatic pricing rules and promotional schemes are decided by the operational or commerce system that sends the sale. Every invoice line must record the price list, rule or scheme that set its price, with its version [gap GD-A-049]
+- Price-list lookup, typed discounts and free items are applied on the platform. Automatic pricing rules and promotional schemes are decided by the [selling and buying module](/modules/trade/) when it is enabled, or by the operational or commerce system that sends the sale. Every invoice line must record the price list, rule or scheme that set its price, with its version [gap GD-A-049]
 - Where a price list has quantity tiers, both bounds of a tier are inclusive. Quantity and bounds, scaled to the line's unit, are rounded to nine decimal places before the test. A blank or zero upper bound means no upper limit [gap GD-C-019]
-- The platform does not calculate freight or shipping charges. They arrive as charge lines, typed or sent by the operational system, and are taxed as stated under [additional charges](#invoice-rules-that-the-platform-must-handle) [gap GD-A-046]
+- The core does not calculate freight or shipping charges. They arrive as charge lines, typed, calculated by the shipping charge rules of the [selling and buying module](/modules/trade/) or sent by the operational system, and are taxed as stated under [additional charges](#invoice-rules-that-the-platform-must-handle) [gap GD-A-046]
 
 ### Price and exchange rate from the order or delivery
 
@@ -185,6 +185,22 @@ A separate **overdue-amount limit** may be set per customer or customer group. I
 
 - Each overdue charge must record the instalments and the days it covers, what has been collected and which later notice superseded it (see [reminder notices](/core/open-items/#reminder-notices)). The same instalment and days must never be charged twice [gap GD-A-012]
 - Overdue interest and fees are raised as a debit note, with their tax, and not booked only when collected; `J169` is used only for a fee approved and collected together, with no earlier accrual [gap GD-B-011]
+- An overdue-charge policy must name the annual interest rate, the fee, the income account, the cost centre and the letter texts. It may be set for the entity, a customer group or a customer (the customer's own first, then the group's, then the entity default), is effective-dated, and only one policy per entity is the default. [gap GP-A-021] An account or cost centre named must be an enabled leaf of the same entity, and the account an income account. A rate fixed by statute comes from the rule pack in force and is not typed. [gap GP-A-021]
+- Interest is simple and computed per instalment: balance × annual rate ÷ 100 ÷ day-count basis × days. The basis is a policy setting (default 365). [gap GP-C-011]
+
+| Item | Rule |
+|---|---|
+| Days | From the day after the due date, or after the last day covered by a live earlier charge, up to and including the notice date; never below zero [gap GP-C-011] |
+| Part payments | Each stretch of days uses the balance outstanding in that stretch [gap GP-C-011] |
+| Rate changes | Each day uses the policy or rule pack rate in force on that day [gap GP-C-011] |
+| Rounding | Once per instalment row, to the currency's precision; totals add the rounded rows [gap GP-C-011] |
+
+- A charge notice must be in one currency, that of the invoices it chases. A fee held in functional currency is divided by the selling rate at the notice date and then rounded; without a rate above zero it is refused. [gap GP-C-012] A fee overridden by a user, zero included, is kept when the rate or policy changes, and the override records who made it. Totals are built from rounded rows, and the functional charge is converted from the rounded charge. [gap GP-C-012]
+
+### Reminder texts
+
+- Reminder and notice texts must be held per language, at most one per language and one marked as default. They are rendered by a restricted template engine that can read only the notice's own data, and are checked when saved: a syntax error or a reference outside that data is refused. [gap GP-A-024]
+- Where there is no text for the customer's language, the default language text is used; with neither, the send is stopped and reported, never sent blank. Text edited by hand on a notice must not be overwritten without confirmation. [gap GP-C-013]
 
 ### Bulk write-off
 
@@ -204,6 +220,32 @@ A payment request is a record against an order or invoice, behind a payment link
 | Resend | Refused once initiated or paid [gap GD-A-023] |
 | Callback | Only a success status creates a receipt, once. A repeated callback does nothing [gap GD-A-023] |
 | Late callback | For a cancelled or expired request it must not settle the request. Money actually received is recorded as an on-account receipt with a task to review it [gap GD-A-023] |
+
+A payment link or receipt raised from a reminder notice must recompute, at that moment, the principal still payable on each instalment (never above the amount demanded) and the unpaid charges. Collecting a charge that is cancelled, waived or superseded by a later settled notice must be refused. [gap GP-A-025]
+
+### Customer statements
+
+The platform must produce two statements, per customer and currency, each of which may be filtered by account, cost centre and book (the activity statement also by project): [gap GP-A-026]
+
+| Statement | Content |
+|---|---|
+| Activity statement, for a date range | Opening balance, dated movements, running balance and closing balance [gap GP-A-026] |
+| Open-item statement, as of a date | For each bill: number, date, due date, amount, settled, balance and ageing; unallocated credits are shown; optionally grouped by payment term [gap GP-A-026] |
+
+The closing balance, or the total of open items less unallocated credits, must equal the ledger balance on the control accounts for the same scope. A bill appears on the open-item statement only when its rounded balance is at least one smallest currency unit. [gap GP-A-026]
+
+- Every figure on a statement, ageing included, must be as of the statement date (the end of the range for an activity statement) and use the same scope as its lines. Ages are never counted to the day of printing. [gap GP-C-016]
+- A statement must name its currency, the party's currency, and never net or add across currencies. [gap GP-C-018]
+- A customer with a non-zero opening or closing balance, or any movement in the range, must get a statement; the open-item statement is produced whenever anything is open. [gap GP-C-017]
+- Ageing bucket limits are named settings with inclusive upper bounds (default 30, 60, 90 and 120 days, then a last open bucket), with a separate not-due bucket, defined once and shared by statements and reports. Age is the as-of date less the due date (posting date if none) or the bill date, as chosen; on the due-date basis an instalment due on or after the as-of date is not due. Statutory ageing bands come from the rule pack and are not replaced by these. [gap GP-C-015]
+- Customer-facing statements must leave out unrealised revaluation entries by default. Other internal entries may be left out only where their net effect in the statement currency is zero; the statement says which kinds were left out, and still closes to what the customer owes. [gap GP-A-027]
+- The open-item statement must be able to show post-dated and unposted receipts separately against the bills, with the amount that would remain. They never reduce the posted balance. [gap GP-A-028]
+
+### Statement runs and schedules
+
+- A statement run must resolve recipients from a saved selection (customer group, territory, sales partner, salesperson or named customers) and named billing contacts, and must list every selected customer as sent, failed or skipped, with the reason. [gap GP-A-029]
+- Each issued statement must be stored with its as-of date, figures, recipients and delivery result. A failure is isolated to its customer, raises a task and can be retried without sending again to those already served. A run does not report success for a message that did not go out. [gap GP-C-019]
+- A statement schedule is a setting: daily, weekly, fortnightly, monthly or quarterly. A scheduled activity statement runs from its end date less a set number of months to the end date, both inclusive. [gap GP-A-030] After missed runs, one current statement is sent, the missed periods are recorded, and the next date is the first one on the original schedule that is after today. [gap GP-A-030]
 
 ### Tax and charge lines on receipts and payments
 
@@ -235,7 +277,7 @@ For each sales order or contract the platform must keep a derived advance balanc
 
 ### Billable time
 
-Time to be billed arrives as an external feed of approved, billable entries: project, customer (may be blank), start and end, hours, amount and currency [gap GD-A-013]
+Time to be billed arrives from the [fixed assets and projects module](/modules/assets-and-projects/) or as an external feed of approved, billable entries: project, customer (may be blank), start and end, hours, amount and currency [gap GD-A-013]
 
 - Each entry can be billed once. The same entry twice on an invoice, or one already linked to another invoice, is refused, naming the invoice [gap GD-A-013]
 - An entry for a different customer, or not approved, is refused [gap GD-A-013]

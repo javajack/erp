@@ -9,7 +9,7 @@ sidebar:
 
 Build the finance core that any Indian small or medium business can run on: basic compliance, day-to-day money operations, and the complexity that comes with several branches, several tax registrations and several companies. It must serve a trader, a consultant, a factory, a hotel franchise, a pharmacy chain. It must be highly configurable, yet easy for a person or an AI agent to use. And it must absorb new government rules without being rebuilt.
 
-It is **not** a full ERP. Inventory, production, point of sale, property management, payroll processing and similar operational systems differ too much between businesses. They stay outside and connect through feeds.
+The finance core is **not** a full ERP. Inventory, selling and buying, point of sale, manufacturing, payroll and HR, and fixed assets and projects are [first-party optional modules on the same kernel](/modules/module-contract/), and [sector packs](/sectors/) sit on top of them. A business that uses an outside system for any of these keeps it and connects through feeds. Specialist operational systems such as property or clinic management stay outside.
 
 ## The system on one page
 
@@ -35,7 +35,7 @@ flowchart TB
     direction LR
     O[Organisation: entity, registration, branch] ~~~ D[Documents and open items] ~~~ PE[Posting engine] ~~~ LG[Append-only ledger] ~~~ T[Tax engine]
   end
-  F[External feeds: stock values, daily sales, settlements, payroll registers]
+  F[External feeds from outside systems: stock values, daily sales, settlements, payroll registers]
   Users --> Surface --> Flows -- rules applied --> Packs --> Kernel
   F -- values in --> Kernel
 ~~~
@@ -45,6 +45,7 @@ flowchart TB
 | Kernel | Organisation model, configuration, documents, posting engine, ledger, open items, tax engine | Rarely; guarded by invariants | [Core](/core/ledger-kernel/) |
 | Rule packs | Statutory and industry behaviour as versioned data: rates, thresholds, decision tables, posting rules, return layouts, due dates | Constantly; several times a year | [Compliance](/compliance/pack-architecture/), [Adaptability](/adaptability/rule-packs/) |
 | Workflows | Sales, purchases, banking, expenses, assets, loans, close, reporting | With product evolution | [Workflows](/workflows/sales-and-receivables/) |
+| Modules and sector packs | Optional first-party modules on the kernel, with industry packs on top | With product evolution | [Modules](/modules/module-contract/), [Sector packs](/sectors/) |
 | Multi-entity | Branch balancing, inter-company, consolidation, access | Rarely | [Multi-entity](/multi-entity/patterns/) |
 | Surface | One registry of operations exposed as API, MCP tools and forms | With every feature, automatically | [AI, API and MCP](/ai/principles/) |
 | Feeds | Summarised values from operational systems | Per integration | [External sub-ledgers](/core/external-subledgers/) |
@@ -57,11 +58,11 @@ What sits at the centre is not the "accounting module" of a traditional suite, w
 
 Three findings from the research support this:
 
-1. **The universal needs are accounting needs.** Of 102 finance use cases studied across 30 kinds of business, 38 are needed by at least four in five. All 38 are kernel, cash, tax or close functions. What differs by industry is operations, which stay outside. See the [capability map](/product/capability-map/).
+1. **The universal needs are accounting needs.** Of 102 finance use cases studied across 30 kinds of business, 38 are needed by at least four in five. All 38 are kernel, cash, tax or close functions. What differs by industry is operations, which optional modules and sector packs cover, or an outside system that sends feeds. See the [capability map](/product/capability-map/).
 2. **In India, compliance is welded to the ledger.** Invoice registration is required for validity under Rule 48(4) only for covered supplies and issuer classes meeting the turnover test after exclusions (`01-074` to `01-077`, `01-397`); input credit depends on what the supplier filed; withholding is decided at the moment of booking or payment; companies must keep an audit trail that cannot be switched off. None of this can live in a separate module that reads the books afterwards. See [GST](/compliance/gst/).
 3. **The hard part of multi-branch and multi-company is accounting.** One legal entity may hold several tax registrations and many branches; a group has several entities; a franchise spans unrelated owners. Balancing, transfers, eliminations and access all resolve at the ledger. See [organisation model](/core/organisation-model/).
 
-The qualification: quantity and operations have their own sources of truth. A stock ledger, a production order, a room folio, a payroll run are not accounting. The kernel takes their *values* through defined feeds and refuses to guess.
+The qualification: quantity and operations have their own records. A production order, a room folio or a payroll run is not accounting. A [first-party module](/modules/module-contract/) sends its events to the posting engine, and the kernel keeps the stock ledger beside the general ledger. From an outside system the kernel takes *values* through defined feeds and refuses to guess.
 
 ## What is different about this design
 
@@ -73,7 +74,7 @@ The qualification: quantity and operations have their own sources of truth. A st
 | AI as an assistant bolted onto screens | Agents are principals with identity, scope, autonomy levels and a review queue |
 | Some edits overwrite history. ERPNext posts reversals on cancellation and Odoo links reversals (`09-130`, `09-132`) | Append-only ledger; corrections are reversals; every figure explains itself |
 | Settings scattered across screens | One typed settings registry with layers, effective dates and an "explain" for any value |
-| Operations bundled in | Operations outside; values in through feeds with reconciliation |
+| Operations bundled in | Operations as optional modules on the same kernel, or outside with values in through reconciled feeds |
 
 ## How to read the rest
 

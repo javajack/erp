@@ -85,7 +85,7 @@ Migration and coexistence are first-order features because the customer's CA ver
 
 ## Operational systems (the sub-ledger boundary)
 
-Inventory, point of sale, property management, restaurant, clinic, school, e-commerce, subscription billing and payroll systems remain outside. They connect through the four feed types in [external sub-ledgers](/core/external-subledgers/). Starter adapters target the systems the research found in use by each business type ([business types](/evidence/business-types/)).
+Inventory, selling and buying, point of sale, manufacturing, payroll and asset work is done by the [first-party modules](/modules/module-contract/) or by an external system through a feed. Property management, restaurant, clinic, school, e-commerce and subscription billing systems remain outside, except for what a [sector pack](/sectors/) specifies. External systems connect through the four feed types in [external sub-ledgers](/core/external-subledgers/). Starter adapters target the systems the research found in use by each business type ([business types](/evidence/business-types/)).
 
 ## Messaging
 

@@ -23,7 +23,7 @@ flowchart TD
 | Stage | Task | Automated check or action |
 |---|---|---|
 | 1 Capture | All bank lines booked | Count of unreconciled lines per account is zero or explained |
-| | All feeds received | Daily sales, settlements, payroll and stock feeds present for every day and branch |
+| | All feeds received | Daily sales, settlements, payroll and stock feeds present for every day and branch, where a feed is the source |
 | | No drafts or proposals left | List of documents not yet posted, by owner |
 | | Bills for all debits | Bank debits without a bill |
 | | Recurring documents raised | Templates that should have fired |
@@ -33,11 +33,11 @@ flowchart TD
 | | Inter-branch and inter-company | Each pair nets to zero; differences listed |
 | | Tax ledgers | Books versus tax-portal ledgers and statements |
 | | Loans | Balance versus lender statement |
-| | Stock | Ledger versus the stock system's closing value |
+| | Stock | Ledger versus the [inventory module](/modules/inventory/)'s stock ledger, or the external stock system's closing value |
 | 3 Adjust | Depreciation | Run per layer |
 | | Prepaid release and deferred revenue recognition | Schedules run |
 | | Accruals | Expenses incurred but not billed (from purchase orders, recurring patterns, last year's same month); revenue earned but not invoiced |
-| | Provisions | Bad debts by ageing rule; gratuity and leave from the payroll system; bonus |
+| | Provisions | Bad debts by ageing rule; gratuity and leave from the payroll module or external payroll system; bonus |
 | | Foreign currency revaluation | Open items and bank balances |
 | | Interest accruals | Loans, deposits, overdue supplier payments under statute |
 | | Allocations | Head-office cost and shared-service allocation runs |
@@ -71,7 +71,7 @@ There is no separate freeze-through date: to stop entries up to a date, lock eve
 
 | Step | Detail |
 |---|---|
-| Closing stock | From the stock feed or a counted value |
+| Closing stock | From the inventory module, the stock feed or a counted value |
 | Tax provision and deferred tax | From the statutory and tax layers |
 | Appropriations | Transfer to reserves, dividends, partners' remuneration and interest, profit sharing by ratio |
 | Closing entries | Income and expense to profit and loss, then to retained earnings or capital accounts. Computed as a closing journal in a separate closing period so that the pre-close trial balance remains reportable |
@@ -99,7 +99,7 @@ Every setting named below is changed by the entity's finance administrator, and 
 
 ### Stock agreement before year-end
 
-This gate applies to an entity whose stock system sends valuation movements and has at least one dated on or before the closing end date. The year-end close must be refused until both checks pass, in this order. [gap GL-A-032]
+This gate applies to an entity whose external stock system sends valuation movements and has at least one dated on or before the closing end date. For an entity using the inventory module, its [reconciliation task](/modules/inventory/#control-accounts-and-reconciliation) applies instead, with zero tolerance. The year-end close must be refused until both checks pass, in this order. [gap GL-A-032]
 
 1. **Values agree.** Take the balance of all inventory accounts, inactive ones included, up to the end date, and the stock system's closing value for that date across all branches and warehouses. Round each to the currency precision, subtract, and round the difference. A zero difference passes. Otherwise the difference must be at most the tolerance percentage of the absolute stock value (configurable default 1 percent, inclusive), and a named person must confirm that exact signed amount. A zero stock value allows no difference. The refusal shows both balances and the date. [gap GL-A-032]
 2. **Stock closing is complete and current.** The stock system must have sent a completed closing statement covering the whole entity for exactly that end date. A statement that is missing, in progress or outdated is refused. So is one followed by any new, corrected or cancelled movement dated on or before the end date; a change at the same instant as the statement passes. [gap GL-A-032]
@@ -114,6 +114,16 @@ The schedule arithmetic is in [deferral proration](/core/posting-rule-catalogue/
 - A period whose amount is zero in the transaction currency, or rounds to zero in the functional currency, posts nothing and is carried forward. [gap GL-A-086]
 - If a period's end date is locked for the run, the journal is dated on the last day of the month that contains the first open date after the lock, even when that is later than the run's cut-off. The journal records the original period end, and the next period is still measured from it. [gap GL-A-086]
 - Each source line and period is posted on its own, with an idempotency key made of both. A failure rolls back that one posting, marks the source document with the error, raises a task and lets the other items continue. A later run retries it and cannot post it twice. [gap GL-A-086]
+- A recognition period is a calendar month (or the entity's fiscal period, where the entity's setting says so; calendar month by default), cut by the service start and service end. [gap GP-C-020] The run's cut-off only decides which periods are due (those ending on or before it). It never changes a period's amount. [gap GP-C-020]
+- A recognition journal must copy the party, branch and dimensions of the source line, and use that line's transaction currency and historic rate on both legs. [gap GP-C-023]
+- A setting decides whether recognition journals post automatically (the default) or wait for approval. [gap GP-C-024] An unposted recognition journal must be shown as pending and counts against the schedule. The close of its period must be refused until it is posted or discarded. [gap GP-C-024]
+- The run schedule is a named setting (monthly by default). [gap GP-C-025] Before posting anything, a run must check that every date it would post on falls in a fiscal year and period of the entity. If any is missing, it reports all of them and posts nothing. [gap GP-C-025]
+- Each run must be a record holding its entity, side (revenue or expense), optional deferral account filter and cut-off date, and listing every journal made, skipped and failed. With an account filter, only lines deferred to that account are recognised. [gap GP-A-031]
+- A permitted role (the finance administrator by default) must be able to reverse a run as a unit. It posts a reversal journal for each journal of the run not already reversed, and discards the run's unposted journals. [gap GP-A-032] The original posting dates and the reversal dates must be open to that person ([period locks](/core/ledger-kernel/#period-locks-k5)); any refusal leaves the whole run as it was. [gap GP-A-032] The reversed periods then count as unrecognised and may be run again. The idempotency key therefore also carries the number of earlier reversals for that line and period, so a new run posts a new journal. [gap GP-A-032]
+
+### New fiscal years
+
+- When the platform creates a fiscal year or period set automatically, it must raise a task for a finance administrator to confirm it. [gap GP-A-042]
 
 ## Requirements
 

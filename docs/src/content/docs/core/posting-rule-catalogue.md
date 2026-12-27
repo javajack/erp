@@ -251,7 +251,9 @@ These 180 patterns are design proposals reviewed here for double-entry consisten
 | `J144` | Lease payment | Post-accrual payment | Lease liability + I | Bank net + withholding | P and W if applicable |
 | `J145` | ROU depreciation | Approved usage schedule | ROU depreciation | Accumulated ROU depreciation | – |
 
-### Production and stock values from external systems
+### Production and stock values from modules or external systems
+
+These rules apply to events from the [inventory](/modules/inventory/) and [manufacturing](/modules/manufacturing/) modules and to values sent by an external system through a feed. "External" in a timing or gate below, and in `J010` and `J033`, covers the module's event too.
 
 | Rule | Event | Timing and gate | Debit | Credit | Tax handling |
 |---|---|---|---|---|---|
@@ -385,14 +387,16 @@ When the bill differs from the receipt, `J034` adds these lines. [gap GD-A-038]
 | Different price, standard-cost item | Purchase price variance |
 | Different price, other items | The line's inventory or expense account, reported to the stock system as a value adjustment |
 | Stock-updating bill or return whose expected value differs from the value the stock system reports | Stock variance |
+In this table, the stock system is the [inventory module](/modules/inventory/) or the external system that sends the [feed](/core/external-subledgers/).
 
 ### Deferral proration
 
 For `J018` and `J098`, an entity setting chooses the basis: days (default) or months. A finance administrator may change it; the change is dated and audited. Service dates are required, the end must not precede the start, and a stop date may not be after the service end. [gap GL-A-085]
 
 - **Days:** period amount = net × days in the period ÷ days of service, both counted including the first and last day. [gap GL-C-054]
-- **Months:** effective months = calendar months touched × (service end − service start) ÷ (last day of the end month − first day of the start month), rounded to one decimal. The monthly share is net ÷ effective months, limited to the amount not yet recognised. In a partial period, multiply the share by (period end − period start) ÷ (last day of its end month − first day of its start month), rounded to one decimal. The differences here do not add a day. [gap GL-C-054]
+- **Months:** effective months = calendar months touched × (service end − service start) ÷ (last day of the end month − first day of the start month), rounded to one decimal. The monthly share is net ÷ effective months, limited to the amount not yet recognised. In a partial period, multiply the share by (period end − period start) ÷ (last day of its end month − first day of its start month), rounded to one decimal. The differences here do not add a day. [gap GL-C-054] Where the effective months round to zero, as for a few days across a month end, the schedule must use the days basis instead. A calculation error fails only its own line, as in [deferred revenue and expense runs](/workflows/period-close/#deferred-revenue-and-expense-runs). [gap GP-C-022]
 - Each period amount is rounded to the currency precision, separately for transaction and functional currency. The final period takes exactly what remains, even if negative, so the schedule totals the net. [gap GL-A-085]
+- A stop date must not release the whole balance. The period that reaches it recognises only the part up to and including the stop date, on the chosen basis, and the rest stays deferred until a credit note, refund or explicit forfeiture entry clears it. The rule that the final period takes what remains applies only to the period reaching the service end. [gap GP-C-021]
 
 ### Exchange differences
 

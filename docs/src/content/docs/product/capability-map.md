@@ -26,6 +26,7 @@ Two readings of the Parity column matter. High parity means **entry ticket**: cu
 | **P1** | Needed by a large minority, or statutory for a narrower group, or a differentiator that builds on P0 |
 | **P2** | Narrow reach, or deferrable because a manual path exists |
 | **Sector pack** | Specific to one or two business types; delivered as an industry overlay |
+| **Module** | A [first-party optional module](/modules/module-contract/) on the same kernel; not scored here |
 
 Scores are judgments made from the evidence, recorded here so they can be challenged. Reach percentages weight the 30 business types equally and are **not** market shares; actual prevalence was not verifiable from public sources and should be tested in customer interviews.
 
@@ -106,8 +107,15 @@ Scores are judgments made from the evidence, recorded here so they can be challe
 | Platform | [Tally exchange, import workbook, migration tie-outs](/platform/migration-and-onboarding/) | ●●● | ●●● | ●● | · | **P0** |
 | Platform | [India hosting, daily backup proof, export](/platform/security-and-privacy/) | ●●● | ●● | ●●● | ●●● | **P0** |
 | Platform | [Multi-currency and revaluation](/core/dimensions-and-books/) | ● | · | ●●● | ●● | **P1** |
+| Modules | [Inventory: items, locations, stock movements and counts](/modules/inventory/) | not scored | not scored | not scored | not scored | **Module** |
+| Modules | [Selling and buying: quotations, orders, delivery, receipt, pricing](/modules/trade/) | not scored | not scored | not scored | not scored | **Module** |
+| Modules | [Point of sale: counter billing and shifts](/modules/point-of-sale/) | not scored | not scored | not scored | not scored | **Module** |
+| Modules | [Manufacturing: production and job work](/modules/manufacturing/) | not scored | not scored | not scored | not scored | **Module** |
+| Modules | [Payroll and HR](/modules/payroll-and-hr/) | not scored | not scored | not scored | not scored | **Module** |
+| Modules | [Fixed assets and projects](/modules/assets-and-projects/) | not scored | not scored | not scored | not scored | **Module** |
+| Sectors | [Sector packs](/sectors/) on top of the core and modules | not scored | not scored | not scored | not scored | **Sector** |
 
-**Totals:** 50 capabilities in P0, 20 in P1, 1 in P2, 1 sector-specific.
+**Totals:** 50 capabilities in P0, 20 in P1, 1 in P2, 1 sector-specific. The module and sector-pack rows at the end of the table are not scored and are outside these counts.
 
 ## What the map says
 
@@ -140,7 +148,7 @@ quadrantChart
 2. **The table-stakes list is long.** The research matrix lists 50 capabilities documented by at least four of the five leading families; a stricter recount confirms 43 and leaves seven disputed ([detail](/product/disruption-thesis/#what-everyone-has-table-stakes)). A credible first release must cover the ones with high reach; they are P0 even where no pain was found, because their absence is disqualifying.
 3. **The differentiators are few and specific.** Threshold early warning, rule packs, agents under policy, the open surface and sub-ledger feeds score high on need and low on parity. They are where the product should be visibly better.
 4. **Multi-entity depth is a P1 wedge, not a P0 gate.** Entity, registration and branch identifiers are P0 (in the kernel). Inter-branch posting, inter-company and consolidation serve a minority of businesses, but that minority is under-served: inter-branch financial posting is documented by almost none of the leading families.
-5. **Sector needs ride on feeds and overlays.** Hotels, restaurants, pharmacies, factories and schools differ in operations, which stay outside. Their finance needs reduce to feeds, clearing accounts, a few posting rules and report layouts.
+5. **Sector needs sit on modules, feeds and overlays.** Hotels, restaurants, pharmacies, factories and schools differ in operations. [First-party modules](/modules/module-contract/) cover the general ones and [sector packs](/sectors/) sit on top; where a business uses an outside system, its finance needs reduce to feeds, clearing accounts, a few posting rules and report layouts.
 
 ## The universal core, from the use-case research
 
@@ -180,6 +188,6 @@ Two boundary cases flagged by the research: input-tax reconciliation sits exactl
 | Franchise | Royalty base, statements and settlement | Franchisors and franchisees |
 | Credit and capital | Loan schedules; lender statements; covenant packs; investor reporting | Borrowers, funded start-ups |
 
-Each pack is a chart overlay, a handful of posting rules, feed mappings, report layouts and (where needed) tax rule sets. None adds an operational module.
+Each pack is a chart overlay, a handful of posting rules, feed mappings, report layouts and (where needed) tax rule sets. A pack sits on top of the core and, where enabled, the [first-party modules](/modules/module-contract/); it can also work from feeds of an outside system.
 
 Evidence: [business types and use cases](/evidence/business-types/), [pain points](/evidence/pain-points/), [competitors](/evidence/competitors/). Build order by phase: [roadmap](/roadmap/phases/).

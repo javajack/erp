@@ -1,11 +1,11 @@
 ---
 title: "Payroll accounting"
-description: "Booking salary cost, statutory dues and employee balances from a payroll register, without being a payroll system."
+description: "Booking salary cost, statutory dues and employee balances from a payroll register, whether the payroll module or an external system produces it."
 sidebar:
   order: 10
 ---
 
-The platform does not compute payslips in its core. A payroll system (the platform's own optional pack, or a third-party product) produces a **payroll register**; the platform books it, tracks every statutory liability to payment, and reports cost by branch and department. Statutory computation rules are covered in the [payroll statutory pack](/compliance/payroll-statutory/).
+The platform does not compute payslips in its core. A payroll system (the platform's own optional [payroll and HR module](/modules/payroll-and-hr/), or a third-party product through a feed) produces a **payroll register**; the platform books it, tracks every statutory liability to payment, and reports cost by branch and department. Statutory computation rules are covered in the [payroll statutory pack](/compliance/payroll-statutory/).
 
 ## From register to ledger
 
@@ -57,9 +57,9 @@ Each statutory payable is an obligation with a registration, a period, an amount
 
 | ID | Requirement | Priority |
 |---|---|---|
-| PAY-01 | Payroll register feed producing one journal per run with dimension splits | P0 |
+| PAY-01 | Payroll register (from the module or a feed) producing one journal per run with dimension splits | P0 |
 | PAY-02 | Statutory payables per registration and period, tracked to challan | P0 |
 | PAY-03 | Employee sub-ledger for payables, advances, loans and claims | P0 |
 | PAY-04 | Monthly provisions for long-term employee benefits by rule or supplied figure | P1 |
 | PAY-05 | Salary payment batch through the bank integration | P1 |
-| PAY-06 | Optional statutory payroll computation pack | P2 |
+| PAY-06 | Optional statutory payroll computation (payroll and HR module) | P2 |

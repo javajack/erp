@@ -21,7 +21,7 @@ gantt
   section Multi-entity
   Branches, inter-company, consolidation, practice :f4, after f3, 4M
   section Breadth
-  Sector packs, payroll computation, extensibility :f5, after f4, 6M
+  Modules, sector packs, payroll computation, extensibility :f5, after f4, 6M
 ~~~
 
 Durations depend on team size and are placeholders, not estimates.
@@ -99,13 +99,16 @@ Durations depend on team size and are placeholders, not estimates.
 
 | Deliver |
 |---|
-| Sector packs in order of demand: retail and chains, hospitality, pharmacy and distribution, projects, manufacturing values, subscriptions and commerce, funds |
+| [First-party optional modules](/modules/module-contract/) on the same kernel: inventory, selling and buying, point of sale, manufacturing, payroll and HR, fixed assets and projects. Feeds stay for businesses that use outside systems |
+| [Sector packs](/sectors/) on top, in order of demand: retail and chains, hospitality, pharmacy and distribution, projects, manufacturing and job work, subscriptions and commerce, funds |
 | Franchise royalty engine and network links |
 | Statutory payroll computation pack |
 | Input service distribution, common credit, annual return, exports and refunds |
 | Custom documents, workflows and sandboxed functions; app catalogue |
 | Loans, lender packs, investor reporting; multi-currency depth |
 | Personal-data compliance features ahead of May 2027 obligations (scheduled early if launch precedes that date) |
+
+The order between the modules and the sector packs is for the product owner to decide. Offline counter billing (phase 2) and fixed assets (phase 2) overlap the point-of-sale and fixed-assets modules, so the owner also decides whether any module starts earlier.
 
 ## Cross-cutting from the first day
 
@@ -119,4 +122,4 @@ Durations depend on team size and are placeholders, not estimates.
 
 ## What is deliberately late
 
-Statutory payroll computation, Ind AS depth, complex treasury, non-resident withholding, and deep manufacturing costing are late or out because reach is narrow, manual paths exist, or they belong to the operational systems the platform integrates with.
+Statutory payroll computation, Ind AS depth, complex treasury, non-resident withholding, and deep manufacturing costing are late or out because reach is narrow, or a manual path or a feed from an outside system exists.

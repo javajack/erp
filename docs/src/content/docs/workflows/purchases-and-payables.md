@@ -150,7 +150,7 @@ Only rows that the [tax engine](/core/tax-engine/#charge-rows-and-evaluation-ord
 - A percentage row gives each line its own computed amount. A fixed charge is spread by line net, or by quantity if the net values total zero, with the residue on the last line, as for [fixed charges](/core/tax-engine/#apportioning-fixed-charges) [gap GD-A-036]
 - By default a fixed charge is spread over all lines and only the shares of stock and asset lines are capitalised. The entity may instead choose to spread the whole charge over stock and asset lines [gap GD-A-036]
 - A deduction row reduces the cost [gap GD-A-036]
-- The cost of each line (net plus capitalised amounts) goes to the asset register or to the [stock system](/core/external-subledgers/) with a reference to the bill line. Cancelling the bill sends the reversal [gap GD-A-036]
+- The cost of each line (net plus capitalised amounts) goes to the asset register or to the stock system (the [inventory module](/modules/inventory/), or an external one through its [feed](/core/external-subledgers/)) with a reference to the bill line. Cancelling the bill sends the reversal [gap GD-A-036]
 
 ### Paid at entry and bill write-off
 
@@ -218,5 +218,5 @@ Bank charges, tax and deductions on a payment follow [tax and charge lines](/wor
 | PUR-07 | Payment proposals with priorities, holds and cash impact | P1 |
 | PUR-08 | Release through bank API or file with maker-checker and status reconciliation | P1 |
 | PUR-09 | Legal due dates for qualifying suppliers with interest and disclosures | P0 |
-| PUR-10 | Three-way match against external order and receipt data | P2 |
+| PUR-10 | Three-way match against order and receipt data, from the selling and buying module or an external system | P2 |
 | PUR-11 | Changed-bank-detail and split-bill anomaly checks | P1 |

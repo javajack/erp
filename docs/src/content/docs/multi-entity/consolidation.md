@@ -38,7 +38,7 @@ A run is a document: it has a period, a scope, a rule set and a result. It can b
 | Translation | For non-integral foreign operations, assets and liabilities at closing rate, income and expenses at transaction-date rates or permitted approximations (`05-041`, `05-042`). Confirm the equity rate by framework. Post differences to the translation reserve |
 | Elimination: balances | Inter-company receivables and payables, loans, by shared reference |
 | Elimination: transactions | Inter-company sales and purchases, fees, interest, dividends |
-| Elimination: unrealised profit | Profit in stock or assets bought within the group and still held; needs the stock value held from group suppliers, supplied by the stock feed or entered |
+| Elimination: unrealised profit | Profit in stock or assets bought within the group and still held; needs the stock value held from group suppliers, supplied by the [inventory module](/modules/inventory/) or the stock feed, or entered |
 | Investment and equity | Parent's investment against the subsidiary's equity at acquisition; goodwill or capital reserve |
 | Minority interest | Share of net assets and of profit for non-controlling holders |
 | Equity method | Show the share of profit or loss of covered associates and joint ventures on one line (`12-011`, `12-025`) |
@@ -79,4 +79,4 @@ Because inter-company documents are mirrored with a shared reference, eliminatio
 | CON-06 | Currency translation with translation reserve | P2 |
 | CON-07 | Minority interest and equity-method computation | P2 |
 | CON-08 | Consolidating worksheet and drill-down | P1 |
-| CON-09 | Unrealised-profit elimination from stock-feed data | P2 |
+| CON-09 | Unrealised-profit elimination from inventory-module or stock-feed data | P2 |

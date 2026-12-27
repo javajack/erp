@@ -1,0 +1,237 @@
+[
+ {
+  "id": "GP-A-001",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/budgets-and-forecasts, Budgets. Present: a budget amount is per account or account group and dimensi"
+ },
+ {
+  "id": "GP-A-002",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/budgets-and-forecasts, Budgets (versions). Present: each version is kept (Budgets, Versions) and a d"
+ },
+ {
+  "id": "GP-A-003",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/budgets-and-forecasts, Budgets and Budget control"
+ },
+ {
+  "id": "GP-A-004",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/budgets-and-forecasts, Budget control and Detailed rules, Limits. Present: mode per account group an"
+ },
+ {
+  "id": "GP-A-005",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/budgets-and-forecasts, Detailed rules, Limits (test runs on approval and posting). Present: the test"
+ },
+ {
+  "id": "GP-A-006",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/budgets-and-forecasts, Detailed rules, Limits; core/dimensions-and-books, Splits and allocation shar"
+ },
+ {
+  "id": "GP-A-007",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/budgets-and-forecasts, Budget control (Block, Warn). Present: Inform shows the remaining budget on p"
+ },
+ {
+  "id": "GP-A-031",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/period-close, Deferred revenue and expense runs; workflows/journals-and-adjustments, Period adjustme"
+ },
+ {
+  "id": "GP-A-032",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/period-close, Deferred revenue and expense runs; core/documents, Cancelling a posted document. Prese"
+ },
+ {
+  "id": "GP-A-033",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/reporting, One report engine. Present: rows by account tree and statutory mapping (One report engine"
+ },
+ {
+  "id": "GP-A-034",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/reporting, One report engine (measures). Present: a definition names its measures, for example net m"
+ },
+ {
+  "id": "GP-A-035",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/reporting, Custom reports"
+ },
+ {
+  "id": "GP-A-036",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/reporting, One report engine. Present: each account role has a default line in each statutory format"
+ },
+ {
+  "id": "GP-A-037",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/reporting, Capabilities. Present: drill-down from a figure to its lines (Capabilities). Missing: hid"
+ },
+ {
+  "id": "GP-A-038",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/reporting; workflows/period-close, Year-end. Present: closing entries are a journal in a separate cl"
+ },
+ {
+  "id": "GP-A-039",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/reporting, Custom reports. Present: tenant functions run sandboxed after review (adaptability/extens"
+ },
+ {
+  "id": "GP-A-041",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/banking-and-cash, Cash (day-end cash-up). Present: cash-up with counted denominations and over or sh"
+ },
+ {
+  "id": "GP-A-042",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/period-close, Year-end (new-year setup). Present: a daily job creates the next year and a failure ra"
+ },
+ {
+  "id": "GP-A-043",
+  "file": "finance-gap-periodic.md",
+  "where": "core/ledger-kernel, Projections and integrity checks. Present: a scheduled check of journal balance, recompute"
+ },
+ {
+  "id": "GP-B-001",
+  "file": "finance-gap-periodic.md",
+  "where": "account or account group"
+ },
+ {
+  "id": "GP-B-002",
+  "file": "finance-gap-periodic.md",
+  "where": "compared with the total of everything beneath it"
+ },
+ {
+  "id": "GP-B-003",
+  "file": "finance-gap-periodic.md",
+  "where": "counts actuals plus approved-but-unposted commitments"
+ },
+ {
+  "id": "GP-B-004",
+  "file": "finance-gap-periodic.md",
+  "where": "the monthly test counts those from the start of the year to the end of the posting date's month"
+ },
+ {
+  "id": "GP-B-005",
+  "file": "finance-gap-periodic.md",
+  "where": "Block refuses until budget is revised; Approve routes to the budget owner"
+ },
+ {
+  "id": "GP-B-006",
+  "file": "finance-gap-periodic.md",
+  "where": "original, revised, latest estimate; each kept for comparison"
+ },
+ {
+  "id": "GP-B-011",
+  "file": "finance-gap-periodic.md",
+  "where": "statutory layouts: shipped and updated by country packs"
+ },
+ {
+  "id": "GP-B-012",
+  "file": "finance-gap-periodic.md",
+  "where": "a measure cannot be computed across scopes the caller cannot see"
+ },
+ {
+  "id": "GP-C-001",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/budgets-and-forecasts, Detailed rules, Limits (monthly shares). Present: the accumulated limit is th"
+ },
+ {
+  "id": "GP-C-002",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/budgets-and-forecasts, Budgets (entry by seasonality pattern). Present: entry by seasonality pattern"
+ },
+ {
+  "id": "GP-C-003",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/budgets-and-forecasts, Detailed rules, Limits (annual test). Present: the limit is an annual amount "
+ },
+ {
+  "id": "GP-C-004",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/budgets-and-forecasts, Detailed rules, What counts against a limit. Present: amounts in functional c"
+ },
+ {
+  "id": "GP-C-005",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/budgets-and-forecasts, Detailed rules, Limits (locked balances). Present: balances are locked in the"
+ },
+ {
+  "id": "GP-C-006",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/budgets-and-forecasts, Budget control (mode per account group and scope). Present: each limit has it"
+ },
+ {
+  "id": "GP-C-020",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/period-close, Deferred revenue and expense runs; core/posting-rule-catalogue, Deferral proration. Pr"
+ },
+ {
+  "id": "GP-C-023",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/period-close, Deferred revenue and expense runs; core/dimensions-and-books, Currencies. Present: amo"
+ },
+ {
+  "id": "GP-C-024",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/period-close, Deferred revenue and expense runs (automatic run). Present: pending recognition journa"
+ },
+ {
+  "id": "GP-C-025",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/period-close, Deferred revenue and expense runs. Present: scheduled runs recognise up to the previou"
+ },
+ {
+  "id": "GP-C-026",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/reporting, One report engine. Present: rounding only where a rule says (K11), named tie rules (core/"
+ },
+ {
+  "id": "GP-C-027",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/reporting, Capabilities (comparisons)"
+ },
+ {
+  "id": "GP-C-028",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/reporting, Capabilities (comparisons). Present: a variance column (One report engine). Missing: its "
+ },
+ {
+  "id": "GP-C-029",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/reporting; core/ledger-kernel, Year-end close and snapshots. Present: balances and snapshots are reb"
+ },
+ {
+  "id": "GP-C-030",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/reporting, One report engine (as-known-on). Present: report layouts are configuration, stored versio"
+ },
+ {
+  "id": "GP-C-031",
+  "file": "finance-gap-periodic.md",
+  "where": "core/dimensions-and-books, Finding an exchange rate (the ratio or its reciprocal). Present: the both-pegged fo"
+ },
+ {
+  "id": "GP-C-032",
+  "file": "finance-gap-periodic.md",
+  "where": "core/dimensions-and-books, Finding an exchange rate (pegs are a setting). Present: pegs are a setting with dat"
+ },
+ {
+  "id": "GP-C-033",
+  "file": "finance-gap-periodic.md",
+  "where": "core/dimensions-and-books, Finding an exchange rate (peg ratios apply where relevant). Present: peg ratios app"
+ },
+ {
+  "id": "GP-C-034",
+  "file": "finance-gap-periodic.md",
+  "where": "core/dimensions-and-books, Finding an exchange rate. Present: pegs are changed by an accountant with configura"
+ },
+ {
+  "id": "GP-C-035",
+  "file": "finance-gap-periodic.md",
+  "where": "workflows/banking-and-cash, Cash. Present: counter shift summaries carry business date and shift (core/externa"
+ }
+]

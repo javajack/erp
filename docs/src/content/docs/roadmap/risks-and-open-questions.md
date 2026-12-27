@@ -12,7 +12,7 @@ sidebar:
 | 1 | First wedge | CA co-pilot; bank-first books; finance layer for vertical software; multi-outlet control tower | CA co-pilot and vertical-software layer in parallel ([thesis](/product/disruption-thesis/)) |
 | 2 | Government connectivity | Partner with a licensed provider; seek own licence later | Partner first; file paths as fallback |
 | 3 | Payroll | Integrate only; build statutory computation | Integrate first; build as a later pack |
-| 4 | Billing item catalogue depth | Tax and price only; light quantity tracking | Tax and price only; quantities stay in external systems |
+| 4 | Billing item catalogue depth | Tax and price only; light quantity tracking | Tax and price only; quantities stay in the inventory module or external systems |
 | 5 | Desktop presence | Cloud only; cloud plus a local sync agent; installable offline client | Cloud plus offline-capable counter and a small local agent for Tally exchange |
 | 6 | Model providers | One; several behind an interface | Several, tenant-selectable, India-region where available |
 | 7 | Autonomy defaults | Propose-only at launch; act-within-policy for narrow cases | Propose-only at launch; raise per capability on measured accuracy |

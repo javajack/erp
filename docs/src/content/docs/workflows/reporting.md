@@ -7,6 +7,8 @@ sidebar:
 
 Reports are views over the ledger, open items and stored tax lines. Nothing is recomputed from scratch in a report, so the same question always gives the same number.
 
+The exact layouts of the accounting reports are specified separately: [financial statements by entity type](/reports/financial-statements/) (trial balance, balance sheet, profit and loss, cash flow, in statutory and customary Indian formats) and [books, registers, outstanding and ageing](/reports/books-and-registers/).
+
 ## Report families
 
 | Family | Reports |
@@ -44,7 +46,7 @@ drill: journal_lines
 | Drill-down | Figure to lines to document to evidence, and across document links |
 | Formats | Screen, PDF, spreadsheet with live formulas preserved where useful, JSON through API |
 | Scheduling | E-mail or message on a schedule; alert when a threshold is crossed |
-| Statutory layouts | Shipped and updated by country packs |
+| Statutory layouts | Shipped and updated by country packs. A pack update adds a new effective-dated version of a layout and never overwrites a tenant's copy or override. [gap GP-B-011] |
 | Custom reports | Built in a designer or described in words and saved as a definition |
 
 ## Semantic layer
@@ -56,7 +58,7 @@ People and agents should ask "what was gross margin by store last quarter?" with
 | Measures | Revenue, cost of goods sold, gross margin, operating expenses, EBITDA, receivables, payables, cash, input credit available |
 | Dimensions | Time, entity, branch, department, project, party, account group, tax registration, custom dimensions |
 | Definitions | Each measure is defined once in terms of account role tags and layers, with a plain-language description |
-| Guardrails | Row-level access by entity and branch scope; a measure cannot be computed across scopes the caller cannot see |
+| Guardrails | Row-level access by entity and branch scope; a measure cannot be computed across scopes the caller cannot see. This applies to every report: it is either refused or labelled as limited to the named scope, and never shows a partial total without saying so. [gap GP-B-012] |
 
 A natural-language question is translated to a semantic query, never to free-form SQL. The answer carries the definition used, the filters applied and links to the underlying documents, so it can be checked.
 
@@ -77,6 +79,29 @@ The owner of a small business wants a few numbers, daily, on a phone:
 ## Compliance reporting
 
 Return preparation is a reporting exercise with a statutory schema as the layout. Each return is defined in the country pack as a mapping from stored tax lines and ledger facts to form fields, versioned by tax period. See [Pack architecture](/compliance/pack-architecture/).
+
+## Detailed rules
+
+### Report definitions
+
+- A report definition must support three kinds of line: lines that select accounts by their attributes, lines computed from other lines by their codes, and layout lines (blank, section break, column break). [gap GP-A-033] Account classifications used by definitions must be stable codes. [gap GP-A-033]
+- Every line that selects accounts must state its measure (opening balance, closing balance, or movement as debits less credits) and its sign presentation. [gap GP-A-034]
+- Saving a definition, including one imported or shipped by a pack, must be refused for a badly formed, duplicate or reserved line code, a missing measure or formula, a reference to an unknown line, a circular reference, or an invalid formula or account filter. [gap GP-A-035] A line code starts with a letter and holds only letters, digits and underscores. The refusal lists every error. [gap GP-A-035]
+- Report definitions are versioned and effective-dated; a change creates a new version. A report uses the version effective on the end date of its period. [gap GP-C-030] Each issued statement must record the definition version it used, and as-known-on reporting must apply to definitions as well as entries. [gap GP-C-030]
+- A custom function used by a report must be registered, read-only and run within the caller's scopes. An unregistered function is refused. [gap GP-A-039]
+
+### Figures and periods
+
+- Report arithmetic must use exact values, with one stated display rounding per line. [gap GP-C-026] Where rounded lines do not add to a rounded total, the report must reconcile them, with a total of the rounded lines or an explicit rounding line. [gap GP-C-026] A line that cannot be computed, division by zero included, must show an error, never zero. [gap GP-C-026]
+- A total across periods must follow the line's measure: movements are summed, a closing balance takes the last period, an opening balance takes the first, and ratios are recomputed from their parts. [gap GP-C-027]
+- A variance is current less comparison. Its percentage is that difference divided by the absolute comparison value, times 100 (two decimals by default). No percentage is shown when the comparison value is zero. [gap GP-C-028]
+- A period cut short by the start or end of the report range must be labelled as partial. [gap GP-C-029] Opening balances taken from snapshots and from ledger lines must give identical results. [gap GP-C-029]
+- A definition may hide helper lines, and lines whose values are all zero at display precision, without changing any total. It may also expand a line into its accounts. [gap GP-A-037]
+
+### Statements
+
+- A statement definition must be checked for coverage: every balance in scope is counted exactly once, or its account is listed as unmapped or double-mapped. An account split between two lines, such as current and non-current, is not double-mapped. [gap GP-A-036] A statutory report must show that list and must never drop an amount silently. [gap GP-A-036]
+- By default, income and expense measures must leave out year-end [closing journals](/workflows/period-close/#year-end), while their transfer to equity is included. An option gives the post-closing view. [gap GP-A-038]
 
 ## Requirements
 

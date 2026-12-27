@@ -155,7 +155,7 @@ A tenant can add its own cases from real documents with one action: "this journa
 
 ## External sub-ledgers
 
-Inventory, point-of-sale, hotel property management, pharmacy, payroll and marketplace systems stay outside this platform. They send events:
+Inventory, point-of-sale, manufacturing, payroll and asset events come from the [first-party modules](/modules/module-contract/) or from an external system through a feed. Hotel property management, pharmacy and marketplace systems that a business keeps stay outside this platform. External systems send these events:
 
 | Feed | Typical event content | Resulting journal |
 |---|---|---|

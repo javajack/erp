@@ -108,8 +108,8 @@ For a pair of different currencies on a date, the first source that answers wins
 |---|---|---|
 | 1 | Rate table, same direction | Latest rate dated on or before the date. On the same date, a rate kept only for the required side (buying or selling) is preferred |
 | 2 | Rate table, reverse direction | Same search with the side swapped; use 1 ÷ rate |
-| 3 | Pegged currencies, if enabled | Both pegged: target ratio ÷ source ratio, times the rate between their base currencies on the date (1 if the base is the same). One pegged directly to the other: the ratio or its reciprocal |
-| 4 | External provider, if enabled | A successful rate is cached for six hours by date and pair; the request times out after a configurable 10 seconds; peg ratios apply where relevant |
+| 3 | Pegged currencies, if enabled | Both pegged: target N ÷ source N, times the rate between their base currencies on the date (1 if the base is the same). One pegged directly to the other: 1 ÷ N or N, as in [currency pegs](#currency-pegs). [gap GP-C-031] |
+| 4 | External provider, if enabled | A successful rate is cached for six hours by date and pair; the request times out after a configurable 10 seconds; peg ratios apply as in [currency pegs](#currency-pegs). [gap GP-C-033] |
 
 - Purchases use the buying side and sales the selling side; a journal takes either.
 - A table rate is usable only if it is dated later than the transaction date less the entity's maximum age in days (configurable default 7; it may be unlimited). [gap GL-A-084]
@@ -120,6 +120,13 @@ For a pair of different currencies on a date, the first source that answers wins
 - A foreign-currency document with a rate of exactly 1 is refused, unless the rate table or a peg gives 1 for that pair and date. [gap GD-C-014]
 
 The provider, pegs and maximum age are settings changed by an accountant with configuration rights; changes are dated and audited.
+
+### Currency pegs
+
+- A peg states that N units of the pegged currency equal one unit of its base currency. [gap GP-C-031] From the pegged currency to its base the rate is 1 ÷ N, and from the base to the pegged currency it is N. Tests must cover both directions for every peg path. [gap GP-C-031]
+- Each peg is an effective-dated record with a positive decimal N. A currency has at most one active peg on any date. [gap GP-C-032] Saving must be refused for a peg of a currency to itself, for a chain (a base that is itself pegged on those dates) and for a ratio that is zero, negative or not a number. [gap GP-C-032] The peg is read for the transaction date, and the journal keeps the rate used. [gap GP-C-032]
+- For a provider rate, ask for the pair with each pegged currency replaced by its base. Then multiply by the target's N and divide by the source's N, taking N as 1 for a currency that is not pegged. [gap GP-C-033] The provider rate and the final rate must each be a finite number above zero. A peg path with no rate between the base currencies passes to the next source. [gap GP-C-033]
+- Pegs ship as dated reference data in a pack. An accountant with configuration rights may edit them, and each change is audited. [gap GP-C-034]
 
 ### Bank statement lines in foreign currency
 

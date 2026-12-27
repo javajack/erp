@@ -15,49 +15,67 @@ sidebar:
 | Cash | Bank and cash accounts, statement import and feeds, reconciliation, clearing accounts for cards, wallets, gateways and marketplaces, cash forecast |
 | Assets and capital | Fixed-asset register and depreciation, loans, owner and partner capital, share capital |
 | Tax and law | GST documents, registration and returns preparation; withholding and collection at source; entity-law formats and registers that depend on the books; compliance calendar |
-| People, money side | Booking of payroll registers, statutory payables, employee advances and claims |
+| People | Payroll registers, statutory payables, employee advances and claims in the core; HR and payroll calculation in a module |
 | Structure | Several branches, registrations and legal entities; inter-branch and inter-company; consolidation; franchise networks; practice access for chartered accountants |
+| Operations | Stock, trade, counter sales, production, assets and projects through the modules below |
 | Insight | Statements, ageing, tax reports, branch and dimension reporting, budgets, plain-language answers with proof |
 | Platform | API, events, MCP server, agents with policy, rule packs, extensibility, migration, security |
+
+### First-party modules
+
+These are optional, enabled per legal entity, and built on the same kernel as the books. [How modules attach to the kernel](/modules/module-contract/) sets the rules.
+
+| Module | Covers |
+|---|---|
+| [Inventory](/modules/inventory/) | Items, locations, stock movements and counts, batches, serial numbers, valuation |
+| [Selling and buying](/modules/trade/) | Quotations, orders, delivery and receipt, returns, pricing |
+| [Point of sale](/modules/point-of-sale/) | Counter billing, shifts, tenders, offline sales |
+| [Manufacturing](/modules/manufacturing/) | Bills of material, production, work in progress, job work |
+| [Payroll and HR](/modules/payroll-and-hr/) | Employee records, leave and attendance, claims, payroll calculation with statutory rule packs |
+| [Fixed assets and projects](/modules/assets-and-projects/) | Asset life cycle and depreciation, project costing and billing |
+| [Sector packs](/sectors/) | Industry rules, documents and workflows on top of the core and modules |
+
+A business that keeps an outside system for any of these sends its values through a [feed](/core/external-subledgers/) instead. For one value stream of one entity in one period, only one of the two is the source.
 
 ## Out of scope, by design
 
 | Area | Why | How it connects |
 |---|---|---|
-| Inventory quantities, warehouses, batches | Different for every industry | Stock valuation and movement **values** arrive through a feed; reconciled to control accounts |
-| Manufacturing: bills of material, routing, production orders | Same | Work-in-progress and cost values by feed |
-| Point of sale, restaurant, hotel, pharmacy, clinic, school systems | Same | Daily sales summaries, tender totals and settlements by feed |
-| Payroll calculation and HR | A specialist product in its own right | Payroll register by feed; statutory payroll computation is a later optional pack |
-| CRM, e-commerce storefronts, logistics | Not finance | Orders or invoices by API |
-| Statutory audit, tax advice, return filing as a professional service | Outside the platform’s professional services scope | Auditor and CA workspaces, exports, review and sign-off |
+| CRM beyond the customer master | Not books or operations of record | Parties, quotations or orders by API |
+| E-commerce storefronts | A customer-facing sales channel | Orders by API; settlement statements by feed |
+| Logistics execution: routing, carriers, fleet | A specialist operation | Documents and movement facts by API |
+| Hospital, hotel and school operational systems beyond what a [sector pack](/sectors/) specifies | Clinical, lodging and academic operations are their own products | Summaries, tender totals and settlements by feed |
+| Professional services: statutory audit, tax advice, return filing as a service | Outside the platform's professional services scope | Auditor and CA workspaces, exports, review and sign-off |
 | Lending, payments licence, insurance | Partner-only services. Check licensing by activity (payment aggregators `12-027`) | Partner integrations |
 
-A light **billing item** catalogue (name, tax code, price, unit) is in scope because invoices need it. It holds no stock quantities.
+A light **billing item** catalogue (name, tax code, price, unit) is in the core because invoices need it. On its own it holds no stock quantities. When the inventory module is enabled it is the finance face of the same item master.
 
 ## The boundary rule
 
-> If it answers "how much money, owed by whom, under which law, in which entity", it is inside. If it answers "how many, where, made how, sold at which counter", it is outside and sends its values in.
+> What the business owns, owes, earns, buys, sells, makes and pays its people is recorded inside: in the core or in a first-party module. A specialist operation around those records stays outside and sends business events or values in.
 
 ~~~mermaid
 flowchart LR
-  subgraph Outside[Operational systems]
-    POS[Point of sale]
-    INV[Inventory and production]
-    HMS[Hotel or clinic system]
-    PAY[Payroll]
-    MKT[Marketplaces and gateways]
+  subgraph Outside["Outside systems"]
+    OPS["Hotel, clinic or school system"]
+    WEB["Web store and marketplaces"]
+    PG["Banks and payment gateways"]
+    OWN["Own stock, till or payroll system, if kept"]
   end
-  subgraph Inside[Finance core]
-    FD[Feed intake:<br/>validate, map, reconcile]
-    K[Kernel]
+  subgraph Inside["The product"]
+    SEC["Sector packs"]
+    MOD["First-party modules"]
+    FD["Feed intake: validate, map, reconcile"]
+    CORE["Core and kernel: posting engine, general ledger, stock ledger"]
   end
-  POS -- daily sales and tenders --> FD
-  INV -- stock values and cost of sales --> FD
-  HMS -- night audit summary --> FD
-  PAY -- payroll register --> FD
-  MKT -- settlement statements --> FD
-  FD --> K
-  K -- tax codes, parties, payment status --> Outside
+  OPS -->|"summaries"| FD
+  WEB -->|"orders and settlements"| FD
+  PG -->|"statements"| FD
+  OWN -->|"values"| FD
+  SEC --> MOD
+  MOD -->|"business events"| CORE
+  FD -->|"business events"| CORE
+  CORE -->|"tax codes, parties, payment status"| Outside
 ~~~
 
 ## Who it is for
@@ -75,20 +93,6 @@ flowchart LR
 
 India first: rules as in force on 26 December 2026, with announced 2027 changes marked. The kernel is country-neutral; everything Indian is in the India pack, so another country is another pack, not a fork.
 
-## Domains specified separately
+## Domains and modules
 
-The table above keeps inventory, manufacturing, payroll and HR outside the **finance core**: the core receives their values through feeds. That boundary still holds.
-
-Since this page was written, those domains have been specified in their own right, from a rule-by-rule reading of mature open-source ERP code. They are separate modules that sit beside the finance core and post to it through the same posting interface as any other feed.
-
-| Domain | Where it is specified |
-|---|---|
-| Items, stock ledger, valuation, serial and batch tracking | [Domain specifications](/domain-specs/) |
-| Stock documents, planning, subcontracting | [Domain specifications](/domain-specs/) |
-| Selling and buying cycles | [Domain specifications](/domain-specs/) |
-| Manufacturing | [Domain specifications](/domain-specs/) |
-| Leave, attendance, claims, employee lifecycle | [Domain specifications](/domain-specs/) |
-| Payroll and income tax on salary | [Domain specifications](/domain-specs/) |
-| GST on transactions, e-invoice, e-way bill and returns, as implemented in code | [Domain specifications](/domain-specs/) |
-
-The behaviour behind those pages is recorded in the [source knowledge base](/kb/).
+The behaviour of items, stock, selling and buying, manufacturing, HR, payroll and GST as implemented in code is set out in the [domain specifications](/domain-specs/), written from a rule-by-rule reading of mature open-source ERP code. The evidence behind them is in the [source knowledge base](/kb/). The module pages say how that behaviour attaches to this kernel, and where it is changed.

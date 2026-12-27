@@ -39,12 +39,12 @@ Forecasts state their assumptions in plain language and are regenerated on sched
 
 ## Detailed rules
 
-The finance administrator sets budgets' control modes; each change is dated and audited.
+The finance administrator sets budgets' control modes and the budget settings below; each change is dated and audited.
 
 ### Limits
 
-- A budget has two limits, each with its own control mode: the **annual** amount, and the **accumulated monthly** amount, which is the sum of the monthly shares for months that have started on or before the document's posting date. [gap GL-A-104]
-- A budget on a group (of accounts, branches or dimension values) is compared with the total of everything beneath it. A document is tested against every budget that covers its line. [gap GL-A-104]
+- A budget has two limits, each with its own control mode: the **annual** amount, and the **accumulated monthly** amount, which is the sum of the period shares (monthly by default) for periods that have started on or before the document's posting date. [gap GL-A-104]
+- A budget on a group (of accounts, branches or dimension values) is compared with the total of everything beneath it. A document is tested against every budget that covers its line. [gap GL-A-104] The group total adds up the use of every node under the group; no node gets its own copy of the group amount. [gap GP-B-002]
 
 ### What counts against a limit
 
@@ -55,9 +55,34 @@ The finance administrator sets budgets' control modes; each change is dated and 
 | Actuals | Debits less credits on the account and dimension |
 | This document | Its net debit |
 
-- The annual test counts items dated within the fiscal year. The monthly test counts those from the start of the year to the end of the posting date's month. An amount that has moved from request to order to bill counts once. [gap GL-A-104]
+- The components in the table are added together and the sum is compared with the limit; they are never compared with it one by one. [gap GP-B-003]
+- Each commitment is placed in a period by its own date: the request date for a request and the order date for an order. [gap GP-C-004] A request quantity not yet ordered must be converted to the unit in which the estimated rate is stated before it is multiplied. [gap GP-C-004] A foreign amount is converted to functional currency at the order's rate for an order, and at the rate for the request date for a request. [gap GP-C-004] A commitment that is closed, stopped, rejected or cancelled releases its amount at once. [gap GP-C-004]
+- The annual test counts items dated within the fiscal year. The monthly test counts those from the start of the year to the end of the posting date's month. An amount that has moved from request to order to bill counts once. [gap GL-A-104] The monthly test leaves out actuals dated after the posting date's month, even within the same fiscal year. [gap GP-B-004]
 - A limit is exceeded only when the total less the limit, rounded to the currency precision, is above zero; reaching it exactly is allowed. A document that does not increase the amount used, such as a credit or reversal, is not tested. [gap GL-A-104]
-- The test runs when a request or order is approved and when a bill or journal posts. It runs inside that transaction with the budget's balances locked, so two concurrent documents cannot both use the same remainder; the later one is tested against the first. [gap GL-A-104]
+- The test runs when a request or order is approved and when a bill or journal posts. It runs inside that transaction with the budget's balances locked, so two concurrent documents cannot both use the same remainder; the later one is tested against the first. [gap GL-A-104] A clash between concurrent requests on the same budget must return a distinct, retryable conflict result, never an over-budget refusal. Retrying with the same idempotency key must be safe. [gap GP-C-005]
+- Every change that increases an approved commitment (an amendment, an added line, a higher quantity or rate, or a re-opening) must be tested again for the increase. [gap GP-A-005]
+- The test applies to the final lines, after [splits](/core/dimensions-and-books/#splits-and-allocation-shares) and derived lines. It must not apply to closing journals or to reversals made by period close. [gap GP-A-006]
+
+### Budget records and versions
+
+- A budget line may name one account or an account group. [gap GP-B-001]
+- A budget line must have an amount above zero and must name accounts and dimension values that belong to its entity. Otherwise saving must be refused, naming the field. [gap GP-A-001]
+- At most one version of a budget may control spending for the same entity, account or account group, dimension values and period. A second live budget whose period overlaps, even by one day, must be refused; cancelled budgets are ignored. The system must enforce this with a constraint, so that two concurrent saves cannot both succeed. [gap GP-A-002]
+- While a revision is in draft or awaiting approval, the earlier approved version must keep controlling. Approving the revision switches control to it in one atomic step. [gap GP-B-006]
+- Activating a budget or a revision whose annual amount is below the amount already used (as counted in [what counts against a limit](#what-counts-against-a-limit)) must show the used amount. [gap GP-A-003] Activation is then refused (the default) or, where the entity's setting allows it, approved explicitly with the shortfall recorded. An amount equal to the used amount passes. The test runs at every activation, revisions included. [gap GP-A-003]
+
+### Period shares
+
+- Each budget states the frequency of its period shares: monthly (default), quarterly, half-yearly or yearly. Periods start with the budget's first month, and the last one ends on the budget's end date. [gap GP-C-001] An equal share is the annual amount divided by the number of periods, rounded to the currency precision; the last share takes the residue, so the shares add up to the annual amount exactly. [gap GP-C-001]
+- Manual shares and seasonality patterns must total exactly the annual amount and exactly 100 percent at every save and again at approval. [gap GP-C-002] Changing the annual amount must rescale manual shares by their percentages, rounded as above, with the last share taking the residue. Old share amounts are never kept. [gap GP-C-002]
+- A budget that spans several fiscal years must carry a separate annual amount, with its own shares, for each year, so that each limit and the use compared with it cover the same window. A multi-year budget with only one total must be refused. [gap GP-C-003]
+
+### Control policy and messages
+
+- A budget control policy must say which mode applies, or that there is no control, for each class of event (request, order, actual posting) and for each of the two limits. [gap GP-A-004] A policy that controls requests or orders but has no control on actual postings must be refused. [gap GP-A-004]
+- The default mode for each limit and event class is a named setting (configurable default: Block for the annual limit, Warn for the accumulated monthly limit). A change of mode follows [effective dates](/core/configuration-model/#effective-dates): the mode in force on the document's business date applies. [gap GP-C-006]
+- No role, held company-wide or otherwise, turns a Block or Approve result into a warning. [gap GP-B-005]
+- A budget refusal or warning must return the budget, the limit tested, the excess and the amounts by component (requests, orders, actuals and this document), with links to the records. [gap GP-A-007]
 
 ## Requirements
 

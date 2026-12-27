@@ -1,0 +1,463 @@
+---
+title: "Automobile dealers and workshops"
+description: "Sector pack for vehicle dealers, used-vehicle dealers, workshops and spare-parts and tyre traders."
+sidebar:
+  order: 15
+---
+
+This page specifies configuration and thin additions over the core books; the [posting engine](/core/posting-engine/) does not change. Law is as at 27 December 2026. Rates and limits are [rule-pack parameters](/adaptability/rule-packs/).
+
+Terms used here. OEM means the vehicle manufacturer. Floor-plan finance is a lender's funding of dealer stock. A pure agent pays a cost for the customer and recovers only that cost. A margin scheme taxes the dealer's margin on a used vehicle.
+
+## Who this covers
+
+| Sub-type | Typical structure | Who keeps books | Accountant visits |
+|---|---|---|---|
+| Two-wheeler dealer and sub-dealer | Showroom, service bay, sub-dealers | Accountant and cashier | Resident or weekly |
+| Car and commercial-vehicle dealer | Company with several outlets | Accounts team | Resident |
+| Used-vehicle dealer | Yard or shop | Owner with a clerk | Monthly |
+| Multi-brand workshop | Service bays | Service clerk | Monthly |
+| Spare-parts and tyre dealer | Counter and stores | Owner | Monthly |
+
+Common practice, not sourced: sizes and visit patterns vary.
+
+## How money moves
+
+~~~mermaid
+flowchart TD
+  A["OEM invoice and stock in"] --> B["Floor-plan funding"]
+  B --> C["Booking advance"]
+  C --> D["On-road quotation"]
+  D --> E["Invoice, registration and delivery"]
+  E --> F["Loan disbursal and balance"]
+  F --> G["Service, warranty and schemes"]
+  G --> H["Month-end tax and funding repayment"]
+~~~
+
+| Finance event | Source document | How often | Who |
+|---|---|---|---|
+| Vehicle purchase | OEM invoice, chassis list | Daily | Stock clerk |
+| Funding draw and interest | Lender statement `S-AUT-031` | Daily or monthly | Accounts |
+| Booking | Booking receipt | Daily | Sales |
+| Sale | Invoice, Form 21 `S-AUT-023` | Daily | Sales and accounts |
+| Registration and insurance | Challan, policy | Per sale | RTO clerk |
+| Job card billing | Job card | Daily | Service |
+| Warranty claim | Claim to OEM | Weekly | Service |
+| Schemes | Credit note or scheme statement | Monthly or quarterly | Accounts |
+
+## Masters and documents
+
+| Master | Extra fields |
+|---|---|
+| Vehicle unit | Chassis, engine, model, fuel, capacity, length, funding lot, registration |
+| Part | Part number, supersession, warranty flag |
+| Customer | Hypothecation, exchange vehicle, registration address |
+| Lender and insurer | Commission terms, tax deduction |
+| Service contract | Type, start, end, services remaining |
+
+| Document | Fields to keep or print |
+|---|---|
+| Vehicle invoice | Chassis, engine, value, tax, tax collected at source `S-AUT-006`, hypothecation |
+| Form 21 sale certificate | Required for registration `S-AUT-023` |
+| Form 22 roadworthiness | From the manufacturer `S-AUT-024` |
+| Form 19 register | Trade certificate trips `S-AUT-025` |
+| Job card and service invoice | Chassis, kilometres, parts, labour |
+| Used vehicle invoice | Margin scheme basis `S-AUT-010` |
+
+Common practice, not sourced: the invoice also shows the model, variant and colour. Temporary registration details are recorded where issued `S-AUT-022`.
+
+## Accounting treatment
+
+See [chart of accounts](/core/chart-of-accounts/).
+
+### Chart overlay
+
+| Core group | Added accounts |
+|---|---|
+| Current assets | New vehicle stock (by unit), vehicle in transit, used vehicle stock, spare parts, warranty claims receivable, tax deducted receivable |
+| Fixed assets | Demo vehicles, workshop equipment |
+| Liabilities | Floor-plan loan, booking advances, registration and insurance collections payable, tax collected payable, deferred service contracts |
+| Income | Vehicle sales, used vehicle sales, parts, labour, accessories, handling, warranty income, finance and insurance commission, scheme income |
+| Expense | Vehicle cost, parts cost, funding interest, delivery and pre-delivery cost, warranty parts cost |
+
+Dimensions: branch, brand, model, salesperson, technician, chassis, job card, lender.
+
+### Valuation and revenue
+
+Vehicles use specific identification by chassis; parts use weighted average or batch. Old stock is written down to net realisable value. Vehicle revenue is recognised on delivery, service revenue on completion, and contract revenue over the term `04-108`. Scheme income is accrued when the target is met and measurable.
+
+### Worked journals
+
+Amounts and rates are illustrative.
+
+**J1. Vehicle received from OEM**, ₹8,00,000 plus 18% `S-AUT-003`.
+
+| Account | Dr ₹ | Cr ₹ |
+|---|---|---|
+| New vehicle stock | 8,00,000 | |
+| Input CGST | 72,000 | |
+| Input SGST | 72,000 | |
+| OEM payable | | 9,44,000 |
+
+**J2. Lender pays the OEM; 60 days interest.**
+
+| Account | Dr ₹ | Cr ₹ |
+|---|---|---|
+| OEM payable | 9,44,000 | |
+| Floor-plan loan | | 9,44,000 |
+| Funding interest | 14,160 | |
+| Floor-plan loan | | 14,160 |
+
+**J3. On-road sale.** Vehicle ₹9,00,000, handling ₹5,000, both at 18%; registration and road tax ₹80,000 and insurance ₹35,000 as pure agent; tax collected at 1% on the ₹10,62,000 vehicle value `S-AUT-006`.
+
+| Account | Dr ₹ | Cr ₹ |
+|---|---|---|
+| Customer | 11,93,520 | |
+| Vehicle sales | | 9,00,000 |
+| Handling income | | 5,000 |
+| Output CGST | | 81,450 |
+| Output SGST | | 81,450 |
+| Registration collections payable | | 80,000 |
+| Insurance collections payable | | 35,000 |
+| Tax collected payable | | 10,620 |
+| Vehicle cost | 8,00,000 | |
+| New vehicle stock | | 8,00,000 |
+
+J3 charges GST without including the tax collected at source `S-AUT-037`. It assumes the base for collection includes GST, which is not verified; on ₹9,00,000 alone nothing would be collected.
+
+**J4. Pay registration and insurer.**
+
+| Account | Dr ₹ | Cr ₹ |
+|---|---|---|
+| Registration collections payable | 80,000 | |
+| Insurance collections payable | 35,000 | |
+| Bank | | 1,15,000 |
+
+**J5. Old vehicle taken in exchange** at ₹2,00,000 from an individual.
+
+| Account | Dr ₹ | Cr ₹ |
+|---|---|---|
+| Used vehicle stock | 2,00,000 | |
+| Customer | | 2,00,000 |
+
+**J6. Used vehicle sold under the margin scheme** for ₹2,50,000; margin ₹50,000 taxed at 18% `S-AUT-012`.
+
+| Account | Dr ₹ | Cr ₹ |
+|---|---|---|
+| Customer | 2,59,000 | |
+| Used vehicle sales | | 2,50,000 |
+| Output CGST | | 4,500 |
+| Output SGST | | 4,500 |
+| Vehicle cost | 2,00,000 | |
+| Used vehicle stock | | 2,00,000 |
+
+**J7. Used vehicle sold at a loss** for ₹1,80,000 (cost ₹2,00,000); no tax `S-AUT-010`.
+
+| Account | Dr ₹ | Cr ₹ |
+|---|---|---|
+| Customer | 1,80,000 | |
+| Used vehicle sales | | 1,80,000 |
+| Vehicle cost | 2,00,000 | |
+| Used vehicle stock | | 2,00,000 |
+
+**J8. Warranty replacement invoiced to the OEM** (part ₹5,000, labour ₹1,000) `S-AUT-017`.
+
+| Account | Dr ₹ | Cr ₹ |
+|---|---|---|
+| Warranty claim receivable | 7,080 | |
+| Warranty income | | 6,000 |
+| Output CGST | | 540 |
+| Output SGST | | 540 |
+| Warranty parts cost | 4,000 | |
+| Spare parts stock | | 4,000 |
+
+**J9. Paid job card**, parts ₹3,000 and labour ₹1,500 at an illustrative 18%.
+
+| Account | Dr ₹ | Cr ₹ |
+|---|---|---|
+| Customer | 5,310 | |
+| Parts sales | | 3,000 |
+| Labour income | | 1,500 |
+| Output CGST | | 405 |
+| Output SGST | | 405 |
+
+**J10. Maintenance contract ₹12,000 received in advance; one of four services done.**
+
+| Account | Dr ₹ | Cr ₹ |
+|---|---|---|
+| Bank | 14,160 | |
+| Deferred service contracts | | 12,000 |
+| Output CGST | | 1,080 |
+| Output SGST | | 1,080 |
+| Deferred service contracts | 3,000 | |
+| Labour income | | 3,000 |
+
+**J11. OEM scheme payout of ₹50,000 by financial credit note**; no input credit reversal `S-AUT-019`.
+
+| Account | Dr ₹ | Cr ₹ |
+|---|---|---|
+| OEM payable | 50,000 | |
+| Scheme income | | 50,000 |
+
+**J12. Finance company pays commission ₹20,000 plus 18%, after 2% deduction** `S-AUT-009`.
+
+| Account | Dr ₹ | Cr ₹ |
+|---|---|---|
+| Bank | 23,200 | |
+| Tax deducted receivable | 400 | |
+| Commission income | | 20,000 |
+| Output CGST | | 1,800 |
+| Output SGST | | 1,800 |
+
+**J13. Demo car capitalised** `S-AUT-014`.
+
+| Account | Dr ₹ | Cr ₹ |
+|---|---|---|
+| Demo vehicles | 8,00,000 | |
+| Input CGST | 72,000 | |
+| Input SGST | 72,000 | |
+| OEM payable | | 9,44,000 |
+
+## GST
+
+| Supply | Treatment | Source |
+|---|---|---|
+| Small cars (see engine and length limits) | 18% | `S-AUT-001` |
+| Larger cars; motorcycles above 350 cc | 40% | `S-AUT-002` |
+| Motorcycles up to 350 cc, goods vehicles, parts | 18% | `S-AUT-003` |
+| Electric vehicles | 5% | `S-AUT-004` |
+| Compensation cess on vehicles | Nil | `S-AUT-005`, `S-AUT-034` |
+| Used vehicles | 18% on the margin, no credit on that vehicle | `S-AUT-010`, `S-AUT-011`, `S-AUT-012` |
+| Free warranty replacement | No further tax | `S-AUT-016` |
+| Claim invoiced by dealer to OEM | Taxable | `S-AUT-017` |
+| Extended warranty sold later | Separate taxable service | `S-AUT-018` |
+| Extended warranty sold with the vehicle | Part of the vehicle supply if the same supplier; separate service if the warranty supplier differs | `S-AUT-036` |
+| Scrap tyres from unregistered persons | Reverse charge from 1 November 2026 | `S-AUT-029` |
+| Electrical and electronic waste, including spent batteries classed there, from unregistered persons | Reverse charge from 1 November 2026 | `S-AUT-041` |
+| These scraps and metal scrap bought from registered suppliers | GST tax deducted at source by the registered recipient, from 1 November 2026 | `S-AUT-041` |
+| Income-tax collected at source on a vehicle | Not part of the GST value | `S-AUT-037` |
+
+### Input credit
+
+Passenger vehicles of up to thirteen seats are blocked except for listed uses, including further supply `01-214`. Demo vehicles are not blocked `S-AUT-014`, including agency-model dealers since the 2026 withdrawal `S-AUT-015`. A used-vehicle dealer on the margin scheme may still take credit on other inputs and services `S-AUT-013`.
+
+### Discounts and schemes
+
+A financial credit note needs no credit reversal `S-AUT-019`. Sale of a capitalised demo vehicle on which credit was taken is subject to the capital-goods rule of section 18(6) and rule 44(6), not only tax on the price `S-AUT-038`. From 1 November 2026 a section 34 credit note with reversal can reduce value without a prior agreement `S-AUT-021`. Promotion done for a defined fee is a separate supply `S-AUT-020`.
+
+### Documents and returns
+
+Covered dealers follow core e-invoice and e-way bill rules. From 1 January 2027 covered taxpayers must e-invoice self-invoices for reverse charge purchases from unregistered persons `S-AUT-042`. Margin scheme sales need a tax invoice that does not charge tax on the full price. Exempt and nil lines are reported separately.
+
+### Place of supply
+
+Common practice, not sourced: a vehicle delivered to a buyer from another State at the showroom raises the question of intra-State or inter-State tax; hold this for CA confirmation.
+
+## Income tax and other levies
+
+| Matter | Rule | Old section | Source |
+|---|---|---|---|
+| Vehicle sale above ₹10 lakh | 1% collected under section 394(1); not from governments, embassies, local authorities or public sector passenger transport companies `S-AUT-039` | 206C(1F), not confirmed | `S-AUT-006` |
+| Benefit or perquisite from business | 10% above ₹20,000, deducted by a specified person, under section 393(1) | 194R, not confirmed | `S-AUT-008` |
+| Commission and brokerage | 2% or rates in force above ₹20,000 under section 393(1) | 194H `02-010`, 194D `02-010` | `S-AUT-009` |
+| Cash receipt of ₹2,00,000 or more | Barred under section 186 | 269ST, not confirmed | `S-AUT-032` |
+
+State road tax and registration fees vary by State and vehicle; they are parameters of a State pack and are not asserted here.
+
+## Licences, registers and regulators
+
+| Item | Software effect | Source |
+|---|---|---|
+| Trade certificate | Five-year validity; needed only for vehicles not registered even temporarily | `S-AUT-026` |
+| Delivery only after registration | Delivery gate | `S-AUT-022` |
+| Registration application | Form 20 within seven days, Forms 21 and 22 attached | `S-AUT-023` |
+| Trip register for trade certificate | Form 19 | `S-AUT-025` |
+| Used-vehicle dealer authorisation | Five-year authorisation, electronic trip register | `S-AUT-027` |
+| Insurance distribution | Proposed caps are not in force | `S-AUT-033` |
+
+Dealer manufacturer codes, pollution and scrap-handling registrations were not researched.
+
+## Branches, chains and franchises
+
+Showrooms, workshops and sub-dealers hold their own stock and cash. A sub-dealer that buys from the dealer is a customer; one that sells on the dealer's account is a location or agent by the contract. Different States need separate GSTINs. See [multi-entity patterns](/multi-entity/patterns/).
+
+## Reports
+
+| Report | Question it answers | How often |
+|---|---|---|
+| Stock by chassis with age and funding cost | Which units cost money | Daily |
+| Funding utilisation | How much headroom | Daily |
+| Pending registrations | Which deliveries lack papers | Daily |
+| Gross margin per vehicle | Which models earn | Monthly |
+| Warranty claims open | What OEM owes | Weekly |
+| Job card revenue | Workshop productivity | Daily |
+| Collections payable | Money held for RTO and insurers | Weekly |
+
+## Pain points and tools in use today
+
+Lenders offer inventory funding per dealer `S-AUT-031`. Dealer software vendors describe serialised stock, job cards and warranty claim splits; these pages were seen only in search results and are context, not requirements. Common practice, not sourced: dealers reconcile manufacturer scheme statements in spreadsheets.
+
+## What the pack contains
+
+| Capability | Provided by | Artefact | Priority |
+|---|---|---|---|
+| Ledgers, tax, documents | Core | Configuration | Day one |
+| Serialised vehicle stock | Inventory module plus pack | Master extension | Day one |
+| On-road price and collections | Sector pack | Document template and posting rules | Day one |
+| Vehicle rates and collection at source | Core plus pack parameters | Rules | Day one |
+| Margin scheme | Sector pack | Posting rules and register | Day one |
+| Job card | Selling module plus pack | Document type | Day one |
+| Floor-plan funding | Sector pack | Register and accrual | Next |
+| Warranty claims and contracts | Sector pack | Register and schedules | Next |
+| Scheme tracking | Sector pack | Accrual report | Next |
+| Manufacturer and RTO imports | Sector pack | Integration | Later |
+| Agent skill for pending registration and claims | Sector pack | Agent skill | Later |
+
+Manufacturer systems feed daily summaries as [external sub-ledgers](/core/external-subledgers/). See [pack architecture](/compliance/pack-architecture/).
+
+## Requirements
+
+### Masters and vehicle stock
+
+| Id | Requirement | Basis |
+|---|---|---|
+| SEC-AUT-R-001 | Each vehicle must be a serialised stock unit keyed by chassis and engine number, with model, variant, colour, fuel, engine capacity, length, month of manufacture, status and location. | `S-AUT-001`, `S-AUT-002`; Design decision: capacity and length drive the rate. |
+| SEC-AUT-R-002 | The system must refuse a duplicate chassis or engine number in open stock, and refuse billing a unit not in stock. | Design decision: stock control of high-value units. |
+| SEC-AUT-R-003 | A vehicle master must carry HSN, engine capacity, length, seating capacity and electric flag, and derive the rate from rule-pack parameters. | `S-AUT-001`, `S-AUT-002`, `S-AUT-003`, `S-AUT-004` |
+| SEC-AUT-R-004 | A customer master must hold identity, GSTIN, address for place of supply, hypothecation party and any exchange vehicle. | `S-AUT-023`; Design decision. |
+| SEC-AUT-R-005 | Spare parts must carry part number, supersession, HSN, warranty flag and bin. | Design decision: parts are searched by number. |
+| SEC-AUT-R-006 | A licence register must hold trade certificate and used-vehicle dealer authorisation with expiry. | `S-AUT-026`, `S-AUT-027` |
+
+### Purchase and inventory funding
+
+| Id | Requirement | Basis |
+|---|---|---|
+| SEC-AUT-R-007 | A manufacturer invoice must be matched unit by unit to chassis numbers and receipt, with transit stock shown separately. | Design decision. |
+| SEC-AUT-R-008 | Floor-plan funding must record each unit funded, lender, amount, dates, interest and repayment on sale, and flag units past the funding tenor. | `S-AUT-031` |
+| SEC-AUT-R-009 | Interest on funding must accrue per unit per day and be reportable against that unit margin. | Design decision: ageing cost decides discounting. |
+| SEC-AUT-R-010 | [India] Vehicle and parts purchases must take input credit where allowed and block it where the rule pack says so. | `01-214`, `S-AUT-014` |
+
+### Sale and on-road price
+
+| Id | Requirement | Basis |
+|---|---|---|
+| SEC-AUT-R-011 | A quotation and invoice must show ex-showroom value, accessories, handling, registration, road tax and insurance as separate lines, each marked own supply or pure-agent collection. | `S-AUT-028` |
+| SEC-AUT-R-012 | [India] A collection may be excluded from taxable value only with customer authorisation, separate invoice line, pass-through at actual and no margin; otherwise it must be taxed. | `S-AUT-028`; Design decision: the margin test protects the exclusion. |
+| SEC-AUT-R-013 | [India] Handling, logistics and documentation charges must be taxed as own supply. | Design decision: they are the dealer supply. |
+| SEC-AUT-R-014 | [India] Vehicle rates must come from parameters: small cars and two-wheelers up to 350 cc 18%, larger cars and motorcycles 40%, goods vehicles and parts 18%, electric vehicles 5%, cess nil. | `S-AUT-001`, `S-AUT-002`, `S-AUT-003`, `S-AUT-004`, `S-AUT-005` |
+| SEC-AUT-R-015 | [India] Tax must be collected at 1% when a vehicle sale consideration exceeds ₹10 lakh, on the earlier of debit or receipt, and printed on the invoice; buyers excluded by the rule pack are not collected from, and the collected tax is left out of the GST value. | `S-AUT-006`, `S-AUT-007`, `S-AUT-035`, `S-AUT-037`, `S-AUT-039` |
+| SEC-AUT-R-016 | [India] The system must refuse cash of ₹2,00,000 or more from one buyer in a day, for one transaction or one event. | `S-AUT-032` |
+| SEC-AUT-R-017 | [India] A vehicle must not be marked delivered without temporary or permanent registration recorded. | `S-AUT-022` |
+| SEC-AUT-R-018 | [India] The sale certificate (Form 21) and roadworthiness certificate (Form 22) data must be captured, with a Form 20 due date of seven days from delivery. | `S-AUT-023`, `S-AUT-024` |
+| SEC-AUT-R-019 | [India] An exchange must record the old vehicle as a purchase at agreed value and the new vehicle at full value; netting must not reduce taxable value. | Design decision: the two supplies are separate. |
+| SEC-AUT-R-020 | Booking advances must be held as liability by customer and vehicle, with refund and forfeiture reasons. | Design decision. |
+
+### Used vehicles
+
+| Id | Requirement | Basis |
+|---|---|---|
+| SEC-AUT-R-021 | [India] A used vehicle must record purchase price or written down value, supplier class and whether input credit was taken on it. | `S-AUT-010`, `S-AUT-011` |
+| SEC-AUT-R-022 | [India] Under the margin scheme tax must be computed only on a positive margin per vehicle; negative margins must not be set off against other sales. | `S-AUT-010` |
+| SEC-AUT-R-023 | [India] Margin scheme rate must be a parameter (18%) and credit on the vehicle bought must be refused, while other input credits stay allowed. | `S-AUT-012`, `S-AUT-011`, `S-AUT-013` |
+| SEC-AUT-R-024 | [India] An authorised dealer must keep the electronic trip register for vehicles held. | `S-AUT-027` |
+
+### Service, parts and warranty
+
+| Id | Requirement | Basis |
+|---|---|---|
+| SEC-AUT-R-025 | A job card must capture chassis number, kilometres, complaints, estimate, approval, parts, labour, technician and delivery. | Design decision: base for billing and warranty. |
+| SEC-AUT-R-026 | Job card lines must be typed paid, free service, warranty, extended warranty, insurance or internal, and only paid and insurer lines may bill the customer. | `S-AUT-016`; Design decision. |
+| SEC-AUT-R-027 | [India] Free warranty replacement must not charge the customer GST or reverse input credit; a claim invoiced to the manufacturer must be taxed. | `S-AUT-016`, `S-AUT-017` |
+| SEC-AUT-R-028 | [India] A later-sold extended warranty must be billed as a separate service; one sold with the vehicle must follow the vehicle supply when the supplier is the same and be a separate service when the supplier differs. | `S-AUT-018`, `S-AUT-036` |
+| SEC-AUT-R-029 | Extended warranty and maintenance contract money received in advance must be deferred and released by period or service. | `04-108`; Design decision. |
+| SEC-AUT-R-030 | An insurance repair must split insurer and customer shares, deductible and salvage. | Design decision. |
+| SEC-AUT-R-031 | [India] Scrap tyres and electrical and electronic waste bought from unregistered persons must post reverse charge, and purchases of these and metal scrap from registered suppliers must deduct GST tax at source at the parameter rate, from the effective date. | `S-AUT-029`, `S-AUT-041` |
+
+### Incentives, commission and deductions
+
+| Id | Requirement | Basis |
+|---|---|---|
+| SEC-AUT-R-032 | Each manufacturer scheme payout must be classified as price discount, financial credit note, tax credit note or service fee before posting. | `S-AUT-019`, `S-AUT-020`, `S-AUT-021` |
+| SEC-AUT-R-033 | [India] A financial credit note must reduce cost without reversing input credit; a section 34 credit note must reverse credit. | `S-AUT-019`, `S-AUT-021` |
+| SEC-AUT-R-034 | [India] A payment for explicitly agreed promotional service must be invoiced with tax. | `S-AUT-020` |
+| SEC-AUT-R-035 | [India] Benefits in kind received from a manufacturer must be recorded at value, with the 10% deduction shown when the manufacturer is a specified person and the value is over ₹20,000. | `S-AUT-008` |
+| SEC-AUT-R-036 | [India] Finance and insurance commission must be booked with the tax deducted (2% or rates in force) as tax credit. | `S-AUT-009` |
+| SEC-AUT-R-037 | The system must not apply proposed insurance pay-out caps. | `S-AUT-033` |
+
+### Demo vehicles, branches and reports
+
+| Id | Requirement | Basis |
+|---|---|---|
+| SEC-AUT-R-038 | [India] Demo vehicles must be capitalised as a separate class, with credit taken as allowed; on later sale the system must compute both the tax on the price and the capital-goods reversal amount and post the required one. | `S-AUT-014`, `S-AUT-015`, `S-AUT-038` |
+| SEC-AUT-R-039 | Depreciation on tax paid must not be claimed where credit is taken on the same amount. | `S-AUT-014` |
+| SEC-AUT-R-040 | Each branch, sub-dealer and workshop must have own stock location and series; transfer to a different GSTIN must raise a tax invoice. | Design decision: follows the multi-entity patterns. |
+| SEC-AUT-R-041 | The pack must give stock ageing by chassis with funding cost, pending registrations, warranty claims open, job card revenue and vehicle gross margin reports. | Design decision. |
+| SEC-AUT-R-042 | Imports from manufacturer and dealer systems must be idempotent by chassis and job card number. | Design decision: avoid double posting. |
+
+## Edge cases and scenarios
+
+1. **Vehicle value ₹10,00,000 exactly.** No collection, since the rule says exceeding `S-AUT-006`.
+2. **Buyer pays ₹2,50,000 cash towards one sale.** Refuse `S-AUT-032`.
+3. **Customer wants delivery before registration.** Refuse unless temporary registration is recorded `S-AUT-022`.
+4. **Insurance premium billed with a dealer margin.** Not pure agent; tax the line `S-AUT-028`.
+5. **Booking cancelled.** Dr Booking advance 25,000, Cr Bank 24,000, Cr Cancellation income 1,000 only if the contract allows; tax on the charge needs CA review.
+6. **Used vehicle bought with input credit taken.** Margin scheme refused; charge tax on full value `S-AUT-011`.
+7. **Used vehicle margin negative.** No tax and no set-off `S-AUT-010`.
+8. **Free service within contract.** No customer invoice; cost goes to warranty or free-service cost.
+9. **Demo car sold after use.** Dr Customer 7,08,000, Cr Demo vehicles at book value 6,00,000, Cr Output CGST 54,000, Cr Output SGST 54,000, here the sale price equals book value of ₹6,00,000, plus 18%. Before posting, compare this tax with the section 18(6) amount and pay the higher `S-AUT-038`.
+10. **OEM later issues a tax credit note.** Reverse the matching input credit, unlike a financial note `S-AUT-019`, `S-AUT-021`.
+11. **Funded vehicle stolen from yard.** Block the stock; Dr Loss or insurance claim 8,00,000, Cr New vehicle stock 8,00,000; review credit reversal under core rules.
+12. **Chassis mismatch between OEM invoice and truck.** Do not receive; hold in transit.
+13. **Sub-dealer sells and collects on the dealer's behalf.** Post to agent settlement, not the sub-dealer's sales.
+
+## Not verified and open questions
+
+- Whether tax collected at source is computed on value including GST.
+- Whether manufacturer-to-dealer and dealer-to-dealer vehicle sales are outside the collection under the 2025 Act. A 2016 circular excluded manufacturer-to-dealer sales under the old law `S-AUT-040`; the definition of buyer in the new Act does not itself name dealers `S-AUT-039`.
+- The GST TDS rate and value limit on scrap were not opened.
+- Old section numbers for collection at source, benefit deduction and the cash receipt bar.
+- Official text of 8/2018 amendments of 2025; used-vehicle rate relies on a report.
+- Cash discount, cancellation charge and booking forfeiture GST treatment.
+- State road tax, registration fee, temporary registration rules, hypothecation and RTO forms after 2022; the rules copy used is older.
+- GST rate for servicing and repair labour from the current services notification.
+- Insurance commission deduction rate in force and IRDAI outcome.
+- Place of supply for walk-in buyers from another State.
+
+## Verification
+
+Independently checked on 27 December 2026. 33 statutory claims were re-opened: 31 confirmed, 2 corrected, 0 unconfirmed. Seven claims were added (`S-AUT-036` to `S-AUT-042`).
+
+- Used-vehicle margin rate: the 12% to 18% rise applied only to the residual class; larger cars and SUVs were already at 18%.
+- Benefit deduction at 10%: applies where the provider is a specified person.
+- Added: extended warranty sold with the vehicle, demo vehicle sale under section 18(6), excluded buyers for collection, TCS outside GST value, and the 2026 scrap rules.
+
+## Sources
+
+### Primary
+
+- [Notification 9/2025-Central Tax (Rate), 17 Sep 2025 (gazette copy)](https://a2ztaxcorp.net/wp-content/uploads/2025/09/CBIC-N-No.-9-2025-Central-Tax-Rate.pdf)
+- [Income-tax Act, 2025 as amended by Finance Act, 2026 (departmental booklet, hosted copy)](https://a2ztaxcorp.net/wp-content/uploads/2026/04/IT_Act_2025_with_index.pdf)
+- [Central Motor Vehicles Rules, 1989 (State transport department copy)](https://cgtransport.gov.in/Notification/CMVR_1989.pdf)
+
+- [Corrigendum to CBIC Circular 76/50/2018-GST](https://cbic-gst.gov.in/pdf/Corrigendum_76-2018.pdf)
+
+### Product documentation
+
+- [Dealer finance product page](https://www.primeloans.kotak.com/dealerFinance.htm)
+
+### Secondary
+
+- [CBIC Circular 216/10/2024-GST on warranty (copy)](https://cdn.taxo.online/wp-content/uploads/2024/06/Circular-No-216-10-2024.pdf)
+- [Article quoting CBDT Circular 22/2016](https://taxguru.in/income-tax/section-206c1f-tcs-sale-motor-vehicles.html)
+- [Article on removal of compensation cess on vehicles](https://taxguru.in/goods-and-service-tax/gst-cess-automobiles-transitional-chaos.html)
+- [Notification 8/2018-Central Tax (Rate), copy of gazette text](https://www.ca-sunilkumar.com/wp-content/uploads/2018/01/notfctn-08-2018-cgst-rate-english.pdf)
+- [Report on Notification 4/2025-Central Tax (Rate)](https://taxguru.in/goods-and-service-tax/gst-rate-increased-18-percent-old-used-vehicles.html)
+- [Advisory note on the 57th GST Council notifications and circulars (November 2026)](https://www.dhruvaadvisors.com/wp-content/uploads/2026/11/57th-GST-Council-Meeting.pdf)
+- [CBIC Circular 231/25/2024-GST (copy)](https://njjain.com/wp-content/uploads/2024/09/cir-cgst-231-2024.pdf)
+- [CBIC Circular 195/07/2023-GST (reproduced)](https://taxguru.in/goods-and-service-tax/cbic-circular-195-07-2023-gst-itc-availability-warranty-replacement.html)
+- [Article on CBIC Circular 251/08/2025 on post-sale discounts](https://taxguru.in/goods-and-service-tax/cbic-circular-251-08-2025-clarifies-gst-treatment-post-sale-discounts.html)
+- [Article on CMVR Fifteenth Amendment 2022 (trade certificates)](https://taxguru.in/corporate-law/central-motor-vehicles-fifteenth-amendment-rules-2022.html)
+- [Report on G.S.R. 901(E) for used-vehicle dealers](https://www.autocarpro.in/news-national/morth-tightens-grip-on-used-vehicle-dealers-to-ensure-transparency-113707)
+- [CGST rule 33 (reproduction)](https://gst.taxbykk.com/gst-library/centre-gst-law/cgst-bare-rules/rule-33/)
+- [CareEdge note on the IRDAI consultation paper on distribution pay-outs](https://www.careratings.com/uploads/newsfiles/1790329473_Insurance_Distribution_Reset_-_IRDAI_Caps_Distributor_Pay-outs.pdf)
+- [CBIC FAQs on the 56th Council decisions (reproduced)](https://taxguru.in/goods-and-service-tax/faqs-decisions-56th-gst-council-meeting.html)

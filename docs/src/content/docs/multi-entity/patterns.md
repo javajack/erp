@@ -91,7 +91,7 @@ A collector acting for another principal books a **payable** to that principal u
 | Hotel group, 12 properties | One company per property or one company with property branches; a management company | Property as branch with departmental dimensions (rooms, food and beverage, other); night-audit feed; management-fee contract |
 | Quick-service restaurant franchise | Brand company with own outlets plus 80 franchisees | Daily sales feeds; aggregator settlements; royalty engine; network dashboard |
 | Pharmacy chain, 40 stores in three states | One company, three registrations | Store branches; central purchase; inter-state transfers as supplies; expiry-return credits |
-| Manufacturer with plant, two depots, job workers | One company, three registrations | Branch balancing; stock transfers; job-work register; external stock valuation feed |
+| Manufacturer with plant, two depots, job workers | One company, three registrations | Branch balancing; stock transfers; job-work register; stock valuation from the inventory module or an external feed |
 | Family business with trading, property and services | Three entities under one family | Owner's combined view; inter-entity loans and rent with related-party flags |
 | Start-up with a foreign parent | Indian subsidiary | Transfer-pricing documentation flags; foreign-currency inter-company; investor reporting |
 
