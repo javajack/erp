@@ -32,10 +32,10 @@ These are optional, enabled per legal entity, and built on the same kernel as th
 | [Point of sale](/modules/point-of-sale/) | Counter billing, shifts, tenders, offline sales |
 | [Manufacturing](/modules/manufacturing/) | Bills of material, production, work in progress, job work |
 | [Payroll and HR](/modules/payroll-and-hr/) | Employee records, leave and attendance, claims, payroll calculation with statutory rule packs |
-| [Fixed assets and projects](/modules/assets-and-projects/) | Asset life cycle and depreciation, project costing and billing |
+| [Fixed assets and projects](/modules/assets-and-projects/) | Asset life cycle and depreciation, project costing and billing. Fixed assets and projects are two separate switches [decision AST-5] |
 | [Sector packs](/sectors/) | Industry rules, documents and workflows on top of the core and modules |
 
-A business that keeps an outside system for any of these sends its values through a [feed](/core/external-subledgers/) instead. For one value stream of one entity in one period, only one of the two is the source.
+A business that keeps an outside system for any of these sends its values through a [feed](/core/external-subledgers/) instead. For one value stream of one entity, at one branch, in one period, only one of the two is the source. The source may differ by branch; one source for the whole entity is the default. [decision MC-4]
 
 ## Out of scope, by design
 
@@ -43,7 +43,7 @@ A business that keeps an outside system for any of these sends its values throug
 |---|---|---|
 | CRM beyond the customer master | Not books or operations of record | Parties, quotations or orders by API |
 | E-commerce storefronts | A customer-facing sales channel | Orders by API; settlement statements by feed |
-| Logistics execution: routing, carriers, fleet | A specialist operation | Documents and movement facts by API |
+| Logistics execution: routing, fleet, and for now carrier shipments and delivery trips | A specialist operation. Transporter and vehicle details are free fields on the dispatch; trips and carriers can be added later [decision INV-6] | Documents and movement facts by API |
 | Hospital, hotel and school operational systems beyond what a [sector pack](/sectors/) specifies | Clinical, lodging and academic operations are their own products | Summaries, tender totals and settlements by feed |
 | Professional services: statutory audit, tax advice, return filing as a service | Outside the platform's professional services scope | Auditor and CA workspaces, exports, review and sign-off |
 | Lending, payments licence, insurance | Partner-only services. Check licensing by activity (payment aggregators `12-027`) | Partner integrations |

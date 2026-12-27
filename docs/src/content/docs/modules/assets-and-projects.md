@@ -7,15 +7,17 @@ sidebar:
 
 This page says how fixed assets and projects attach to our kernel. The behaviour is in the [assets and projects domain specification](/domain-specs/assets-projects/) (requirement prefix AST). The [module contract](/modules/module-contract/) is binding. The [fixed assets workflow](/workflows/fixed-assets/) already sets the accounting.
 
+Fixed assets and projects are two separate module switches. Either may be on without the other. [decision AST-5]
+
 ## Purpose and boundary
 
 | Inside the module | Left elsewhere |
 |---|---|
 | Asset register, categories, books, depreciation schedules | Journals, layers, period locks: kernel |
 | Capitalisation from a purchase, from work in progress and from consumed stock, assets and services | Purchase bills and sales invoices: core and [selling and buying](/modules/trade/) |
-| Revaluation, impairment, repair, movement, maintenance, split, sale and scrap | Stock movements and valuation: [inventory](/modules/inventory/) and the kernel |
+| Revaluation, impairment, repair, movement, maintenance (maintenance plans are an optional feature, built later [decision AST-4]), split, sale and scrap | Stock movements and valuation: [inventory](/modules/inventory/) and the kernel |
 | Projects, tasks, timesheets, activity rates, project costing, billing proposals, unbilled revenue | Project as a dimension, budgets, receivables: core. Pay: [payroll](/modules/payroll-and-hr/) |
-| Leases only as far as the workflow page defines them | Deferred tax computation: core tax and close |
+| Leases: they stay in the core [workflow](/workflows/fixed-assets/#leases), available with or without this module. The module may add lease-asset records later [decision AST-7] | Deferred tax computation: core tax and close |
 | Industry job cards, site progress and retention patterns | [Sector packs](/sectors/) |
 
 ## Dependencies
@@ -32,20 +34,20 @@ flowchart LR
 
 | Rule | Detail |
 |---|---|
-| Requires | The core only |
+| Requires | The core only, for each of the two switches [decision AST-5] |
 | Uses when enabled | Inventory, selling and buying, payroll and HR |
 | Without them | Assets come from core bills and are sold on core invoices; repair parts and stock capitalisation are unavailable; timesheets name people who are not employees |
-| Enable assets | From a period start. Needs category accounts, a register with cost, accumulated depreciation and remaining life per asset and layer, tax block opening values, and a tie-out |
-| Enable projects | Any period start. Opening contract assets and unbilled amounts must be loaded |
-| Asset source | No feed of asset journals may cover that date for the entity |
-| Disable | From a period boundary, with no open asset document or unbilled time, and asset and contract balances zero or handed to a feed |
+| Enable assets | On any date; a date other than a period start is a check at level ask for a reason, and so is an unmet need below [decision SWEEP-R1-6]. Needs category accounts, a register with cost, accumulated depreciation and remaining life per asset and layer, tax block opening values, and a tie-out |
+| Enable projects | On any date; a date other than a period start is a check at level ask for a reason, and so is missing opening data. Opening contract assets and unbilled amounts are loaded [decision SWEEP-R1-6] |
+| Asset source | No feed of asset journals may cover that date for the branches of the entity that use the module [decision MC-4] |
+| Disable | On any date, each switch on its own [decision AST-5]. The check looks for a period boundary; under assets, no open asset document and asset balances zero or handed to a feed; under projects, no unbilled time and contract balances zero or handed to a feed. This is a check at level ask for a reason by default; an entity may raise or lower it. A user who gives a reason may still disable. Open documents and unbilled time stay readable and are finished or cancelled in the core, and balances move by the cut-over entry. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. [decision SWEEP-R2-11] [decision SWEEP-R1-6] |
 
 ## Records
 
 | Record owned by the module | Defined in |
 |---|---|
 | Asset, asset category, book terms, depreciation schedule and row, asset activity | [Assets and projects](/domain-specs/assets-projects/), [part 2](/domain-specs/assets-projects-2/) |
-| Capitalisation, repair, movement, maintenance plan and log, value adjustment, shift allocation | [Part 3](/domain-specs/assets-projects-3/) |
+| Capitalisation, repair, movement, maintenance plan and log (optional, built later [decision AST-4]), value adjustment, shift allocation (built after the standard methods [decision AST-8]) | [Part 3](/domain-specs/assets-projects-3/) |
 | Tax block register (opening value, additions, disposals, charge, closing value per block and year) | This page; rules from the pack |
 | Project, project template, task, timesheet, time log, activity type and cost, project update | [Part 4](/domain-specs/assets-projects-4/) |
 | Project billing and revenue recognition schedule | This page |
@@ -71,7 +73,7 @@ Documents follow the [core lifecycle](/core/documents/#lifecycle); asset and pro
 | Capitalisation | none | Outward for consumed stock | Stock, assets and services into an asset or work in progress | AST-R-069 to AST-R-078 |
 | Repair | pending, completed | Outward for parts | Expense, or added to asset cost | AST-R-079 to AST-R-085 |
 | Movement | none | None | Only when the branch or dimension changes | AST-R-086, AST-R-087 |
-| Maintenance plan and log | planned, overdue, completed | None | None | AST-R-089 to AST-R-093 |
+| Maintenance plan and log (optional, built later [decision AST-4]) | planned, overdue, completed | None | None | AST-R-089 to AST-R-093 |
 | Value adjustment (revaluation, impairment) | none | None | See events | AST-R-094 to AST-R-097 |
 | Project, task | open, overdue, completed, cancelled | None | None | AST-R-102 to AST-R-142 |
 | Timesheet | partly billed, billed | None | None by itself | AST-R-146 to AST-R-155 |
@@ -87,18 +89,18 @@ Every event carries entity, branch, book layer, posting date, source document an
 | Capital bill, under construction (`J084`, `J085`) | A bill for work in progress posts | Capital work in progress + input tax / creditor | Cancel the bill |
 | Borrowing cost (`J086`, `J087`) | Interest accrues on a qualifying asset | Capital work in progress or finance cost / accrued interest | Reverse |
 | Commissioning (`J088`) | The asset is available for use | Asset cost / capital work in progress | Cancel the capitalisation |
-| Capitalising consumed items (proposed) | A capitalisation posts | Asset cost or work in progress; accumulated depreciation of a consumed asset / inventory, consumed asset cost, service expense | Cancel; stock is reversed |
+| Capitalising consumed items [decision CAT] | A capitalisation posts | Asset cost or work in progress; accumulated depreciation of a consumed asset / inventory, consumed asset cost, service expense | Cancel; stock is reversed |
 | Depreciation (`J089`) | A run posts an asset's row | Depreciation expense / accumulated depreciation | Reverse that row |
-| Tax layer adjustment (proposed) | A tax block is computed or changes | Depreciation expense / accumulated depreciation, tax layer, for tax charge less statutory charge; the reverse if lower | Post the difference |
-| Transfer between branches (proposed) | A movement changes branch | Destination cost and source accumulated depreciation / source cost and destination accumulated depreciation, with inter-branch lines | Reverse movement |
+| Tax layer adjustment [decision CAT] | At year end by default, or monthly as a provisional posting if the entity chooses; a later change to the block posts the difference [decision AST-1] | Depreciation expense / accumulated depreciation, tax layer, for tax charge less statutory charge; the reverse if lower | Post the difference |
+| Transfer between branches [decision CAT] | A movement changes branch | Destination cost and source accumulated depreciation / source cost and destination accumulated depreciation, with inter-branch lines | Reverse movement |
 | Transfer across registrations or entities | Same, where it is a supply | A sale and a purchase, with tax from the tax engine | Credit note |
-| Revaluation (proposed) | An approved valuation posts | Up: asset cost / revaluation surplus, or gain that reverses an earlier loss. Down: surplus, then revaluation loss / asset cost | Reverse |
-| Impairment and reversal (proposed) | An approved assessment posts | Impairment loss / accumulated impairment; reversal the other way, capped | Reverse |
+| Revaluation [decision CAT] | An approved valuation posts | Up: asset cost / revaluation surplus, or gain that reverses an earlier loss. Down: surplus, then revaluation loss / asset cost | Reverse |
+| Impairment and reversal [decision CAT] | An approved assessment posts | Impairment loss / accumulated impairment; reversal the other way, capped | Reverse |
 | Sale (`J090`, `J091`) | The sales invoice that names the asset posts | Receivable + accumulated balances (+ loss) / asset cost + output tax (+ gain) | Credit note or cancel |
 | Scrap (`J092`) | A scrap is approved | Accumulated balances + loss / asset cost; input tax review by the tax engine | Restore |
-| Repair capitalised (proposed) | A completed repair that adds value posts | Asset cost / inventory and repair expense | Cancel the repair |
-| Repair parts expensed (proposed) | A repair that adds no value uses parts | Repair expense / inventory | Cancel |
-| Split (proposed) | Part of a quantity becomes its own asset | New asset cost and old accumulated depreciation / old asset cost and new accumulated depreciation | Reverse |
+| Repair capitalised [decision CAT] | A completed repair that adds value posts | Asset cost / inventory and repair expense | Cancel the repair |
+| Repair parts expensed [decision CAT] | A repair that adds no value uses parts | Repair expense / inventory | Cancel |
+| Split [decision CAT] | Part of a quantity becomes its own asset | New asset cost and old accumulated depreciation / old asset cost and new accumulated depreciation | Reverse |
 | Over-time progress and progress bill (`J019` to `J021`) | A recognition run; a bill | Contract asset / contract revenue; then receivable / contract asset | Reverse; next run posts the cumulative difference |
 | Expected contract loss (`J022`) | Approved estimate | Loss expense / loss provision | Reverse or re-estimate |
 | Project invoice (`J002`, `J012`, `J014`) | A billing proposal is posted as an invoice | As the catalogue | Credit note |
@@ -108,10 +110,14 @@ Every event carries entity, branch, book layer, posting date, source document an
 | Layer | Computed on | Posted |
 |---|---|---|
 | Statutory (company law) | Each asset or component, from the active schedule | Every run, `J089` |
-| Tax (income tax) | Each block, from pack rates and the block register | The difference from statutory, in the tax [layer](/core/dimensions-and-books/#layers-one-ledger-several-views) |
+| Tax (income tax) | Each block, from pack rates and the block register | The difference from statutory, in the tax [layer](/core/dimensions-and-books/#layers-one-ledger-several-views): at year end by default; a monthly provisional posting is an option [decision AST-1] |
 | Management | Each asset, if wanted | The difference from statutory, in the management layer |
 
 Schedules are plans. Only a run posts. Each asset commits on its own, a failure does not undo others, and a rerun books nothing twice ([runs](/core/posting-engine/#runs-that-post-many-journals)). If a row's date is locked, it posts in the first open period and keeps the schedule date as a reference.
+
+Depreciation methods include shift-based depreciation. It is built after the standard methods. [decision AST-8]
+
+When a late cost changes an asset, the difference in depreciation is spread over the remaining life by default. When recording the change, the user may choose to catch up the missed depreciation at once, in a new entry. [decision AST-3]
 
 ### Timesheets to billing and unbilled revenue
 
@@ -124,9 +130,11 @@ flowchart LR
   CA -->|"when billed J020"| INV
 ~~~
 
-The module sends the same billable time entry that the [billable time feed](/workflows/sales-and-receivables/#billable-time) accepts, billed once only. Whether unbilled work is revenue is a policy per contract type. A recognition run posts cumulative earned less already recognised, so a rerun posts only the difference. Time cost from activity rates is a project report. It posts no journal, because wages reach the ledger through payroll.
+The module sends the same billable time entry that the [billable time feed](/workflows/sales-and-receivables/#billable-time) accepts, billed once only. Whether unbilled work is revenue is a policy per contract type. A recognition run posts cumulative earned less already recognised, so a rerun posts only the difference. Time cost from activity rates is a project report. By default it posts no journal, because wages reach the ledger through payroll. An allocation rule that allocates timesheet cost from payroll to projects in the management layer is offered. It is off by default. [decision AST-6]
 
-### Proposed additions to the posting catalogue
+### Additions to the posting catalogue
+
+These rules are accepted into the [posting-rule catalogue](/core/posting-rule-catalogue/). [decision CAT]
 
 Figures are synthetic. Tax amounts are test inputs that imply no rate. Each example balances.
 
@@ -155,9 +163,9 @@ A sale under the existing rule `J090`, for reference: cost 90,000, depreciation 
 | Contract asset | Recognised less billed, per project and contract |
 | Capital creditors and retention | Core payables sub-ledger (not this module's) |
 
-- Asset and work in progress lines carry the asset or project reference. These accounts accept only module events, bills coded to them through the module, opening entries and reversals. They carry no party, so invariant K6 applies to them as the [contract](/modules/module-contract/#control-accounts-and-reconciliation) reads it.
+- Asset and work in progress lines carry the asset or project reference. Module events, bills coded to them through the module, opening entries and reversals are the normal way to post to these accounts. A manual journal to them is allowed, with a warning and a reason, at level ask for a reason by default. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. An amount without its asset or project is an unallocated item on that account's reconciliation until someone assigns it [decision CORE-10]. They carry no party. Invariant K6 requires a party only on party control accounts, so none is needed here. [decision PAY-1]
 - The reconciliation report gives, per account, layer and date: register, ledger, difference and the entries behind it; plus the tax block register against statutory plus tax layers.
-- Close checklist task: depreciation run for every due row in every layer in use, no failed row, zero differences, work in progress aged, recognition run done or waived, unbilled time reviewed.
+- Close checklist task: depreciation run for every due row in every layer in use (the tax layer at year end, or monthly if the entity chose that [decision AST-1]), no failed row, zero differences, with unallocated items from manual journals shown on their own lines [decision CORE-10], work in progress aged, recognition run done or waived, unbilled time reviewed.
 
 ## Adoption of the domain specification
 
@@ -168,7 +176,7 @@ A sale under the existing rule `J090`, for reference: cost 90,000, depreciation 
 | Numeric rules, categories, accounts | AST-R-001 to AST-R-003 | Adopted. Changed: AST-R-001 missing amounts are refused and rounding is the platform rule (K11); AST-R-003 accounts by role (C1) | Scanned |
 | Registration, checks, submission | AST-R-004 to AST-R-023, AST-R-027 to AST-R-029 | Adopted. Changed: AST-R-021 and AST-R-022 use commissioning events, not ledger searches (C1) | Scanned |
 | Cancel, delete, status | AST-R-024 to AST-R-026 | Changed: cancellation reverses; AST-R-025 deletes no posted row (C2) | Scanned |
-| Schedules and calculation | AST-R-030 to AST-R-044, AST-R-047 to AST-R-052 | Adopted. Active schedules are replaced, not edited | Scanned |
+| Schedules and calculation | AST-R-030 to AST-R-044, AST-R-047 to AST-R-052 | Adopted. Active schedules are replaced, not edited. Shift-based depreciation is offered as a method, built after the standard methods [decision AST-8] | Scanned |
 | Income tax written-down value | AST-R-045, AST-R-046 | Changed: computed per block from the pack (C10) | Scanned |
 | Depreciation booking | AST-R-053 to AST-R-057 | Changed: run through the posting engine (C1) | Scanned |
 | Scrap, sale, restore | AST-R-058 to AST-R-064 | Adopted; reversals by stored lines (C2) | Scanned |
@@ -178,8 +186,8 @@ A sale under the existing rule `J090`, for reference: cost 90,000, depreciation 
 | Capitalisation | AST-R-069 to AST-R-078 | Adopted. Changed: AST-R-076 reverses; AST-R-077 becomes adjustments (C2, C3) | Scanned |
 | Repair | AST-R-079 to AST-R-085 | Adopted; reversal of stored entries (C2) | Scanned |
 | Movement and locations | AST-R-086 to AST-R-088 | Changed: a branch change posts (C4, core branch balancing) | Scanned |
-| Maintenance | AST-R-089 to AST-R-093 | Adopted | Scanned |
-| Value adjustment | AST-R-094 to AST-R-097 | Changed: split into revaluation and impairment | AST-R-097 read; rest scanned |
+| Maintenance | AST-R-089 to AST-R-093 | Adopted. Maintenance plans are an optional feature, built later [decision AST-4] | Scanned |
+| Value adjustment | AST-R-094 to AST-R-097 | Changed: split into revaluation and impairment. The revaluation model is offered alongside the cost model [decision AST-2] | AST-R-097 read; rest scanned |
 | Asset reports and screens | AST-R-098 to AST-R-100, AST-R-158, AST-R-159 | Adopted | Scanned |
 | Rates, projects, tasks | AST-R-101 to AST-R-114, AST-R-132 to AST-R-142 | Adopted. Changed: stored totals are projections (C2) | Scanned |
 | Project costing, budgets, analytics | AST-R-115 to AST-R-131 | Adopted as reports on the project dimension; budget control stays in the core (C5) | Scanned |
@@ -192,7 +200,7 @@ A sale under the existing rule `J090`, for reference: cost 90,000, depreciation 
 2. Design decision: tax depreciation is never cancelled on disposal. The source cancels every tax-book journal of the disposal year (AST-R-065). This conflicts with C2 and fails in a locked period. Options are cancellation or an adjustment. The tax layer is computed per block and posts the difference.
 3. Design decision: schedules are versioned plans. The source replaces schedules and keeps journals, but cancelling an asset or schedule cancels journals, and restore rewrites links and values (AST-R-024, AST-R-031, AST-R-044, AST-R-057, AST-R-064). Options are to edit rows or to version. We keep versions, post reversals and derive booked counts and carrying value.
 4. Design decision: reversals copy stored lines. Cancelling a repair rebuilds rows from current settings and marks originals cancelled (AST-R-084); returns of a sale build mirror lines (AST-R-061). We reverse the stored journals, each checked against period locks.
-5. Design decision: late stock cost flows into the asset. A repost changes a capitalisation and is refused once the asset is submitted (AST-R-077). Options are refusal, rewrite or adjustment. Under C3 the engine posts a linked adjustment from stock to the asset, and the schedule is replaced from the current period; booked depreciation stays.
+5. Design decision: late stock cost flows into the asset. A repost changes a capitalisation and is refused once the asset is submitted (AST-R-077). Options are refusal, rewrite or adjustment. Under C3 the engine posts a linked adjustment from stock to the asset, and the schedule is replaced from the current period; booked depreciation stays. By default the difference is spread over the remaining life; the user may choose to catch up at once when recording the change. [decision AST-3]
 6. Design decision: posted asset documents keep their figures. A split scales the original asset's values, a value adjustment adds to header and book figures, and consumed values are recalculated on every save (AST-R-067, AST-R-097, AST-R-071). Recalculation is for drafts only; after posting, values are read from the register built from events.
 7. Design decision: revaluation and impairment differ. The source has one value adjustment posted to a difference account (AST-R-094 to AST-R-097). The accounting standards treat surplus, loss and impairment differently. Options are one event with user-chosen accounts or separate events. We use separate events with a surplus sub-ledger per asset.
 8. Design decision: income-tax depreciation is by block. The source computes a written-down value per asset (AST-R-045, AST-R-046), while the [fixed assets workflow](/workflows/fixed-assets/#depreciation-in-layers) requires blocks. We compute on blocks from pack rates; an asset-wise figure is shown only as a memo.
@@ -208,11 +216,13 @@ A sale under the existing rule `J090`, for reference: cost 90,000, depreciation 
 | Capitalisation threshold; bills create assets; group units | Entity, category | By template |
 | Work in progress used | Category | Off |
 | Method, life, residual, frequency per layer | Category, asset | By template |
-| Daily or shift-based depreciation | Asset book | Off |
-| Revaluation model used | Entity, category | Cost model |
+| Daily or shift-based depreciation (shift-based is built after the standard methods [decision AST-8]) | Asset book | Off |
+| Revaluation model used (offered alongside the cost model) | Entity, category | Cost model [decision AST-2] |
+| Tax layer posting: at year end, or also monthly as provisional | Entity | At year end [decision AST-1] |
+| Allocate timesheet cost from payroll to projects (management layer allocation rule) | Entity | Off [decision AST-6] |
 | Revenue recognition basis per contract type | Entity, project | On billing |
 | Project progress method | Project | Task completion |
-| Time overlap checks | Entity | On |
+| Time overlap checks; stop stays available [decision F2] | Entity | On, at warn |
 
 | Rule-pack parameter | Used for |
 |---|---|
@@ -221,7 +231,7 @@ A sale under the existing rule `J090`, for reference: cost 90,000, depreciation 
 | Input tax credit on capital goods: eligibility, later reversal on disposal | Tax engine at acquisition and disposal |
 | Tax on sale, scrap and transfer of assets | Disposal events |
 | Borrowing cost capitalisation conditions | Qualifying interest |
-| Accounting framework for leases, revaluation and impairment | Which events are offered |
+| Accounting framework for leases, revaluation and impairment | Which events apply. The revaluation model is offered alongside the cost model [decision AST-2], and leases stay in the core workflow [decision AST-7] |
 
 ## Operations for API and MCP
 
@@ -234,7 +244,7 @@ A sale under the existing rule `J090`, for reference: cost 90,000, depreciation 
 | `asset.revalue.*`, `asset.impair.*` | preview, commit | Value changes |
 | `asset.transfer.*`, `asset.split.*`, `asset.repair.*` | preview, commit | Movement, split, repair |
 | `asset.dispose.*`, `asset.restore.*` | preview, commit | Sale, scrap, restore |
-| `asset.maintenance.log` | commit | Record upkeep |
+| `asset.maintenance.log` | commit | Record upkeep (optional feature, built later [decision AST-4]) |
 | `project.preview`, `.commit`; `project.task.*` | preview, commit | Projects and tasks |
 | `timesheet.preview`, `.commit` | preview, commit | Time |
 | `project.bill.propose` | commit | Proposed invoice from unbilled time or milestones |
@@ -246,10 +256,10 @@ A sale under the existing rule `J090`, for reference: cost 90,000, depreciation 
 | Situation | Behaviour |
 |---|---|
 | Assets kept outside | Module off. The outside system sends depreciation and disposal values as feed events or [journals](/workflows/journals-and-adjustments/) |
-| Module on | A feed for the asset stream is refused from the cut-over date |
+| Module on | A feed for the asset stream is refused from the cut-over date for the branches whose source is the module [decision MC-4] |
 | Project or time tool outside | It sends the [billable time feed](/core/external-subledgers/#detailed-rules); the project stays a core dimension |
-| Feed to module | At a period start, load the register with cost, depreciation and remaining life per layer and the tax blocks; tie to control accounts. No history is reposted |
-| Module to feed | Run depreciation to the boundary, reconcile, export the register, switch the stream. History stays |
+| Feed to module | On any date; a date other than a period start is a check at level ask for a reason [decision SWEEP-R1-6]. On that date, load the register with cost, depreciation and remaining life per layer and the tax blocks; tie to control accounts. No history is reposted |
+| Module to feed | Run depreciation to the boundary, reconcile, export the register, switch the stream. History stays. A switch with documents still open is allowed with a reason: they are finished or cancelled in the core, and balances move by the cut-over entry [decision SWEEP-R2-11] |
 
 ## Requirements
 
@@ -258,31 +268,52 @@ A sale under the existing rule `J090`, for reference: cost 90,000, depreciation 
 | MOD-AST-R-001 | Asset and project actions post only through events | C1 |
 | MOD-AST-R-002 | A retried run or event books no schedule row, capitalisation or reversal twice | C1, AST-R-056 |
 | MOD-AST-R-003 | No posted journal is rewritten by split, disposal, restore or cancellation | C2 |
-| MOD-AST-R-004 | A change in stock cost consumed into an asset posts linked adjustments and replaces the schedule from the current period | C3, AST-R-077 |
+| MOD-AST-R-004 | A change in stock cost consumed into an asset posts linked adjustments and replaces the schedule from the current period. The depreciation difference is spread over the remaining life by default, or caught up at once if the user chooses when recording the change [decision AST-3] | C3, AST-R-077 |
 | MOD-AST-R-005 | Register, work in progress, surplus and contract balances reconcile to their control accounts by layer | C4 |
 | MOD-AST-R-006 | Assets, projects, locations, custodians and items use shared masters by the same identifier | C5 |
 | MOD-AST-R-007 | Asset and project documents use core states, numbering and approvals; statuses are derived | C6 |
 | MOD-AST-R-008 | Tax on purchase, sale, scrap and transfer comes from the tax engine | C7 |
 | MOD-AST-R-009 | Lives, rates, blocks and part-year rules required by law are read from the pack | C10 |
-| MOD-AST-R-010 | Company-law depreciation posts in the statutory layer; income-tax differences post by block in the tax layer | [Fixed assets](/workflows/fixed-assets/#depreciation-in-layers), C1 |
+| MOD-AST-R-010 | Company-law depreciation posts in the statutory layer; income-tax differences post by block in the tax layer, at year end by default or also monthly as provisional [decision AST-1] | [Fixed assets](/workflows/fixed-assets/#depreciation-in-layers), C1 |
 | MOD-AST-R-011 | A locked schedule date posts in the first open period with the schedule date as reference, shown in preview | Design decision: locks are not bypassed and no charge is skipped |
 | MOD-AST-R-012 | A branch change moves cost and accumulated balances with balanced branches | C4, [ledger kernel](/core/ledger-kernel/#invariants) |
 | MOD-AST-R-013 | Billable time is billed once; billing state is derived from invoice links | C1, AST-R-155 |
 | MOD-AST-R-014 | Unbilled revenue posts cumulative earned less recognised, under a stated policy per contract type | C1, [catalogue](/core/posting-rule-catalogue/) |
-| MOD-AST-R-015 | Time cost never posts wages a second time | C8 |
+| MOD-AST-R-015 | Time cost never posts wages a second time. The optional management layer allocation rule only moves payroll cost to projects [decision AST-6] | C8 |
 | MOD-AST-R-016 | Every write has a preview showing journals by layer, stock entries and the new schedule | C9 |
-| MOD-AST-R-017 | Enabling loads the register and tax blocks with a zero-difference tie | C8 |
-| MOD-AST-R-018 | A feed of asset values and the module cannot both post for one entity and period | C8 |
+| MOD-AST-R-017 | Enabling loads the register and tax blocks with a zero-difference tie. A date inside a period, or an unmet need, is a check at level ask for a reason [decision SWEEP-R1-6] | C8 |
+| MOD-AST-R-018 | A feed of asset values and the module cannot both post for one entity, branch and period [decision MC-4] | C8 |
 
-## Open decisions for the product owner
+## Decisions taken
 
-| Number | Question | Recommendation |
-|---|---|---|
-| 1 | Post tax-layer block depreciation monthly (provisional) or only at year end | At year end, with an optional period estimate for deferred tax |
-| 2 | Is the revaluation model offered in the first release | No; cost model and impairment first |
-| 3 | When a late cost changes an asset, catch up the missed depreciation at once or spread it over remaining life | Spread it; it follows from replacing the schedule |
-| 4 | Are maintenance plans in the first release | Later; no ledger effect |
-| 5 | Should projects be a separate module switch from fixed assets | Yes; they share a page but few records |
-| 6 | Should timesheet cost be allocated to projects in the management layer from payroll | Offer it as an allocation rule, off by default |
-| 7 | Are leases part of this module | No in the first release; the workflow keeps them |
-| 8 | Is shift-based depreciation needed at launch | Later |
+1. Post tax-layer block depreciation monthly (provisional) or only at year end?
+
+   Decision (27 December 2026): At year end by default. A monthly provisional posting is an option. [decision AST-1]
+
+2. Is the revaluation model offered in the first release?
+
+   Decision (27 December 2026): It is offered, alongside the cost model. [decision AST-2]
+
+3. When a late cost changes an asset, catch up the missed depreciation at once or spread it over remaining life?
+
+   Decision (27 December 2026): Spread it over the remaining life by default. The user may choose to catch up at once when recording the change. [decision AST-3]
+
+4. Are maintenance plans in the first release?
+
+   Decision (27 December 2026): Maintenance plans are an optional feature, built later. [decision AST-4]
+
+5. Should projects be a separate module switch from fixed assets?
+
+   Decision (27 December 2026): Yes, they are separate switches. [decision AST-5]
+
+6. Should timesheet cost be allocated to projects in the management layer from payroll?
+
+   Decision (27 December 2026): It is offered as an allocation rule, off by default. [decision AST-6]
+
+7. Are leases part of this module?
+
+   Decision (27 December 2026): Leases stay in the core workflow, available with or without the module. The module may add lease-asset records later. [decision AST-7]
+
+8. Is shift-based depreciation needed at launch?
+
+   Decision (27 December 2026): It is offered as a method and built after the standard methods. [decision AST-8]

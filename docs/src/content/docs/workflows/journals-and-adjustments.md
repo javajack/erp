@@ -12,8 +12,10 @@ Most ledger lines should come from documents and feeds. Manual journals are the 
 | Feature | Detail |
 |---|---|
 | Lines | Any number of debit and credit lines naming accounts directly, with party, branch and dimensions as each account requires |
-| Restrictions | Control and tax accounts cannot be touched unless the user holds a special permission, and then only with party or registration filled in. A line on a receivable or payable control account must also carry a bill reference, so that it creates or settles an open item and is a sub-ledger entry under [K6](/core/ledger-kernel/#invariants) [gap GD-B-018] |
-| Reason and evidence | A reason code and narration are mandatory; attachments encouraged and required above an amount. Generated reference text is added as extra narration and never replaces what the user typed [gap GD-B-021] |
+| Restrictions | A manual journal may post to any control account. Receivable, payable and tax control accounts keep their existing conditions: the special permission, the party or tax registration, and on receivable and payable accounts a bill reference. Every other control account (bank, employee, fixed asset, accrual, clearing, till, voucher, loyalty, work in progress per order) accepts a manual journal line with a warning and a reason, at level ask for a reason by default. The override is recorded and shown on the exception list. An amount not tagged with its party, asset or other reference is an unallocated item (an amount not yet assigned) on that account's reconciliation until someone assigns it. Inventory accounts follow their own manual journal rule [decision CORE-10]. A line on a receivable or payable control account creates or settles an open item through its bill reference, and is a sub-ledger entry under [K6](/core/ledger-kernel/#invariants) [gap GD-B-018] [decision CORE-10] |
+| Bank lines | A manual journal line on a bank ledger appears as a book entry to be matched in reconciliation, with the warning and reason in the row above [decision CORE-10] |
+| Inventory accounts | A manual journal to an inventory account is allowed, with a warning, at level ask for a reason by default. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. The amount is shown as a "manual inventory adjustment" line on the stock-to-ledger reconciliation (the comparison of stock value with the inventory account balances), so that the reconciliation still ties [decision CORE-8]. The "manual inventory adjustment" line applies to an entity on perpetual stock accounting. For an entity on periodic accounting, the period-end stock entry is worked out against the ledger balance and so absorbs a manual journal; no separate line is shown [decision CORE-8] |
+| Reason and evidence | A reason code and narration are mandatory, because they are the recorded reason for the journal [decision SWEEP-R4-8]; attachments encouraged and required above an amount. Generated reference text is added as extra narration and never replaces what the user typed [gap GD-B-021] |
 | Approval | By decision table; a manual journal above a threshold, or touching sensitive accounts, needs a second person |
 | Templates | Saved patterns with fixed accounts and variable amounts |
 | Auto-reversing | Posts its reversal on a chosen date, normally the first day of the next period |
@@ -62,9 +64,9 @@ Each scheduled adjustment is a **schedule** document: it has a basis, a start an
 
 | Need | Tool |
 |---|---|
-| Wrong account or dimension on a posted document, period open | Reverse-and-repost through the document with corrected coding |
+| Wrong account or dimension on a posted document, period open | Reverse-and-repost through the document with corrected coding. Its payments stay allocated: the settlements move to the new journal. A true cancellation still releases them [decision CORE-3] |
 | Same, period closed | Reclassification journal in the current period with a link to the original |
-| Bulk recoding (for example, a category mapped to the wrong account for three months) | Bulk reverse-and-repost by filter, previewed as a difference report before applying |
+| Bulk recoding (for example, a category mapped to the wrong account for three months) | Bulk reverse-and-repost by filter, previewed as a difference report before applying. Payments stay allocated and move to the new journals [decision CORE-3] |
 | Splitting a balance across dimensions | Dimension reclassification journal |
 
 ## Controls on manual journals
@@ -78,17 +80,19 @@ Each scheduled adjustment is a **schedule** document: it has a basis, a start an
 
 ### Amounts and balance
 
-Each line's amount in its own currency is rounded to that currency's precision first, then converted and rounded again. The journal must balance in functional currency after this. A difference within the bound for [round-off and conversion residue](/core/posting-engine/#round-off-and-conversion-residue) is posted only as an explicit line; a larger one is refused, showing it, including on imports. A line with no amount, or a foreign-currency line with no rate, is refused [gap GD-C-017]
+Each line's amount in its own currency is rounded to that currency's precision first, then converted and rounded again. The journal must balance in functional currency after this. A difference within the bound for [round-off and conversion residue](/core/posting-engine/#round-off-and-conversion-residue) is posted as an explicit round-off line [decision CORE-14]; For a larger difference, the user may choose to place it on a line to the unassigned postings account (a holding account on every chart), with a reason; an API caller may ask for the same. The journal still balances. Without that choice the journal is returned for correction, showing the difference, including on imports [decision SWEEP-R3-9]. A line with no amount is dropped, and the user is informed [gap GD-C-017] [decision SWEEP-R4-8]
+
+A foreign-currency line with no rate does not stop the journal. A person is asked for a rate, and the rate they give is accepted and stored. An unattended posting (API, agent or batch) uses the latest earlier rate, marks the journal "rate provisional" and raises an exception (an item on a list that someone must look at and clear). The maximum rate age is a check at level warn ([finding an exchange rate](/core/dimensions-and-books/#finding-an-exchange-rate)) [decision CORE-1]. If the pair of currencies has never had a rate, there is no earlier one to use: the journal is kept as "awaiting rate" and posts when a rate is entered [decision CORE-1]
 
 ### Lines that refer to a document
 
-A journal line that names an order, invoice or earlier journal is a settlement and obeys the same limits [gap GD-A-055]
+A journal line that names an order, invoice or earlier journal is a settlement and is tested against the limits below. Going above an order total or an open balance is a check at level warn by default, not a refusal. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. An entity may raise or lower the level [gap GD-A-055] [decision SWEEP-R4-7]
 
 | Reference | Rule |
 |---|---|
 | Advance | A customer advance is a credit and a supplier advance a debit [gap GD-A-055] |
-| Sales or purchase order | A sales order takes no debit and a purchase order no credit. The order must be approved, not closed and not fully billed. Existing advances plus this journal must not exceed its total [gap GD-A-055] |
-| Invoice or bill | It must be posted. The amount must not exceed its open balance, except for debit and credit notes [gap GD-A-055] |
+| Sales or purchase order | A sales order takes no debit and a purchase order no credit. The order must be approved, not closed and not fully billed. Existing advances plus this journal above the order's total is a check at level warn; if the user goes on, the excess becomes an unallocated advance (money on the party not yet set against a bill) [gap GD-A-055] [decision SWEEP-R4-7] |
+| Invoice or bill | It must be posted. An amount above its open balance is a check at level warn; if the user goes on, the excess becomes an unallocated advance. Debit and credit notes are outside this test [gap GD-A-055] [decision SWEEP-R4-7] |
 | Earlier journal | Not itself. That journal must have an unmatched line on the same account with an amount on the opposite side. An asset account is credited and a liability account debited. System exchange-difference journals are exempt from the side tests [gap GD-A-055] |
 
 Document holds apply too (see [holds](/workflows/purchases-and-payables/#holds-on-bills-and-suppliers)).

@@ -104,20 +104,23 @@ Settings are grouped into capabilities that can be turned on per entity: bill-wi
 ### Rounding
 
 - One server-side rounding function, on exact decimals, is the authority for every amount. Screens and previews show its results. Every rounding setting and pack rule must name its tie rule, either half away from zero (the default) or half to even; no unnamed or binary floating-point method is offered. The platform's [amount classes](/workflows/sales-and-receivables/#rounding) use half away from zero; half to even applies only where a rule pack names it for a statutory amount. [gap GL-B-010]
-- Invoice total rounding goes to the [rounding unit](/workflows/sales-and-receivables/#rounding) the entity has set for the currency and document kind; by default this is the currency's smallest cash unit, or the whole unit where the currency defines none. An exact half rounds away from zero for positive and negative totals alike. The difference is kept as its own rounding adjustment, in document and functional currency, and posted to the round-off account (`J060`, `J061`). [gap GL-B-011]
+- Invoice total rounding goes to the [rounding unit](/workflows/sales-and-receivables/#rounding) the entity has set for the currency and document kind; by default this is the currency's smallest cash unit, or the whole unit where the currency defines none. An entity may choose nearest, up or down for invoice totals. With nearest, an exact half rounds away from zero for positive and negative totals alike. [decision CORE-13] The difference is kept as its own rounding adjustment, in document and functional currency, and posted to the round-off account (`J060`, `J061`). [gap GL-B-011]
 
 ### Settings that affect money
 
-The registry must hold at least these. The entity's finance administrator changes them; each change is dated and audited. [gap GL-A-106]
+Every setting that affects money is changed by a holder of the permission [change accounting configuration](/multi-entity/access-and-approvals/#change-accounting-configuration); each change is dated and audited. Where another page says "finance administrator", "accountant with configuration rights" or "user with accounting configuration permission" for changing such a setting, it means a holder of this permission. [decision CORE-7]
+
+The registry must hold at least these. [gap GL-A-106]
 
 | Setting | Behaviour | Default [gap GL-A-106] |
 |---|---|---|
-| Maximum age of an exchange rate | See [finding an exchange rate](/core/dimensions-and-books/#finding-an-exchange-rate) | 7 days |
+| Maximum age of an exchange rate | A check at level warn; an entity may raise or lower it. See [finding an exchange rate](/core/dimensions-and-books/#finding-an-exchange-rate) [decision CORE-1] | 7 days |
+| Merging journal lines from different document lines | When on, lines that match on everything else are merged ([merging journal lines](/core/posting-rule-catalogue/#merging-journal-lines)) [decision CORE-5] | Off [decision CORE-5] |
 | Date of an exchange difference journal | Invoice date, payment date or date of matching | Payment date |
-| Over-billing allowance | Percentage by which a bill may exceed the amount or quantity on the order or receipt line it draws on; an item's own value takes precedence ([billing ceiling](/workflows/purchases-and-payables/#billing-ceiling-against-orders-and-receipts)); a named role may exceed the allowance | 0, no role |
-| Refuse sales on overdue balance | Turns on the separate [overdue-amount limit](/workflows/sales-and-receivables/#credit-exposure-and-overdue-amount): a new sales invoice is refused when the customer's overdue amount is above that limit; a named role may proceed | Off |
+| Over-billing allowance | Percentage by which a bill may exceed the amount or quantity on the order or receipt line it draws on; an item's own value takes precedence ([billing ceiling](/workflows/purchases-and-payables/#billing-ceiling-against-orders-and-receipts)); going above the allowance is a check at level warn by default; an entity may raise or lower it, and at stop only a user with the over-billing permission (a role the setting names) proceeds [decision SWEEP-R4-2] | 0, no role |
+| Check sales on overdue balance | Turns on the separate [overdue-amount limit](/workflows/sales-and-receivables/#credit-exposure-and-overdue-amount): a check at level warn by default on a new sales invoice when the customer's overdue amount is above that limit. The entity may raise or lower the level; at stop, only a holder of the override permission proceeds [decision F2] | Off |
 
-A supplier's bill number is unique per legal entity, supplier registration and year of the bill date, always ([validations](/workflows/purchases-and-payables/#validations)); it is not a setting. Tax on an early-payment discount is reduced only through a credit note ([cash discount](/core/open-items/#cash-discount)), so it needs no setting either. [gap GL-A-106]
+A supplier's bill number is expected to be unique per legal entity, supplier registration and year of the bill date ([validations](/workflows/purchases-and-payables/#validations)). A repeat is a check at level ask for a reason by default; an entity may raise or lower the level, but the match rule itself is not a setting [decision SWEEP-R4-1]. Tax on an early-payment discount is reduced only through a credit note ([cash discount](/core/open-items/#cash-discount)), so it needs no setting either. [gap GL-A-106]
 
 ## Requirements
 

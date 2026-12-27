@@ -19,8 +19,12 @@ stateDiagram-v2
   Submitted --> Draft: sent back
   Submitted --> Approved
   Draft --> Posted: no approval needed
+  state "Awaiting rate" as AwaitingRate
+  Draft --> AwaitingRate: unattended, pair never had a rate
+  Approved --> AwaitingRate: unattended, pair never had a rate
+  AwaitingRate --> Posted: rate entered
   Approved --> Posted: number allocated, journal written
-  Posted --> Cancelled: reversal journal, if still allowed
+  Posted --> Cancelled: reversal journal, if still allowed (reason if registered or reported)
   Posted --> Amended: replaced by a new version
   Posted --> Adjusted: credit or debit note raised against it
   Cancelled --> [*]
@@ -35,6 +39,10 @@ stateDiagram-v2
 | Approved | No | Optional provisional journal | Nobody; it posts on the scheduled date or immediately |
 | Posted | Yes | Yes | Nobody. Only cancel, amend or adjust |
 | Cancelled | Yes, kept | Reversed | Nobody |
+
+An unattended posting (API, agent or batch) for a currency pair that has never had a rate is accepted and kept in the state **awaiting rate**. It has no journal yet. An exception (an item on a list that someone must look at and clear) is raised, and the document posts by itself as soon as a rate is entered. Zero or 1 is never assumed. [decision CORE-1]
+
+Where an entity chooses the per-shift summary at the counter, the shift summary is the posting document and its bills are its lines. Each bill is kept, and its journal is the summary's journal, written at shift close. One journal per posting document still holds. [decision POS-1]
 
 A document's journals must be reversed only by cancelling, amending or correcting that document. A request to reverse a single ledger line, or a journal apart from its source document, is refused. [gap GL-C-010]
 
@@ -61,12 +69,14 @@ What may be done to a posted document depends on how far it has travelled.
 | Level | Reached when | Edit in place | Cancel | Correct by |
 |---|---|---|---|---|
 | 0 Open | Posted, period open, nothing reported | No | Yes | Cancel and re-create, or amend |
-| 1 Registered | A statutory identifier is issued (for example an invoice reference number) and its cancellation window has passed | No | No | Credit or debit note |
-| 2 Reported | Included in a filed return | No | No | Credit or debit note in a later period; amendment tables of the return |
-| 3 Period-locked | Accounting period closed | No | No | Adjustment in the current period, or reopen with approval |
-| 4 Audited | Year signed off | No | No | Prior-period item in the current year |
+| 1 Registered | A statutory identifier is issued (for example an invoice reference number) and its cancellation window has passed | No | Yes, in the books, at level ask for a reason [decision SWEEP-R3-1] | Credit or debit note, or cancel in the books [decision SWEEP-R3-1] |
+| 2 Reported | Included in a filed return | No | Yes, in the books, at level ask for a reason [decision SWEEP-R3-1] | Credit or debit note in a later period; amendment tables of the return; or cancel in the books [decision SWEEP-R3-1] |
+| 3 Period-locked | Accounting period closed | No | Yes. A locked date never refuses it: an actor with the right to post there posts on that date, anyone else in the first open period, linked to the original date, with a note [decision SWEEP-R1-2] | Adjustment in the current period, cancel, or reopen with approval [decision SWEEP-R1-2] |
+| 4 Audited | Year signed off | No | Yes. A locked date never refuses it: an actor with the right to post there posts on that date, anyone else in the first open period, linked to the original date, with a note [decision SWEEP-R1-2] | Prior-period item in the current year, or cancel [decision SWEEP-R1-2] |
 
-The platform computes the level and offers only the legal correction. An agent asking to "fix invoice 42" receives the allowed options for that invoice's level.
+Cancelling a registered or reported document in the books is allowed. It is a check at level ask for a reason by default. Before the user goes on, the system shows the consequence: the books will differ from what was reported. The difference is listed for the next return or an amended one. The outside registration itself (for example the invoice reference number) changes only if the government system accepts the change. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. Where the period is also locked or the year signed off, the rules of levels 3 and 4 still apply. [decision SWEEP-R3-1]
+
+The platform computes the level and offers the corrections for it, showing the consequence of each. An agent asking to "fix invoice 42" receives the options for that invoice's level. [decision SWEEP-R3-1]
 
 ## Amendment and lineage
 
@@ -83,6 +93,7 @@ flowchart LR
 ~~~
 
 - Versions of one document share an identity. Earlier versions stay readable with their journals and reversals.
+- An amendment that keeps the party keeps its payments allocated up to the new amount. Any excess becomes an unallocated advance (money held for the party and not yet set against a document). [decision CORE-3] Exchange difference journals are reversed only for payments that are released; for payments that stay allocated they stay. [decision CORE-3]
 - Each document line keeps a stable identifier across versions. Versions are compared by that identifier, never by row position. [gap GD-C-026]
 - Links are typed: created-from, amends, adjusts, settles, reverses, mirrors (the counterparty's copy), evidence (attached source such as a scanned bill or bank line).
 - Any figure in any report can be followed down to documents and across their links.
@@ -94,7 +105,7 @@ flowchart LR
 | Series scope | Per entity, registration, branch, document type and fiscal year, as configured |
 | Pattern | Prefix, branch code, year, running number, suffix; pack validates legal limits such as maximum length and allowed characters |
 | Allocation | At posting, never at draft, so drafts and rejected documents leave no gaps |
-| Gaps | Not possible in legal series; cancelled numbers are retained and reported |
+| Gaps | Legal documents (tax invoices and the like) keep the series the pack requires: no gaps, and cancelled numbers are retained and reported. Orders and other internal documents use an ordinary series that may have gaps; an entity may choose gapless [decision TRD-6] |
 | Manual numbers | Allowed for purchase bills (the supplier's number) and for migrated history |
 | Offline or external issue | A block of numbers can be reserved for a POS or offline device and reconciled on sync |
 
@@ -145,32 +156,33 @@ Every posted invoice and bill must have one derived **settlement status**, kept 
 | Order | Status | Applies when |
 |---|---|---|
 | 1 | Internal transfer | The counterparty is an internal party representing the billing entity itself |
-| 2 | Overdue | Outstanding is above zero and past due (below) |
-| 3 | Partly paid | Outstanding is above zero and below the invoice total |
-| 4 | Unpaid | Outstanding is above zero |
-| 5 | Credit note issued (sales) or debit note issued (purchases) | The document is not itself a return and a posted return is linked to it |
-| 6 | Return | The document is a return |
-| 7 | Paid | Outstanding is zero or below |
+| 2 | Unassigned | The receivable or payable line landed on the unassigned postings account (where a line goes when its account cannot be resolved) and has not been reassigned. The document has no open item, and is never shown as "Paid" [decision CORE-15] |
+| 3 | Overdue | Outstanding is above zero and past due (below) |
+| 4 | Partly paid | Outstanding is above zero and below the invoice total |
+| 5 | Unpaid | Outstanding is above zero |
+| 6 | Credit note issued (sales) or debit note issued (purchases) | The document is not itself a return and a posted return is linked to it |
+| 7 | Return | The document is a return |
+| 8 | Paid | Outstanding is zero or below |
 
 - Outstanding is rounded to currency precision before the tests. The invoice total is the rounded total, or the grand total where total rounding is off, in the currency of the party balance.
 - A document is past due when any [instalment](/core/open-items/#instalments-and-overdue) due before today still has a balance, even if its final due date is later; without a payment schedule it has one instalment, on its due date. A point-of-sale sale is also past due when its due date is before today.
 - A sales invoice that is unpaid, partly paid or overdue and has been discounted with a lender whose discounting is disbursed (not yet settled) must also show "and discounted".
-- The status must be recomputed on posting, on every settlement and un-allocation, when a note against the document is posted or cancelled, when its discounting changes, and by a daily job for documents that have become overdue. It is a view over posted data and changes no journal. [gap GL-B-012]
+- The status must be recomputed on posting, on every settlement and un-allocation, when a note against the document is posted or cancelled, when its discounting changes, when an unassigned line is reassigned [decision CORE-15], and by a daily job for documents that have become overdue. It is a view over posted data and changes no journal. [gap GL-B-012]
 
 ### Cancelling a posted document
 
 Cancelling must undo everything that depends on the document, in one transaction. All refusals are checked first; if any later step fails, nothing changes and the message names the record to deal with first. In order: [gap GD-A-004]
 
-1. Release every settlement against the document: each counterpart item gets its balance or unallocated amount back, advance totals on orders are recalculated, and each release is recorded. Releasing follows the period rule for un-allocation in [Open items](/core/open-items/#settlement). [gap GL-A-075]
-2. Reverse every journal the system generated because of the document: credit or debit note journals, exchange difference journals and the netting journal between a party's customer and supplier balances. Notes and journals entered by people are not touched. The same cascade applies when a document is amended. [gap GL-A-076]
+1. Release every settlement against the document (a true cancellation; a [coding correction](#correcting-the-coding-of-a-posted-document) releases none, and an amendment that keeps the party releases only what exceeds the new amount [decision CORE-3]): each counterpart item gets its balance or unallocated amount back, advance totals on orders are recalculated, and each release is recorded. Releasing follows the period rule for un-allocation in [Open items](/core/open-items/#settlement). [gap GL-A-075]
+2. Reverse every journal the system generated because of the document: credit or debit note journals, exchange difference journals and the netting journal between a party's customer and supplier balances. Notes and journals entered by people are not touched. The same cascade applies when a document is amended, except that exchange difference journals are reversed only for payments that are released; for payments that stay allocated they stay [decision CORE-3]. [gap GL-A-076]
 3. Remove the document from every bank statement line matched to it. The line recomputes its unallocated amount and status and loses its clearance date. A line split across several documents keeps the others. The user must be allowed to change each affected line, otherwise the cancellation is refused. [gap GL-A-094]
 4. Post the reversal of the document's own journals.
 
-Releasing settlements on cancel is an entity setting, on by default, with a separate setting for advances held against sales and purchase orders. Only an accountant with configuration rights may change them; changes are dated and audited. With the setting off, a settled document cannot be cancelled until a user un-allocates it.
+Releasing settlements on cancel is an entity setting, on by default, with a separate setting for advances held against sales and purchase orders. Only a holder of the permission [change accounting configuration](/multi-entity/access-and-approvals/#change-accounting-configuration) may change them; changes are dated and audited [decision CORE-7]. With the setting off, a settled document cannot be cancelled until a user un-allocates it.
 
 | Document | Further effects | Refused when |
 |---|---|---|
-| Sales invoice or credit note | Gift-voucher and loyalty entries are reversed (a return restores the original's earnings); coupon use is released; withholding entries are cancelled; time-sheet and inter-company links are removed | Points it earned have been redeemed; it is included in a posted day-close or consolidated sale (cancel that first); it is not a return and a linked order is closed or on hold |
+| Sales invoice or credit note | Gift-voucher and loyalty entries are reversed (a return restores the original's earnings); coupon use is released; withholding entries are cancelled; time-sheet and inter-company links are removed. Where points it earned have been redeemed, cancellation is allowed with a reason (level: ask for a reason); the customer's points balance may go negative and then shows on the exception list [decision POS-8] | It is included in a posted day-close or consolidated sale (cancel that first); it is not a return and a linked order is closed or on hold |
 | Purchase bill or supplier note | Withholding entries are cancelled; asset records created from it are undone; the inter-company link is removed; stock is reversed by the system that owns it: the [inventory module](/modules/inventory/), or an external system through its [feed](/core/external-subledgers/) | It is not a return and a linked order is closed or on hold |
 | Receipt or payment | Settlements, exchange journals and bank matches as above | A release in step 1 cannot be completed |
 | Journal | Settlements, exchange journals and bank matches as above; amounts that had been moved from an order advance return to the order; balances of the related payment requests are restored | A release in step 1 cannot be completed |
@@ -184,14 +196,15 @@ Two further refusals apply: [gap GD-C-021]
 
 A wrong account or dimension on a posted document (cost centre and project included) must be corrected by reverse-and-repost through the document, never by editing. The user must give a reason, which is stored with the reversal and the new journal. [gap GL-A-018]
 
-- It is allowed while the posting period is open. The document keeps its number and figures.
-- The system must compare what returns report before and after. If any figure or detail in a filed return would differ, it refuses and offers the correction for the document's freeze level. [gap GD-B-006]
+- It is allowed while the posting period is open. The document keeps its number and figures. Where the period is closed or locked, it is not refused: an actor with the right to post there corrects on the date; for anyone else the reversal and the repost are dated in the first open period, linked to the original date, with a note. [decision SWEEP-R1-2]
+- The document's payments stay allocated: its settlements move to the new journal in the same transaction. This holds whether or not releasing on cancel is switched on. A true cancellation still releases them. [decision CORE-3]
+- The system must compare what returns report before and after. If any figure or detail in a filed return would differ, this is a check at level ask for a reason by default, not a refusal. The system shows that the books will differ from what was reported, offers the correction for the document's freeze level and lets the user go on. The difference is listed for the next return or an amended one. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. The outside registration changes only if the government system accepts the change. [gap GD-B-006] [decision SWEEP-R3-1]
 - It is refused if any line of the document carries a deferred revenue or deferred expense schedule, unless the schedule's recognition journals are reversed with it ([reverse-and-repost](/core/posting-engine/#reverse-and-repost)); otherwise use a reclassification journal.
-- The document types that may be reposted this way are an entity setting (default: sales invoice, purchase bill, journal, receipt, payment), changed only by the entity's finance administrator, with the change dated and audited.
+- The document types that may be reposted this way are an entity setting (default: sales invoice, purchase bill, journal, receipt, payment), changed only by a holder of the permission [change accounting configuration](/multi-entity/access-and-approvals/#change-accounting-configuration), with the change dated and audited [decision CORE-7].
 
 ### Returns, credit and debit notes
 
-A return that names its original must satisfy all of these, or posting is refused with the failed test: [gap GL-C-034]
+A return that names its original must satisfy all of these, or posting is refused with the failed test. The rates test is the exception: it is a check at level warn by default [decision F2]. [gap GL-C-034]
 
 | Test | Rule |
 |---|---|
@@ -200,24 +213,24 @@ A return that names its original must satisfy all of these, or posting is refuse
 | Currency and exchange rate | Exactly those of the original |
 | Posting date and time | Not earlier than the original's; identical is accepted; a missing time counts as midnight |
 | Quantities | Not positive; zero is accepted |
-| Rates | Not negative, unless the entity setting for negative rates on that side (sales or purchases) allows it |
+| Rates | Not negative. A negative rate raises a check at level warn by default, set for each side (sales or purchases); the entity may raise it up to stop or turn it off. An override is recorded and shown on the exception list [decision F2] |
 
 A return without a reference to an original must carry an explicit reason.
 
 ### Validation
 
-- A line with zero quantity is refused, except on returns and debit notes and on unit-price lines of orders and quotations. A negative quantity is refused on a document that is not a return or debit note. [gap GL-C-037]
+- A line with zero quantity raises a check at level warn by default, except on returns and debit notes and on unit-price lines of orders and quotations; the entity may raise it up to stop or turn it off. An override is recorded and shown on the exception list [decision F2]. A negative quantity is refused on a document that is not a return or debit note. [gap GL-C-037]
 - Every validation must run again on every change to a record, including changes allowed after posting. For example, editing the fee or currency of an accepted bank statement line repeats the fee and currency checks. [gap GL-C-056]
 
 ### Due date limit
 
-- A due date earlier than the posting date (sales) or the supplier's bill date (purchases; posting date if none) is refused. The same day is accepted.
-- Where payment terms give a latest due date, counted in calendar days, a due date on that day passes. A later one is refused unless the user holds the entity's credit controller role, who gets a warning showing the excess days. With no role configured, nobody may exceed it. The setting is dated and audited.
+- A due date earlier than the posting date (sales) or the supplier's bill date (purchases; posting date if none) is a check at level warn. The same day raises no warning. [decision SWEEP-R3-2]
+- Where payment terms give a latest due date, counted in calendar days, a due date on that day passes. A later one is a check at level warn, and the warning shows the excess days. The entity may raise or lower the level of either check. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. The setting is dated and audited. [decision SWEEP-R3-2]
 - Returns, point-of-sale sales and documents that are set to ignore default terms skip the terms limit. [gap GL-C-043]
 
 ### Recurring agreements
 
-The settings in this section and the next three are changed by the entity's finance administrator, and each change is dated and audited.
+The settings in this section and the next three are changed by a holder of the permission [change accounting configuration](/multi-entity/access-and-approvals/#change-accounting-configuration), and each change is dated and audited. [decision CORE-7]
 
 A recurring agreement is the record behind billing that the platform itself raises. It must hold the party, the direction (sale or purchase), priced lines with quantities, the billing cycle (days, weeks, months or years, and a count), the billing timing, start date, optional end date and trial, payment terms, tax treatment, discounts, dimensions and posting policy. [gap GP-A-008] Billing timing is the start of the period, a set number of days before the start, or the end of the period (default). An additional discount is a percentage, an amount or both, on the net total or on the grand total (default). [gap GP-A-008]
 
@@ -234,7 +247,7 @@ Saving an agreement must be refused when any of these holds:
 | Calendar alignment is chosen without an end date, or with a cycle that is not in months [gap GP-A-009] |
 | A line currency differs from the agreement currency, which is the party's billing currency or else the functional currency [gap GP-A-009] |
 
-Each priced line uses one of the methods below. The price version used must be recorded on the document line, and a missing price refuses the line: it is never billed at zero. [gap GP-C-007]
+Each priced line uses one of the methods below. The price version used must be recorded on the document line. A line with no price is never billed at zero. It does not stop the run: the run goes on for the other lines and agreements, that invoice is kept as a draft, and an exception asks for the price. [gap GP-C-007] [decision SWEEP-R3-3]
 
 | Price method | Price of a full period |
 |---|---|
@@ -274,11 +287,11 @@ A generated line for an item marked for deferred revenue (sales) or deferred exp
 
 ### Billing runs
 
-- Each billing run must be a record listing every agreement considered and its outcome: billed, not due, skipped, or failed with the reason. Each agreement [commits or rolls back on its own](/core/posting-engine/#runs-that-post-many-journals); any error, of whatever kind, is isolated to its agreement and raises a task. [gap GP-A-020]
+- Each billing run must be a record listing every agreement considered and its outcome: billed, not due, skipped, or failed with the reason. Each agreement [commits or rolls back on its own](/core/posting-engine/#runs-that-post-many-journals); any error, of whatever kind, is isolated to its agreement and raises a task. [gap GP-A-020] A missing price is not such a failure: the invoice is kept as a draft, which counts as billed for its period, and the run records the missing price against it. [decision SWEEP-R3-3]
 - Activating an agreement that starts today or earlier must first preview the periods already due. Only those the user confirms are raised, each as a proposal; the others are recorded as skipped with the reason. An import or migration bills nothing on activation and records the periods already due as skipped. A skipped period is billed only on an explicit request. [gap GP-A-015]
 - A trial, its end day included, creates no document by default. Where a zero-value document is required, it is an explicit choice on the agreement, with its tax treatment taken from the [tax engine](/core/tax-engine/). [gap GP-A-019]
 - A run requested by hand applies the same due tests as a scheduled one. Billing a period before its trigger date is a separate early-billing action, with its own posting date no later than today and the price of the period, not of the days elapsed. [gap GP-C-009]
-- Each agreement must state what happens while an earlier document of it is overdue: **continue** billing (default), **pause** until nothing is overdue, or **stop** until a user resumes it. A period not billed for this reason is recorded as skipped with the reason, and is billed later only on an explicit request. [gap GP-A-016] Neither pause nor stop may delay an invoice beyond the date by which the rule pack in force requires it, for example for [continuous services](/workflows/sales-scenarios/#s26-recurring-and-continuous-services). [gap GP-A-016]
+- Each agreement must state what happens while an earlier document of it is overdue: **continue** billing (default, with a warning on the agreement), **pause** until nothing is overdue, or **stop** until a user resumes it [decision GP-A-016]. A period not billed for this reason, paused or stopped, is recorded as skipped with the reason, and is billed later only on an explicit request. [gap GP-A-016] A pause or stop that would delay an invoice beyond the date by which the rule pack in force requires it, for example for [continuous services](/workflows/sales-scenarios/#s26-recurring-and-continuous-services), is a check at level warn. The check shows the statutory consequence, and the user may go on. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. [gap GP-A-016] [decision SWEEP-R4-5]
 
 ### Agreement status, cancellation and restart
 
@@ -307,9 +320,9 @@ Cancellation must state its effective date, immediate or at the end of the curre
 |---|---|---|
 | DOC-01 | One lifecycle for all document types, including the Proposed state | P0 |
 | DOC-02 | Pack-defined statutory sub-states | P0 |
-| DOC-03 | Freeze levels computed per document, with only legal corrections offered | P0 |
+| DOC-03 | Freeze levels computed per document, with the corrections for the level offered. A registered or reported document may also be cancelled in the books at level ask for a reason, with the consequence shown [decision SWEEP-R3-1] | P0 |
 | DOC-04 | Versioned amendments and typed links; drill-down across links | P0 |
-| DOC-05 | Configurable number series allocated at posting, gapless, with reserved blocks for offline issue | P0 |
+| DOC-05 | Configurable number series allocated at posting, with reserved blocks for offline issue. Legal documents keep the series the pack requires; orders and other internal documents use an ordinary series that may have gaps, and an entity may choose gapless [decision TRD-6] | P0 |
 | DOC-06 | Approval as decision tables with delegation, escalation and maker-checker | P0 |
 | DOC-07 | Immutable evidence with stored extraction results | P0 |
 | DOC-08 | Recurring templates producing drafts or proposals | P1 |

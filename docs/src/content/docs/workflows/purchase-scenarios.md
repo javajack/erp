@@ -113,7 +113,7 @@ Each identifier (ID) links to its scenario. Frequency is a design estimate for a
 | Accounting entry | `J032` debit inventory and eligible input tax, credit supplier gross. If receipt was accrued use `J034` debit unbilled accrual and input, credit supplier. |
 | Return and statement effect | For ordinary reported invoices match GSTR-2B (`01-224`, [GST Council](https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-40-central-tax-english-2021.pdf)) and IMS actions (`01-159`, [GST portal](https://tutorial.gst.gov.in/downloads/news/revised_advisory_on_ims.pdf)), then include eligible other credit in GSTR-3B 4(A)(5) (`01-152`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm)). |
 | Deadlines and limits | Ordinary claim cutoff is the earlier of 30 November after the invoice or debit note financial year and filing the relevant annual return (`01-212`, [India Code](https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content)). |
-| What the platform checks | Reject duplicate supplier, year, type and number combinations. Send direct deliveries to P17 and part receipts to P16. |
+| What the platform checks | A likely duplicate supplier bill (same supplier, year, type and number) is a check at level ask for a reason. This check is about two different documents that look alike (same supplier and bill number). Posting the same document twice (same identity or idempotency key) stays impossible. [decision SWEEP-R4-1] Send direct deliveries to P17 and part receipts to P16. |
 | Evidence | `01-035`, `01-036`, `01-062`, `01-064`, `01-152`, `01-159`, `01-209`, `01-212`, `01-224`, `02-043`, `11-001`, `11-040` |
 
 ### P02 Service bills and resident withholding
@@ -563,7 +563,7 @@ Each identifier (ID) links to its scenario. Frequency is a design estimate for a
 | Accounting entry | No debit or credit for rejected duplicates or master edits. `J077` matches an existing voucher without a second journal. |
 | Return and statement effect | Compare one bill to GSTR-2B (`01-224`, [GST Council](https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-40-central-tax-english-2021.pdf)), payment register and existing resident statement line (`02-090`, [Tax department](https://www.incometax.gov.in/iec/foportal/newformpage/forms/form140-um?mobile-app=1)). |
 | Deadlines and limits | Block changes until independent review. Monitor the underlying credit cutoff (`01-212`, [India Code](https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content)) while investigating. |
-| What the platform checks | Compare supplier, date, value, bank account and image fingerprint. Confirm changes via a previously verified contact. Require separate vendor editor and payment approver. |
+| What the platform checks | Compare supplier, date, value, bank account and image fingerprint. Confirm changes via a previously verified contact. Require separate vendor editor and payment approver. A likely duplicate bill is a check at level ask for a reason. [decision SWEEP-R4-1] |
 | Evidence | `01-062`, `01-209`, `01-212`, `01-224`, `02-090` |
 
 ### P33 Foreign currency supplier bills

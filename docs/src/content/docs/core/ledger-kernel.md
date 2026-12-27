@@ -5,7 +5,7 @@ sidebar:
   order: 3
 ---
 
-The kernel is deliberately small. It stores balanced journals, refuses anything that breaks the rules below, and never changes what it has stored. Everything else in the platform is a producer of journals or a view over them.
+The kernel is deliberately small. It stores balanced journals, applies the rules below (a journal that breaks one is refused unless the rule states another outcome), and never changes what it has stored. [decision SWEEP-R3-8] Everything else in the platform is a producer of journals or a view over them.
 
 ## Shape
 
@@ -39,6 +39,7 @@ erDiagram
 | `actor`, `on_behalf_of` | Who posted: a user, an agent or a system job, and for whom |
 | `idempotency_key` | Guarantees one journal for one request |
 | `prev_hash`, `hash` | Hash chain per entity for tamper evidence |
+| `marks` | Set at posting: "rate provisional" where an unattended posting used an earlier exchange rate [decision CORE-1], and a mark where a line went to the unassigned postings account [decision CORE-15] |
 | `narration` | Free text |
 
 ### Entry line
@@ -49,7 +50,7 @@ erDiagram
 | `side`, `amount` | Debit or credit, in the entity's functional currency. `amount` is never negative: a negative figure is recorded as a positive amount on the opposite side [gap GL-C-024] |
 | `txn_currency`, `txn_amount`, `rate` | Transaction currency amount and the rate used |
 | `account_currency`, `account_amount` | Amount in the account's own currency. It must be stated where the account currency differs from the transaction currency; each line keeps its own rate, and no line's rate or amount may be derived from another line's rate [gap GD-C-027] |
-| `party` | Customer, supplier, employee or other party when the account is a control account |
+| `party` | Customer, supplier, employee or other party when the account is a control account. Blank on salary payable where the entity keeps it as a total [decision PAY-1], and may be blank on a manual journal line to a control account other than receivable, payable or tax (see K6) [decision CORE-10] |
 | `branch` | Operating unit |
 | `registration` | Tax registration for tax accounts |
 | `dimensions` | Cost centre, project, department and custom dimension values |
@@ -69,10 +70,10 @@ The kernel enforces these in the database transaction, not in application code a
 | K2 | With `branch_balancing = full`, debits equal credits per branch as well; the posting engine adds inter-branch lines so this holds | Constraint plus engine |
 | K3 | Posted journals and lines are never updated or deleted | No update or delete privilege on ledger tables; hash chain |
 | K4 | Corrections are a reversal journal plus a new journal, both linked | API offers only `reverse` |
-| K5 | A closed or locked period accepts no journal in the locked layers | Period table checked in the transaction |
-| K6 | Control accounts accept lines only from their sub-ledger documents and always carry a party. No journal type is exempt from the party rule, including reversals, reposts, closing journals and opening balances [gap GL-C-003]. A [manual journal](/workflows/journals-and-adjustments/#manual-journal) line on a receivable or payable control account, allowed only with the special permission and carrying a party and bill reference, is a sub-ledger entry for this rule [gap GD-B-018] | Account attribute checked on insert |
+| K5 | A closed or locked period accepts no journal in the locked layers, except from an actor with the right to post there. A cancellation, a stock movement, an advance application, a settlement or an opening entry dated there is never refused: for an actor without that right it posts in the first open period, linked to the intended date, with a note [decision SWEEP-R1-2] | Period table checked in the transaction |
+| K6 | Control accounts accept lines from their sub-ledger documents and, on a party control account, carry a party, with the manual journal cases stated at the end of this rule [decision CORE-10]. No journal type is exempt from the party rule, including reversals, reposts, closing journals and opening balances [gap GL-C-003]. A [manual journal](/workflows/journals-and-adjustments/#manual-journal) line on a receivable or payable control account, allowed only with the special permission and carrying a party and bill reference, is a sub-ledger entry for this rule [gap GD-B-018]. One exception to the party rule: salary payable is kept per employee by default, but where the entity has chosen by setting to keep it as a total, its lines carry no party and the per-employee detail is held in the payroll register [decision PAY-1]. A manual journal may post to any control account. Receivable, payable and tax control accounts keep their existing conditions: the special permission, the party or tax registration, and on receivable and payable accounts a bill reference. Every other control account (bank, employee, fixed asset, accrual, clearing, till, voucher, loyalty, work in progress per order) accepts a manual journal line with a warning and a reason, at level ask for a reason by default. The override is recorded and shown on the exception list. An amount not tagged with its party, asset or other reference is an unallocated item (an amount not yet assigned) on that account's reconciliation until someone assigns it. Inventory accounts follow their own manual journal rule [decision CORE-10]. Payroll and other events may also post to a bank ledger; those lines appear as book entries to be matched in reconciliation [decision CORE-10] | Account attribute and entity setting checked on insert |
 | K7 | Tax accounts always carry a registration | Account attribute checked on insert |
-| K8 | Dimension requirements of the account are met (for example, expense accounts need a cost centre where the entity says so) | Rule evaluated on insert |
+| K8 | Dimension requirements of the account are applied (for example, expense accounts need a cost centre where the entity says so). A blank mandatory dimension takes the entity's default value, else is left blank, and raises an exception. A value outside an allow or deny list is a check at level warn [decision SWEEP-R3-8]. A missing cost centre takes the entity's default and raises an exception (see [dimension checks](#dimension-checks-k8)) [decision CORE-15]. If the entity has no default cost centre either, the line posts without a cost centre and the exception still asks for one [decision CORE-15] | Rule evaluated on insert |
 | K9 | One idempotency key yields one journal; a repeat returns the original | Unique index |
 | K10 | Every line traces to its source document and posting rule; every posted document lists its journals | Foreign keys |
 | K11 | Amounts use exact decimal arithmetic; rounding happens only where a rule says, and the difference is an explicit line | Numeric types; no floating point |
@@ -92,7 +93,7 @@ Back-dating is therefore visible, never silent.
 
 ## States live outside the ledger
 
-The ledger holds only posted journals. Drafts, items awaiting approval and agent proposals live in the [document layer](/core/documents/). Two further stores sit beside the ledger:
+The ledger holds only posted journals. Drafts, items awaiting approval, documents awaiting an exchange rate [decision CORE-1] and agent proposals live in the [document layer](/core/documents/). Two further stores sit beside the ledger:
 
 | Store | Contents | Appears in statutory reports? |
 |---|---|---|
@@ -107,6 +108,7 @@ All three use the same structure and the same invariants, so a simulation exerci
 Balances are a derived, rebuildable projection:
 
 - A balance row exists per entity, layer, account, branch, party (for control accounts), registration (for tax accounts) and period.
+- A party posted in more than one currency has its balances kept per party and currency [decision CORE-2]. Salary payable kept as a total has no party on its balance [decision PAY-1].
 - Rows are updated in the same transaction as the journal for small tenants, and by an ordered projector for large ones. Either way the ledger lines are the truth and a balance can be recomputed from them at any time.
 - Period close writes a snapshot. Opening balances of a new year are computed, not posted as a giant journal, except for an approved transfer of profit to reserves or capital under the closing policy.
 
@@ -116,15 +118,15 @@ A sub-ledger is a filtered view of lines on control accounts:
 
 | Sub-ledger | Control accounts | Key |
 |---|---|---|
-| Receivables | Trade receivables, advances from customers | Party, open item |
-| Payables | Trade payables, advances to suppliers | Party, open item |
-| Employees | Salaries payable, staff advances, reimbursements | Employee |
+| Receivables | Trade receivables, advances from customers | Party and currency, open item [decision CORE-2] |
+| Payables | Trade payables, advances to suppliers | Party and currency, open item [decision CORE-2] |
+| Employees | Salaries payable, staff advances, reimbursements | Employee. Salary payable kept as a total has its employee detail in the payroll register [decision PAY-1] |
 | Banks and cash | Each bank and cash account | Statement line match |
 | Fixed assets | Asset cost, accumulated depreciation | Asset |
 | Loans | Borrowings, loans given | Loan |
 | Tax | Each tax component | Registration, period |
 
-Because the sub-ledger is the same data as the general ledger, the two cannot disagree. Reconciling them is a check that passes by construction.
+Because the sub-ledger is the same data as the general ledger, the two cannot disagree. Reconciling them is a check that passes by construction. A manual journal line on a control account other than receivable, payable or tax that lacks its party, asset or other reference is shown on that reconciliation as an unallocated item until someone assigns it [decision CORE-10].
 
 ## Storage and scale
 
@@ -141,7 +143,7 @@ Sizing targets and tenancy choices are in [Platform architecture](/platform/arch
 
 ## Detailed rules
 
-Every setting named below is changed by the entity's finance administrator, and each change is dated and audited.
+Every setting named below is changed by a holder of the permission [change accounting configuration](/multi-entity/access-and-approvals/#change-accounting-configuration), and each change is dated and audited. [decision CORE-7]
 
 ### What a journal must contain
 
@@ -152,13 +154,14 @@ Every setting named below is changed by the entity's finance administrator, and 
 
 Each dimension must have, per entity, two separate settings: mandatory on profit and loss accounts, and mandatory on balance sheet accounts. A disabled dimension, or an entity without the setting, imposes nothing [gap GL-A-052]
 
-An account may also restrict a dimension by a value list in one of two modes, and may make the dimension mandatory. A blank mandatory value is refused before list membership is tested; a blank optional value passes [gap GL-A-008]
+An account may also restrict a dimension by a value list in one of two modes, and may make the dimension mandatory. A blank mandatory value is not refused: it takes the entity's default value for the dimension, else is left blank, and raises an exception [decision SWEEP-R3-8]. This is settled before list membership is tested; a blank optional value passes [gap GL-A-008]. So a blank mandatory cost centre takes the entity's default cost centre and raises an exception [decision CORE-15]. If the entity has no default cost centre either, the line posts without a cost centre and the exception still asks for one [decision CORE-15]
 
 | Case | Outcome |
 |---|---|
-| Mandatory dimension is blank | Refused, naming the dimension and account |
-| Allow mode, value not in the list (an empty list admits no value) | Refused, naming the value, dimension and account |
-| Deny mode, value in the list | Refused, naming the value, dimension and account |
+| Mandatory cost centre is blank | Not refused. The line takes the entity's default cost centre and an exception (an item on a list that someone must look at and clear) is raised [decision CORE-15]. If the entity has no default cost centre either, the line posts without a cost centre and the exception still asks for one [decision CORE-15] |
+| Any other mandatory dimension is blank | Not refused. The line takes the entity's default value, else is left blank, and an exception naming the dimension and account is raised [decision SWEEP-R3-8] |
+| Allow mode, value not in the list (an empty list admits no value) | Check at level warn, naming the value, dimension and account. The override is recorded and shown on the exception list [decision SWEEP-R3-8] |
+| Deny mode, value in the list | Check at level warn, naming the value, dimension and account. The override is recorded and shown on the exception list [decision SWEEP-R3-8] |
 
 Reversals and the year-end closing journal carry the dimension values of the lines they offset and are not re-tested against these rules. [gap GL-A-008]
 
@@ -167,9 +170,9 @@ Reversals and the year-end closing journal carry the dimension values of the lin
 - The decimal places of each currency (its minor units) must come from platform reference data, never from a user's or entity's number format. A currency without them cannot be posted [gap GL-C-006]
 - Each amount must be rounded to the minor units of its currency before lines are summed. Balance checks and balance queries add the stored amounts and never round a column total into agreement [gap GL-C-007]
 - A missing or non-numeric amount must be refused. It is never read as zero [gap GL-C-008]
-- Every account has an account currency, the functional currency unless set otherwise. For events posted by rules it must be the functional or the document's transaction currency, and any other is refused, naming the account and the allowed currencies. Manual journals, payments, own-account transfers and closing journals may use a third currency. A line with a party must use the account currency already used for that party in the entity's posted lines, unless the entity allows [several currencies per party](/core/dimensions-and-books/#one-currency-per-party) [gap GL-C-004]
-- An account amount that is not supplied equals the functional amount when the account currency is functional, and the transaction amount when it is the transaction currency. Otherwise it is the functional amount divided by the account currency's rate, rounded to that currency's minor units (not a fixed two places). With no rate the line is refused; a supplied non-zero amount is kept [gap GL-C-005]
-- The kernel refuses any imbalance, however small: the producing rule must emit an explicit round-off line that states its reason [gap GD-B-003]
+- Every account has an account currency, the functional currency unless set otherwise. For events posted by rules it must be the functional or the document's transaction currency, and any other is refused, naming the account and the allowed currencies. A tax role account, or an exchange gain or loss account, in the wrong currency is not refused: the line posts to the unassigned postings account and an exception is raised [decision SWEEP-R3-10]. Manual journals, payments, own-account transfers and closing journals may use a third currency. A line with a party in an account currency other than the one already used for that party in the entity's posted lines is a check at level warn by default, and the override is recorded; the entity may set stop with the setting [several currencies per party](/core/dimensions-and-books/#one-currency-per-party) [gap GL-C-004] [decision SWEEP-R3-6]. Unless it is stop, a party may be posted in more than one currency [decision CORE-2] [decision SWEEP-R3-6]
+- An account amount that is not supplied equals the functional amount when the account currency is functional, and the transaction amount when it is the transaction currency. Otherwise it is the functional amount divided by the account currency's rate, rounded to that currency's minor units (not a fixed two places). A supplied non-zero amount is kept [gap GL-C-005]. A missing rate does not stop the line: the rate is obtained as in [finding an exchange rate](/core/dimensions-and-books/#finding-an-exchange-rate) [decision CORE-1]
+- The kernel refuses any imbalance, however small: the producing rule must emit an explicit round-off line that states its reason [gap GD-B-003]. A larger difference that the user chooses to place on the unassigned postings account is also an explicit line with a reason, so the journal balances [decision SWEEP-R3-9]
 
 ### Reversal
 
@@ -177,7 +180,7 @@ Reversals and the year-end closing journal carry the dimension values of the lin
 - A reversal must be built from the stored lines of the original journal, never rebuilt from the document or the current rules. Every posted line, including tax lines such as tax adjusted on an advance, must get its reversing line, even if the document or its rules have changed since, and no history is purged before a repost [gap GL-B-005] [gap GD-C-022]
 - A partial reversal, which only an operation on the [source document](/core/documents/#lifecycle) may ask for, must name the lines it reverses by identifier, never select them by matching field values, and the named lines must balance on their own under K1 and K2 [gap GL-B-004]
 - Each line can be reversed only once. A repeated request returns the existing reversal, a different request for an already reversed line is refused, and reversal never picks up earlier reversing lines of the same document [gap GL-C-011]
-- A journal that the platform derives from a document or settlement, such as a realised exchange difference, must record that source. Cancelling the source reverses its derived journals in the same transaction; undoing one allocation reverses only the journals derived from that pair [gap GL-A-083]
+- A journal that the platform derives from a document or settlement, such as a realised exchange difference, must record that source. Cancelling the source reverses its derived journals in the same transaction; undoing one allocation reverses only the journals derived from that pair [gap GL-A-083]. An amendment that keeps the party reverses exchange difference journals only for payments it releases; for payments that stay allocated they stay [decision CORE-3]. A coding correction is not a cancellation: the document's settlements move to the new journal, and the journals derived from them are not reversed [decision CORE-3]
 - Cancellation never marks or edits original lines. No mode, option, setting, role or job may change or delete ledger rows along with their document, or purge a posted or cancelled voucher, its number or its journals [gap GL-B-003] [gap GD-B-005]
 
 ### Period locks (K5)
@@ -189,13 +192,15 @@ Reversals and the year-end closing journal carry the dimension values of the lin
 |---|---|
 | New journal | Its posting date |
 | Reversing journal, including a scheduled auto-reversal | The reversal's posting date |
-| Cancelling a document, or reverse-and-repost | The original posting date and the new journals' posting dates |
+| Cancelling a document | The original posting date and the reversal's posting date are tested. A date that is not open to the actor does not refuse the cancellation: it posts in the first open period, linked to the original date, with a note [decision SWEEP-R1-2] |
+| Reverse-and-repost | The original posting date and the new journals' posting dates |
 
-- A lock's scope may be as narrow as one document type. The original posting date test on cancellation stops a later-dated reversal from being used to cancel a document in a locked period [gap GL-A-025]
+- A lock's scope may be as narrow as one document type. The original posting date is tested on cancellation too. A later-dated reversal therefore never changes balances in a period that is locked to the actor: it posts in an open period, linked to the original date, with a note [gap GL-A-025] [decision SWEEP-R1-2]
 - A lock covers its start and end dates, both inclusive. A year-end close covers every date up to and including its end date, so the first open date is the next day [gap GL-C-012]
 - A lock over a date range must start on or before it ends, must not end after the current date, and must not overlap another active lock of the same entity, layer and scope. Every check tests the journal's posting date, and each event schema states which document date becomes it (for example, the available-for-use date for capitalising an asset) [gap GL-A-028]
 - A range of one day is valid, and two ranges that share a start or end date overlap [gap GL-C-015]
-- After a year-end close, no journal may be dated on or before the latest closing end date in the layers it locks, except the closing journal, its reversal on reopening, and adjustments through a controlled reopen or the audit adjustments period ([Period close](/workflows/period-close/#year-end)). Once the entity has an unreversed year-end close, an opening balance entry must be refused whatever its date [gap GL-A-027]
+- After a year-end close, no journal may be dated on or before the latest closing end date in the layers it locks, except the closing journal, its reversal on reopening, and adjustments through a controlled reopen or the audit adjustments period ([Period close](/workflows/period-close/#year-end)). A cancellation, a stock movement, an advance application, a settlement or an opening entry entered after a year-end close is not refused; the next rule applies [gap GL-A-027] [decision SWEEP-R3-11] [decision SWEEP-R1-2]
+- A cancellation, a stock movement, an advance application, a settlement effective date or an opening entry that is dated in a closed or locked period, or entered after a year-end close, is never refused. An actor with the right to post there (an access permission) posts on the date. For anyone else it posts in the first open period, linked to the intended date, with a note. [decision SWEEP-R3-11] [decision SWEEP-R1-2]
 
 ### Year-end close and snapshots
 
@@ -220,9 +225,9 @@ Closes must run in unbroken order, and each refusal names the date or close that
 
 - An operation must rebuild the open-item projection from journals and settlement records together. It runs all or nothing: on any error the previous projection stays, the error is recorded and the run can be retried. It changes no ledger line or settlement record and does not re-apply current master-data rules to past entries [gap GL-A-023]
 - Settlement records are separate and append-only: matching and unmatching never change a posted line, and an allocation is undone by a new record that names the one it cancels [gap GL-B-013]
-- A comparison of open items with control account balances, by account and party, must run as proof that the two agree, including after a rebuild that touched only allocations [gap GL-B-019]
+- A comparison of open items with control account balances, by account and party, must run as proof that the two agree, including after a rebuild that touched only allocations [gap GL-B-019]. A party posted in more than one currency is compared per currency [decision CORE-2]. Salary payable kept as a total is not compared by party [decision PAY-1]. Unallocated lines from manual journals are listed as unallocated items in the comparison [decision CORE-10]
 - Bank clearance is its own audited record (who cleared or uncleared, when, and the clearance date), never a date written onto a journal or document [gap GL-B-018]
-- A scheduled check must test, over a look-back window, that each journal balances, that balances recompute from lines and that open items agree with control accounts. It stores each finding with the journal or account and the run time, removes a finding only when a later run covering it passes, and never corrects the ledger itself. It is on by default, with a configurable look-back (default 60 days) [gap GL-A-102]
+- A scheduled check must test, over a look-back window, that each journal balances, that balances recompute from lines and that open items agree with control accounts, counting unallocated items from manual journals separately [decision CORE-10]. It stores each finding with the journal or account and the run time, removes a finding only when a later run covering it passes, and never corrects the ledger itself. It is on by default, with a configurable look-back (default 60 days) [gap GL-A-102]
 - The scheduled check must also compare statement results with each other for each period in the look-back window: the profit must equal the movement in equity, where equity includes profit not yet closed. [gap GP-A-043] Capital, distributions and other entries posted directly to equity are first taken out of the movement. The closing journal changes neither figure: it is left out of the profit, and its transfer only moves profit within equity. The finding reports the first period that disagrees. [gap GP-A-043]
 
 ## Requirements

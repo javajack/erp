@@ -106,6 +106,8 @@ Within the commit: take locks in a stable order on the idempotency key and affec
 
 A limit on a balance, such as an account's [required side](/core/chart-of-accounts/#required-balance-side), must be tested inside the commit, after the locks are taken. The lock must cover everything the limit adds up, so two concurrent postings cannot each pass a limit that together they break. [gap GL-B-002]
 
+Posting never calls an outside exchange rate provider. The provider, where enabled, only loads the rate table, so posting gives the same journal every time. A missing rate never stops a posting: see [finding an exchange rate](/core/dimensions-and-books/#finding-an-exchange-rate). [decision CORE-1]
+
 Every other effect of a submission, including usage counters, loyalty points and order quantities and statuses, is written in this same transaction or not at all. Calls to outside systems leave through the outbox. [gap GD-C-008]
 
 A payment request's open balance must be reserved and reduced under a row lock, and an allocation that would take it below zero is refused; a cancellation adds it back. A gateway callback is deduplicated on provider and provider payment reference, so one payment settles once. Money reported against a cancelled, expired or already paid request settles nothing on it: it is recorded as unallocated and raised as a task. [gap GD-C-030]

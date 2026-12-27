@@ -20,6 +20,8 @@ The module tells a business what it plans to make, what went into production, wh
 | Applied labour and overhead cost, production variance | Pay calculation and actual wage cost: [payroll](/modules/payroll-and-hr/) or its feed |
 | Industry recipes, yields and batch records | [Sector packs](/sectors/) |
 
+Material requirements planning and product design import are optional features. They are built after bills, work orders, costing and job work. [decision MFG-6]
+
 ## Dependencies
 
 ~~~mermaid
@@ -37,9 +39,9 @@ flowchart LR
 | Requires | Inventory |
 | Uses when enabled | Payroll and HR for labour rates and actual cost; selling and buying for sales order demand, subcontracting purchase orders and job work bills |
 | Without selling and buying | In-house production works. Outward and inward job work documents, and order-driven planning, are unavailable |
-| Enable | From a period start. Needs work in progress accounts, at least one work in progress location, recovery and variance accounts, and opening balances for open work and for material held by job workers |
-| Production cost source | The production cost stream of the entity must not be a feed from that date |
-| Disable | From a period boundary, with no open work order, job card or job work order, and zero balances in work in progress and at job workers, or both handed to a feed at equal value. Inventory cannot be disabled first |
+| Enable | On any date; a date other than a period start is a check at level ask for a reason, and so is an unmet need below. Inventory must be enabled already or in the same step [decision SWEEP-R1-6]. Needs work in progress accounts, at least one work in progress location, recovery and variance accounts, and opening balances for open work and for material held by job workers |
+| Production cost source | The production cost stream of the entity must not be a feed from that date for any branch that uses the module [decision MC-4] |
+| Disable | On any date. The check looks for a period boundary, no open work order, job card or job work order, and zero balances in work in progress and at job workers, or both handed to a feed at equal value. It is a check at level ask for a reason by default; an entity may raise or lower it. A user who gives a reason may still disable. Open documents stay readable and are finished or cancelled in the core, and balances move by the cut-over entry. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. [decision SWEEP-R2-11] [decision SWEEP-R1-6] Disabling inventory while this module is enabled is the same check [decision SWEEP-R1-6]. If it goes ahead, this module keeps working with the core documents; its features that need inventory are switched off and listed in the warning [decision SWEEP-R1-6] |
 
 ## Records
 
@@ -68,7 +70,7 @@ All postable documents follow the [core lifecycle](/core/documents/#lifecycle). 
 | Document | Sub-states | Stock ledger effect | General ledger effect | Requirement ids |
 |---|---|---|---|---|
 | Bill of materials | active, default | None | None | MFG-R-001 to MFG-R-021 |
-| Product design | in progress, completed, failed, superseded | None | None | MFG-R-022 to MFG-R-027 |
+| Product design (optional, built later [decision MFG-6]) | in progress, completed, failed, superseded | None | None | MFG-R-022 to MFG-R-027 |
 | Production plan | material requested, in process, completed, closed | None; holds availability | None | MFG-R-031 to MFG-R-048 |
 | Work order | not started, stock reserved, in process, completed, stopped, closed | None; holds availability | None, except the residual written off at close | MFG-R-049 to MFG-R-059 |
 | Job card | open, work in progress, on hold, completed | None itself | Applied labour and overhead | MFG-R-068 to MFG-R-081 |
@@ -82,6 +84,8 @@ All postable documents follow the [core lifecycle](/core/documents/#lifecycle). 
 | Job work receipt and its return | completed, return issued | Consumption at the job worker; goods and secondary items in | Processed stock against material at job worker and charges | MFG-R-102 to MFG-R-108 |
 | Inward job work order | open, ongoing, produced, delivered, returned, closed | None | None | MFG-R-110, MFG-R-113 |
 | Customer material receipt and return; delivery of processed goods | none | Customer-owned quantity at zero value; delivery of processed goods carries our added cost | None for customer material; cost of goods sold on delivery | MFG-R-111, MFG-R-112, STK-R-066 to STK-R-068 |
+
+A bill of materials saved with a zero quantity, which is a check at level warn, has no per-unit cost. The cost shows as not available, and an exception (an item on a list that someone must look at and clear) asks for the quantity. [decision SWEEP-R2-1]
 
 ## Events sent to the posting engine
 
@@ -106,20 +110,21 @@ flowchart LR
 | Event | Raised when | Extra facts | Posting by role (debit / credit) | Reversal |
 |---|---|---|---|---|
 | Material issued (`J146`) | Transfer to production posts | Order requirement line | `wip_material` / raw material inventory | Return transfer, or cancel |
-| Material consumed (proposed) | A consumption or manufacture entry posts | Location consumed from | `wip_order` / `wip_material`, or / the store account if not transferred first | Cancel the entry |
+| Material consumed [decision CAT] | A consumption or manufacture entry posts | Location consumed from | `wip_order` / `wip_material`, or / the store account if not transferred first | Cancel the entry |
 | Labour applied (`J147`) | A job card or manufacture entry books operation time | Minutes, rate, workstation, cost component | `wip_order` / `labour_recovery` | Cancel the card or entry |
 | Overhead applied (`J148`) | Same, or a non-stock bill line is prorated | Basis and rate | `wip_order` / `overhead_recovery` | Same |
 | Production received (`J149`) | A manufacture entry posts | Finished quantity, process loss | Finished or semi-finished inventory / `wip_order` | Cancel the entry |
-| Secondary item received (proposed) | Same entry has co-products, by-products or scrap | Valuation type and basis | Item inventory / `wip_order` | Cancel the entry |
-| Abnormal production loss (`J151`) | Loss above the allowed percentage is approved | Reason, operation | `abnormal_waste` / `wip_order`, or / the inventory lost. Input tax review by the tax engine | Cancel the loss record |
-| Order cost residual (proposed) | A work order or job work order is closed with cost left | Residual, reason | `production_variance` / `wip_order`, or the reverse | Reopen the order |
-| Standard cost output variance (proposed) | Output of a standard cost item posts | Standard and actual | Inventory at standard / `wip_order` at actual, difference to `production_variance` | Cancel the entry |
-| Disassembly (proposed) | A disassembly posts | Source manufacture entry | Component inventory / finished inventory, at source values | Cancel |
+| Secondary item received [decision CAT] | Same entry has co-products, by-products or scrap | Valuation type and basis | Item inventory / `wip_order` | Cancel the entry |
+| Abnormal production loss (`J151`) | Loss is classed as abnormal: by default the part above the bill's planned loss percentage; the user may reclassify any loss with a reason. Where the bill states no planned loss percentage, a loss is normal by default and the user may classify it as abnormal, with a reason [decision MFG-2] | Reason, operation | `abnormal_waste` / `wip_order`, or / the inventory lost. Input tax review by the tax engine | Cancel the loss record |
+| Order cost residual [decision CAT] | A work order or job work order is closed with cost left | Residual, reason | `production_variance` / `wip_order`, or the reverse. For late actual operation cost the entity may choose to revalue earlier output instead [decision MFG-1] | Reopen the order |
+| Standard cost output variance [decision CAT] | Output of a standard cost item posts | Standard and actual | Inventory at standard / `wip_order` at actual, difference to `production_variance` | Cancel the entry |
+| Disassembly [decision CAT] | A disassembly posts | Source manufacture entry | Component inventory / finished inventory, at source values | Cancel |
 | Job work dispatch (`J154`) | Material leaves for the job worker | Job worker, challan facts | `stock_at_job_worker` / materials | Return from job worker, or cancel |
-| Job work receipt, not yet billed (proposed) | Processed goods are accepted and no bill has come | Consumption, charge at order rate | Processed inventory / `stock_at_job_worker` + goods received not billed | Cancel the receipt, or post a return receipt |
+| Job work receipt, not yet billed [decision CAT] | Processed goods are accepted and no bill has come | Consumption, charge at order rate | Processed inventory / `stock_at_job_worker` + goods received not billed | Cancel the receipt, or post a return receipt |
 | Job work receipt with bill (`J155`) | Goods and the conversion bill post together | Supplier bill, tax lines | Processed inventory + input tax / `stock_at_job_worker` + payable | Cancel |
 | Job charge billed later (`J034`) | The job worker's bill posts | Receipt line | Goods received not billed + input tax / payable | Cancel the bill |
-| Goods returned to job worker (proposed) | A return receipt posts | Original receipt line | `stock_at_job_worker` + goods received not billed or the debit note / processed inventory | Cancel the return |
+| Under-absorbed overhead allocation [decision CAT] | The accountant accepts the system's year-end proposal to allocate it to closing stock [decision MFG-5] | Amounts by item, accountant | Inventory (work in progress and finished goods) / production overhead variance. Posted only when the accountant accepts the proposal [decision MFG-5]. The same event writes a value-only stock ledger adjustment for the items affected, with no quantity change [decision MFG-5] | Reverse the journal and the stock adjustment together [decision MFG-5] |
+| Goods returned to job worker [decision CAT] | A return receipt posts | Original receipt line | `stock_at_job_worker` + goods received not billed or the debit note / processed inventory | Cancel the return |
 
 A customer's own material is received, issued to production and returned as stock entries with a quantity and a zero value. They write no journal. Our added cost goes into the processed goods and reaches cost of goods sold on delivery (`J150`).
 
@@ -131,7 +136,15 @@ value into finished stock = material consumed + labour and overhead applied + ot
 
 Where consumption was posted earlier, the entry takes its share of the order's `wip_order` balance by the rules of MFG-R-083. The engine computes the value; the module sends quantities and applied rates.
 
-### Proposed additions to the posting catalogue
+Actual operation cost that arrives after all output is received is taken as a production variance by default. The entity may choose to revalue the earlier output instead; the change then posts as linked adjustments, and no posted entry is edited. [decision MFG-1]
+
+Standard cost production is in the product, together with standard cost in inventory. [decision MFG-3]
+
+Applied overhead uses workstation rates by default. A normal-capacity calculation is an option. Under-absorption is reported at period end. [decision MFG-4]
+
+### Additions to the posting catalogue
+
+These rules are accepted into the [posting-rule catalogue](/core/posting-rule-catalogue/). [decision CAT]
 
 Figures are synthetic. Each example balances, and tax amounts are test inputs that imply no rate.
 
@@ -166,10 +179,13 @@ WIP order cost: 10,000 + 2,000 + 1,500 - 300 - 13,200 = 0.
 | `wip_order` | Sum over open orders of consumed and applied cost less output, loss and residual |
 | `stock_at_job_worker` | Value of stock entries at job worker locations |
 
-- `wip_material` and `stock_at_job_worker` are stock accounts and accept lines only from stock events. `wip_order` accepts lines only from manufacturing events and valuation adjustments of them. None carries a party, so invariant K6 applies to them as the [contract](/modules/module-contract/#control-accounts-and-reconciliation) reads it.
-- The recovery accounts are not control accounts. Actual wages and factory expense stay in their expense accounts; the recovery accounts offset them. The difference is under or over absorbed cost, reported and not posted.
-- The reconciliation report lists, per order: material issued, consumed, returned and on the floor; conversion applied; output, secondary items, loss and residual; and, per job worker, the quantity and value held with its dispatch date.
-- Close checklist task: both work in progress accounts and the job worker account tie with zero difference; no production movement dated in the period is waiting to post; no revaluation is pending; completed orders with a remaining cost are closed or explained; material at job workers beyond the return period is listed for action.
+- `wip_material` and `stock_at_job_worker` are stock accounts. Stock events are the normal way to post to them. A manual journal to either is allowed, with a warning, at level ask for a reason by default. Its amount is shown as a "manual inventory adjustment" line on the stock-to-ledger reconciliation, so that the reconciliation still ties. [decision CORE-8] The "manual inventory adjustment" line applies to an entity on perpetual stock accounting. For an entity on periodic accounting, the period-end stock entry is worked out against the ledger balance and so absorbs a manual journal; no separate line is shown [decision CORE-8].
+- Manufacturing events and valuation adjustments of them are the normal way to post to `wip_order`. A manual journal to it is allowed, with a warning, at level ask for a reason by default. Its amount is shown as an unallocated item on the `wip_order` reconciliation until someone assigns it to an order. [decision CORE-10]
+- Each such manual journal is recorded as an override (who, when, what the check said, the reason) and shown on the exception list. An entity may raise or lower the level. [decision CORE-8] [decision CORE-10]
+- None of the three accounts carries a party. Invariant K6 requires a party only on party control accounts, so none is needed here. [decision PAY-1]
+- The recovery accounts are not control accounts. Actual wages and factory expense stay in their expense accounts; the recovery accounts offset them. The difference is under or over absorbed cost. It is reported at period end and is not posted by itself. [decision MFG-4] At year end the system proposes an allocation of under-absorbed overhead to closing stock. The accountant decides, and it posts only when accepted. [decision MFG-5] The same event writes a value-only adjustment in the stock ledger for the items affected (no quantity change), so the stock ledger and the general ledger still agree. Closed order cost records are not reopened. The allocation shows on the order cost report as a separate year-end line. [decision MFG-5] The `wip_order` reconciliation counts that line for any share held on orders. [decision MFG-5]
+- The reconciliation report lists, per order: material issued, consumed, returned and on the floor; conversion applied; output, secondary items, loss and residual; and, per job worker, the quantity and value held with its dispatch date. The order cost report shows any year-end allocation as a separate line [decision MFG-5].
+- Close checklist task: both work in progress accounts and the job worker account tie with zero difference, with manual inventory adjustments [decision CORE-8] and unallocated items [decision CORE-10] shown on their own lines; no production movement dated in the period is waiting to post; no revaluation is pending; completed orders with a remaining cost are closed or explained; material at job workers beyond the return period is listed for action. At year end, the proposed allocation of under-absorbed overhead is accepted or left unposted by the accountant. [decision MFG-5]
 
 ## Adoption of the domain specification
 
@@ -180,14 +196,14 @@ WIP order cost: 10,000 + 2,000 + 1,500 - 300 - 13,200 = 0.
 | Bill structure and validation | MFG-R-001 to MFG-R-010 | Adopted. Changed: MFG-R-001 and MFG-R-008 lifecycle flags become versioned master data (design decision 5 below) | Scanned |
 | Explosion, tree, costing | MFG-R-011 to MFG-R-018 | Adopted | Scanned |
 | Cost refresh and replacement | MFG-R-019 to MFG-R-021 | Changed: new dated cost records and new versions; no posted record is edited (C2, C6) | MFG-R-019 read; rest scanned |
-| Design workspace | MFG-R-022 to MFG-R-027 | Adopted; rows are superseded by revisions, not deleted once posted | Scanned |
+| Design workspace | MFG-R-022 to MFG-R-027 | Adopted; rows are superseded by revisions, not deleted once posted. Design import is an optional feature, built after bills, work orders, costing and job work [decision MFG-6] | Scanned |
 | Forecast, schedule, production plan | MFG-R-028 to MFG-R-048 | Adopted on core states; created documents are drafts or proposals (C6). Plan reservations are projections | Scanned |
 | Work orders | MFG-R-049 to MFG-R-059 | Changed: MFG-R-051 posted requirements are not regenerated; MFG-R-059 automatic batches are retired, not deleted (C2) | MFG-R-051 read; rest scanned |
 | Material to production | MFG-R-060 to MFG-R-067 | Adopted. Changed: cancellation posts reversals (C2) | Scanned |
 | Job cards and shop floor | MFG-R-068 to MFG-R-081 | Adopted; effects on cost go through events (C1) | MFG-R-076 read; rest scanned |
-| Production costing | MFG-R-082 to MFG-R-086 | Changed: cost rows are event facts; late cost goes to later entries, adjustments or variance (C1, C3) | MFG-R-083, MFG-R-084, MFG-R-086 read; MFG-R-082, MFG-R-085 scanned |
+| Production costing | MFG-R-082 to MFG-R-086 | Changed: cost rows are event facts; late cost goes to later entries, adjustments or variance (C1, C3). Actual operation cost after all output is received is a variance by default, or revalues earlier output if the entity chooses [decision MFG-1] | MFG-R-083, MFG-R-084, MFG-R-086 read; MFG-R-082, MFG-R-085 scanned |
 | Operations, workstations, settings | MFG-R-087 to MFG-R-090 | Adopted | Scanned |
-| Requirements planning | MFG-R-091 to MFG-R-093 | Adopted; produces proposals (C6) | Scanned |
+| Requirements planning | MFG-R-091 to MFG-R-093 | Adopted; produces proposals (C6). Optional feature, built after bills, work orders, costing and job work [decision MFG-6] | Scanned |
 | Blanket orders | MFG-R-094, MFG-R-095 | Owned by selling and buying (C5) | Scanned |
 | Outward job work | MFG-R-096 to MFG-R-109 | Changed: MFG-R-107 reposting replaced (C3); MFG-R-108 and MFG-R-109 replaced by the events above (C1) | MFG-R-104, MFG-R-106 to MFG-R-108 read; rest scanned |
 | Inward job work | MFG-R-110 to MFG-R-113 | Adopted; totals are projections (C2) | Scanned |
@@ -200,15 +216,15 @@ WIP order cost: 10,000 + 2,000 + 1,500 - 300 - 13,200 = 0.
 
 ## Where our invariants change the source behaviour
 
-1. Design decision: work in progress is two balances. The source keeps issued material as stock in a work in progress warehouse and adds operation cost only when output is received (MFG-R-065, MFG-R-083, STK-R-042). A kernel stock account accepts stock events only (C4). Options are one account fed by both ledgers, value-only stock entries for conversion cost, or two accounts. We use two: `wip_material` ties to the stock ledger and `wip_order` to the order cost sub-ledger.
-2. Design decision: applied cost is posted when it is applied. The source rebuilds cost rows on each entry, uses planned cost until actual cost exists, and spreads late corrective cost over what is not yet produced (MFG-R-082 to MFG-R-084). Options are to revalue earlier output when actuals arrive or to leave it. Output keeps the cost applied at its posting; later cost goes to later output, and what is left at close is a variance.
+1. Design decision: work in progress is two balances. The source keeps issued material as stock in a work in progress warehouse and adds operation cost only when output is received (MFG-R-065, MFG-R-083, STK-R-042). A kernel stock account is fed by stock events (C4); a manual journal is only a recorded exception [decision CORE-8]. Options are one account fed by both ledgers, value-only stock entries for conversion cost, or two accounts. We use two: `wip_material` ties to the stock ledger and `wip_order` to the order cost sub-ledger.
+2. Design decision: applied cost is posted when it is applied. The source rebuilds cost rows on each entry, uses planned cost until actual cost exists, and spreads late corrective cost over what is not yet produced (MFG-R-082 to MFG-R-084). Options are to revalue earlier output when actuals arrive or to leave it. Output keeps the cost applied at its posting; later cost goes to later output, and what is left at close is a variance. When actual operation cost arrives after all output is received, it is a variance by default; the entity may choose to revalue earlier output instead. [decision MFG-1]
 3. Design decision: a changed input cost flows as adjustments. Posting a receipt includes reposting (MFG-R-107, STK-R-417). This conflicts with C2 and C3. The engine adjusts the consumption, then the output that took it, then later issues of that output, each as a linked entry dated by the contract rule. If an order's output has used a share of its cost, the adjustment is split between output and what is still on the order.
 4. Design decision: cancellation reverses. Cancelling receipts and entries removes automatic batches and rewrites order supply lines (STK-R-417, STK-R-061, STK-R-069). Options are deletion or reversal. We post reversals, derive order figures from posted entries, and deactivate batches.
 5. Design decision: a bill of materials is versioned. Posted bills change when costs are refreshed or a sub-bill is replaced everywhere (MFG-R-019, MFG-R-020, MFG-R-021). C6 lets nobody edit a posted document. Options are to treat the bill as an editable master or as a versioned one. We treat structure as an approved version and cost as a dated record; a work order keeps the version and rates it was posted with.
 6. Design decision: posted work order requirements stay. The source adds rows to a posted order for unrequired material and can regenerate rows (MFG-R-051, STK-R-019). Options are to edit the order or record the difference. An extra or substitute material is an approved addition linked to the order; required, transferred and consumed are derived.
 7. Design decision: the job work charge accrues once. The source credits an expense account at receipt for the service and raises a separate service purchase receipt (MFG-R-108, MFG-R-109). Options are to keep an expense clearing pair or to use the accrual that every unbilled receipt uses. We accrue to goods received not billed and clear it with `J034`; no second receipt is created.
-8. Design decision: every line resolves an account. The source can skip finished goods lines that have no inventory account and only report them (MFG-R-108). The posting engine refuses the whole event.
-9. Design decision: abnormal loss is not product cost. The source records process loss as a quantity (MFG-R-018, MFG-R-076) and carries its cost in the good units (MFG-R-114). Options are to keep that for all loss or to expense the part above the planned percentage. We absorb planned loss and post the excess with `J151`, matching the catalogue's production test case. See open decision 2.
+8. Design decision: every line resolves an account. The source can skip finished goods lines that have no inventory account and only report them (MFG-R-108). A line with no account posts to the unassigned postings account and an exception is raised; the event is not refused [decision CORE-15].
+9. Design decision: abnormal loss is not product cost. The source records process loss as a quantity (MFG-R-018, MFG-R-076) and carries its cost in the good units (MFG-R-114). Options are to keep that for all loss or to expense the part above the planned percentage. By default the bill's planned loss percentage is the test: we absorb planned loss and post the excess with `J151`, matching the catalogue's production test case. The user may reclassify any loss with a reason. Where the bill states no planned loss percentage, a loss is normal by default and the user may classify it as abnormal, with a reason. See Decisions taken, item 2. [decision MFG-2]
 10. Design decision: bulk runs are atomic per item. BOM replacement and cost update commit midway and bypass validation ([manufacturing](/domain-specs/manufacturing/), MFG-R-020, MFG-R-021). Each bill is committed whole through the same operation as a manual change, and a run resumes from what is not done.
 
 ## Settings and rule-pack parameters
@@ -221,6 +237,8 @@ The full list is in the [settings of the manufacturing specification](/domain-sp
 | Consumption before output | Entity | Off |
 | Consumption basis: bill or material transferred | Entity, bill | Bill |
 | Corrective cost in valuation | Entity | Off |
+| Actual operation cost after all output is received: variance, or revalue earlier output | Entity | Variance [decision MFG-1] |
+| Applied overhead basis: workstation rates, or normal-capacity calculation | Entity | Workstation rates [decision MFG-4] |
 | Over-production and extra transfer allowances | Entity | 0 |
 | Completion basis | Entity | Manufactured plus process loss |
 | Work in progress, scrap and finished goods locations | Entity, work order | None |
@@ -253,15 +271,17 @@ The full list is in the [settings of the manufacturing specification](/domain-sp
 | `jobwork.receipt.preview`, `.commit` | preview, commit | Receipt or return with its journal |
 | `manufacturing.reconcile` | query | Tie of the three accounts |
 
+Every check runs on the server, so people, API callers and agents get the same answer. This includes the operation checks that the source enforces only on screen. Each is at level warn by default. An entity may raise or lower it: off, inform, warn, ask for a reason, ask for approval, stop. An override is recorded (who, when, what the check said, the reason) and shown on the exception list. Access rights are not one of these checks and stay as the entity sets them. [decision MFG-7]
+
 ## Working beside an external feed
 
 | Situation | Behaviour |
 |---|---|
 | Production run outside, stock outside | Module off. The [stock valuation movement feed](/core/external-subledgers/#stock-valuation-movement) sends consumption, output and work in progress values |
 | Production run outside, inventory module on | The outside system sends issue and receipt requests with its source keys; inventory values them. Conversion cost arrives as a feed into the production cost stream; with the module off there is no order cost sub-ledger |
-| Module on | The production cost stream refuses feeds from the cut-over date |
-| Moving from feed to module | At a period start, open work orders with their cost, bring floor and job worker stock in as opening entries, and tie the total to the feed's work in progress balance. A difference is an approved adjustment |
-| Moving from module to feed | Close or short-close orders, reconcile, pass closing values to the feed. History stays |
+| Module on | The production cost stream refuses feeds from the cut-over date for the branches whose source is the module [decision MC-4] |
+| Moving from feed to module | On any date; a date other than a period start is a check at level ask for a reason [decision SWEEP-R1-6]. On that date, open work orders with their cost, bring floor and job worker stock in as opening entries, and tie the total to the feed's work in progress balance. A difference is an approved adjustment |
+| Moving from module to feed | Close or short-close orders, reconcile, pass closing values to the feed. History stays. Orders may be left open or balances not handed over: that is allowed with a reason, open orders are finished or cancelled in the core, and balances move by the cut-over entry [decision SWEEP-R2-11] |
 
 ## Requirements
 
@@ -271,10 +291,10 @@ The full list is in the [settings of the manufacturing specification](/domain-sp
 | MOD-MFG-R-002 | Input movements carry no value; output value is computed by the engine from consumption, applied cost and secondary values | C1, C2, MFG-R-083 |
 | MOD-MFG-R-003 | A retried posting of an entry, card or receipt creates no second stock entry or journal | C1 |
 | MOD-MFG-R-004 | Stock movements, journals and order figures of one document commit together | C1, MFG-R-107 |
-| MOD-MFG-R-005 | `wip_material` and `stock_at_job_worker` accept only stock events; `wip_order` accepts only manufacturing events and their adjustments | C4 |
+| MOD-MFG-R-005 | `wip_material` and `stock_at_job_worker` are posted by stock events, and `wip_order` by manufacturing events and their adjustments. A manual journal to any of the three is allowed with a warning and a reason, as a recorded override. It shows as a "manual inventory adjustment" line for the two stock accounts under perpetual accounting (under periodic accounting no separate line is shown) [decision CORE-8] and as an unallocated item for `wip_order` until assigned [decision CORE-10] | C4 |
 | MOD-MFG-R-006 | Every `wip_order` line carries its work order or job work order | C4 |
-| MOD-MFG-R-007 | A reconciliation report and close task cover the three control accounts with zero tolerance | C4 |
-| MOD-MFG-R-008 | Closing an order posts any remaining order cost as variance; a closed order keeps none | C4, Design decision: no stranded cost |
+| MOD-MFG-R-007 | A reconciliation report and close task cover the three control accounts with zero tolerance. Manual journal amounts show on their own lines and are not a difference [decision CORE-8] [decision CORE-10] | C4 |
+| MOD-MFG-R-008 | Closing an order posts any remaining order cost as variance; a closed order keeps none. Where the entity chose to revalue earlier output for late actual operation cost, that cost goes to the output first [decision MFG-1] | C4, Design decision: no stranded cost |
 | MOD-MFG-R-009 | A changed input cost posts linked adjustments through consumption, output and later issues | C2, C3 |
 | MOD-MFG-R-010 | Cancellation and amendment post reversals; no posted row or posted document figure is changed or removed | C2, STK-R-417 |
 | MOD-MFG-R-011 | A posted bill version and its cost records are never edited; a work order stores the version and rates used | C2, C6, MFG-R-019 |
@@ -285,20 +305,38 @@ The full list is in the [settings of the manufacturing specification](/domain-sp
 | MOD-MFG-R-016 | Job work return periods and movement document rules are read from the rule pack | C10 |
 | MOD-MFG-R-017 | A job work charge is accrued at receipt and cleared by one bill, never both accrued and billed to stock | C1, MFG-R-109 |
 | MOD-MFG-R-018 | Customer-owned material is held at zero value, per customer, and never writes a journal | C2, MFG-R-111 |
-| MOD-MFG-R-019 | Loss above the planned percentage is recorded with a reason and posted as abnormal waste | Design decision: keeps abnormal loss out of stock value |
+| MOD-MFG-R-019 | By default, loss above the bill's planned percentage is recorded with a reason and posted as abnormal waste; the user may reclassify any loss with a reason. Where the bill states no planned percentage, a loss is normal by default and may be classified as abnormal, with a reason [decision MFG-2] | Design decision: keeps abnormal loss out of stock value |
 | MOD-MFG-R-020 | Actual wage cost is never posted a second time by manufacturing; only applied rates reach `wip_order` against recovery accounts | C8, C1 |
-| MOD-MFG-R-021 | Enabling needs inventory, accounts, locations, opening work and a zero-difference tie-out | C8 |
-| MOD-MFG-R-022 | The production cost feed and the module cannot both post for one entity and period | C8 |
+| MOD-MFG-R-021 | Enabling needs inventory, accounts, locations, opening work and a zero-difference tie-out. A date inside a period, or an unmet need other than inventory, is a check at level ask for a reason [decision SWEEP-R1-6] | C8 |
+| MOD-MFG-R-022 | The production cost feed and the module cannot both post for one entity, branch and period [decision MC-4] | C8 |
 | MOD-MFG-R-023 | Every write has a preview showing stock entries, journal and adjustments | C9 |
 
-## Open decisions for the product owner
+## Decisions taken
 
-| Number | Question | Recommendation |
-|---|---|---|
-| 1 | When actual operation cost arrives after all output is received, revalue the output or take a variance | Take a variance; revaluing makes every late time log move cost of sales |
-| 2 | Is the planned loss percentage on the bill the test for abnormal loss | Yes, per bill; where the bill states none, ask the user to classify the loss |
-| 3 | Is standard cost production in the first release | Later, with standard cost in inventory |
-| 4 | Is applied overhead rate based on workstation cost rows enough, or is a normal-capacity calculation needed | Workstation rates, with an under-absorption report at period end |
-| 5 | Must under-absorbed overhead be allocated to closing stock at year end | Leave as an accountant's adjustment in the first release; confirm with an auditor |
-| 6 | Is material requirements planning and product design import in the first release | No; bills, work orders, costing and job work first |
-| 7 | Are operation checks that the source enforces only on screen enforced by the server | Yes, all of them |
+1. When actual operation cost arrives after all output is received, revalue the output or take a variance?
+
+   Decision (27 December 2026): Take a variance by default. The entity may choose to revalue earlier output instead. [decision MFG-1]
+
+2. Is the planned loss percentage on the bill the test for abnormal loss?
+
+   Decision (27 December 2026): Yes, it is the default test. The user may reclassify any loss with a reason. Where the bill states no planned loss percentage, a loss is treated as normal by default and the user may classify it as abnormal, with a reason. [decision MFG-2]
+
+3. Is standard cost production in the first release?
+
+   Decision (27 December 2026): It is in the product, with standard cost in inventory. [decision MFG-3]
+
+4. Is an applied overhead rate based on workstation cost rows enough, or is a normal-capacity calculation needed?
+
+   Decision (27 December 2026): Workstation rates by default. A normal-capacity calculation is an option. Under-absorption is reported at period end. [decision MFG-4]
+
+5. Must under-absorbed overhead be allocated to closing stock at year end?
+
+   Decision (27 December 2026): The accountant decides. The system proposes an allocation to closing stock and posts it only when accepted. The entry debits inventory (work in progress and finished goods) and credits production overhead variance. [decision MFG-5] The same event writes a value-only adjustment in the stock ledger for the items affected (no quantity change), so the stock ledger and the general ledger still agree. Closed order cost records are not reopened. The allocation shows on the order cost report as a separate year-end line. [decision MFG-5]
+
+6. Is material requirements planning and product design import in the first release?
+
+   Decision (27 December 2026): Both are in the product as optional features. They are built after bills, work orders, costing and job work. [decision MFG-6]
+
+7. Are operation checks that the source enforces only on screen enforced by the server?
+
+   Decision (27 December 2026): Every check runs on the server, so people, API callers and agents get the same answer. Each is at level warn by default; an entity may raise it. [decision MFG-7]

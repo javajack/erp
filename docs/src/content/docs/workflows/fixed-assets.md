@@ -35,7 +35,7 @@ Company law and income-tax law compute depreciation differently. Each asset has 
 | Layer | Basis | Unit | Typical method |
 |---|---|---|---|
 | Statutory | Useful life prescribed or justified under company law and accounting standards | Individual asset or component | Straight line or diminishing balance (`12-006`), pro rata from availability for use (`04-063`, `04-092`) |
-| Tax | Rates prescribed by tax law | Block of assets | Written-down value on the block, with half-rate rules for part-year use |
+| Tax | Rates prescribed by tax law | Block of assets | Written-down value on the block, with half-rate rules for part-year use. Posts at year end by default; a monthly provisional posting is an option [decision AST-1] |
 | Management | Owner's own view, if wanted | Asset | Any |
 
 The difference between statutory and tax depreciation feeds the deferred-tax computation. Rates and lives come from the country pack as effective-dated tables.
@@ -46,7 +46,7 @@ The difference between statutory and tax depreciation feeds the deferred-tax com
 |---|---|
 | Purchase for an asset under construction | Dr capital work in progress, Dr input tax where creditable, Cr supplier |
 | Capitalisation | Dr asset, Cr capital work in progress (or directly from the bill) |
-| Depreciation run | Dr depreciation by dimension, Cr accumulated depreciation; one run per layer |
+| Depreciation run | Dr depreciation by dimension, Cr accumulated depreciation; one run per layer. Tax-layer block depreciation posts at year end by default, or also monthly as a provisional posting if the entity chooses [decision AST-1] |
 | Addition to an existing asset | Increases cost; life reassessed |
 | Transfer between branches | Dimension change; inter-branch lines under branch balancing; a taxable document if across registrations |
 | Transfer between entities | Sale in one, purchase in the other |
@@ -58,6 +58,7 @@ The difference between statutory and tax depreciation feeds the deferred-tax com
 ## Controls and reports
 
 - Capitalisation threshold and category rules decide asset versus expense at bill coding.
+- A manual journal may post to a fixed-asset control account, with a warning and a reason, at level ask for a reason by default. A line without its asset is shown as an unallocated item on the control account reconciliation until someone assigns it [decision CORE-10].
 - Physical verification: lists by location and custodian, with scan-to-confirm and exception recording.
 - Asset register (`02-197`). The platform shows opening, additions, disposals and closing for cost and depreciation.
 - Ageing of capital work in progress.
@@ -69,13 +70,13 @@ Where the applicable standard requires lessee accounting on the balance sheet, a
 
 ## Detailed rules
 
-The finance administrator sets, per asset category, whether bills create assets and whether units are grouped; each change is dated and audited.
+A holder of the permission [change accounting configuration](/multi-entity/access-and-approvals/#change-accounting-configuration) sets, per asset category, whether bills create assets and whether units are grouped; each change is dated and audited [decision CORE-7].
 
 ### From bill to asset
 
 - Posting a capital bill line in a category that creates assets must create draft assets linked to the bill and the line: one per unit, or one for the line where the category groups them. Without grouping the quantity must be a whole number, and a location is required. A draft asset has depreciation off until it is capitalised. For other categories the user is told to create the asset. [gap GD-A-039]
-- A return is refused unless the quantity kept (original, less earlier returns, less this one) is at least the quantity held by draft and capitalised assets of that line. The message names the assets to delete or cancel first. [gap GD-A-039]
-- Cancelling the bill is refused while a linked asset has posted journals; cancel those events first, by reversal. A draft asset created by the bill is removed with it, and one created by hand only loses its link to the bill. [gap GD-A-039]
+- A return that leaves the quantity kept (original, less earlier returns, less this one) below the quantity held by draft and capitalised assets of that line is allowed, as a check at level ask for a reason by default. The message names the linked assets, and they show on the exception list for disposal or adjustment. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. An entity may raise or lower the level [gap GD-A-039] [decision SWEEP-R4-14]
+- Cancelling the bill while a linked asset has posted journals is allowed, as a check at level ask for a reason by default. The linked assets show on the exception list for disposal or adjustment, and the override is recorded. Their posted journals are not edited or deleted; they are corrected by a reversal or a disposal. A draft asset created by the bill is removed with it, and one created by hand only loses its link to the bill [gap GD-A-039] [decision SWEEP-R4-14]
 
 ## Requirements
 

@@ -45,7 +45,7 @@ flowchart TD
 
 **Bank rules** are decision tables on description text, amount range, counter-party and account. They are suggested from repeated manual treatment ("you coded this description the same way four times; make it a rule?") and stay visible and editable.
 
-A **reconciliation statement** per account and date shows book balance, bank balance, and the items explaining the difference (cheques issued not presented, deposits not credited, bank lines not booked). It can be frozen at period end.
+A **reconciliation statement** per account and date shows book balance, bank balance, and the items explaining the difference (cheques issued not presented, deposits not credited, bank lines not booked, and book entries not yet matched, such as manual journals and payroll [decision CORE-10]). It can be frozen at period end.
 
 Follow customer receipts in [S33](/workflows/sales-scenarios/#s33-cash-cheque-digital-and-unallocated-receipts), supplier payment runs in [P37](/workflows/purchase-scenarios/#p37-payment-runs-netting-and-failure) and foreign-currency settlements in [S13](/workflows/sales-scenarios/#s13-goods-and-service-exports) and [P33](/workflows/purchase-scenarios/#p33-foreign-currency-supplier-bills).
 
@@ -71,7 +71,7 @@ Intermediaries may settle later and deduct fees (`10-339`, `12-004`). Each tende
 | Deposits | Cash in transit until the bank credits it |
 | Petty cash and imprest | Float per custodian, replenished against submitted vouchers |
 | Limits | Legal limits on cash receipts and payments checked at entry by the country pack; high-value cash transactions listed for statutory reporting |
-| Negative cash | Blocked or warned per setting |
+| Negative cash | Warn or stop, per setting |
 
 ## Cheques and instruments
 
@@ -92,7 +92,7 @@ A transfer in one currency that arrives short must stay in transit, or the short
 
 ## Controls
 
-- A bank account's ledger can be posted only by bank documents and reconciled lines.
+- Bank documents, reconciled lines, manual journals, payroll and other events may post to a bank account's ledger. A posting that did not come from a bank line appears as a book entry to be matched in reconciliation [decision CORE-10].
 - Changing a supplier's bank details needs approval and a cooling period before the next payment.
 - Payment release requires maker-checker and a second factor; agents can prepare but not release.
 - Signatory and limit data are kept per account to route approvals.
@@ -108,7 +108,7 @@ A transfer in one currency that arrives short must stay in transit, or the short
 
 ## Detailed rules
 
-Every setting named below is changed by the entity's finance administrator, and each change is dated and audited.
+Every setting named below is changed by a holder of the permission [change accounting configuration](/multi-entity/access-and-approvals/#change-accounting-configuration), and each change is dated and audited [decision CORE-7].
 
 ### Importing a statement
 
@@ -130,7 +130,7 @@ Every setting named below is changed by the entity's finance administrator, and 
 - A voucher may be matched only if it moves that bank account's ledger by a positive net amount in the line's direction. What is available is that movement less what other statement lines already hold for the same account. The allocation is the smaller of the available amount and the line's remainder. A voucher that does not touch the account, or has nothing available, is refused, naming the voucher and account. The check and the allocation run in one transaction. [gap GL-A-090]
 - A voucher gets a clearance date only when its whole available amount on this account is used and every other bank account it moves is fully allocated. The date is the latest date among the statement lines allocated to it for this account. A partial use sets no date. [gap GL-A-090]
 
-Candidates for a line are posted vouchers on the same bank account, in the same direction, not yet cleared and with an amount available. [gap GL-C-058]
+Candidates for a line are posted vouchers on the same bank account, in the same direction, not yet cleared and with an amount available. [gap GL-C-058] Vouchers include manual journals, payroll and other events posted to the bank ledger [decision CORE-10].
 
 | Step | Rule [gap GL-C-058] |
 |---|---|
@@ -172,16 +172,16 @@ Opening balance lines count as cleared. The statement lists each item and shows 
 
 ### Receipts, payments and transfers
 
-All of these are refused before anything is posted, naming the field or row.
+These tests run before anything is posted and name the field or row. A case that fails is refused, except a missing exchange rate [decision CORE-1] and the cases marked below as checks. A check lets the user go on. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. An entity may raise or lower the level [decision SWEEP-R4-11] [decision SWEEP-R4-12].
 
 | Case | Rule |
 |---|---|
-| Paid amount, received amount or exchange rate | Must be present and above zero [gap GD-C-016] |
+| Paid amount, received amount or exchange rate | The paid and received amounts must be present and above zero. A rate that is given must be above zero [gap GD-C-016]. A net-negative receipt or payment follows its own row below [decision SWEEP-R4-12]. A missing rate never stops the posting: a person is asked for a rate, and the rate they give is accepted and stored. An unattended posting (API, agent or batch) uses the latest earlier rate, marks the journal "rate provisional" and raises an exception (an item on a list that someone must look at and clear). The maximum rate age is a check at level warn ([finding an exchange rate](/core/dimensions-and-books/#finding-an-exchange-rate)) [decision CORE-1]. If the pair of currencies has never had a rate, there is no earlier one to use: the document is kept as "awaiting rate" and posts when a rate is entered [decision CORE-1] |
 | Allocation row | Must not take an invoice or instalment beyond its current outstanding, counting all rows of the request; a negative (credit) allocation is tested the same way on its own side. Amounts are compared after rounding to the currency precision, with no tolerance; see [allocation limits](/core/open-items/#allocation-limits) [gap GD-C-016] |
-| Customer receipt or supplier payment whose signed allocations total below zero | Refused: the money would move the other way [gap GD-A-018] |
+| Customer receipt or supplier payment whose signed allocations total below zero | The money would move the other way, so the user is offered the opposite document. If they go on, it is a check at level ask for a reason [gap GD-A-018] [decision SWEEP-R4-12] |
 | Own-account transfer | Needs two different accounts [gap GD-A-018] |
-| Both accounts in one currency | The amount received cannot exceed the amount paid; equal is accepted [gap GD-A-018] |
-| Payment that moves a bank account | Instrument reference and date are mandatory where the payment method says so (the default for every method). Both sides of a transfer are tested [gap GD-A-017] |
+| Both accounts in one currency | An amount received above the amount paid is a check at level warn; equal passes. The difference goes to bank charges or, if the user does not say, to the unassigned postings account (a holding account on every chart), with an exception [gap GD-A-018] [decision SWEEP-R4-11] |
+| Payment that moves a bank account | Where the payment method says so (the default for every method), an instrument reference and date are expected. A missing instrument reference is a check at level warn; the date stays mandatory. Both sides of a transfer are tested [gap GD-A-017] [decision SWEEP-R4-11] |
 
 ### Till and cashier sessions
 

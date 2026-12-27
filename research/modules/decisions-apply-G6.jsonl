@@ -1,0 +1,83 @@
+{"decision":"SWEEP-R1-2","file":"docs/src/content/docs/core/ledger-kernel.md","section":"Invariants","action":"rewritten","note":"K5 excepts actors with the right; listed actions post in the first open period instead of being refused"}
+{"decision":"SWEEP-R1-2","file":"docs/src/content/docs/core/ledger-kernel.md","section":"Period locks (K5)","action":"rewritten","note":"Cancellation row split: locked dates do not refuse it; reverse-and-repost unchanged"}
+{"decision":"SWEEP-R1-2","file":"docs/src/content/docs/core/ledger-kernel.md","section":"Period locks (K5)","action":"rewritten","note":"Original-date test now decides where the reversal posts, not whether it is refused"}
+{"decision":"SWEEP-R1-2","file":"docs/src/content/docs/core/ledger-kernel.md","section":"Period locks (K5)","action":"rewritten","note":"Year-end lock does not refuse the listed actions"}
+{"decision":"SWEEP-R1-2","file":"docs/src/content/docs/core/ledger-kernel.md","section":"Period locks (K5)","action":"rewritten","note":"Closed-period rule covers cancellations and movements"}
+{"decision":"SWEEP-R1-2","file":"docs/src/content/docs/core/documents.md","section":"Freeze levels","action":"rewritten","note":"Cancel column allows cancellation in a locked period"}
+{"decision":"SWEEP-R1-2","file":"docs/src/content/docs/core/documents.md","section":"Freeze levels","action":"rewritten","note":"Cancel column allows cancellation after sign-off"}
+{"decision":"SWEEP-R4-5","file":"docs/src/content/docs/core/documents.md","section":"Billing runs","action":"rewritten","note":"Pause or stop past the statutory invoice date is a warn check with consequence shown"}
+{"decision":"SWEEP-R4-7","file":"docs/src/content/docs/core/open-items.md","section":"Allocation limits","action":"rewritten","note":"Journal lines referring to an order or invoice warn; excess becomes unallocated advance"}
+{"decision":"SWEEP-R1-2","file":"docs/src/content/docs/core/open-items.md","section":"Reminder notices","action":"rewritten","note":"Charge documents can be cancelled in locked periods; crediting stays available"}
+{"decision":"SWEEP-R1-13","file":"docs/src/content/docs/core/posting-rule-catalogue.md","section":"Catalogue","action":"added","note":"New rule J228 for the excess of a refund"}
+{"decision":"SWEEP-R1-13","file":"docs/src/content/docs/core/posting-rule-catalogue.md","section":"Front matter","action":"rewritten","note":"Count updated for J228"}
+{"decision":"SWEEP-R1-13","file":"docs/src/content/docs/core/posting-rule-catalogue.md","section":"Reading the tables","action":"rewritten","note":"Count updated for J228"}
+{"decision":"SWEEP-R1-13","file":"docs/src/content/docs/core/chart-of-accounts.md","section":"Front matter","action":"rewritten","note":"Role count updated"}
+{"decision":"SWEEP-R1-13","file":"docs/src/content/docs/core/chart-of-accounts.md","section":"Structure","action":"rewritten","note":"Role count updated"}
+{"decision":"SWEEP-R1-13","file":"docs/src/content/docs/core/chart-of-accounts.md","section":"Income","action":"rewritten","note":"Income count updated"}
+{"decision":"SWEEP-R1-13","file":"docs/src/content/docs/core/chart-of-accounts.md","section":"Income","action":"rewritten","note":"Income count updated"}
+{"decision":"SWEEP-R1-13","file":"docs/src/content/docs/core/chart-of-accounts.md","section":"Income","action":"added","note":"Added sales allowance role R327"}
+{"decision":"SWEEP-R1-13","file":"docs/src/content/docs/core/chart-of-accounts.md","section":"Income","action":"added","note":"Explains the sales allowance role"}
+{"decision":"SWEEP-R1-14","file":"docs/src/content/docs/core/master-data.md","section":"Party","action":"added","note":"Every entity has a walk-in customer system party"}
+{"decision":"SWEEP-R3-6","file":"docs/src/content/docs/core/master-data.md","section":"Control accounts per party and party merge","action":"rewritten","note":"Second currency warns by default; setting chooses warn, stop or off"}
+{"decision":"SWEEP-R3-6","file":"docs/src/content/docs/core/master-data.md","section":"Control accounts per party and party merge","action":"rewritten","note":"Merge test applies only where the setting is stop"}
+{"decision":"SWEEP-R3-2","file":"docs/src/content/docs/core/master-data.md","section":"Payment terms and due dates","action":"rewritten","note":"Hand-entered due date outside limits warns anyone; credit controller only for ask for approval"}
+{"decision":"SWEEP-R4-1","file":"docs/src/content/docs/workflows/purchases-and-payables.md","section":"Validations","action":"added","note":"States likeness versus identity"}
+{"decision":"SWEEP-R1-8","file":"docs/src/content/docs/workflows/purchases-and-payables.md","section":"Billing ceiling against orders and receipts","action":"added","note":"Second billing of a quantity is a warn check"}
+{"decision":"SWEEP-R4-1","file":"docs/src/content/docs/workflows/purchase-scenarios.md","section":"P01 Registered goods bills","action":"rewritten","note":"P01 duplicate is a check, not a rejection"}
+{"decision":"SWEEP-R4-1","file":"docs/src/content/docs/workflows/purchase-scenarios.md","section":"P32 Duplicate bills and bank change fraud","action":"added","note":"P32 states the level of the duplicate check"}
+{"decision":"SWEEP-R3-9","file":"docs/src/content/docs/workflows/journals-and-adjustments.md","section":"Amounts and balance","action":"rewritten","note":"Larger difference may go to unassigned postings by choice"}
+{"decision":"SWEEP-R1-2","file":"docs/src/content/docs/workflows/period-close.md","section":"Locks","action":"rewritten","note":"Tax-period lock does not refuse a cancellation in the books"}
+{"decision":"SWEEP-R1-2","file":"docs/src/content/docs/workflows/period-close.md","section":"Locks","action":"added","note":"Closed-period rule stated under the lock table"}
+{"decision":"SWEEP-R1-2","file":"docs/src/content/docs/workflows/period-close.md","section":"Locks","action":"added","note":"Listed actions are not held after a soft close"}
+{"decision":"SWEEP-R1-2","file":"docs/src/content/docs/workflows/period-close.md","section":"Locks","action":"rewritten","note":"Cancellation is redirected, not blocked"}
+{"decision":"SWEEP-R2-10","file":"docs/src/content/docs/workflows/period-close.md","section":"Stock agreement before year-end","action":"rewritten","note":"Missing or out-of-date closing statement is ask for a reason"}
+{"decision":"SWEEP-R4-3","file":"docs/src/content/docs/workflows/sales-and-receivables.md","section":"Documents","action":"rewritten","note":"Refund row shows the excess posting"}
+{"decision":"SWEEP-R3-2","file":"docs/src/content/docs/workflows/sales-and-receivables.md","section":"Payment terms and due dates","action":"rewritten","note":"Later due date warns anyone; no permission or mandatory reason at default"}
+{"decision":"SWEEP-R4-3","file":"docs/src/content/docs/workflows/sales-and-receivables.md","section":"Refunds","action":"added","note":"Excess refund posts to sales allowance"}
+{"decision":"SWEEP-R4-3","file":"docs/src/content/docs/workflows/sales-and-receivables.md","section":"Refunds","action":"rewritten","note":"Return refund excess posts the same way"}
+{"decision":"SWEEP-R3-11","file":"docs/src/content/docs/platform/migration-and-onboarding.md","section":"Intro (load order)","action":"rewritten","note":"Late opening entry follows the closed-period rule"}
+{"decision":"SWEEP-R3-5","file":"docs/src/content/docs/multi-entity/access-and-approvals.md","section":"Frozen accounts","action":"rewritten","note":"Permission holder can always override; reversals and balancing lines always post"}
+{"decision":"SWEEP-R1-6","file":"docs/src/content/docs/modules/manufacturing.md","section":"Dependencies","action":"rewritten","note":"Enable on any date at ask for a reason"}
+{"decision":"SWEEP-R1-6","file":"docs/src/content/docs/modules/manufacturing.md","section":"Dependencies","action":"added","note":"Disabling inventory switches off dependent features"}
+{"decision":"SWEEP-R2-1","file":"docs/src/content/docs/modules/manufacturing.md","section":"Documents and lifecycle","action":"added","note":"Zero-quantity BOM has no per-unit cost"}
+{"decision":"SWEEP-R1-6","file":"docs/src/content/docs/modules/manufacturing.md","section":"Working beside an external feed","action":"rewritten","note":"Cut-over to module on any date"}
+{"decision":"SWEEP-R1-6","file":"docs/src/content/docs/modules/manufacturing.md","section":"Requirements","action":"rewritten","note":"Requirement matches the Enable row"}
+{"decision":"SWEEP-R1-6","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Dependencies","action":"rewritten","note":"Enable on any date at ask for a reason"}
+{"decision":"SWEEP-R1-6","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Working beside an external feed","action":"rewritten","note":"Cut-over to module on any date"}
+{"decision":"SWEEP-R1-6","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Requirements","action":"rewritten","note":"Requirement matches the Enable row"}
+{"decision":"SWEEP-R1-6","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Dependencies","action":"rewritten","note":"Enable assets on any date"}
+{"decision":"SWEEP-R1-6","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Dependencies","action":"rewritten","note":"Enable projects on any date"}
+{"decision":"SWEEP-R1-6","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Working beside an external feed","action":"rewritten","note":"Cut-over to module on any date"}
+{"decision":"SWEEP-R1-6","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Requirements","action":"rewritten","note":"Requirement matches the Enable rows"}
+{"decision":"SWEEP-R1-6","file":"docs/src/content/docs/modules/module-contract.md","section":"Enabling and disabling","action":"added","note":"Dependent module keeps working with core documents"}
+{"decision":"SWEEP-R1-2","file":"docs/src/content/docs/modules/module-contract.md","section":"Back-dating and revaluation","action":"rewritten","note":"Late cost in a closed period follows the closed-period rule"}
+{"decision":"SWEEP-R1-12","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Offline billing","action":"rewritten","note":"Lock past an unclosed shift is ask for a reason"}
+{"decision":"SWEEP-R1-12","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Requirements","action":"rewritten","note":"MOD-POS-R-013 is a check, approval optional"}
+{"decision":"SWEEP-R2-1","file":"research/kb/synthesis/manufacturing.md","section":"MFG-R-001 BOM header","action":"added","note":"Zero-quantity BOM has no per-unit cost"}
+{"decision":"SWEEP-R2-1","file":"research/kb/synthesis/manufacturing.md","section":"MFG-R-011 Flattened material list","action":"rewritten","note":"Fallback of 1 does not create a per-unit cost"}
+{"decision":"SWEEP-R2-2","file":"research/kb/synthesis/manufacturing.md","section":"MFG-R-054 Sales order link","action":"rewritten","note":"Sales order ceiling on a work order is warn"}
+{"decision":"SWEEP-R2-2","file":"research/kb/synthesis/manufacturing.md","section":"MFG-R-068 Card creation","action":"rewritten","note":"Above pending is warn"}
+{"decision":"SWEEP-R2-2","file":"research/kb/synthesis/manufacturing.md","section":"MFG-R-068 Card creation","action":"rewritten","note":"Card over-production limit is warn"}
+{"decision":"SWEEP-R2-2","file":"research/kb/synthesis/manufacturing.md","section":"MFG-R-078 Semi-finished goods","action":"rewritten","note":"Consumption above transferred is warn"}
+{"decision":"SWEEP-R2-2","file":"research/kb/synthesis/manufacturing.md","section":"6. Settings","action":"rewritten","note":"Setting row covers work orders"}
+{"decision":"SWEEP-R2-2","file":"research/kb/synthesis/manufacturing.md","section":"6. Settings","action":"rewritten","note":"Setting row covers card limits"}
+{"decision":"SWEEP-R2-2","file":"research/kb/synthesis/manufacturing.md","section":"12. Traceability","action":"rewritten","note":"Traceability note matches the decision"}
+{"decision":"SWEEP-R1-8","file":"docs/src/content/docs/workflows/purchases-and-payables.md","section":"Validations; Billing ceiling against orders and receipts","action":"none needed","note":"Three-way match row and ceiling bullets already state level warn; only the second-billing bullet was added"}
+{"decision":"SWEEP-R1-13","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Payments; Events; Requirements","action":"none needed","note":"Already posts the excess refund as a sales allowance"}
+{"decision":"SWEEP-R4-3","file":"docs/src/content/docs/workflows/purchases-and-payables.md","section":"Paid at entry and bill write-off","action":"none needed","note":"Supplier-side return amount check already at ask for a reason; the sales-allowance posting applies to customer refunds"}
+{"decision":"SWEEP-R4-5","file":"docs/src/content/docs/workflows/sales-and-receivables.md","section":"Recurring billing while earlier invoices are unpaid","action":"none needed","note":"Already a warn check with consequence; documents.md now agrees"}
+{"decision":"SWEEP-R4-1","file":"docs/src/content/docs/workflows/purchases-and-payables.md","section":"Where agents help","action":"none needed","note":"Duplicate already an ask for a reason check, not blocked"}
+{"decision":"SWEEP-R3-2","file":"docs/src/content/docs/core/documents.md","section":"Due date limit","action":"none needed","note":"Already a warn check for both cases"}
+{"decision":"SWEEP-R3-6","file":"docs/src/content/docs/core/ledger-kernel.md","section":"Amounts and currencies","action":"none needed","note":"Already warn by default; stop by setting"}
+{"decision":"SWEEP-R3-6","file":"docs/src/content/docs/core/open-items.md","section":"What an open item is","action":"none needed","note":"Already allowed with a warning by default"}
+{"decision":"SWEEP-R3-9","file":"docs/src/content/docs/core/ledger-kernel.md","section":"Amounts and currencies","action":"none needed","note":"Already allows the chosen line to unassigned postings (also catalogue, chart, open items)"}
+{"decision":"SWEEP-R3-5","file":"docs/src/content/docs/core/chart-of-accounts.md","section":"Account states","action":"none needed","note":"Already states permission holder can override and reversals always post"}
+{"decision":"SWEEP-R3-11","file":"docs/src/content/docs/core/posting-rule-catalogue.md","section":"Opening entries; Advance application","action":"none needed","note":"Already follows the closed-period rule"}
+{"decision":"SWEEP-R3-11","file":"docs/src/content/docs/core/open-items.md","section":"Effective date of a settlement","action":"none needed","note":"Already follows the closed-period rule"}
+{"decision":"SWEEP-R1-2","file":"docs/src/content/docs/modules/module-contract.md","section":"Back-dating and revaluation; Requirements","action":"none needed","note":"Movement and cancellation rows already follow the rule; only the late-cost sentence changed"}
+{"decision":"SWEEP-R1-2","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Offline billing","action":"none needed","note":"Late bill for a locked date already posts on the first open date"}
+{"decision":"SWEEP-R1-6","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Dependencies","action":"none needed","note":"Enable and Disable rows already at ask for a reason; point of sale requires only the core"}
+{"decision":"SWEEP-R2-2","file":"research/kb/synthesis/manufacturing.md","section":"MFG-R-078; other allowances","action":"none needed","note":"Plan, work order, request and blanket order allowances were already warn checks"}
+{"decision":"SWEEP-R2-1","file":"docs/src/content/docs/modules/manufacturing.md","section":"Requirements","action":"none needed","note":"No other statement on the page assumes a per-unit cost for a zero-quantity bill"}
+{"decision":"SWEEP-R2-2","file":"docs/src/content/docs/modules/manufacturing.md","section":"Requirements","action":"none needed","note":"Page carries no refusal for MFG-R-054, R-068 or R-078; checks default to warn (MFG-7)"}
+{"decision":"SWEEP-R2-10","file":"docs/src/content/docs/workflows/period-close.md","section":"Deferred revenue and expense runs; Year-end","action":"none needed","note":"No other statement gates the close on stock agreement"}

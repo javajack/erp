@@ -43,7 +43,7 @@ Given start and end (year and month), extend the end month by 12 per later year;
 6. Omit empty values but keep zero; round value, rates, cess and quantity to 2 decimals with system rounding ([I-GSTR3B-ISD-261](/kb/rules/i-gstr3b-isd-3/#i-gstr3b-isd-261), [I-RPT-064](/kb/rules/i-rpt-1/#i-rpt-064)).
 7. Return gstin, fp, the flag and file name ITC-04-Gov-GSTIN-fp.json ([I-GSTR3B-ISD-255](/kb/rules/i-gstr3b-isd-3/#i-gstr3b-isd-255)).
 
-Refusals: missing export right ([I-GSTR3B-ISD-255](/kb/rules/i-gstr3b-isd-3/#i-gstr3b-isd-255)); a receipt with a challan number but no original date aborts the export ([I-GSTR3B-ISD-389](/kb/rules/i-gstr3b-isd-4/#i-gstr3b-isd-389)). With the flag set the browser asks before downloading ([I-GSTR3B-ISD-392](/kb/rules/i-gstr3b-isd-4/#i-gstr3b-isd-392), [I-RPT-060](/kb/rules/i-rpt-1/#i-rpt-060)). The source checks the export right against the report name instead of a document type, so users other than the administrator are expected to get a not-found failure; our system must check a real export right ([I-RPT-060](/kb/rules/i-rpt-1/#i-rpt-060)).
+Refusals: missing export right ([I-GSTR3B-ISD-255](/kb/rules/i-gstr3b-isd-3/#i-gstr3b-isd-255)); a receipt with a challan number but no original date aborts the export ([I-GSTR3B-ISD-389](/kb/rules/i-gstr3b-isd-4/#i-gstr3b-isd-389)). With the flag set the browser asks before downloading ([I-GSTR3B-ISD-392](/kb/rules/i-gstr3b-isd-4/#i-gstr3b-isd-392), [I-RPT-060](/kb/rules/i-rpt-1/#i-rpt-060)). The source checks the export right against the report name instead of a document type, so users other than the administrator are expected to get a not-found failure ([I-RPT-060](/kb/rules/i-rpt-1/#i-rpt-060)). Design decision: our system checks a real export right, one held on a document type. [decision GSTR-R-605]
 
 ### GSTR-R-606 Portal format conversion
 
@@ -121,7 +121,7 @@ Outward: company and a GSTIN that belongs to it are required ([I-RPT-105](/kb/ru
 - Inward drops only lines classed ITC Reversed, so an ineligible line copied for reversal counts once under its own class; all other classes are kept ([I-RPT-102](/kb/rules/i-rpt-1/#i-rpt-102)).
 - Inward differs from outward: no rounding settlement across an invoice's lines (values are rounded only when summed per group), service lines keep their quantity (outward sets it to zero), purchases applicable for distribution are included (the ITC availed summary excludes them), and documents are picked by posting date unless the claim period basis, which the screen selects by default, is chosen ([I-RPT-101](/kb/rules/i-rpt-1/#i-rpt-101)) ([I-RPT-180](/kb/rules/i-rpt-2/#i-rpt-180)).
 - The unit is exported as its government code, OTH if unknown; a unit containing a hyphen on a code starting 99 becomes NA ([I-RPT-109](/kb/rules/i-rpt-1/#i-rpt-109)).
-- The filing export adds tax totals without further rounding. It skips total rows only by the literal label "Total", so a translated label is treated as an HSN line; our system must mark total rows independently of language ([I-RPT-112](/kb/rules/i-rpt-1/#i-rpt-112)).
+- The filing export adds tax totals without further rounding. The source skips total rows only by the literal label "Total", so it treats a translated label as an HSN line ([I-RPT-112](/kb/rules/i-rpt-1/#i-rpt-112)). Design decision: our system marks total rows independently of language, so a total row is never exported as an HSN line. [decision GSTR-R-623]
 
 ### GSTR-R-624 Inward registers and ITC availed
 
@@ -160,7 +160,8 @@ Customs summary (assessable = taxable - duty, charge columns by account) ([I-RPT
 
 - Customs summary: company and ordered dates required; submitted bills only ([I-RPT-002](/kb/rules/i-rpt-1/#i-rpt-002), [I-RPT-003](/kb/rules/i-rpt-1/#i-rpt-003), [I-RPT-004](/kb/rules/i-rpt-1/#i-rpt-004)).
 - GSTIN status: a party type other than Customer or Supplier is refused; a forced lookup refuses a wrong length or check digit ([I-RPT-117](/kb/rules/i-rpt-1/#i-rpt-117), [I-RPT-123](/kb/rules/i-rpt-2/#i-rpt-123)).
-- The source forced lookup checks no permission on the registration or party; our system must check one. The result is saved ignoring permissions; a portal "not found" answer (FO8000) is stored as status Invalid, and a cancelled registration without a cancellation date takes the registration date ([I-RPT-122](/kb/rules/i-rpt-2/#i-rpt-122), [I-RPT-124](/kb/rules/i-rpt-2/#i-rpt-124)).
+- The source forced lookup checks no permission on the registration or party. Design decision: our system checks the user's permission before a forced lookup. [decision GSTR-R-627]
+- In the source the lookup result is saved ignoring permissions; a portal "not found" answer (FO8000) is stored as status Invalid, and a cancelled registration without a cancellation date takes the registration date ([I-RPT-122](/kb/rules/i-rpt-2/#i-rpt-122), [I-RPT-124](/kb/rules/i-rpt-2/#i-rpt-124)).
 - API usage: the form requires both dates (the report itself does not) ([I-RPT-126](/kb/rules/i-rpt-2/#i-rpt-126), [I-RPT-127](/kb/rules/i-rpt-2/#i-rpt-127)). It counts only India Compliance API requests, the end date included to its last instant, whatever their outcome or company, grouped by URL, by creation date or by referenced record ([I-RPT-127](/kb/rules/i-rpt-2/#i-rpt-127), [I-RPT-128](/kb/rules/i-rpt-2/#i-rpt-128), [I-RPT-130](/kb/rules/i-rpt-2/#i-rpt-130)).
 
 ## Requirements: shared return helpers
@@ -191,9 +192,9 @@ When a transaction is printed with same items grouped, the system must add up th
 
 ### GSTR-R-635 Default GST rate on reverse charge rows
 
-When default tax templates are created with a rate other than 18, each shipped tax row must take the chosen rate, or half of it rounded to 3 decimals for a shipped half-rate row, and keep its sign, so that sales reverse charge rows still cancel the forward tax. A template title the company already has is not created again; at exactly 18 the shipped rows are used unchanged ([I-REST-259](/kb/rules/i-rest-3/#i-rest-259)).
+When default tax templates are created with a rate other than 18, each shipped tax row must take the chosen rate, or half of it rounded to 3 decimals for a shipped half-rate row, and keep its sign, so that sales reverse charge rows still cancel the forward tax. [decision GSTR-R-635] A template title the company already has is not created again; at exactly 18 the shipped rows are used unchanged ([I-REST-259](/kb/rules/i-rest-3/#i-rest-259)).
 
-- Design decision: keep the sign. The source drops it, so with a custom rate the sales reverse charge rows would add tax; this was read from the code and data and not run ([I-REST-259](/kb/rules/i-rest-3/#i-rest-259)).
+- Design decision: the system keeps the sign. The source drops it, so with a custom rate the sales reverse charge rows would add tax; this was read from the code and data and not run ([I-REST-259](/kb/rules/i-rest-3/#i-rest-259)). [decision GSTR-R-635]
 
 ### GSTR-R-636 Setup wizard after the base setup
 
@@ -203,7 +204,7 @@ When the setup wizard loads and the base ERP has already completed it, the syste
 
 On save, the C-Form check reads each named invoice's C-Form applicability and current tag ([I-REST-261](/kb/rules/i-rest-3/#i-rest-261)). A C-Form is a central sales tax form, not a GST return.
 
-- Design decision: our system must also take invoice date, territory, net total and grand total from the invoice on the server. The source sums whatever grand totals the rows carry, including rows without an invoice number, when rows come by import or interface, and does not detect a later change or a different customer or company ([I-REST-261](/kb/rules/i-rest-3/#i-rest-261), [I-REST-045](/kb/rules/i-rest-1/#i-rest-045)).
+- Design decision: our system also takes invoice date, territory, net total and grand total from the invoice on the server, not from the values the caller sends. A row that names no invoice has no such values, so it adds nothing to the invoiced total. [decision GSTR-R-637] The source sums whatever grand totals the rows carry, including rows without an invoice number, when rows come by import or interface, and does not detect a later change or a different customer or company ([I-REST-261](/kb/rules/i-rest-3/#i-rest-261), [I-REST-045](/kb/rules/i-rest-1/#i-rest-045)).
 
 ## Worked examples
 

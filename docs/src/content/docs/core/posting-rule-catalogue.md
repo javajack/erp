@@ -1,6 +1,6 @@
 ---
 title: "Posting-rule catalogue"
-description: "The 180 business events the posting engine handles, from a cash sale to a year-end close, with the journal each produces and how tax is treated."
+description: "The 228 business events the posting engine handles, from a cash sale to a year-end close, with the journal each produces and how tax is treated."
 sidebar:
   order: 12
 ---
@@ -26,11 +26,14 @@ Conventions:
 - Accounts are referred to by **role**; account determination resolves the actual account ([chart of accounts](/core/chart-of-accounts/)).
 - One source document can raise several events (an invoice with an advance applied raises two).
 - Each event is keyed by entity, source system, document, version, event, line and book, so a replay is recognised and ignored.
+- Where an entity requires a cost centre and a line has none, the posting is not stopped. The line takes the entity's default cost centre and an exception is raised. [decision CORE-15] If the entity has no default cost centre either, the line posts without a cost centre and the exception still asks for one [decision CORE-15].
+- Rules that debit or credit inventory show perpetual accounting, the default. See [periodic stock accounting](#periodic-stock-accounting) for an entity that chooses periodic. [decision INV-7]
 - A reclassification, scenario, post-dated-cheque memo or snapshot never creates a second supply for tax.
-- There is no implicit suspense account. An event that cannot resolve an account is rejected with a fix hint.
+- Every chart has an **unassigned postings** account. When a posting rule cannot resolve an account, the line posts there, the journal is marked and an exception is raised. An exception is an item on a list that someone must look at and clear. The event is not refused. The account's role code is `unassigned_postings`. [decision CORE-15] A tax role account, or an exchange gain or loss account, that is missing or in the wrong currency is treated the same way [decision SWEEP-R3-10]. A journal difference above the round-off bound is placed on this account only when the user chooses that, or an API caller asks for it, with a reason; otherwise the journal is returned for correction [decision SWEEP-R3-9].
+- A balance on the unassigned postings account or on the opening-balance difference account is a check at period close, at level ask for a reason by default. At that level it does not stop the close. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. [decision CORE-15]
 
 :::note[Status]
-These 180 patterns are design proposals reviewed here for double-entry consistency. Each becomes a golden test case with worked numbers before release. The entity chooses its accounting policies, including when to recognise revenue for each contract type.
+These 228 patterns are design proposals reviewed here for double-entry consistency. Each becomes a golden test case with worked numbers before release. The entity chooses its accounting policies, including when to recognise revenue for each contract type. [decision CAT]
 :::
 
 ## Catalogue
@@ -39,10 +42,10 @@ These 180 patterns are design proposals reviewed here for double-entry consisten
 
 | Rule | Event | Timing and gate | Debit | Credit | Tax handling |
 |---|---|---|---|---|---|
-| `J001` | Goods invoice | Delivery meets recognition test | AR gross | Sales net + O | F |
+| `J001` | Goods invoice | Delivery meets recognition test. An invoice raised before delivery also recognises at invoice (default); where the entity defers until delivery, it is `J193` instead [decision TRD-7] | AR gross | Sales net + O | F |
 | `J002` | Service invoice | Performance and billing coincide | AR gross | Service fees + O | F |
-| `J003` | Cash retail ticket | Completed taxable sale | Till gross | Retail revenue + O | F |
-| `J004` | Card or UPI tender | Accepted against posted sale or combined with unposted sale | Settlement clearing gross | AR gross if posted, otherwise sales + O | F once on sale |
+| `J003` | Cash retail ticket | Completed taxable sale. With the per-shift summary, the shift summary is the posting document and its bills are its lines, so these lines post once per shift [decision POS-1] | Till gross | Retail revenue + O | F |
+| `J004` | Card or UPI tender | Accepted against posted sale or combined with unposted sale. For a counter bill under the per-shift summary, the same lines post once per shift [decision POS-1] | Settlement clearing gross | AR gross if posted, otherwise sales + O | F once on sale |
 | `J005` | Card payout | Bank file matched | Bank net + gateway fees + I | Settlement clearing gross | P on fee |
 | `J006` | Invoice discount | Supply with recorded deduction | AR net invoice total | Sales after discount + O on reduced base | F |
 | `J007` | Commercial rebate | Approved after sale, no tax relief yet | Rebates | AR or refund payable | Hold tax |
@@ -70,19 +73,32 @@ These 180 patterns are design proposals reviewed here for double-entry consisten
 | `J029` | Reserve release | Hold expires | Bank | Reserve held | – |
 | `J030` | Kitchen aggregator | Fulfilled order, restaurant owes tax | Aggregator clearing | Food sales + O | F if restaurant liable |
 | `J031` | Hotel folio | Night delivered, apply deposit and prior tax once | Room advance net of tax posted + AR for gross folio less gross deposit applied | Room income + incremental O | F less tax already posted |
+| `J192` | Delivered, not invoiced | Delivered lines that meet the recognition test. Raised at period end (default) or at each delivery, by entity setting [decision TRD-1]. Reversed by the invoice that bills the line | Unbilled sales accrual | Revenue | – [decision CAT] |
+| `J193` | Invoiced before delivery | Invoice posts before delivery, only where the entity defers revenue until delivery | Receivable | Deferred revenue + O | F [decision CAT] |
+| `J194` | Release of deferred revenue | Delivery of goods invoiced under `J193` | Deferred revenue | Revenue | – [decision CAT] |
+| `J197` | Bill with several tenders | One counter bill, several tenders. With the per-shift summary, the same lines post once per shift [decision POS-1] | Till + settlement clearing, by tender | Revenue + O | F once on sale [decision CAT] |
+| `J199` | Counter refund | Return refunded at the counter | Sales returns + O reversed | Till (cash), settlement clearing (card or UPI) or voucher liability (voucher) | Credit note [decision CAT] |
+| `J228` | Refund above what was paid | A refund above what was paid and not yet refunded, or above the unrefunded credit it pays back, goes through its check. Only the excess posts here [decision SWEEP-R1-13] [decision SWEEP-R4-3] | Sales allowance (contra revenue: it reduces revenue) | Till, bank, settlement clearing or voucher liability (by tender), or the customer account | – [decision SWEEP-R1-13] |
+| `J200` | Exchange at the counter | Return leg and new bill | Return leg: sales returns + O reversed. New bill: exchange clearing + tender | Return leg: exchange clearing. New bill: revenue + O. Where the new bill is smaller than the return, the remainder is refunded by default; it may be kept as customer credit only when the bill names a customer ([exchange remainder](#exchange-remainder)) [decision POS-6] | Credit note; F on the new bill [decision CAT] |
+| `J201` | Loyalty points earned | Each sale, on a counter bill or a core invoice, at the entity's stated value per point | Loyalty deferral | Loyalty liability | – [decision CORE-12] |
+| `J202` | Loyalty points redeemed | Redemption on a bill | Loyalty liability + till for the rest | Revenue + O | F. The tax engine decides the effect of the redemption [decision CAT] |
+| `J203` | Loyalty points expired | Expiry run | Loyalty liability | Breakage income | – [decision CAT] |
+| `J225` | Commission accrual | Optional. Raised only when the entity switches accrual on | Commission expense | Commission payable | – [decision TRD-4] |
 
 ### Purchases
 
 | Rule | Event | Timing and gate | Debit | Credit | Tax handling |
 |---|---|---|---|---|---|
-| `J032` | Stock supplier bill | Accepted and no separate receipt accrual | Inventory + I or invoice credit pending | AP gross | P. For goods in transit owned, move cost to trading stock on receipt and release pending credit separately under J046 |
-| `J033` | Goods receipt unbilled | External receipt before bill | Inventory | Unbilled trade accrual | No I yet |
-| `J034` | Match goods bill | Receipt amount agrees | Unbilled trade accrual + I | AP | P |
+| `J032` | Stock supplier bill | Accepted and no separate receipt accrual | Inventory (purchases for a periodic entity [decision INV-7]) + I or invoice credit pending | AP gross | P. For goods in transit owned, move cost to trading stock on receipt and release pending credit separately under J046 |
+| `J033` | Goods receipt unbilled | External receipt before bill | Inventory (purchases for a periodic entity [decision INV-7]) | Unbilled trade accrual | No I yet |
+| `J034` | Match goods bill | Receipt amount agrees. A different exchange rate does not stop the match: the bill posts at its own rate and the exchange difference is recorded [decision CORE-9] | Unbilled trade accrual + I. For an entity running selling and buying, a price difference adds charge clearing, or purchase price difference for a standard-cost item (a credit when the bill is lower) [decision CAT] | AP | P |
 | `J035` | Expense bill | Service consumed | Expense + I | AP | P |
-| `J036` | Purchase return | Supplier credit confirmed | AP | Stock or expense + reversed I | Reverse prior I only |
-| `J037` | Supplier discount | Qualifying note for stock still held | AP | Inventory + reversed I | Review §15 and §34 |
+| `J036` | Purchase return | Supplier credit confirmed | AP. For an entity running inventory, a debit note that itself moves stock at a different price adds price difference (a credit when the supplier credits more than cost) [decision CAT] | Stock or expense + reversed I. In that module case, stock is inventory at its cost [decision CAT] | Reverse prior I only |
+| `J037` | Supplier discount | Qualifying note for stock still held | AP | Inventory + reversed I. For an entity running selling and buying: charge clearing + reversed I, then `J187` debits charge clearing and credits inventory [decision CAT] | Review §15 and §34 |
 | `J038` | Advance to vendor | Disbursement | Stock advances, service advances or capital advances, gross | Bank net + vendor TDS payable if withheld | W once, J039 applies the gross advance and J056 clears TDS |
 | `J039` | Advance application | Invoice recorded | AP | Supplier advance | No duplicate I |
+| `J191` | Supplier return of stock | A supplier return document posts, before or after the bill | Unbilled trade accrual + purchase price difference (a credit when cost is below the accrual) | Inventory | – [decision CAT] |
+| `J195` | Drop-shipped goods billed | The supplier bill posts | Cost of goods sold + I | AP | P [decision CAT] |
 
 ### GST credit, reverse charge and settlement
 
@@ -141,6 +157,8 @@ These 180 patterns are design proposals reviewed here for double-entry consisten
 | `J075` | PDC presented | Maturity and acceptance | Cheque in collection | AR | – |
 | `J076` | Cheque issued | Approved book-date release | AP | Bank | Reconcile as outstanding |
 | `J077` | Bank reconciliation | Existing voucher matched | No new debit | No new credit | Match only |
+| `J196` | Till float issued or cash paid in | A shift opens with a float, or cash is paid in | Till | Main cash | – [decision CAT] |
+| `J198` | Cash short or over | A shift closes with a difference | Short: cash short and over. Over: till | Short: till. Over: cash short and over | – [decision CAT] |
 
 ### Borrowing and interest
 
@@ -170,6 +188,14 @@ These 180 patterns are design proposals reviewed here for double-entry consisten
 | `J094` | Eligible development | After all recognition gates | Intangible under development | Payroll allocation or AP | Review I separately |
 | `J095` | Software release | Available under approved policy | Software asset | Intangible under development | – |
 | `J096` | Amortisation | Approved period schedule | Amortisation | Accumulated amortisation | – |
+| `J217` | Capitalising consumed items | A capitalisation posts | Asset cost or capital work in progress + accumulated depreciation of a consumed asset | Inventory + consumed asset cost + service expense | – [decision CAT] |
+| `J218` | Tax layer adjustment | At year end by default; a monthly provisional posting is an option | Tax charge higher: depreciation expense, tax layer. Lower: accumulated depreciation, tax layer | Tax charge higher: accumulated depreciation, tax layer. Lower: depreciation expense, tax layer | – [decision CAT] |
+| `J219` | Asset transfer between branches | A movement changes branch | Destination asset cost + source accumulated depreciation + inter-branch at source | Source asset cost + destination accumulated depreciation + inter-branch at destination | Check registration [decision CAT] |
+| `J220` | Asset revaluation | An approved valuation posts | Up: asset cost. Down: revaluation surplus, then revaluation loss | Up: revaluation surplus, or gain that reverses an earlier loss. Down: asset cost | – [decision CAT] |
+| `J221` | Impairment and reversal | An approved assessment posts. A reversal is capped | Impairment: impairment loss. Reversal: accumulated impairment | Impairment: accumulated impairment. Reversal: impairment loss | – [decision CAT] |
+| `J222` | Repair capitalised | A completed repair that adds value posts | Asset cost | Inventory + repair expense | – [decision CAT] |
+| `J223` | Repair parts expensed | A repair that adds no value uses parts | Repair expense | Inventory | – [decision CAT] |
+| `J224` | Asset split | Part of a quantity becomes its own asset | New asset cost + old accumulated depreciation | Old asset cost + new accumulated depreciation | – [decision CAT] |
 
 ### Accruals, prepayments and provisions
 
@@ -195,6 +221,12 @@ These 180 patterns are design proposals reviewed here for double-entry consisten
 | `J109` | Expense claim | Approved claim exceeds advance | Travel expense + I | Advance applied + staff payable | P per receipt |
 | `J110` | Reimbursement | Employee paid | Staff payable | Bank | – |
 | `J111` | Benefit remeasurement loss | Actuarial report, Ind AS | OCI remeasurement | Benefit obligation | Tax effect separately |
+| `J211` | Recoveries and claims in the register | Same event as `J104` | Claims paid with pay: staff payable. Recoveries: salary payable | Claims: salary payable. Recoveries: staff advance + staff loan | – [decision CAT] |
+| `J212` | Staff loan disbursed | Loan paid | Staff loan | Bank | – [decision CAT] |
+| `J213` | Staff loan interest | Interest falls due | Staff loan | Interest income | – [decision CAT] |
+| `J214` | Benefit provision | Monthly rule approved; for gratuity, a supplied actuarial figure replaces the rule | Employee benefit expense | Gratuity, leave or bonus provision | – [decision CAT] |
+| `J215` | Provision used | Gratuity, encashment or bonus becomes payable | Provision + expense for any shortfall | Salary payable + salary tax payable | W per payroll file [decision CAT] |
+| `J216` | Recovery at exit | Settlement posts notice pay or asset recovery | Salary payable | Staff advance + recovery income | Tax from the tax engine [decision CAT] |
 
 ### Foreign currency
 
@@ -259,14 +291,33 @@ These rules apply to events from the [inventory](/modules/inventory/) and [manuf
 |---|---|---|---|---|---|
 | `J146` | Raw material issue | Valued external consumption | Production WIP | Raw materials | No second purchase |
 | `J147` | Labour application | Validated production allocation | Production WIP | Labour recovery contra expense | No duplicate wages |
-| `J148` | Overhead absorption | Normal capacity allocation | Production WIP | Factory overhead recovery | – |
+| `J148` | Overhead absorption | Workstation rates (default), or a normal-capacity calculation where the entity chooses it [decision MFG-4] | Production WIP | Factory overhead recovery | – |
 | `J149` | Production receipt | Completed cost accepted | Finished goods | Production WIP | – |
 | `J150` | Stock sold | External issue linked to sale | COGS control | Stock | No sales tax replay |
-| `J151` | Abnormal spoilage | External loss approved | Abnormal waste | Stock | ITC review |
+| `J151` | Abnormal spoilage | External loss approved | Abnormal waste | Stock. For an entity running manufacturing, a loss taken from order cost credits work in progress, order cost [decision CAT] | ITC review |
 | `J152` | NRV adjustment | Close below cost | Stock write-down | NRV allowance | – |
 | `J153` | NRV restoration | Approved capped recovery | NRV allowance | Stock write-down reduction | – |
 | `J154` | Job work dispatch | Principal tracking cost | Stock at job worker | Materials | §143 eligibility check |
 | `J155` | Job work receipt | Return plus qualifying conversion bill | Processed inventory + I | Stock at worker + AP gross | P |
+| `J181` | Stock receipt without supplier | Stock is found, donated or returned from internal use | Inventory | Stock adjustment | – [decision CAT] |
+| `J182` | Repack | A repack posts | Inventory (output) | Inventory (input) + charges absorbed | – [decision CAT] |
+| `J183` | Internal consumption | Stock is used by the business | Expense | Inventory | – [decision CAT] |
+| `J184` | Location transfer between stock accounts | A move within a branch where the accounts differ | Destination inventory | Source inventory | – [decision CAT] |
+| `J185` | Count difference | A count posts | Surplus: inventory. Shortage: stock adjustment | Surplus: stock adjustment. Shortage: inventory | – [decision CAT] |
+| `J186` | Stock valuation adjustment | The engine finds a changed value. This includes the revaluation posted by a change of valuation method: the difference between the stock value under the old and new method is posted between the inventory account and the stock adjustment role, the one `J185` uses (value up: debit inventory, credit stock adjustment; value down: the reverse) [decision INV-4] | Value up: the debit role of the adjusted movement. Value down: its credit role | Value up: the credit role of the adjusted movement. Value down: its debit role | – [decision CAT] |
+| `J187` | Added cost on stock | Landed cost or a price difference reaches a receipt. Raised by inventory or by selling and buying | Added: inventory. Reduced: charge clearing | Added: charge clearing. Reduced: inventory | – [decision CAT] |
+| `J188` | Standard cost revaluation | A new standard cost takes effect | Cost up: inventory. Cost down: revaluation | Cost up: revaluation. Cost down: inventory | – [decision CAT] |
+| `J189` | Opening stock | The inventory module is enabled | Inventory | Opening difference | – [decision CAT] |
+| `J190` | Source cut-over from a feed | The inventory module takes over from the feed | Inventory + stock adjustment for a shortfall | Inventory held for the feed | – [decision CAT] |
+| `J204` | Material consumed | A consumption or manufacture entry posts | Work in progress, order cost | Work in progress, material (or the store account if not transferred first) | – [decision CAT] |
+| `J205` | Secondary item received | A manufacture entry has co-products, by-products or scrap | Item inventory | Work in progress, order cost | – [decision CAT] |
+| `J206` | Order cost residual at close | A work order or job work order closes with cost left | Cost left: production variance. Negative balance: work in progress, order cost | Cost left: work in progress, order cost. Negative balance: production variance | – [decision CAT] |
+| `J207` | Standard cost output with variance | Output of a standard-cost item posts | Inventory at standard + production variance if adverse | Work in progress, order cost + production variance if favourable | – [decision CAT] |
+| `J208` | Disassembly | A disassembly posts, at source values | Component inventory | Finished goods inventory | – [decision CAT] |
+| `J209` | Job work receipt not yet billed | Processed goods are accepted and no bill has come | Processed inventory | Stock at job worker + unbilled trade accrual | – [decision CAT] |
+| `J210` | Goods returned to job worker | A return receipt posts | Before billing: stock at job worker + unbilled trade accrual. After billing: stock at job worker + AP, by debit note | Processed inventory | Debit note where one is raised [decision CAT] |
+| `J226` | Under-absorbed overhead allocation | Posted only when the accountant accepts the year-end proposal to allocate it to closing stock. The same event writes a value-only adjustment in the stock ledger [decision MFG-5] | Inventory: work in progress and finished goods | Production overhead variance | – [decision MFG-5] |
+| `J227` | Period-end stock entry | Periodic accounting only, at period end, per inventory account, for stock value less ledger balance | Stock risen: inventory. Stock fallen: inventory change | Stock risen: inventory change. Stock fallen: inventory | – [decision INV-7] |
 
 ### Income tax, year-end and opening
 
@@ -296,7 +347,7 @@ Use the [sales scenarios](/workflows/sales-scenarios/) and [purchase scenarios](
 | `J170` | S33 Unknown payer | Confirm bank receipt without a party match | Bank | Unidentified receipts | On matching a bill debit unidentified receipts and credit AR. For an advance credit customer advances instead and test J013 |
 | `J171` | S34 Refundable security | Receive refundable funds | Bank | Refundable cash deposits | On release debit deposits and credit bank for refund or AR for authorised application to a bill. Review tax on application |
 | `J172` | S38 Pure agent outlay | Pay documented customer cost | Customer outlays recoverable | Bank | On reimbursement debit bank and credit customer outlays recoverable. Review fees separately |
-| `J173` | P06 Customs assessment | Match import assessment to lot | Trading stock for non-recoverable duty + input IGST for eligible tax | Customs clearing for total assessment | P. On payment debit customs clearing and credit bank |
+| `J173` | P06 Customs assessment | Match import assessment to lot | Trading stock for non-recoverable duty + input IGST for eligible tax. For an entity running selling and buying, the duty goes to charge clearing, and `J187` then debits inventory and credits charge clearing [decision CAT] | Customs clearing for total assessment | P. On payment debit customs clearing and credit bank |
 | `J174` | P11 Supplier default | Approved temporary reversal of credit already taken | Reclaimable ITC reversal | GST net payable | J052 settles the payable. On qualifying filing debit I and credit reclaimable ITC reversal. Exclude amounts still reversed under J047 |
 | `J175` | P12 Pending credit expires | Confirm permanent expiry before claim | Irrecoverable GST | Invoice credit pending | Close the pending line without J046 |
 | `J176` | P20 Withholding delays | Approve interest and fees by period | Withholding delay interest + filing fees | Interest payable + filing fees payable | On payment debit each due and credit bank for the total. Keep J056 principal separate |
@@ -340,17 +391,46 @@ All amounts below are synthetic INR test inputs. Tax values are supplied by the 
 
 ### Opening entries
 
-- A `J162` import dated at the start of a fiscal year must refuse lines on income and expense accounts, naming the account. A mid-year cut-over carries year-to-date income and expense, so they are allowed there. A reversal of an opening journal is not tested again. [gap GL-A-003]
-- Once the entity has an unreversed year-end close, `J162` must be refused, whatever its date. A late opening correction is an adjustment journal in an open period, with a reason and a link to the original import. It is not marked as opening, and an effect on a closed year's profit goes to retained earnings or owner surplus. [gap GL-C-018]
+- A `J162` import dated at the start of a fiscal year with lines on income or expense accounts raises a check at level warn, naming the account. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. [decision SWEEP-R3-12] A mid-year cut-over carries year-to-date income and expense, so they are allowed there. A reversal of an opening journal is not tested again. [gap GL-A-003]
+- `J162` dated in a closed or locked period, or entered after a year-end close, is never refused. An actor with the right to post there (an access permission) posts on the date. For anyone else it posts in the first open period, linked to the intended date, with a note. [decision SWEEP-R3-11] A late opening correction posted in an open period this way is an adjustment journal, with a reason and a link to the original import. It is not marked as opening, and an effect on a closed year's profit goes to retained earnings or owner surplus. [gap GL-C-018]
 
 ### Rounding lines
 
-- The entity must map the `round_off` and `opening_difference` roles, and a round-off cost centre, before its first posting. A rounding difference goes to `round_off`, or to `opening_difference` when any line of the journal is opening. It takes the document's cost centre unless the entity chooses always to use its round-off cost centre; that setting is changed by a finance administrator, dated and audited. A journal carries one such line: the difference is netted with any line already on the role, and no line is written if the net is below the smallest currency unit. Closing journals keep their own separate line. [gap GL-A-013]
+- The entity maps the `round_off` and `opening_difference` roles at set-up, but posting does not wait for this. If one is not mapped, the line posts to the unassigned postings account and an exception is raised. [decision CORE-15] The entity also sets a round-off cost centre at set-up. If a cost centre is required and none is available, the line takes the entity's default cost centre and an exception is raised. [decision CORE-15] If the entity has no default cost centre either, the line posts without a cost centre and the exception still asks for one. [decision CORE-15] A rounding difference goes to `round_off`, or to `opening_difference` when any line of the journal is opening. It takes the document's cost centre unless the entity chooses always to use its round-off cost centre; that setting is changed by a holder of the permission [change accounting configuration](/multi-entity/access-and-approvals/#change-accounting-configuration), dated and audited [decision CORE-7]. A journal carries one such line: the difference is netted with any line already on the role, and no line is written if the net is below the smallest currency unit. Closing journals keep their own separate line. [gap GL-A-013]
 - When the line net amounts converted to functional currency do not add up to the document net total converted at the invoice rate and rounded, the difference must be its own line, with role `conversion_rounding` and no party. It is kept apart from invoice total rounding (`J060`, `J061`). [gap GL-C-031]
 
 ### Merging journal lines
 
-Lines are merged only as [canonical journal](/core/posting-engine/#canonical-journal) sets out: every part of its merge key must match, tax component and rate included. The journal must keep the link from every source document line to the journal line it went into, so drill-back still works. [gap GD-C-012]
+Merging lines from different document lines is an entity setting. By default there is one journal line per document line, for simple drill-back. With the option on, lines that match on everything else are merged. [decision CORE-5]
+
+Lines are merged only as [canonical journal](/core/posting-engine/#canonical-journal) sets out: every part of its merge key must match, tax component and rate included. With the option on, the source document line is left out of the key. The journal must keep the link from every source document line to the journal line it went into, with the option on or off, so drill-back still works. [gap GD-C-012] [decision CORE-5]
+
+### Inventory accounts
+
+- Documents that receive or return stock, such as bills and supplier notes, may post to inventory accounts. [decision CORE-8]
+- A manual journal to an inventory account is allowed. The check is at level ask for a reason: it warns and takes a reason. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. [decision CORE-8]
+- For an entity on perpetual stock accounting, the stock-to-ledger reconciliation shows its amount on a "manual inventory adjustment" line, so that the reconciliation still ties. For an entity on periodic accounting, the period-end stock entry is worked out against the ledger balance and so absorbs a manual journal; no separate line is shown. [decision CORE-8]
+
+### Loyalty points
+
+- `J201` posts a liability at each sale at the entity's stated value per point. [decision CORE-12]
+- The entity maps the loyalty deferral role to a contra-revenue account (default) or to an expense account. [decision CORE-12]
+- A period-end adjustment for points expected to lapse is optional. It debits loyalty liability and credits the loyalty deferral role. [decision CORE-12]
+
+### Exchange remainder
+
+At the counter, the new bill in an exchange (`J200`) may be smaller than the return. The remainder left on exchange clearing is refunded by default. It may be kept as customer credit only when the bill names a customer: [decision POS-6]
+
+- By default it is refunded under the counter refund rule (`J199`): debit exchange clearing; credit till, settlement clearing or voucher liability. The return leg has already posted sales returns and output tax, so they are not posted again. [decision POS-6]
+- Where the bill names a customer, it may instead be kept as customer credit: debit exchange clearing; credit the customer's receivable, as a credit [open item](/core/open-items/). [decision POS-6]
+
+### Periodic stock accounting
+
+Perpetual accounting is the default. An entity may choose periodic accounting, where stock is valued in the books at period end and not at each movement. Quantities are tracked either way. For a periodic entity: [decision INV-7]
+
+- Purchases post to a purchases account. Where a rule that records a purchase, a supplier return, a supplier note or an added cost debits or credits inventory (for example `J032`, `J033`, `J037`, `J187` and `J191`), the purchases account takes the place of inventory. `J034` still clears the receipt accrual. [decision INV-7]
+- A stock movement alone, such as a sale, issue, count or production entry (for example `J010`, `J150`, `J183`, `J185` and `J204`), writes its stock entry and no journal to an inventory account. [decision INV-7]
+- Opening and closing stock are posted by the period-end stock entry `J227`. It brings each inventory account from the opening stock it carries to the closing stock value. [decision INV-7]
 
 ### Year-end sweep
 
@@ -366,32 +446,35 @@ By default `J006` keeps the discount netted in sales, with no separate discount 
 
 ### Advance application
 
-- The posting date of `J014` and `J039` follows an entity setting that a finance administrator may change, dated and audited. The options are: the later of the advance payment date and the invoice posting date (default), the advance payment date, or the date the application is made. [gap GL-A-073]
-- If that date falls in a closed or locked period, the application must be refused, naming the period. The user picks a date in an open period; the platform never moves it silently. [gap GD-A-016]
+- The posting date of `J014` and `J039` follows an entity setting that a holder of the permission [change accounting configuration](/multi-entity/access-and-approvals/#change-accounting-configuration) may change, dated and audited [decision CORE-7]. The options are: the later of the advance payment date and the invoice posting date (default), the advance payment date, or the date the application is made. [gap GL-A-073]
+- If that date falls in a closed or locked period, or the application is entered after a year-end close that covers the date, it is never refused. An actor with the right to post there (an access permission) posts on the date. For anyone else it posts in the first open period, linked to the intended date, with a note that names the period. The platform never moves it silently. [gap GD-A-016] [decision SWEEP-R3-11]
 - An advance keeps its historic rate. On application, the difference = units × advance rate − units × invoice rate, each rounded in functional currency. It is realised at once. For a customer advance a positive difference is a gain; for a supplier advance it is a loss. [gap GD-C-028]
 
 ### Receipt accruals and bill matching
 
-These rules apply to `J033`, `J034` and `J099`. Accruing receipts of non-stock items is an entity setting, off by default, that a finance administrator may change, dated and audited. [gap GD-A-037]
+These rules apply to `J033`, `J034` and `J099`. Accruing receipts of non-stock items is an entity setting, off by default, that a holder of the permission [change accounting configuration](/multi-entity/access-and-approvals/#change-accounting-configuration) may change, dated and audited [decision CORE-7]. [gap GD-A-037]
 
 - Release is per receipt line, dated on the bill date: the smaller of billed and received quantity × receipt price × receipt rate. It never exceeds what is still accrued on that line. A bill quantity beyond the open receipts posts as an ordinary bill.
 - Open quantity = received quantity less supplier returns less quantity already billed. A return before billing reverses its part of the accrual.
 - A bill that names only the order line consumes that line's receipts oldest first. A negative quantity releases them newest first.
 - A credit note linked to a bill line restores that line's released amount × returned quantity ÷ billed quantity, never more than all of it. [gap GD-A-037]
 
+A bill whose exchange rate differs from the receipt's is not refused. It posts at its own rate and `J034` records the exchange difference. [decision CORE-9]
+
 When the bill differs from the receipt, `J034` adds these lines. [gap GD-A-038]
 
 | Difference | Line |
 |---|---|
-| Same price, different exchange rate | Quantity × price × (receipt rate − bill rate) to exchange gain (positive) or loss (negative), so the accrual clears at its own rate |
+| Same price, different exchange rate | Quantity × price × (receipt rate − bill rate) to exchange gain (positive) or loss (negative), so the accrual clears at its own rate [decision CORE-9] |
 | Different price, standard-cost item | Purchase price variance |
-| Different price, other items | The line's inventory or expense account, reported to the stock system as a value adjustment |
+| Different price, other items | The line's inventory or expense account, reported to the stock system as a value adjustment. For an entity running selling and buying, a stock difference goes to charge clearing and `J187` then adds it to stock [decision CAT] |
 | Stock-updating bill or return whose expected value differs from the value the stock system reports | Stock variance |
+| Both price and exchange rate differ | The price difference first, at the receipt rate: quantity × (bill price − receipt price) × receipt rate, posted as in the price rows above. What remains is the exchange difference: quantity × bill price × (receipt rate − bill rate) to exchange gain (positive) or loss (negative) [decision CORE-9] |
 In this table, the stock system is the [inventory module](/modules/inventory/) or the external system that sends the [feed](/core/external-subledgers/).
 
 ### Deferral proration
 
-For `J018` and `J098`, an entity setting chooses the basis: days (default) or months. A finance administrator may change it; the change is dated and audited. Service dates are required, the end must not precede the start, and a stop date may not be after the service end. [gap GL-A-085]
+For `J018` and `J098`, an entity setting chooses the basis: days (default) or months. A holder of the permission [change accounting configuration](/multi-entity/access-and-approvals/#change-accounting-configuration) may change it; the change is dated and audited [decision CORE-7]. Service dates are required, the end must not precede the start, and a stop date may not be after the service end. [gap GL-A-085]
 
 - **Days:** period amount = net × days in the period ÷ days of service, both counted including the first and last day. [gap GL-C-054]
 - **Months:** effective months = calendar months touched × (service end − service start) ÷ (last day of the end month − first day of the start month), rounded to one decimal. The monthly share is net ÷ effective months, limited to the amount not yet recognised. In a partial period, multiply the share by (period end − period start) ÷ (last day of its end month − first day of its start month), rounded to one decimal. The differences here do not add a day. [gap GL-C-054] Where the effective months round to zero, as for a few days across a month end, the schedule must use the days basis instead. A calculation error fails only its own line, as in [deferred revenue and expense runs](/workflows/period-close/#deferred-revenue-and-expense-runs). [gap GP-C-022]
@@ -408,8 +491,8 @@ A difference is computed for each settled item: settled units × settlement rate
 | Payable or other liability-side item | Loss | Gain |
 
 - The sign follows the account type of the item, not the kind of settlement document. Each difference links both the settled item and the settling document.
-- The gain or loss account must be in the entity's functional currency; otherwise the posting is refused. [gap GL-A-082]
-- A draft receipt or payment whose two sides differ shows one exchange-difference line. It is recalculated on every change and removed when zero. A missing gain or loss account or cost centre gives a warning on the draft and refuses posting. [gap GL-A-100]
+- The gain or loss account must be in the entity's functional currency. If it is missing or in another currency, the line posts to the unassigned postings account and an exception is raised; the posting is not refused. [gap GL-A-082] [decision SWEEP-R3-10]
+- A draft receipt or payment whose two sides differ shows one exchange-difference line. It is recalculated on every change and removed when zero. A gain or loss account that is missing or in the wrong currency gives a warning on the draft. At posting, the line goes to the unassigned postings account and an exception is raised. [decision CORE-15] [decision SWEEP-R3-10] A missing cost centre gives a warning on the draft. At posting it does not stop: the line takes the entity's default cost centre and an exception is raised. [decision CORE-15] If the entity has no default cost centre either, the line posts without a cost centre and the exception still asks for one. [decision CORE-15] [gap GL-A-100]
 - Revaluation and realisation lines (`J113`, `J114`, `J180`) change the functional amount only. Their transaction-currency amount is zero, so the foreign balance does not move, and the amount is not rounded again. [gap GL-C-051]
 
 ### Bank statement lines
@@ -423,7 +506,7 @@ A statement line holds the net cash movement and the fee included in it. [gap GL
 Entries created from a statement line are for its unallocated remainder only, journals included. A zero or negative remainder is refused. [gap GL-A-096]
 
 - The bank-side amount is fixed. The other side = bank amount × bank-side rate ÷ other-side rate, rounded to that currency's precision.
-- For an own-account transfer, the platform proposes the mirror line only if exactly one unreconciled line on another own bank account has the opposite amount within the matching window. The window is a finance setting, default 3 days each side; zero means the same day. A change is dated and audited.
+- For an own-account transfer, the platform proposes the mirror line only if exactly one unreconciled line on another own bank account has the opposite amount within the matching window. The window is a setting, default 3 days each side; zero means the same day. A holder of the permission [change accounting configuration](/multi-entity/access-and-approvals/#change-accounting-configuration) changes it, and the change is dated and audited [decision CORE-7].
 - The transfer and both matches commit together. A mirror line that is already reconciled is refused. [gap GL-A-096]
 
 ## How rules are extended
@@ -431,8 +514,8 @@ Entries created from a statement line are for its unallocated remainder only, jo
 | Need | Mechanism |
 |---|---|
 | Different account for a class of items or parties | Rows in account determination tables |
-| Extra lines on an existing event (for example, a cess, a commission accrual) | Tenant extension lines at the declared extension point |
-| A new event for a custom document | Custom posting template composed from allowed primitives; must balance; cannot touch control accounts except through sub-ledgers |
+| Extra lines on an existing event (for example, a cess) | Tenant extension lines at the declared extension point. Commission accrual is a catalogue rule, `J225` [decision TRD-4] |
+| A new event for a custom document | Custom posting template composed from allowed primitives; must balance; cannot touch control accounts except through sub-ledgers. A bank ledger is the exception: an event may post to it, and the line is a book entry to be matched in reconciliation [decision CORE-10] |
 | Industry behaviour | Industry pack adds events (night audit, aggregator settlement, job-work value movements) |
 | Law change | Pack version with dated rule; old periods keep the old version |
 

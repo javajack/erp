@@ -1,0 +1,73 @@
+{"decision":"TRD-1","file":"docs/src/content/docs/modules/trade.md","section":"Documents","action":"rewritten","note":"Delivery posts the unbilled sales accrual where the entity accrues at each delivery"}
+{"decision":"TRD-1","file":"docs/src/content/docs/modules/trade.md","section":"Events sent to the posting engine","action":"rewritten","note":"Delivered, not invoiced raised at period end (default) or each delivery"}
+{"decision":"TRD-1","file":"docs/src/content/docs/modules/trade.md","section":"Unbilled receipts and deliveries","action":"rewritten","note":"Both accrual timings described"}
+{"decision":"TRD-1","file":"docs/src/content/docs/modules/trade.md","section":"Where our invariants change the source behaviour","action":"rewritten","note":"Design decision 13: entity chooses accrual timing"}
+{"decision":"TRD-1","file":"docs/src/content/docs/modules/trade.md","section":"Settings and rule-pack parameters","action":"rewritten","note":"Accrual timing setting, default at period end"}
+{"decision":"TRD-1","file":"docs/src/content/docs/modules/trade.md","section":"Operations for API and MCP","action":"rewritten","note":"Period-end accrual operation applies to entities that accrue at period end"}
+{"decision":"TRD-1","file":"docs/src/content/docs/modules/trade.md","section":"Requirements","action":"rewritten","note":"MOD-TRD-R-008 covers both timings"}
+{"decision":"TRD-2","file":"docs/src/content/docs/modules/trade.md","section":"Adoption of the domain specification","action":"rewritten","note":"Credit level may differ per stage, default warn"}
+{"decision":"TRD-2","file":"docs/src/content/docs/modules/trade.md","section":"Where our invariants change the source behaviour","action":"rewritten","note":"Design decision 7: one setting by default, per-stage levels, override recorded"}
+{"decision":"TRD-2","file":"docs/src/content/docs/modules/trade.md","section":"Settings and rule-pack parameters","action":"rewritten","note":"Credit level setting for order, delivery, invoice at warn"}
+{"decision":"TRD-2","file":"docs/src/content/docs/modules/trade.md","section":"Requirements","action":"rewritten","note":"MOD-TRD-R-018 states default and per-stage levels"}
+{"decision":"TRD-3","file":"docs/src/content/docs/modules/trade.md","section":"Purpose and boundary","action":"rewritten","note":"Sourcing is optional, built later"}
+{"decision":"TRD-3","file":"docs/src/content/docs/modules/trade.md","section":"Adoption of the domain specification","action":"rewritten","note":"Sourcing and scorecard optional, built later"}
+{"decision":"TRD-4","file":"docs/src/content/docs/modules/trade.md","section":"Purpose and boundary","action":"rewritten","note":"Commission reported by default, accrual optional"}
+{"decision":"TRD-4","file":"docs/src/content/docs/modules/trade.md","section":"Adoption of the domain specification","action":"rewritten","note":"No longer says no posting"}
+{"decision":"TRD-4","file":"docs/src/content/docs/modules/trade.md","section":"Settings and rule-pack parameters","action":"added","note":"Commission accrual setting, off by default"}
+{"decision":"TRD-5","file":"docs/src/content/docs/modules/trade.md","section":"Adoption of the domain specification","action":"added","note":"Decision tables default; restricted, versioned, testable expression allowed"}
+{"decision":"TRD-6","file":"docs/src/content/docs/modules/trade.md","section":"Documents","action":"added","note":"Orders in ordinary series with gaps; gapless optional"}
+{"decision":"TRD-6","file":"docs/src/content/docs/modules/trade.md","section":"Settings and rule-pack parameters","action":"added","note":"Order number series setting"}
+{"decision":"TRD-7","file":"docs/src/content/docs/modules/trade.md","section":"How an order becomes an invoice without double posting","action":"added","note":"Policy item 6 and diagram labels: revenue at invoice by default"}
+{"decision":"TRD-7","file":"docs/src/content/docs/modules/trade.md","section":"Events sent to the posting engine","action":"rewritten","note":"Deferral event only where the entity defers"}
+{"decision":"TRD-7","file":"docs/src/content/docs/modules/trade.md","section":"Proposed additions to the posting catalogue","action":"rewritten","note":"Deferral examples apply only where the entity defers"}
+{"decision":"TRD-7","file":"docs/src/content/docs/modules/trade.md","section":"Control accounts and reconciliation","action":"added","note":"Close task lists goods invoiced and not delivered"}
+{"decision":"TRD-7","file":"docs/src/content/docs/modules/trade.md","section":"Settings and rule-pack parameters","action":"added","note":"Accounting policy setting, default recognise at invoice"}
+{"decision":"TRD-7","file":"docs/src/content/docs/modules/trade.md","section":"Operations for API and MCP","action":"rewritten","note":"trade.open_lines lists goods invoiced and not delivered"}
+{"decision":"TRD-7","file":"docs/src/content/docs/modules/trade.md","section":"Requirements","action":"rewritten","note":"MOD-TRD-R-009 default recognise at invoice, optional deferral"}
+{"decision":"TRD-8","file":"docs/src/content/docs/modules/trade.md","section":"Events sent to the posting engine","action":"rewritten","note":"Added cost rule is in the kernel catalogue, raised by either module"}
+{"decision":"POS-1","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Documents","action":"rewritten","note":"Summary option raises the journal at shift close"}
+{"decision":"POS-1","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Events sent to the posting engine","action":"rewritten","note":"One journal per bill is the default"}
+{"decision":"POS-1","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Per bill or per shift summary","action":"rewritten","note":"Both offered, per bill default; summary needs a core lifecycle change"}
+{"decision":"POS-1","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Adoption of the domain specification","action":"rewritten","note":"Summary keeps each bill; no merge into new invoices"}
+{"decision":"POS-1","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Where our invariants change the source behaviour","action":"rewritten","note":"Design decision 1 covers the summary option"}
+{"decision":"POS-1","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Settings and rule-pack parameters","action":"added","note":"Ledger posting setting, default per bill"}
+{"decision":"POS-1","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Requirements","action":"rewritten","note":"MOD-POS-R-001 covers both"}
+{"decision":"POS-2","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Offline billing and synchronisation","action":"added","note":"In the product from the first release"}
+{"decision":"POS-2","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Settings and rule-pack parameters","action":"rewritten","note":"Offline billing setting notes first release"}
+{"decision":"POS-3","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Offline billing and synchronisation","action":"rewritten","note":"No special negative stock requirement; shortfall is an exception"}
+{"decision":"POS-4","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Offline billing and synchronisation","action":"rewritten","note":"Tax difference accepted as printed with exception"}
+{"decision":"POS-4","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Where our invariants change the source behaviour","action":"rewritten","note":"Design decision 8 states the same"}
+{"decision":"POS-5","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Offline billing and synchronisation","action":"rewritten","note":"Late bill posts on first open date without approval; reopening available"}
+{"decision":"POS-5","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Settings and rule-pack parameters","action":"added","note":"Late bill behaviour row"}
+{"decision":"POS-6","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Returns and exchanges","action":"rewritten","note":"No-bill refund allowed with reason; entity may limit or require approval"}
+{"decision":"POS-6","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Events sent to the posting engine","action":"rewritten","note":"Counter refund carries the reason where there is no bill"}
+{"decision":"POS-6","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Settings and rule-pack parameters","action":"rewritten","note":"Ask for a reason, cash allowed"}
+{"decision":"POS-6","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Requirements","action":"rewritten","note":"MOD-POS-R-008 limits apply against an original bill"}
+{"decision":"POS-7","file":"docs/src/content/docs/modules/trade.md","section":"Purpose and boundary","action":"rewritten","note":"Loyalty rules are in the core"}
+{"decision":"POS-7","file":"docs/src/content/docs/modules/trade.md","section":"Adoption of the domain specification","action":"rewritten","note":"Loyalty left to core rules"}
+{"decision":"POS-7","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Purpose and boundary","action":"rewritten","note":"Loyalty rules listed as core"}
+{"decision":"POS-7","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Records","action":"rewritten","note":"Programme, ledger and enrolment are core"}
+{"decision":"POS-7","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Events sent to the posting engine","action":"rewritten","note":"Points raised by counter bill or core invoice"}
+{"decision":"POS-7","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Loyalty points and gift vouchers","action":"added","note":"Points apply with or without the counter"}
+{"decision":"POS-7","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Dependencies","action":"rewritten","note":"Loyalty balances may stay on disable"}
+{"decision":"POS-7","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Adoption of the domain specification","action":"rewritten","note":"Loyalty rules are core rules"}
+{"decision":"POS-7","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Operations for API and MCP","action":"rewritten","note":"Loyalty operations work without the counter"}
+{"decision":"POS-8","file":"docs/src/content/docs/modules/point-of-sale.md","section":"The counter bill","action":"rewritten","note":"Cancel with reason; approval only if the entity asks"}
+{"decision":"POS-8","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Settings and rule-pack parameters","action":"added","note":"Cancel setting at ask for a reason"}
+{"decision":"POS-8","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Operations for API and MCP","action":"rewritten","note":"Cancel operation takes a reason"}
+{"decision":"TRD-1","file":"docs/src/content/docs/modules/trade.md","section":"Decisions taken","action":"rewritten","note":"Item 1 records the decision"}
+{"decision":"POS-1","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Decisions taken","action":"rewritten","note":"Item 1 records the decision"}
+{"decision":"TRD-2","file":"docs/src/content/docs/modules/trade.md","section":"Decisions taken","action":"rewritten","note":"Item 2 records the decision"}
+{"decision":"POS-2","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Decisions taken","action":"rewritten","note":"Item 2 records the decision"}
+{"decision":"TRD-3","file":"docs/src/content/docs/modules/trade.md","section":"Decisions taken","action":"rewritten","note":"Item 3 records the decision"}
+{"decision":"POS-3","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Decisions taken","action":"rewritten","note":"Item 3 records the decision"}
+{"decision":"TRD-4","file":"docs/src/content/docs/modules/trade.md","section":"Decisions taken","action":"rewritten","note":"Item 4 records the decision"}
+{"decision":"POS-4","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Decisions taken","action":"rewritten","note":"Item 4 records the decision"}
+{"decision":"TRD-5","file":"docs/src/content/docs/modules/trade.md","section":"Decisions taken","action":"rewritten","note":"Item 5 records the decision"}
+{"decision":"POS-5","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Decisions taken","action":"rewritten","note":"Item 5 records the decision"}
+{"decision":"TRD-6","file":"docs/src/content/docs/modules/trade.md","section":"Decisions taken","action":"rewritten","note":"Item 6 records the decision"}
+{"decision":"POS-6","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Decisions taken","action":"rewritten","note":"Item 6 records the decision"}
+{"decision":"TRD-7","file":"docs/src/content/docs/modules/trade.md","section":"Decisions taken","action":"rewritten","note":"Item 7 records the decision"}
+{"decision":"POS-7","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Decisions taken","action":"rewritten","note":"Item 7 records the decision"}
+{"decision":"TRD-8","file":"docs/src/content/docs/modules/trade.md","section":"Decisions taken","action":"rewritten","note":"Item 8 records the decision"}
+{"decision":"POS-8","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Decisions taken","action":"rewritten","note":"Item 8 records the decision"}

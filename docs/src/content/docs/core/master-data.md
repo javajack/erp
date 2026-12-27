@@ -41,6 +41,8 @@ A party is any person or organisation the business transacts with. Roles are fla
 
 Verification is built in: PAN and GSTIN formats and checksums, optional lookup against the official verification services, duplicate detection on PAN, GSTIN, bank account and name similarity, and a history of every change with who made it.
 
+Every entity has a **walk-in customer**, a system party. It is used when a receivable has no named customer. Such a line raises an exception (an item on a list that someone must look at and clear) asking for the customer. [decision SWEEP-R1-14]
+
 ## Accounts
 
 An account has: code, name, parent, **type** (asset, liability, equity, income, expense), **sub-type** (bank, cash, receivable control, payable control, tax, fixed asset, accumulated depreciation, inventory, revenue, direct expense, indirect expense, and so on), normal balance, currency restriction, flags (control account, tax account, reconcilable, postable), required dimensions, statutory-statement mapping and validity dates.
@@ -94,7 +96,7 @@ Stock quantities, batches, serials, bins, bills of material and valuation belong
 | Mandatory by context | A B2B invoice needs the buyer's registration; a cash sale to a consumer does not |
 | Validate at entry | Formats, checksums, state code consistency between registration and address |
 | Verify asynchronously | Portal lookups run in the background and raise a task if they disagree |
-| Never block history | Deactivating a master hides it from new documents and leaves old documents intact |
+| Never block history | Deactivating a master takes it out of the default pick lists for new documents and leaves old documents intact. A deactivated party can still be chosen and used: see [party posting blocks](#party-posting-blocks) [decision CORE-4] |
 | Merge with lineage | Duplicate parties can be merged; documents keep pointing to the survivor and the merge is reversible for a period |
 
 ## Detailed rules
@@ -105,11 +107,11 @@ The posting engine must check the party on every new journal that names one, inc
 
 | State | Effect |
 |---|---|
-| Deactivated customer or supplier | Refused, naming the party. No role can override |
-| Frozen customer or supplier | Refused unless the user holds the role the entity has named for frozen parties. With no role named, nobody can override |
+| Deactivated customer or supplier | Reversals, settlements, refunds and corrections of existing documents are always allowed. A new document is a check at level ask for a reason by default, naming the party; the entity may raise or lower it. An override is recorded (who, when, what the check said, the reason) and shown on the exception list [decision CORE-4] |
+| Frozen customer or supplier | Refused unless the user holds the role the entity has named for frozen parties, or the permission [change accounting configuration](/multi-entity/access-and-approvals/#change-accounting-configuration). A holder of that permission can always override, with or without a named role, so a party is never locked for everyone. The override is recorded (who, when, what the check said, the reason) and shown on the exception list [decision SWEEP-R4-13] |
 | Inactive employee | A warning; posting continues |
 
-Deactivation is tested before freezing. [gap GL-A-007]
+Deactivation is tested before freezing. [gap GL-A-007] For a party that is both, reversals, settlements, refunds and corrections of existing documents are still allowed. A new document passes the deactivation check and then meets the freeze rule. [decision CORE-4]
 
 ### Supplier holds
 
@@ -127,8 +129,8 @@ A hold that refuses payments must carry a reason. It applies on every outgoing p
 
 ### Control accounts per party and party merge
 
-- A control or advance account set on a party or party group must be an active leaf account of that entity, with the sub-type the party role requires. If the party already has ledger lines in the entity, the account's currency must equal theirs. A posting in any other currency is refused, naming the party, entity and currency. Both currency tests give way where the entity allows [several currencies per party](/core/dimensions-and-books/#one-currency-per-party). [gap GL-A-037]
-- Merging two parties must be refused if, in any entity, both have ledger history and the currencies differ. The refusal names both parties and the entity. [gap GL-A-037]
+- A control or advance account set on a party or party group must be an active leaf account of that entity, with the sub-type the party role requires. If the party already has ledger lines in the entity, the account's currency must equal theirs. A posting in any other currency is a check at level warn by default, naming the party, entity and currency. The setting [several currencies per party](/core/dimensions-and-books/#one-currency-per-party) sets the level: warn, stop or off. Both currency tests apply as refusals only at stop. Otherwise a party may be posted in more than one currency; balances, open items, statements and revaluation are kept per party and currency. [decision CORE-2] [decision SWEEP-R3-6] [gap GL-A-037]
+- Merging two parties must be refused if, in any entity, both have ledger history and the currencies differ. The refusal names both parties and the entity. An entity whose setting for several currencies per party is not at stop, which is the default, is left out of this test. [decision CORE-2] [decision SWEEP-R3-6] [gap GL-A-037]
 
 ### Account currency and account merge
 
@@ -146,11 +148,11 @@ Each term row holds an invoice portion, a due-date basis and, optionally, a disc
 | Months after end of invoice month | Last day of the month that many months after the base date |
 
 - A computed due date earlier than the base date must be raised to the base date. [gap GL-A-065]
-- A discount deadline uses the same three bases. A row with no discount has no deadline. A deadline later than the instalment's due date is refused. Due dates must not repeat within one schedule. [gap GL-A-067]
-- A terms template is refused if it has no rows, if its invoice portions do not total exactly 100 after the sum is rounded to two decimals, or if two rows have the same payment term, credit days, credit months and due-date basis, even with different portions; the refusal names the later row. [gap GD-A-027]
+- A discount deadline uses the same three bases. A row with no discount has no deadline. A deadline later than the instalment's due date is refused. A due date that repeats within one schedule, as duplicate rows produce, is a warning. [gap GL-A-067] [decision SWEEP-R4-6]
+- A terms template with no rows means the amount is due on the document date. A template that has rows is refused if its invoice portions do not total exactly 100 after the sum is rounded to two decimals. Two rows with the same payment term, credit days, credit months and due-date basis are a warning, even with different portions; the warning names the later row, and going on is recorded and shown on the exception list. [gap GD-A-027] [decision SWEEP-R4-6]
 - Instalment amounts must add up exactly, in both document and functional currency, to the amount the terms cover: the amount payable less write-off and less advances applied on the document. A schedule that does not is refused, however small the difference. [gap GL-A-064] [gap GL-C-041]
 - Each instalment is its portion of that amount, rounded to the currency's precision; the last takes the rounding residue. [gap GL-C-040]
-- Each instalment date is computed on its own from the base date; offsets of successive rows are not added together. Where payment terms apply, the latest allowed due date for a hand-entered date is the latest of those instalment dates. A date before the base date is refused. A later date than the latest allowed is refused unless the user holds the credit controller role, who sees the number of days in excess. [gap GL-C-039]
+- Each instalment date is computed on its own from the base date; offsets of successive rows are not added together. Where payment terms apply, the latest allowed due date for a hand-entered date is the latest of those instalment dates. A hand-entered date before the base date, or later than the latest allowed date, is a check at level warn for anyone. For a later date the warning shows the number of days in excess. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. An entity may raise or lower the level. The credit controller permission is used only where the entity raises the check to ask for approval. With a template that has no rows, the latest allowed date is the document date. [gap GL-C-039] [decision SWEEP-R4-6] [decision SWEEP-R3-2]
 
 ### Where defaults come from
 

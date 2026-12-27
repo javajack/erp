@@ -41,6 +41,7 @@ The exact calculation order, rounding and refusals are in [Detailed rules](#deta
 | Document type and purpose | Sale, purchase, advance, return, transfer between own branches, import, export, capital goods, personal use |
 | Value components | Price, discounts before and after supply, freight, packing, insurance |
 | Cumulative totals | Year-to-date payments to a party for threshold-based withholding |
+| Salary tax facts | From payroll, for salary tax withholding: the pay projection, declarations, tax regime and periods remaining [decision PAY-4] |
 | Declarations and certificates | Lower-deduction certificate, exemption declaration, letter of undertaking |
 
 ## Stored once, never recomputed
@@ -86,6 +87,19 @@ Withholding and collection at source are taxes determined on a different trigger
 Because advance and invoice both trigger evaluation, the engine keeps a running **withholding ledger per party and category** so that tax already deducted on an advance is not deducted again on the bill.
 
 A withholding amount may be fixed in functional currency (zero is a valid fixed amount). That figure, rounded to the currency precision, is authoritative for posting and returns. The document-currency amount stays as computed; it must not be reconverted or used to restate the fixed figure. [gap GL-A-061]
+
+### Salary tax withholding
+
+Salary tax withholding is a determination kind of its own. [decision PAY-4]
+
+| Aspect | Salary tax withholding |
+|---|---|
+| Trigger | Calculation of pay, in preview and at posting [decision PAY-4] |
+| Facts | The salary tax facts that [payroll](/modules/payroll-and-hr/) passes [decision PAY-4] |
+| Result | The amount to withhold and its trace, using the pack [decision PAY-4] |
+| Posting role | Salary tax payable [decision PAY-4] |
+
+A person may always enter or override the amount by hand, with a note, including where no verified pack covers it yet. The trace keeps what the [override rule](#stored-once-never-recomputed) requires, with the note as the reason. [decision PAY-2]
 
 ## Simulation and bulk re-evaluation
 
@@ -147,14 +161,14 @@ For each line the engine must express every included row as a slope (a fraction 
 - A deduction row negates both values. Exclusive and not-applicable rows contribute nothing. A line-level rate override applies even when it is zero.
 - Net is rounded to the currency precision. The engine must refuse a line whose slopes add up to −1. [gap GL-A-054]
 - The engine must refuse an inclusive row that is a fixed amount or cost only. An inclusive row on an earlier row's amount needs that row inclusive. An inclusive row on a running total needs every row up to the referenced one inclusive. [gap GL-C-029]
-- The gross amount the user entered wins. A residue between it and net plus taxes, less discounts, must be posted as an explicit rounding line if its size is at most the tolerance. The tolerance defaults to 5 units of the smallest tax precision (0.05 at two decimals). The engine must refuse a larger residue, never drop it. A finance administrator may change the tolerance; the change is dated and audited. [gap GL-C-028]
+- The gross amount the user entered wins. A residue between it and net plus taxes, less discounts, must be posted as an explicit rounding line if its size is at most the tolerance. The tolerance defaults to 5 units of the smallest tax precision (0.05 at two decimals). A larger residue is a check at level warn by default, not a refusal; an entity may raise or lower it, and going on is recorded and shown on the exception list. It goes to the round-off line if it is within the round-off bound, else to the unassigned postings account (a holding account for amounts with no resolved account) with an exception. It is never dropped. [decision SWEEP-R2-7] A holder of the permission [change accounting configuration](/multi-entity/access-and-approvals/#change-accounting-configuration) may change the tolerance; the change is dated and audited. [gap GL-C-028] [decision CORE-7]
 
 ### Discounts on the whole document
 
 A discount must be marked as either a trade discount (reduces taxable value) or a cash discount (does not). [gap GL-C-026]
 
-- A trade discount states its basis: net total or grand total. A percentage, when given, replaces any entered amount: percentage × the chosen total, rounded to the currency precision.
-- The engine must refuse a discount larger than the grand total before discount (for a negative document, one below it). Equality is allowed.
+- A trade discount states its basis: net total or grand total. A percentage, when given, replaces any entered amount: percentage × the chosen total, rounded to the currency precision. With no basis stated, the net total is used. [decision SWEEP-R2-8]
+- A discount larger than the grand total before discount (for a negative document, one below it) is a check at level warn by default, not a refusal. An entity may raise or lower it, and going on is recorded and shown on the exception list. Equality raises no warning. [decision SWEEP-R2-8]
 - A cash discount on the grand total reduces only the amount payable. It is not spread over lines and tax does not change. [gap GL-C-026]
 
 A trade discount must be spread over lines in proportion to line net, and tax then recalculated. [gap GL-C-025]
@@ -162,11 +176,11 @@ A trade discount must be spread over lines in proportion to line net, and tax th
 - On the net-total basis, or when there are no tax rows, the denominator is the net total.
 - On the grand-total basis, it is the grand total before discount less the fixed charges. Fixed charges are fixed-amount rows, per-unit rows and percentage rows computed on them. Cost-only amounts are not part of the total.
 - Line net after discount = line net − discount × line net ÷ denominator. Round cumulatively and add each residue to the current line, so the line shares equal the discount.
-- A discount with no basis, or with a zero denominator, must be refused. [gap GL-C-025]
+- A discount with no basis uses the net total. [decision SWEEP-R2-8] A discount with a zero denominator must be refused. [gap GL-C-025]
 
 ### Rounding level and functional-currency amounts
 
-The pack must declare for each tax component whether it is rounded per line or on the document total. Where the pack leaves it open, it is an entity setting that a finance administrator may change, dated and audited. [gap GL-C-027]
+The pack must declare for each tax component whether it is rounded per line or on the document total. Where the pack leaves it open, it is an entity setting that a holder of the permission [change accounting configuration](/multi-entity/access-and-approvals/#change-accounting-configuration) may change, dated and audited. [gap GL-C-027] [decision CORE-7]
 
 - Per line: round each line's tax and net to their currency precision.
 - Per document: keep line values unrounded, and allocate cumulatively by group of lines with the same tax treatment. A line gets the rounded cumulative amount less what earlier lines received. Inclusive net amounts are allocated this way too. [gap GL-C-027]
@@ -182,10 +196,13 @@ Line tax detail must be held in functional currency by cumulative rounding. For 
 
 ### Selecting rates and rules
 
-- A rate is selected only by classification code or tax class, business date and the declared conditions. There is no fallback through item group trees. A line with no matching rate must be refused. [gap GL-A-059]
+- A rate is selected only by classification code or tax class, business date and the declared conditions. There is no fallback through item group trees. [gap GL-A-059] A line with no matching tax rate is not refused. [decision SWEEP-R2-6]
+  - A person may enter the tax treatment by hand, with a reason. [decision SWEEP-R2-6]
+  - An unattended posting (API, agent or batch) posts the line with no tax, marks the document "tax undetermined" and raises an exception. [decision SWEEP-R2-6]
+  - Before a document so marked is sent to a government system, the user is warned. [decision SWEEP-R2-6]
 - A price band is tested on the line's final net rate per unit in functional currency, after line and document discounts. The rate must be selected again when a discount moves that net rate, with one further calculation pass. The pack row states whether each band bound is included; a tenant band includes both. A manual choice that is still valid is kept. An invalid one is replaced only with a visible notice. A return or note against an invoice keeps the original line's rate. [gap GD-A-048]
 - `valid_from` and `valid_to` are both inclusive; a blank end is open. Publication must refuse two rows with the same keys and priority that share any day, including a shared boundary day, a common start or full containment. [gap GD-C-020]
-- Every tax decision table must publish its hit policy. Where ranking applies, the row matching more conditions wins, then the higher priority; a remaining tie is refused at publication. No match must give a refusal or an **unresolved** result, never a silent fall-through. A winning row that points to a retired tax class is refused; a lower-ranked row is not used instead. [gap GD-A-047]
+- Every tax decision table must publish its hit policy. Where ranking applies, the row matching more conditions wins, then the higher priority; a remaining tie is refused at publication. No match must give an **unresolved** result, never a silent fall-through. A document line with no matching tax rate is then handled as above, not refused. [decision SWEEP-R2-6] A winning row that points to a retired tax class is refused; a lower-ranked row is not used instead. [gap GD-A-047] The line then has no matching tax rate and is handled as above. [decision SWEEP-R2-6]
 
 ## Boundaries
 
@@ -200,7 +217,7 @@ Line tax detail must be held in functional currency by cumulative rounding. For 
 | TAX-02 | Multiple regimes on one document | P0 |
 | TAX-03 | Effective-dated rates keyed by classification and conditions | P0 |
 | TAX-04 | Tax lines stored at posting with determination trace | P0 |
-| TAX-05 | Withholding with cumulative thresholds, certificates and advance-versus-bill tracking | P0 |
+| TAX-05 | Withholding with cumulative thresholds, certificates and advance-versus-bill tracking; salary tax withholding as its own determination kind [decision PAY-4] | P0 |
 | TAX-06 | Determine, explain and what-if endpoints | P0 |
 | TAX-07 | Place-of-supply override with mandatory reason and audit | P1 |
 | TAX-08 | Tax-inclusive pricing with back-calculation and defined rounding | P0 |

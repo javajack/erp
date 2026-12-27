@@ -5,7 +5,7 @@ sidebar:
   order: 10
 ---
 
-Feeds are the path for a business that keeps an outside stock, till, payroll or other operational system. The platform's [first-party modules](/modules/module-contract/) use the same posting contract, and for each value stream of an entity only one of the two is the source in a period.
+Feeds are the path for a business that keeps an outside stock, till, payroll or other operational system. The platform's [first-party modules](/modules/module-contract/) use the same posting contract, and for each value stream of an entity, at each branch, only one of the two is the source in a period. The source may differ by branch; one source for the whole entity is the default. [decision MC-4]
 
 Inventory and operational processes differ so much between a pharmacy, a hotel and a factory that none of them is built into the kernel. The kernel instead acts as an **accounting hub**: [first-party modules](/modules/module-contract/) or external operational systems own their detail and send accounting events; the hub posts, reconciles and reports.
 
@@ -65,6 +65,10 @@ Result: journals between inventory, goods received not billed, cost of goods sol
 
 A business with no stock system and without the [inventory module](/modules/inventory/) can instead post **periodic inventory**: purchases expense through the year and a closing-stock entry at period end from a counted or estimated value.
 
+An entity that runs the inventory module may choose perpetual accounting (the default) or periodic accounting. [decision INV-7]
+
+A stock transfer may run between a branch that runs the module and a branch on a stock feed. The feed reports its side: the receipt of goods the module branch issued, or the issue of goods the module branch will receive. The value stays in stock in transit until the other side arrives. See [transfers between a module branch and a feed branch](/modules/module-contract/#transfers-between-a-module-branch-and-a-feed-branch). [decision MC-4]
+
 ### Settlement report
 
 For marketplaces, food aggregators, payment gateways and card acquirers.
@@ -116,8 +120,8 @@ A **mapping** converts the source vocabulary (their tender codes, their categori
 
 ## Detailed rules
 
-- The stock-to-ledger check also gates the year-end close, with its tolerance, confirmation and closing statement; see [stock agreement before year-end](/workflows/period-close/#stock-agreement-before-year-end). [gap GL-A-032]
-- A daily sales summary must carry the source system's session identifier. The inbox accepts one summary per source system and session: a second one under a different source key is refused, naming the message already accepted. A new version under the same key is a correction. The test is enforced by a uniqueness constraint, so two messages arriving together cannot both post. [gap GD-C-032]
+- The stock-to-ledger check also runs at year-end close, with its tolerance, confirmation and closing statement; see [stock agreement before year-end](/workflows/period-close/#stock-agreement-before-year-end). [gap GL-A-032] It is a check at level ask for a reason by default, not a gate. An entity may raise or lower it. A user who gives a reason can go on with the close, and the override is recorded (who, when, what the check said, the reason) and shown on the exception list. [decision SWEEP-R2-10]
+- A daily sales summary must carry the source system's session identifier. The inbox accepts one summary per source system and session: a second one under a different source key is refused, naming the message already accepted. A new version under the same key is a correction. The test is enforced by a uniqueness constraint, so two messages arriving together cannot both post. [gap GD-C-032] This stays a refusal because a second summary would post the same session twice; a correction is sent as a new version of the first summary. [decision SWEEP-R2-9]
 - Approved billable time arrives from the [fixed assets and projects module](/modules/assets-and-projects/) or as a feed: each entry carries project, customer (may be blank), start and end, hours, amount and currency, and is billed under the [billable time rules](/workflows/sales-and-receivables/#billable-time), once only. [gap GD-A-013]
 - For each stock line of a purchase bill, the platform sends the stock system (the [inventory module](/modules/inventory/), or an external one through its feed) the line's cost (net plus capitalised amounts) with a reference to the bill line, as set out in [landed cost and capitalised tax](/workflows/purchases-and-payables/#landed-cost-and-capitalised-tax). Cancelling the bill sends the reversal. [gap GD-A-036]
 

@@ -1,0 +1,135 @@
+{"decision":"AST-5","file":"docs/src/content/docs/modules/module-contract.md","section":"Layers","action":"rewritten","note":"Layers diagram lists fixed assets and projects as two modules"}
+{"decision":"AST-5","file":"docs/src/content/docs/modules/module-contract.md","section":"Module dependency map","action":"rewritten","note":"Dependency diagram has separate nodes for fixed assets and projects"}
+{"decision":"AST-5","file":"docs/src/content/docs/modules/module-contract.md","section":"Module dependency map","action":"rewritten","note":"Dependency diagram edges drawn for each of the two switches"}
+{"decision":"AST-5","file":"docs/src/content/docs/modules/module-contract.md","section":"Module dependency map","action":"rewritten","note":"Payroll row names projects and fixed assets separately"}
+{"decision":"AST-5","file":"docs/src/content/docs/modules/module-contract.md","section":"Module dependency map","action":"rewritten","note":"Dependency table has one row per switch"}
+{"decision":"AST-5","file":"docs/src/content/docs/modules/module-contract.md","section":"Module dependency map","action":"added","note":"States the two switches under the map"}
+{"decision":"INV-1","file":"docs/src/content/docs/modules/module-contract.md","section":"Negative stock","action":"added","note":"Stop applies online only; a synced offline bill posts with an exception"}
+{"decision":"INV-1","file":"docs/src/content/docs/modules/module-contract.md","section":"Acceptance","action":"rewritten","note":"Back-dating quantity check does not refuse a synced offline bill"}
+{"decision":"PAY-1","file":"docs/src/content/docs/modules/module-contract.md","section":"Control accounts and reconciliation","action":"added","note":"Salary payable kept as a total may carry no party"}
+{"decision":"MC-4","file":"docs/src/content/docs/modules/module-contract.md","section":"Control accounts and reconciliation","action":"added","note":"Goods in transit accepts the feed line of a mixed-branch transfer"}
+{"decision":"MC-4","file":"docs/src/content/docs/modules/module-contract.md","section":"Single source per value stream","action":"added","note":"New subsection on transfers between a module branch and a feed branch"}
+{"decision":"MC-4","file":"docs/src/content/docs/start/scope-and-non-goals.md","section":"First-party modules","action":"rewritten","note":"Source is per entity, stream and branch"}
+{"decision":"AST-5","file":"docs/src/content/docs/start/scope-and-non-goals.md","section":"First-party modules","action":"rewritten","note":"Module table says two switches"}
+{"decision":"INV-6","file":"docs/src/content/docs/start/scope-and-non-goals.md","section":"Out of scope, by design","action":"rewritten","note":"Free transporter and vehicle fields; trips and carriers can be added later"}
+{"decision":"MC-4","file":"docs/src/content/docs/core/external-subledgers.md","section":"front matter / introduction","action":"rewritten","note":"Source may differ by branch"}
+{"decision":"INV-7","file":"docs/src/content/docs/core/external-subledgers.md","section":"Stock valuation movement","action":"added","note":"Perpetual (default) or periodic for module entities; feed side of a mixed-branch transfer"}
+{"decision":"PAY-4","file":"docs/src/content/docs/core/tax-engine.md","section":"Facts the engine reads","action":"added","note":"Facts table lists salary tax facts"}
+{"decision":"PAY-4","file":"docs/src/content/docs/core/tax-engine.md","section":"Withholding uses the same engine","action":"added","note":"New determination kind for salary tax withholding"}
+{"decision":"PAY-4","file":"docs/src/content/docs/core/tax-engine.md","section":"Requirements","action":"rewritten","note":"TAX-05 covers the new kind"}
+{"decision":"MC-5","file":"docs/src/content/docs/modules/trade.md","section":"Dependencies","action":"rewritten","note":"Diagram: point of sale uses selling and buying when on"}
+{"decision":"MC-5","file":"docs/src/content/docs/modules/trade.md","section":"Dependencies","action":"rewritten","note":"Not required by point of sale"}
+{"decision":"MC-5","file":"docs/src/content/docs/modules/trade.md","section":"Dependencies","action":"rewritten","note":"Point of sale need not be disabled first"}
+{"decision":"F2","file":"docs/src/content/docs/modules/trade.md","section":"Settings and rule-pack parameters","action":"rewritten","note":"These checks default to warn"}
+{"decision":"F2","file":"docs/src/content/docs/modules/trade.md","section":"Settings and rule-pack parameters","action":"rewritten","note":"Order from an expired quotation defaults to warn"}
+{"decision":"F2","file":"docs/src/content/docs/modules/trade.md","section":"Settings and rule-pack parameters","action":"rewritten","note":"Same rate check defaults to warn"}
+{"decision":"MC-4","file":"docs/src/content/docs/modules/trade.md","section":"Requirements","action":"rewritten","note":"Requirement includes branch"}
+{"decision":"MC-5","file":"docs/src/content/docs/modules/point-of-sale.md","section":"front matter / introduction","action":"rewritten","note":"Page description no longer says on top of selling and buying (front matter, no tag)"}
+{"decision":"MC-5","file":"docs/src/content/docs/modules/point-of-sale.md","section":"front matter / introduction","action":"rewritten","note":"Intro: core sales invoice; selling and buying only when on"}
+{"decision":"MC-5","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Purpose and boundary","action":"rewritten","note":"Price lists are core; rules and schemes need selling and buying"}
+{"decision":"MC-5","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Dependencies","action":"rewritten","note":"Diagram: requires core only"}
+{"decision":"MC-5","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Dependencies","action":"rewritten","note":"Dependency table: requires core only"}
+{"decision":"MC-4","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Dependencies","action":"rewritten","note":"Enable test is per branch"}
+{"decision":"POS-8","file":"docs/src/content/docs/modules/point-of-sale.md","section":"The counter bill","action":"rewritten","note":"Spent points do not block cancellation; negative balance allowed"}
+{"decision":"POS-6","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Returns and exchanges","action":"added","note":"No-bill refund price and stock value"}
+{"decision":"POS-6","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Returns and exchanges","action":"rewritten","note":"Original line rule limited to returns with a bill; tag follows in same list"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule"}
+{"decision":"POS-6","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Events sent to the posting engine","action":"rewritten","note":"J010 value without original bill"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Events sent to the posting engine","action":"rewritten","note":"Reference renamed"}
+{"decision":"INV-1","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Offline billing and synchronisation","action":"rewritten","note":"Serial items sell offline; stop applies online only"}
+{"decision":"F2","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Offline billing and synchronisation","action":"rewritten","note":"Offline limit warns by default"}
+{"decision":"POS-8","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Loyalty points and gift vouchers","action":"rewritten","note":"Refusal removed"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Additions to the posting catalogue","action":"rewritten","note":"Section says the rules are accepted"}
+{"decision":"CORE-12","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Additions to the posting catalogue","action":"rewritten","note":"Example shows both mappings"}
+{"decision":"CORE-12","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Where our invariants change the source behaviour","action":"rewritten","note":"Design decision 5: liability at sale; deferral account is the choice"}
+{"decision":"F2","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Settings and rule-pack parameters","action":"added","note":"Setting row for the offline limit level"}
+{"decision":"CORE-12","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Settings and rule-pack parameters","action":"rewritten","note":"Loyalty setting is the deferral account, default contra revenue"}
+{"decision":"MC-4","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Working beside an external feed","action":"rewritten","note":"Counter stream may be split by branch"}
+{"decision":"MC-4","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Working beside an external feed","action":"rewritten","note":"Outside till per branch"}
+{"decision":"MC-4","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Working beside an external feed","action":"rewritten","note":"Refusal per branch"}
+{"decision":"POS-6","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Requirements","action":"rewritten","note":"MOD-POS-R-008 extended"}
+{"decision":"INV-1","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Requirements","action":"rewritten","note":"Requirement: no stock refusal on sync"}
+{"decision":"POS-8","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Requirements","action":"rewritten","note":"Requirement allows a negative points balance from cancellation"}
+{"decision":"MC-4","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Requirements","action":"rewritten","note":"Requirement includes branch"}
+{"decision":"INV-1","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Decisions taken","action":"rewritten","note":"Decision item 3 extended"}
+{"decision":"POS-6","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Decisions taken","action":"rewritten","note":"Decision item 6 extended"}
+{"decision":"POS-8","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Decisions taken","action":"rewritten","note":"Decision item 8 extended"}
+{"decision":"F2","file":"docs/src/content/docs/modules/inventory.md","section":"Documents","action":"rewritten","note":"Inspection warns by default"}
+{"decision":"INV-1","file":"docs/src/content/docs/modules/inventory.md","section":"Negative stock","action":"added","note":"Stop applies online only"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/inventory.md","section":"Events sent to the posting engine","action":"rewritten","note":"Reference renamed"}
+{"decision":"POS-6","file":"docs/src/content/docs/modules/inventory.md","section":"Events sent to the posting engine","action":"rewritten","note":"J010 value without original bill"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/inventory.md","section":"Additions to the posting catalogue","action":"rewritten","note":"Section says the rules are accepted"}
+{"decision":"INV-1","file":"docs/src/content/docs/modules/inventory.md","section":"Adoption of the domain specification","action":"rewritten","note":"Adoption row: stop is online only"}
+{"decision":"F2","file":"docs/src/content/docs/modules/inventory.md","section":"Adoption of the domain specification","action":"rewritten","note":"Adoption row: inspection check level"}
+{"decision":"INV-1","file":"docs/src/content/docs/modules/inventory.md","section":"Settings and rule-pack parameters","action":"rewritten","note":"Setting notes online only"}
+{"decision":"F2","file":"docs/src/content/docs/modules/inventory.md","section":"Settings and rule-pack parameters","action":"rewritten","note":"Default is warn"}
+{"decision":"MC-4","file":"docs/src/content/docs/modules/inventory.md","section":"Working beside an external feed","action":"added","note":"Mixed-branch transfers pointed to the contract"}
+{"decision":"INV-1","file":"docs/src/content/docs/modules/inventory.md","section":"Decisions taken","action":"rewritten","note":"Decision item 1 extended"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/inventory.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule: Stock receipt without supplier"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/inventory.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule: Repack"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/inventory.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule: Internal consumption"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/inventory.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule: Location transfer"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/inventory.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule: Count difference"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/inventory.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule: Stock valuation adjustment"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/inventory.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule: Added cost on stock"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/inventory.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule: Opening stock and source cut-over"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/inventory.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule: Standard cost revaluation"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/trade.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/trade.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule: Supplier return of stock"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/trade.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule: Delivered, not invoiced"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/trade.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule: Drop-shipped goods billed"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/trade.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/trade.md","section":"Additions to the posting catalogue","action":"rewritten","note":"Section says the rules are accepted"}
+{"decision":"MC-4","file":"docs/src/content/docs/modules/manufacturing.md","section":"Dependencies","action":"rewritten","note":"Enable test is per branch"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/manufacturing.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule: Material consumed"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/manufacturing.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule: Secondary item received"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/manufacturing.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule: Order cost residual"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/manufacturing.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule: Standard cost output variance"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/manufacturing.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule: Disassembly"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/manufacturing.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule: Job work receipt, not yet billed"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/manufacturing.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule: Goods returned to job worker"}
+{"decision":"MFG-2","file":"docs/src/content/docs/modules/manufacturing.md","section":"Events sent to the posting engine","action":"rewritten","note":"J151 row covers bills with no planned percentage"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/manufacturing.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule"}
+{"decision":"MFG-5","file":"docs/src/content/docs/modules/manufacturing.md","section":"Events sent to the posting engine","action":"rewritten","note":"Year-end allocation debit and credit stated"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/manufacturing.md","section":"Additions to the posting catalogue","action":"rewritten","note":"Section says the rules are accepted"}
+{"decision":"CORE-15","file":"docs/src/content/docs/modules/manufacturing.md","section":"Where our invariants change the source behaviour","action":"rewritten","note":"Design decision 8: unassigned postings, not refusal"}
+{"decision":"MFG-2","file":"docs/src/content/docs/modules/manufacturing.md","section":"Where our invariants change the source behaviour","action":"rewritten","note":"Design decision 9 covers bills with no planned percentage"}
+{"decision":"MC-4","file":"docs/src/content/docs/modules/manufacturing.md","section":"Working beside an external feed","action":"rewritten","note":"Refusal per branch"}
+{"decision":"MFG-2","file":"docs/src/content/docs/modules/manufacturing.md","section":"Requirements","action":"rewritten","note":"MOD-MFG-R-019 covers bills with no planned percentage"}
+{"decision":"MC-4","file":"docs/src/content/docs/modules/manufacturing.md","section":"Requirements","action":"rewritten","note":"Requirement includes branch"}
+{"decision":"MFG-2","file":"docs/src/content/docs/modules/manufacturing.md","section":"Decisions taken","action":"rewritten","note":"Decision item 2 extended"}
+{"decision":"MFG-5","file":"docs/src/content/docs/modules/manufacturing.md","section":"Decisions taken","action":"rewritten","note":"Decision item 5 extended"}
+{"decision":"MC-4","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Dependencies","action":"rewritten","note":"Source is per branch"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule: Recoveries and claims in the register"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule: Staff loan disbursed and interest"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule: Benefit provision"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule: Provision used"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule: Recovery at exit"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Additions to the posting catalogue","action":"rewritten","note":"Section says the rules are accepted"}
+{"decision":"MC-4","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Working beside an external feed","action":"rewritten","note":"Refusal per branch"}
+{"decision":"MC-4","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Requirements","action":"rewritten","note":"Requirement includes branch"}
+{"decision":"MC-4","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Dependencies","action":"rewritten","note":"Source is per branch"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule: Capitalising consumed items"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule: Tax layer adjustment"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule: Transfer between branches"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule: Revaluation"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule: Impairment and reversal"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule: Repair capitalised"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule: Repair parts expensed"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Events sent to the posting engine","action":"rewritten","note":"Accepted rule: Split"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Additions to the posting catalogue","action":"rewritten","note":"Section says the rules are accepted"}
+{"decision":"F2","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Settings and rule-pack parameters","action":"rewritten","note":"Overlap check defaults to warn"}
+{"decision":"MC-4","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Working beside an external feed","action":"rewritten","note":"Refusal per branch"}
+{"decision":"MC-4","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Requirements","action":"rewritten","note":"Requirement includes branch"}
+{"decision":"INV-1","file":"docs/src/content/docs/modules/inventory.md","section":"Dependencies","action":"none needed","note":"No statement on this page requires offline counters to allow negative stock (POS-3); nothing to remove"}
+{"decision":"MFG-5","file":"docs/src/content/docs/modules/manufacturing.md","section":"Control accounts and reconciliation","action":"none needed","note":"Already says the allocation is proposed and posts only when accepted"}
+{"decision":"PAY-1","file":"docs/src/content/docs/modules/module-contract.md","section":"Control accounts and reconciliation","action":"none needed","note":"Module table row already names salary payable; the K6 sentence below it was extended"}
+{"decision":"F2","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Settings and rule-pack parameters","action":"none needed","note":"Self-approval of leave and claims defaults to Blocked; treated as an access permission and left unchanged"}
+{"decision":"F2","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Settings and rule-pack parameters","action":"none needed","note":"Cashier rate or discount rights and counter credit sale are permissions or feature switches; left unchanged"}
+{"decision":"F2","file":"docs/src/content/docs/modules/manufacturing.md","section":"Settings and rule-pack parameters","action":"none needed","note":"No setting or check defaults to stop, refuse or block"}
+{"decision":"MC-5","file":"docs/src/content/docs/modules/module-contract.md","section":"Module dependency map","action":"none needed","note":"Already updated by the first pass"}
+{"decision":"CAT","file":"docs/src/content/docs/modules/module-contract.md","section":"Events","action":"none needed","note":"Page has no posting rows marked proposed"}

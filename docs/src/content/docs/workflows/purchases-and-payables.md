@@ -53,12 +53,12 @@ Every captured bill becomes a **proposed** document with its evidence, the extra
 
 | Check | Outcome when it fails |
 |---|---|
-| Duplicate (same supplier, number and year; or near-duplicate on amount and date) | Blocked; link to the earlier bill. The exact match is per legal entity and supplier registration, with the year of the supplier's bill date; cancelled bills are left out; a unique constraint enforces it [gap GD-B-001] |
-| Supplier registration valid on the bill date | Warning or block per setting; credit marked at risk |
+| Duplicate (same supplier, number and year; or near-duplicate on amount and date) | Check at level ask for a reason by default, with a link to the earlier bill. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. An entity may raise or lower the level. The exact match is per legal entity and supplier registration, with the year of the supplier's bill date; cancelled bills are left out. The server makes the test, so people, API callers and agents get the same answer [gap GD-B-001] [decision SWEEP-R4-1]. This check is about two different documents that look alike (same supplier and bill number). Posting the same document twice (same identity or idempotency key) stays impossible. [decision SWEEP-R4-1] |
+| Supplier registration valid on the bill date | Warn or stop, per setting; credit marked at risk |
 | Arithmetic and tax consistency (rate matches classification, components match the states) | Highlighted; engine's own computation shown beside the bill's |
 | Buyer details (the bill names this entity and the right registration) | Blocked for credit; may still be an expense |
 | Bill date within the credit-claim window and within an open period | Warning with the last date to claim |
-| Three-way match where an order or receipt exists | Price and quantity differences beyond tolerance go to an exception queue. Billing above the [ceiling](#billing-ceiling-against-orders-and-receipts) is refused at posting and queued [gap GL-C-035] |
+| Three-way match where an order or receipt exists | Price and quantity differences beyond tolerance go to an exception queue. Billing above the [ceiling](#billing-ceiling-against-orders-and-receipts) is a check at level warn by default: the bill can be posted, and the excess shows on the exception list [gap GL-C-035] [decision SWEEP-R4-2] |
 
 ## Coding
 
@@ -114,19 +114,20 @@ Where a supplier is a registered micro or small enterprise, the due date is capp
 | Chase missing bills for bank debits | Messages the spender | Automatic |
 | Reconcile with the supplier's tax filing | Matches, classifies mismatches, drafts messages to suppliers | Automatic matching; messages per policy |
 | Prepare the weekly payment run | Builds the proposal with reasons | Proposes; never releases money |
-| Detect anomalies | Duplicate, split bills under approval limits, changed bank details, unusual price | Alerts and blocks pending review |
+| Detect anomalies | Duplicate, split bills under approval limits, changed bank details, unusual price | Alerts. A duplicate follows the duplicate check (level ask for a reason) and is not blocked; other findings are blocked pending review [decision SWEEP-R4-1] |
 
 ## Detailed rules
 
-Unless a rule says otherwise, the settings and limits below are changed by an accountant with configuration rights, and each change is dated and audited.
+Unless a rule says otherwise, the settings and limits below are changed by a holder of the permission [change accounting configuration](/multi-entity/access-and-approvals/#change-accounting-configuration), and each change is dated and audited [decision CORE-7].
 
 ### Billing ceiling against orders and receipts
 
 For each order or receipt line that a bill draws on: [gap GL-C-035]
 
 - Ceiling = reference figure × (100 + allowance) ÷ 100. The reference is the line's amount, or its quantity where quantity is compared. The allowance is a percentage from the item, else the entity (default zero) [gap GL-C-035]
-- A bill is refused only when the billed figure exceeds the ceiling by more than one unit of the figure's precision. Where both are negative, their sizes are compared. The refusal lists every failing line with its ceiling [gap GL-C-035]
-- A user with the over-billing permission may post above it; the override and the excess are recorded [gap GL-C-035]
+- Going above the ceiling is a check at level warn by default. It applies only when the billed figure exceeds the ceiling by more than one unit of the figure's precision. Where both are negative, their sizes are compared. The warning lists every line above its ceiling [gap GL-C-035] [decision SWEEP-R4-2]
+- Billing a quantity a second time is also a check at level warn by default; the entity may raise it. An override is recorded and shown on the exception list [decision SWEEP-R1-8]
+- The user may go on. The override and the excess are recorded (who, when, what the check said, the reason) and shown on the exception list. An entity may raise or lower the level. Where it raises the level to stop, only a user with the over-billing permission may post above the ceiling [gap GL-C-035] [decision SWEEP-R4-2]
 - Billed to date = the rounded figures of this bill plus those of other posted bills on the same line. A zero reference is not tested, but a non-zero bill against it raises a warning [gap GD-A-035]
 - A supplier debit note changes billed to date only if it is marked to do so or arises from a goods return. Returned goods not yet billed against cannot reduce it twice [gap GD-A-035]
 - Quantity, not amount, is compared where stock is valued at the bill rate. The quantity is the received quantity if the entity is billed for rejected goods, otherwise the accepted quantity. With that billing setting on, the amount test is not applied to purchase bills [gap GD-A-035]
@@ -135,13 +136,13 @@ For each order or receipt line that a bill draws on: [gap GL-C-035]
 
 Two settings, both off by default, may require a purchase order for every bill line, and a goods receipt for stock and asset lines when the bill does not itself receive the stock. A supplier or category may be exempted from either. Returns are not checked, and internal transfers need no order [gap GD-A-034]
 
-A bill is also refused if it refers to a closed receipt, or if its posting date is before the date of any linked order (the same day passes) [gap GD-A-034]
+A bill that refers to a closed receipt, or whose posting date is before the date of any linked order (the same day passes), is a check at level warn by default. The user may go on. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. An entity may raise or lower the level [gap GD-A-034] [decision SWEEP-R4-2]
 
-A bill takes its price from the order, subject to the three-way match. For stock valued at receipt, a bill in the receipt's currency must use the receipt's exchange rate exactly, and is refused otherwise, naming each receipt and rate; a receipt with no rate is not compared. Other bills take the rate for their own date [gap GD-C-015]
+A bill takes its price from the order, subject to the three-way match. A bill posts at its own exchange rate, the rate for its own date, also for stock valued at receipt. A rate that differs from the receipt's rate does not stop the bill: `J034` records the exchange difference [gap GD-C-015] [decision CORE-9]
 
 ### Accounts on coded lines
 
-Every expense, asset or stock line must name an account of this entity that is postable (not a group) and is not a receivable or payable control account (K6). Where stock is carried perpetually, a stock line received by the bill posts to the inventory account, and a missing stock-clearing setup is refused. A failure names the line [gap GD-A-040]
+Every expense, asset or stock line must name an account of this entity that is postable (not a group) and is not a receivable or payable control account (K6). Where stock is carried perpetually, a stock line received by the bill posts to the inventory account [decision CORE-8]. Where no account can be resolved for a line, for example because the stock-clearing account is not set up, the line posts to the unassigned postings account (a holding account on every chart) and an exception (an item on a list that someone must look at and clear) is raised. The bill is not refused for that reason [decision CORE-15]. A failure of the account tests above names the line [gap GD-A-040]
 
 ### Landed cost and capitalised tax
 
@@ -154,8 +155,8 @@ Only rows that the [tax engine](/core/tax-engine/#charge-rows-and-evaluation-ord
 
 ### Paid at entry and bill write-off
 
-- A bill may be marked **paid at entry** (a cash purchase). It then needs a cash or bank account for any non-zero amount, and posts the payment against the supplier with the bill. A blank amount defaults to what is outstanding; on a return it cannot exceed the return total [gap GD-A-041]
-- A bill may write off a small difference. A non-zero write-off needs a write-off account and posts against the supplier. [Limits and approval](/core/open-items/#write-off-and-tolerance) apply, as does a supplier payment hold [gap GD-A-041]
+- A bill may be marked **paid at entry** (a cash purchase). It then needs a cash or bank account for any non-zero amount, and posts the payment against the supplier with the bill. Where no account can be resolved, the line posts to the unassigned postings account and an exception is raised [decision CORE-15]. A blank amount defaults to what is outstanding; on a return, an amount above the return total is a check at level ask for a reason by default, and an override is recorded and shown on the exception list [gap GD-A-041] [decision SWEEP-R4-3]
+- A bill may write off a small difference. A non-zero write-off needs a write-off account and posts against the supplier. Where none is set, the line posts to the unassigned postings account and an exception is raised [decision CORE-15]. [Limits and approval](/core/open-items/#write-off-and-tolerance) apply, as does a supplier payment hold [gap GD-A-041]
 
 ### Advance balance on an order
 

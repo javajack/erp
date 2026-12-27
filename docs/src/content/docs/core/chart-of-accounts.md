@@ -1,6 +1,6 @@
 ---
 title: "Chart of accounts library"
-description: "A role-based chart: 337 account roles with statutory mappings, equity sections for every entity type, and 22 industry overlays."
+description: "A role-based chart: 338 account roles with statutory mappings, equity sections for every entity type, and 22 industry overlays."
 sidebar:
   order: 11
 ---
@@ -11,7 +11,7 @@ The chart of accounts is where configurability and comparability pull against ea
 
 ~~~mermaid
 flowchart TB
-  T[Template library] --> B[Base chart<br/>337 account roles]
+  T[Template library] --> B[Base chart<br/>338 account roles]
   B --> E[Entity-type equity section<br/>proprietor, partnership, LLP,<br/>company, trust, society]
   B --> I[Industry overlay<br/>22 presets]
   E & I --> C[Entity's chart]
@@ -25,8 +25,9 @@ flowchart TB
 | Account types | Asset, liability, equity or fund, income, expense. Fixed |
 | Role code | Stable identifier of what the account is *for*. Posting rules and account determination refer to roles, never to account numbers or names |
 | Group accounts | Non-posting; any depth; drive presentation |
-| Normal balance | Debit or credit; contra accounts are marked. A balance on the "wrong" side is reported, not hidden. An account may also require a side (see [Required balance side](#required-balance-side)) |
-| Control accounts | Receivable, payable, tax, bank, employee and fixed-asset controls accept postings only from their sub-ledgers. A [manual journal](/workflows/journals-and-adjustments/#manual-journal) line made with the special permission is also accepted on a receivable or payable control account with its party and bill reference, and on a tax account with its registration [gap GD-B-018] |
+| Normal balance | Debit or credit; contra accounts are marked. A balance on the "wrong" side is reported, not hidden. An account may also set a required side, checked at level warn (see [Required balance side](#required-balance-side)) [decision SWEEP-R3-4] |
+| Control accounts | Receivable, payable and tax controls accept postings from their sub-ledgers and from manual journals [gap GD-B-018]. A manual journal may post to any control account. Receivable, payable and tax control accounts keep their existing conditions: the special permission, the party or tax registration, and on receivable and payable accounts a bill reference. Every other control account (bank, employee, fixed asset, accrual, clearing, till, voucher, loyalty, work in progress per order) accepts a manual journal line with a warning and a reason, at level ask for a reason by default. The override is recorded and shown on the exception list. An amount not tagged with its party, asset or other reference is an unallocated item (an amount not yet assigned) on that account's reconciliation until someone assigns it. Inventory accounts follow their own manual journal rule [decision CORE-10]. A [manual journal](/workflows/journals-and-adjustments/#manual-journal) line on a bank ledger, and payroll and other events that post to it, appear as book entries to be matched in reconciliation [decision CORE-10] |
+| Unassigned postings account | Every chart has one. When a posting rule cannot resolve an account, the line posts there and an exception (an item on a list that someone must look at and clear) is raised. The event is not refused. Its role code is `unassigned_postings`. It is a balance sheet account. Its account type is liability, the type the chart uses for other current liabilities. It is presented under other current liabilities, and under other current assets when its balance is a debit. A journal difference above the round-off bound may also be placed on it, when the user chooses that and gives a reason [decision SWEEP-R3-9]. It is a system account created with every chart in addition to the library rows, so the library count does not change. Rule 1 below holds for it [decision CORE-15] |
 | Statement mapping | Each role has a default line in each statutory format; current or non-current is decided at reporting date from due dates, not fixed on the account |
 | Dimensions | Party, branch, registration, tax component, cost centre and project are **dimensions on lines**, not separate accounts. One "Output CGST" account serves every registration |
 | Numbering | Optional; a tenant may number accounts in any scheme, import its existing numbers, or use none. A number, where given, must be unique within each entity's chart; spaces at either end are ignored, and creating or renaming to a duplicate is refused, naming the other account [gap GL-A-041] |
@@ -37,13 +38,13 @@ flowchart TB
 ### Rules the chart enforces
 
 1. Every posting account has exactly one type and one role (a custom account takes the role of the library account it specialises, or a declared "custom" role in an allowed group).
-2. An account with history cannot change type; it can be renamed, regrouped, or closed to new postings. A control, tax, bank, fixed-asset or inventory account that has posted lines, or stock movements mapped to it, also keeps its sub-type: a change that removes it is refused. [gap GL-A-046]
+2. An account with history may change type. The effect on the reports is shown first and a reason is asked for. Posted journals are not changed; reports show the account under its new class and note the change date [decision CORE-6]. It can also be renamed, regrouped, or closed to new postings. A control, tax, bank, fixed-asset or inventory account that has posted lines, or stock movements mapped to it, also keeps its sub-type: a change that removes it is refused. [gap GL-A-046]
 3. Deleting is allowed only with no postings (reversed ones count) and no child accounts; otherwise deactivate. [gap GL-A-042]
-4. For inventory values, choose **one** of periodic (purchases and change in stock) or perpetual (cost of goods sold from the [inventory module](/modules/inventory/) or the valuation feed) presentation. The two routes are never summed. See [Inventory accounts](#inventory-accounts).
+4. For inventory values, choose **one** of periodic (purchases and change in stock) or perpetual (cost of goods sold from the [inventory module](/modules/inventory/) or the valuation feed) presentation. The two routes are never summed. Perpetual is the default. An entity may choose periodic, also when it runs the [inventory module](/modules/inventory/); quantities are tracked either way [decision INV-7]. See [Inventory accounts](#inventory-accounts).
 5. Never activate both allowance approaches (incurred-loss and expected-loss) for the same exposure.
-6. No suspense plug: the opening-balance difference account must be zero before the first period can be closed.
+6. A suspense balance does not stop the close. A balance on the unassigned postings account or on the opening-balance difference account is a check at [period close](/workflows/period-close/), at level ask for a reason by default. The override is recorded (who, when, what the check said, the reason) and shown on the exception list [decision CORE-15]
 7. Translation and other comprehensive income reserves, inventory changes and reconciliation differences may carry either sign.
-8. The exchange gain or loss accounts, realised and unrealised, must be in the entity's functional currency. A posting that needs one is refused if it is not set, or if its currency differs, naming the account and the required currency. [gap GL-C-052]
+8. The exchange gain or loss accounts, realised and unrealised, must be in the entity's functional currency. If a posting needs one that is not set, or one whose currency differs, the line posts to the unassigned postings account and an exception is raised, naming the account and the required currency; the posting is not refused [decision CORE-15] [decision SWEEP-R3-10]. [gap GL-C-052]
 9. An account that account determination or an entity default refers to cannot be deactivated or turned into a group. The refusal names the entity and the use; repoint it first. [gap GL-A-043]
 
 ## Entity-type equity sections
@@ -59,7 +60,7 @@ flowchart TB
 | Co-operative | Member capital; statutory reserve; unforeseen-loss reserve | Statutory appropriations by rule |
 | Foreign branch or liaison office | Head-office funding account | Balance carried |
 
-The account that receives the year-end transfer must be a posting account of the entity, of type liability or equity, active, and in the functional currency. If it is frozen, only a holder of the override role may run or reverse the closing. Anything else is refused before the closing journal is written. [gap GL-A-031]
+The account that receives the year-end transfer must be a posting account of the entity, of type liability or equity, and in the functional currency. Anything else is refused before the closing journal is written. If it is frozen, a holder of the override role or of the permission [change accounting configuration](/multi-entity/access-and-approvals/#change-accounting-configuration) may run the closing. If it is deactivated, running the closing is a check at level ask for a reason. A reversal of the closing always posts. [decision SWEEP-R3-5] [gap GL-A-031]
 
 Per-owner balances are kept through the party dimension on owner accounts, so ten partners do not need ten sets of accounts.
 
@@ -324,10 +325,10 @@ The library below is a **proposed starter set** produced in the research: one ro
 
 </details>
 
-### Income (34)
+### Income (35)
 
 <details>
-<summary>Show the 34 income accounts</summary>
+<summary>Show the 35 income accounts</summary>
 
 | Role code | Sub-group | Account | Normal | Schedule III, Division I | Schedule III, Division II |
 |---|---|---|---|---|---|
@@ -353,6 +354,7 @@ The library below is a **proposed starter set** produced in the research: one ro
 | `R235` | Deductions | Sales returns | Dr | Revenue from operations | Revenue from operations |
 | `R236` | Deductions | Trade discounts | Dr | Revenue from operations | Revenue from operations |
 | `R237` | Deductions | Rebates | Dr | Revenue from operations | Revenue from operations |
+| `R327` | Deductions | Sales allowances | Dr | Revenue from operations | Revenue from operations |
 | `R238` | Incidental | Interest income | Cr | Other income | Other income |
 | `R239` | Incidental | Dividend income | Cr | Other income | Other income |
 | `R240` | Incidental | Disposal gain | Cr | Other income | Other income |
@@ -367,6 +369,8 @@ The library below is a **proposed starter set** produced in the research: one ro
 | `R249` | Incidental | Late-fee income | Cr | Other income | Other income |
 
 </details>
+
+`R327` sales allowances is a contra-revenue role (it reduces revenue). The part of a refund above what was paid and not yet refunded posts to it under [`J228`](/core/posting-rule-catalogue/). [decision SWEEP-R1-13]
 
 ### Expense (76)
 
@@ -464,7 +468,7 @@ An overlay enables a subset of the library, adds dimensions and feed mappings, a
 | **Trading and wholesale** | Trading stock, inbound freight, rebates, goods in transit | Supplier bill, freight allocation and title evidence by lot. Match receipt accrual before posting AP. | Reconcile owned stock to the valued stock ledger or feed. Split rebates between sold and held units. | 04-052, 04-054, 04-231 |
 | **Retail chain** | Till by outlet, cash in transit, card and UPI clearing, returns | POS close by branch, GSTIN, terminal, shift and tender. One event per source batch. | Match clearing to payouts and shortages. Never book sales again at deposit. | 04-142, 04-173, 04-176 |
 | **Pharmacy** | Medicine inventory, expiry allowance, vendor returns, patient AR | Lot valuation (module or external), recall ID, rebate note and expiry certificate | Review destruction for ITC separately. Keep claim against vendor separate from write-down. | 04-052, 04-088, 04-144 |
-| **Manufacturing** | Materials, WIP, finished goods, by-products, absorbed and idle overhead | Valuation by cost centre, production batch, normal capacity and equivalent completion | Reconcile opening WIP + inputs + conversion − output − approved losses to closing. Expense abnormal waste. | 04-053, 04-219, 04-231, 04-232 |
+| **Manufacturing** | Materials, WIP, finished goods, by-products, absorbed and idle overhead | Valuation by cost centre, production batch and equivalent completion; overhead at workstation rates (default) or on normal capacity [decision MFG-4] | Reconcile opening WIP + inputs + conversion − output − approved losses to closing. Expense abnormal waste. | 04-053, 04-219, 04-231, 04-232 |
 | **Job work** | Principal stock at processor, conversion charges, service fee income | Dispatch, returns, sub-processor chain and extension record by owner and challan | Exclude third-party custody from worker assets. Track exceptions and principal responsibility. | 04-228, 04-229, 04-280 |
 | **Consulting and services** | Service AR, retainers, unbilled rights, staff costs | Engagement, timesheet acceptance, deliverable and billing right | Decide milestone versus progress before releasing fees. Keep refundable deposits separate. | 04-060, 04-085, 04-108, 04-114 |
 | **IT and SaaS** | Annual plans deferred, support, implementation, development WIP, option reserve | Subscription term, obligations, standalone prices, vest dates and development approval | Allocate bundle once. Track churn credits, unvested awards and research separately. | 04-078, 04-102, 04-104, 04-105, 04-109 |
@@ -490,17 +494,19 @@ An overlay enables a subset of the library, adds dimensions and feed mappings, a
 
 An account is active, frozen or deactivated. The state is set per entity by a user with chart rights; each change is dated and audited. [gap GL-A-006]
 
-| State | New postings | Reversal of an earlier posting |
+| State | New postings | Reversals, corrections and the engine's own balancing lines |
 |---|---|---|
-| Active | Allowed | Allowed |
-| Frozen | Only by a holder of the entity's override role; if none is configured, nobody | Same as new postings |
-| Deactivated | Refused for everyone, including balancing lines the engine adds; the message lists each such account once | Allowed |
+| Active | Allowed | Always post |
+| Frozen | Only by a holder of the entity's override role or of the permission [change accounting configuration](/multi-entity/access-and-approvals/#change-accounting-configuration), so the account is never locked for everyone [decision SWEEP-R3-5] | Always post [decision SWEEP-R3-5] |
+| Deactivated | Check at level ask for a reason by default [decision SWEEP-R3-5] | Always post [decision SWEEP-R3-5] |
+
+A posting to a frozen account by such a holder, and a new posting to a deactivated account, are recorded as overrides (who, when, what the check said, the reason) and shown on the exception list. The message for a deactivated account lists each such account once. [decision SWEEP-R3-5]
 
 ### Required balance side
 
 An account may require a debit or a credit balance; by default it requires neither. [gap GL-A-005]
 
-- A posting is refused if it would leave the account's balance on the other side. Zero is allowed.
+- A posting that would leave the account's balance on the other side is a check at level warn. Zero raises no warning. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. [decision SWEEP-R3-4]
 - The balance is that of the entity's statutory layer in functional currency, over all posting dates, not the balance on the date of the new posting. The test runs inside the posting transaction and applies to reversals, not to the year-end closing journal.
 - The side is tested only when a journal posts. Saving or editing an account is never refused because its balance already stands on the other side; that is reported. [gap GL-C-020]
 
@@ -509,7 +515,8 @@ An account may require a debit or a credit balance; by default it requires neith
 The account tree must stay valid: [gap GL-A-040]
 
 - A parent must exist, be a group in the same chart, and be neither the account itself nor one of its descendants.
-- An account without a parent must be a group. Such a top-level group cannot be edited after it is created.
+- An account without a parent must be a group. These top-level groups follow the same tree rules as other accounts and may be renamed and restructured. [decision CORE-6]
+- A change that moves accounts between statement classes (the part of the financial statements an account reports in) shows its effect on the reports first and asks for a reason. [decision CORE-6]
 
 | Change | Allowed only when [gap GL-A-042] |
 |---|---|
@@ -531,16 +538,16 @@ Every balance query must answer the same way: [gap GL-A-036]
 
 ### Inventory accounts
 
-With perpetual presentation, inventory accounts accept lines only from stock events (those of the [inventory module](/modules/inventory/) or the [external sub-ledger](/core/external-subledgers/), and documents that receive or return stock, such as bills and supplier notes), the opening import and reversals of these. A manual journal touching one is refused, naming the account. [gap GL-A-103]
+With perpetual presentation, inventory accounts accept lines from stock events (those of the [inventory module](/modules/inventory/) or the [external sub-ledger](/core/external-subledgers/)), from documents that receive or return stock, such as bills and supplier notes, from the opening import and from reversals of these [decision CORE-8]. A manual journal to an inventory account is also allowed, with a warning, at level ask for a reason by default. The override is recorded and shown on the exception list. The journal's amount is shown as a "manual inventory adjustment" line on the stock-to-ledger reconciliation (the comparison of stock value with the inventory account balances), so that the reconciliation still ties [decision CORE-8]. This line applies to perpetual stock accounting only [decision CORE-8]. [gap GL-A-103]
 
-With periodic presentation, the closing adjustment is prepared per inventory account as stock value less ledger balance on the posting date, rounded to currency precision. A positive difference debits inventory and credits the inventory change account; a negative one is the reverse; zero is skipped with a notice. Preparing it for a perpetual entity, or without a difference account, is refused.
+With periodic presentation, purchases post to a purchases account, and stock events and stock documents post nothing to inventory accounts. The closing adjustment (the period-end stock entry, [`J227`](/core/posting-rule-catalogue/#periodic-stock-accounting)) is prepared per inventory account [decision INV-7] as stock value less ledger balance on the posting date, rounded to currency precision. A positive difference debits inventory and credits the inventory change account; a negative one is the reverse; zero is skipped with a notice. Preparing it for a perpetual entity is refused. Without a difference account, that line posts to the unassigned postings account and an exception is raised [decision CORE-15]. A manual journal to an inventory account is allowed here too, at the same level. The "manual inventory adjustment" line applies to an entity on perpetual stock accounting. For an entity on periodic accounting, the period-end stock entry is worked out against the ledger balance and so absorbs a manual journal; no separate line is shown [decision CORE-8].
 
 ### Charts shared across a group
 
 Where a group shares one chart, an account is one record: a rename applies to every entity, and activation stays per entity. Where entity charts are mapped to a group chart, the group chart's owner controls the structure: [gap GL-A-047]
 
 - A new or renamed group account is propagated to the member charts. Each needs a matching parent that is a group; if one is missing or is a posting account, the change is refused and names it.
-- A member entity cannot create an account with no group counterpart, or rename one that has a counterpart, unless the entity setting "independent accounts" is on. The group finance head changes that setting; it is dated and audited.
+- A member entity cannot create an account with no group counterpart, or rename one that has a counterpart, unless the entity setting "independent accounts" is on. A holder of the permission [change accounting configuration](/multi-entity/access-and-approvals/#change-accounting-configuration) changes that setting; it is dated and audited [decision CORE-7].
 
 ### Replacing a chart by import
 
@@ -567,9 +574,9 @@ Statutory formats and their line items: claims 04-025 to 04-043, 04-212 to 04-22
 |---|---|---|
 | COA-01 | Role codes on every posting account, used by posting rules, tax and statements | P0 |
 | COA-02 | Template library with entity-type equity sections and industry overlays | P0 |
-| COA-03 | Control accounts restricted to their sub-ledgers | P0 |
+| COA-03 | Control accounts restricted to their sub-ledgers, with these manual journal rules: A manual journal may post to any control account. Receivable, payable and tax control accounts keep their existing conditions: the special permission, the party or tax registration, and on receivable and payable accounts a bill reference. Every other control account (bank, employee, fixed asset, accrual, clearing, till, voucher, loyalty, work in progress per order) accepts a manual journal line with a warning and a reason, at level ask for a reason by default. The override is recorded and shown on the exception list. An amount not tagged with its party, asset or other reference is an unallocated item (an amount not yet assigned) on that account's reconciliation until someone assigns it. Inventory accounts follow their own manual journal rule [decision CORE-10]. Payroll and other events may also post to a bank ledger; those lines appear as book entries to be matched in reconciliation [decision CORE-10] | P0 |
 | COA-04 | Default statutory mapping per role with current or non-current decided at reporting date | P0 |
 | COA-05 | Free renaming, numbering, regrouping and languages without affecting behaviour | P0 |
-| COA-06 | Guard rules on type change, deletion, dual inventory routes and suspense | P0 |
+| COA-06 | Guard rules on deletion and dual inventory routes; a type change on an account with history shows the effect on the reports first and asks for a reason, and is not refused [decision CORE-6]; a balance on the unassigned postings or opening-balance difference account is a check at level ask for a reason by default at period close, not a refusal [decision CORE-15] | P0 |
 | COA-07 | Group chart mapping for consolidation | P1 |
 | COA-08 | Agent-proposed account creation and role mapping on import | P1 |

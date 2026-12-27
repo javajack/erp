@@ -24,7 +24,7 @@ flowchart LR
 |---|---|
 | Principal | A person, an agent, a service account, or a member of a linked practice or audit firm. Agents are principals in their own right with their own grants |
 | Role | Named set of permissions. Standard roles ship in templates; tenants define their own |
-| Permission | An operation on a resource type: read, create draft, submit, approve, post, cancel, release payment, change configuration, export |
+| Permission | An operation on a resource type: read, create draft, submit, approve, post, cancel, release payment, change configuration, change accounting configuration, export [decision CORE-7] |
 | Scope | Any node of the organisation tree or an alternate hierarchy. A grant on a node covers everything beneath it |
 | Limits | Maximum amount per document and per day; allowed accounts or categories; allowed document types |
 | Validity | Start and end; temporary delegation during leave; auditor access for the audit window |
@@ -35,6 +35,7 @@ flowchart LR
 |---|---|---|---|
 | Owner | Tenant | Everything, including users and subscription | |
 | Group finance head | Group | All finance operations, period locks, configuration, consolidation | Change subscription |
+| Finance administrator | Entity | Change accounting configuration [decision CORE-7] | |
 | Entity accountant | Entity | Create and post documents, reconcile, prepare returns | Release payments above limit, change roles |
 | Branch accountant | Branch | Create documents for the branch, cash and bank of the branch, branch reports | See other branches, post manual journals above limit |
 | Cashier or biller | Branch | Create sales documents and receipts, cash-up | See purchases, reports beyond the day's sales, bank details |
@@ -69,7 +70,7 @@ Rules stated once and checked on every grant and every action:
 | Configure and operate | Changing an approval rule and then approving under the new rule within a short window is flagged |
 | Agent supervision | An agent's supervising human cannot be bypassed by another agent |
 
-Small businesses cannot always separate duties among few people. Rules are therefore **warn** or **block** by setting, and warnings are listed for the owner's periodic review.
+Small businesses cannot always separate duties among few people. Rules are therefore **warn** or **stop** by setting, and warnings are listed for the owner's periodic review.
 
 ## Approval matrices across the group
 
@@ -100,9 +101,14 @@ An accounting practice manages many clients. The practice tenant holds its staff
 
 ## Detailed rules
 
+### Change accounting configuration
+
+- "Change accounting configuration" is the permission to change a setting that affects money. Any role can be given it. The standard owner and finance administrator roles hold it by default. [decision CORE-7]
+- Where another page says "finance administrator", "accountant with configuration rights" or "user with accounting configuration permission" for changing such a setting, it means a holder of this permission. [decision CORE-7]
+
 ### Frozen accounts
 
-- Freezing or unfreezing an [account](/core/chart-of-accounts/#account-states) needs chart configuration rights. Posting to a frozen account needs the entity's override role, which the owner or group finance head names. No one, the owner and administrators included, is exempt without holding that role; with no role named, nobody can post. Both changes are dated and audited. [gap GL-C-021]
+- Freezing or unfreezing an [account](/core/chart-of-accounts/#account-states) needs chart configuration rights. A new posting to a frozen account needs the entity's override role, which the owner or group finance head names, or the permission [change accounting configuration](#change-accounting-configuration). A holder of that permission can always override, with or without a named role, so an account is never locked for everyone. Reversals, corrections and the engine's own balancing lines always post. An override is recorded (who, when, what the check said, the reason) and shown on the exception list. Freezing, unfreezing and naming the role are dated and audited. [gap GL-C-021] [decision SWEEP-R3-5]
 
 ## Requirements
 
@@ -112,7 +118,7 @@ An accounting practice manages many clients. The practice tenant holds its staff
 | ACC-02 | Scope by organisation tree and alternate hierarchies, applied to every query | P0 |
 | ACC-03 | Standard roles in templates; tenant-defined roles | P0 |
 | ACC-04 | Field masking, account and party restrictions, export permission | P1 |
-| ACC-05 | Segregation-of-duties rules with warn or block | P1 |
+| ACC-05 | Segregation-of-duties rules with warn or stop | P1 |
 | ACC-06 | Practice-access links with cross-client worklist and instant revocation | P0 |
 | ACC-07 | Step-up authentication on sensitive actions | P0 |
 | ACC-08 | Time-bound auditor access with sampling requests | P1 |

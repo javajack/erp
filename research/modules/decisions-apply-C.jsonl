@@ -1,0 +1,106 @@
+{"decision":"MFG-6","file":"docs/src/content/docs/modules/manufacturing.md","section":"Purpose and boundary","action":"added","note":"Planning and design import are optional features, built later"}
+{"decision":"MFG-6","file":"docs/src/content/docs/modules/manufacturing.md","section":"Documents","action":"rewritten","note":"Product design row marked optional and built later"}
+{"decision":"MFG-2","file":"docs/src/content/docs/modules/manufacturing.md","section":"Events sent to the posting engine","action":"rewritten","note":"J151 is raised by the default test or by reclassification; the approval wording is gone"}
+{"decision":"MFG-1","file":"docs/src/content/docs/modules/manufacturing.md","section":"Events sent to the posting engine","action":"rewritten","note":"Residual row states the revaluation option"}
+{"decision":"MFG-5","file":"docs/src/content/docs/modules/manufacturing.md","section":"Events sent to the posting engine","action":"added","note":"New row: allocation posts only on acceptance"}
+{"decision":"MFG-1","file":"docs/src/content/docs/modules/manufacturing.md","section":"How output is valued","action":"added","note":"States late cost default and option, standard cost scope, overhead rate basis"}
+{"decision":"MFG-3","file":"docs/src/content/docs/modules/manufacturing.md","section":"How output is valued","action":"added","note":"States late cost default and option, standard cost scope, overhead rate basis"}
+{"decision":"MFG-4","file":"docs/src/content/docs/modules/manufacturing.md","section":"How output is valued","action":"added","note":"States late cost default and option, standard cost scope, overhead rate basis"}
+{"decision":"MFG-4","file":"docs/src/content/docs/modules/manufacturing.md","section":"Control accounts and reconciliation","action":"rewritten","note":"Under-absorption reported at period end; year-end allocation posts only on acceptance"}
+{"decision":"MFG-5","file":"docs/src/content/docs/modules/manufacturing.md","section":"Control accounts and reconciliation","action":"rewritten","note":"Under-absorption reported at period end; year-end allocation posts only on acceptance"}
+{"decision":"MFG-5","file":"docs/src/content/docs/modules/manufacturing.md","section":"Control accounts and reconciliation","action":"added","note":"Close checklist covers the year-end proposal"}
+{"decision":"MFG-6","file":"docs/src/content/docs/modules/manufacturing.md","section":"Adoption of the domain specification","action":"rewritten","note":"Design workspace row states build order"}
+{"decision":"MFG-1","file":"docs/src/content/docs/modules/manufacturing.md","section":"Adoption of the domain specification","action":"rewritten","note":"Production costing row states default and option"}
+{"decision":"MFG-6","file":"docs/src/content/docs/modules/manufacturing.md","section":"Adoption of the domain specification","action":"rewritten","note":"Requirements planning row states optional and build order"}
+{"decision":"MFG-1","file":"docs/src/content/docs/modules/manufacturing.md","section":"Where our invariants change the source behaviour","action":"rewritten","note":"Design decision 2 states default and option"}
+{"decision":"MFG-2","file":"docs/src/content/docs/modules/manufacturing.md","section":"Where our invariants change the source behaviour","action":"rewritten","note":"Design decision 9 states the default test and reclassification"}
+{"decision":"MFG-1","file":"docs/src/content/docs/modules/manufacturing.md","section":"Settings and rule-pack parameters","action":"added","note":"Two settings added with defaults"}
+{"decision":"MFG-4","file":"docs/src/content/docs/modules/manufacturing.md","section":"Settings and rule-pack parameters","action":"added","note":"Two settings added with defaults"}
+{"decision":"MFG-7","file":"docs/src/content/docs/modules/manufacturing.md","section":"Operations for API and MCP","action":"added","note":"Server-side checks at level warn, with override record"}
+{"decision":"MFG-1","file":"docs/src/content/docs/modules/manufacturing.md","section":"Requirements","action":"rewritten","note":"MOD-MFG-R-008 covers the revaluation option"}
+{"decision":"MFG-2","file":"docs/src/content/docs/modules/manufacturing.md","section":"Requirements","action":"rewritten","note":"MOD-MFG-R-019 is a default with reclassification"}
+{"decision":"MFG-1","file":"docs/src/content/docs/modules/manufacturing.md","section":"Decisions taken","action":"rewritten","note":"Item 1 records the decision"}
+{"decision":"MFG-2","file":"docs/src/content/docs/modules/manufacturing.md","section":"Decisions taken","action":"rewritten","note":"Item 2 records the decision"}
+{"decision":"MFG-3","file":"docs/src/content/docs/modules/manufacturing.md","section":"Decisions taken","action":"rewritten","note":"Item 3 records the decision"}
+{"decision":"MFG-4","file":"docs/src/content/docs/modules/manufacturing.md","section":"Decisions taken","action":"rewritten","note":"Item 4 records the decision"}
+{"decision":"MFG-5","file":"docs/src/content/docs/modules/manufacturing.md","section":"Decisions taken","action":"rewritten","note":"Item 5 records the decision"}
+{"decision":"MFG-6","file":"docs/src/content/docs/modules/manufacturing.md","section":"Decisions taken","action":"rewritten","note":"Item 6 records the decision"}
+{"decision":"MFG-7","file":"docs/src/content/docs/modules/manufacturing.md","section":"Decisions taken","action":"rewritten","note":"Item 7 records the decision"}
+{"decision":"PAY-2","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Introduction","action":"added","note":"Build order for statutory computation and manual entry or override"}
+{"decision":"PAY-4","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Purpose and boundary","action":"rewritten","note":"Salary tax is a new determination kind"}
+{"decision":"PAY-5","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Purpose and boundary","action":"rewritten","note":"Recruitment and performance optional and later"}
+{"decision":"AST-5","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Dependencies","action":"rewritten","note":"Projects and fixed assets named as separate switches"}
+{"decision":"PAY-6","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Dependencies","action":"rewritten","note":"Feed exclusion applies to pay calculation only"}
+{"decision":"PAY-5","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Records","action":"rewritten","note":"Recruitment and performance records marked optional"}
+{"decision":"PAY-3","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Records","action":"added","note":"Staff loan is the core loan record, recovered through pay"}
+{"decision":"PAY-5","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Documents","action":"rewritten","note":"Documents row marked"}
+{"decision":"PAY-1","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Events sent to the posting engine","action":"rewritten","note":"Total setting drops the employee on salary payable lines"}
+{"decision":"PAY-1","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Events sent to the posting engine","action":"rewritten","note":"J104 allows per employee or total"}
+{"decision":"PAY-1","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Events sent to the posting engine","action":"rewritten","note":"Bank return under the total setting"}
+{"decision":"PAY-7","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Events sent to the posting engine","action":"rewritten","note":"Provision trigger: rule, replaced by actuarial figure"}
+{"decision":"PAY-1","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Proposed additions to the posting catalogue","action":"rewritten","note":"Example labelled as the default"}
+{"decision":"PAY-1","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Control accounts and reconciliation","action":"rewritten","note":"Key of salary payable under each setting"}
+{"decision":"PAY-3","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Control accounts and reconciliation","action":"rewritten","note":"Staff loans agree with the core loan record"}
+{"decision":"PAY-1","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Control accounts and reconciliation","action":"rewritten","note":"K6 exception for the total setting"}
+{"decision":"PAY-3","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Adoption of the domain specification","action":"rewritten","note":"Loan repayment row names the core record"}
+{"decision":"PAY-4","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Adoption of the domain specification","action":"rewritten","note":"Salary tax row: determination kind, staged, manual override"}
+{"decision":"PAY-2","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Adoption of the domain specification","action":"rewritten","note":"Salary tax row: determination kind, staged, manual override"}
+{"decision":"PAY-3","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Adoption of the domain specification","action":"rewritten","note":"Gratuity and loans row"}
+{"decision":"PAY-7","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Adoption of the domain specification","action":"rewritten","note":"Gratuity and loans row"}
+{"decision":"PAY-5","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Adoption of the domain specification","action":"rewritten","note":"Recruitment and performance optional and later"}
+{"decision":"PAY-4","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Where our invariants change the source behaviour","action":"rewritten","note":"Design decision 6 covers determination kind and override"}
+{"decision":"PAY-2","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Where our invariants change the source behaviour","action":"rewritten","note":"Design decision 6 covers determination kind and override"}
+{"decision":"PAY-7","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Settings and rule-pack parameters","action":"rewritten","note":"Provision default and salary payable setting"}
+{"decision":"PAY-1","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Settings and rule-pack parameters","action":"rewritten","note":"Provision default and salary payable setting"}
+{"decision":"PAY-3","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Settings and rule-pack parameters","action":"rewritten","note":"Recovery setting covers core loan records"}
+{"decision":"PAY-2","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Settings and rule-pack parameters","action":"added","note":"Manual entry where no verified pack exists"}
+{"decision":"PAY-5","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Operations for API and MCP","action":"rewritten","note":"hr.record operation marked"}
+{"decision":"PAY-6","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Working beside an external feed","action":"rewritten","note":"HR records allowed with outside pay"}
+{"decision":"PAY-6","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Working beside an external feed","action":"rewritten","note":"Feed refusal limited to a module that calculates pay"}
+{"decision":"PAY-1","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Requirements","action":"rewritten","note":"MOD-PAY-R-005 allows the total"}
+{"decision":"PAY-4","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Requirements","action":"rewritten","note":"MOD-PAY-R-011 allows manual override"}
+{"decision":"PAY-2","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Requirements","action":"rewritten","note":"MOD-PAY-R-011 allows manual override"}
+{"decision":"PAY-6","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Requirements","action":"rewritten","note":"MOD-PAY-R-019 clarified for HR-only use"}
+{"decision":"PAY-1","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Decisions taken","action":"rewritten","note":"Item 1 records the decision"}
+{"decision":"PAY-2","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Decisions taken","action":"rewritten","note":"Item 2 records the decision"}
+{"decision":"PAY-3","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Decisions taken","action":"rewritten","note":"Item 3 records the decision"}
+{"decision":"PAY-4","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Decisions taken","action":"rewritten","note":"Item 4 records the decision"}
+{"decision":"PAY-5","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Decisions taken","action":"rewritten","note":"Item 5 records the decision"}
+{"decision":"PAY-6","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Decisions taken","action":"rewritten","note":"Item 6 records the decision"}
+{"decision":"PAY-7","file":"docs/src/content/docs/modules/payroll-and-hr.md","section":"Decisions taken","action":"rewritten","note":"Item 7 records the decision"}
+{"decision":"AST-5","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Introduction","action":"added","note":"Two separate switches"}
+{"decision":"AST-4","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Purpose and boundary","action":"rewritten","note":"Maintenance plans optional and later"}
+{"decision":"AST-7","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Purpose and boundary","action":"rewritten","note":"Leases stay in the core workflow"}
+{"decision":"AST-5","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Dependencies","action":"rewritten","note":"Each switch needs only the core"}
+{"decision":"AST-5","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Dependencies","action":"rewritten","note":"Disable conditions split by switch"}
+{"decision":"AST-4","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Records","action":"rewritten","note":"Build order marked"}
+{"decision":"AST-8","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Records","action":"rewritten","note":"Build order marked"}
+{"decision":"AST-4","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Documents","action":"rewritten","note":"Row marked optional"}
+{"decision":"AST-1","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Events sent to the posting engine","action":"rewritten","note":"Tax layer adjustment timing"}
+{"decision":"AST-1","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Depreciation by layer","action":"rewritten","note":"Tax layer posted at year end by default"}
+{"decision":"AST-8","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Depreciation by layer","action":"added","note":"Shift method and late cost choice"}
+{"decision":"AST-3","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Depreciation by layer","action":"added","note":"Shift method and late cost choice"}
+{"decision":"AST-6","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Timesheets to billing and unbilled revenue","action":"rewritten","note":"Allocation rule offered, off by default"}
+{"decision":"AST-1","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Control accounts and reconciliation","action":"rewritten","note":"Close task follows tax layer timing"}
+{"decision":"AST-8","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Adoption of the domain specification","action":"rewritten","note":"Schedules row notes shift method"}
+{"decision":"AST-4","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Adoption of the domain specification","action":"rewritten","note":"Maintenance row"}
+{"decision":"AST-2","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Adoption of the domain specification","action":"rewritten","note":"Value adjustment row"}
+{"decision":"AST-3","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Where our invariants change the source behaviour","action":"rewritten","note":"Design decision 5 states default and choice"}
+{"decision":"AST-8","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Settings and rule-pack parameters","action":"rewritten","note":"Setting notes build order"}
+{"decision":"AST-2","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Settings and rule-pack parameters","action":"rewritten","note":"Revaluation offered; two settings added"}
+{"decision":"AST-1","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Settings and rule-pack parameters","action":"rewritten","note":"Revaluation offered; two settings added"}
+{"decision":"AST-6","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Settings and rule-pack parameters","action":"rewritten","note":"Revaluation offered; two settings added"}
+{"decision":"AST-2","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Settings and rule-pack parameters","action":"rewritten","note":"Pack row no longer hides revaluation"}
+{"decision":"AST-7","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Settings and rule-pack parameters","action":"rewritten","note":"Pack row no longer hides revaluation"}
+{"decision":"AST-4","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Operations for API and MCP","action":"rewritten","note":"Operation marked"}
+{"decision":"AST-3","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Requirements","action":"rewritten","note":"MOD-AST-R-004"}
+{"decision":"AST-1","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Requirements","action":"rewritten","note":"MOD-AST-R-010"}
+{"decision":"AST-6","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Requirements","action":"rewritten","note":"MOD-AST-R-015"}
+{"decision":"AST-1","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Decisions taken","action":"rewritten","note":"Item 1 records the decision"}
+{"decision":"AST-2","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Decisions taken","action":"rewritten","note":"Item 2 records the decision"}
+{"decision":"AST-3","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Decisions taken","action":"rewritten","note":"Item 3 records the decision"}
+{"decision":"AST-4","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Decisions taken","action":"rewritten","note":"Item 4 records the decision"}
+{"decision":"AST-5","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Decisions taken","action":"rewritten","note":"Item 5 records the decision"}
+{"decision":"AST-6","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Decisions taken","action":"rewritten","note":"Item 6 records the decision"}
+{"decision":"AST-7","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Decisions taken","action":"rewritten","note":"Item 7 records the decision"}
+{"decision":"AST-8","file":"docs/src/content/docs/modules/assets-and-projects.md","section":"Decisions taken","action":"rewritten","note":"Item 8 records the decision"}

@@ -7,6 +7,8 @@ sidebar:
 
 When two good ideas conflict, these decide. Each is tied to something the research found.
 
+One rule sits above all ten and was set by the product owner on 27 December 2026: the system stays flexible and never blocks a user when a rule and the real situation conflict. It is set out on its own page, the [flexibility principle](/product/flexibility-principle/).
+
 | # | Principle | In practice | Why |
 |---|---|---|---|
 | 1 | **Finance core, optional modules** | Ledger, receivables, payables, bank, tax, close, reporting, multi-entity. Stock, production, point of sale, payroll and assets are [optional modules](/modules/module-contract/) or external systems through feeds; property and clinic systems connect through feeds | Operations differ by industry; money and compliance do not. 38 of 102 finance use cases are shared by at least 80% of the 30 business types studied |

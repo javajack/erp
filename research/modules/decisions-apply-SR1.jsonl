@@ -1,0 +1,62 @@
+{"decision":"SWEEP-R1-1","file":"docs/src/content/docs/modules/trade.md","section":"Unbilled receipts and deliveries","action":"rewritten","note":"Delivery without a required invoice is a warn check with the consequence shown; it goes through."}
+{"decision":"SWEEP-R1-2","file":"docs/src/content/docs/modules/module-contract.md","section":"Acceptance","action":"rewritten","note":"Intro says a lock date never refuses a back-dated movement."}
+{"decision":"SWEEP-R1-2","file":"docs/src/content/docs/modules/module-contract.md","section":"Acceptance","action":"rewritten","note":"Stock lock date row: actor with right posts on date, others in first open period with note."}
+{"decision":"SWEEP-R1-2","file":"docs/src/content/docs/modules/module-contract.md","section":"Acceptance","action":"rewritten","note":"Period lock row: same rule as the stock lock date."}
+{"decision":"SWEEP-R1-2","file":"docs/src/content/docs/modules/module-contract.md","section":"Acceptance","action":"rewritten","note":"Offline bill note no longer refers to meeting both lock checks."}
+{"decision":"SWEEP-R1-2","file":"docs/src/content/docs/modules/module-contract.md","section":"Cancellation","action":"rewritten","note":"A locked date never refuses a cancellation; only a negative-stock stop still refuses."}
+{"decision":"SWEEP-R1-2","file":"docs/src/content/docs/modules/module-contract.md","section":"Requirements","action":"rewritten","note":"MOD-CTR-R-006 never refuses a locked-date movement."}
+{"decision":"SWEEP-R1-2","file":"docs/src/content/docs/modules/module-contract.md","section":"Requirements","action":"rewritten","note":"MOD-CTR-R-012 never refuses cancellation for a locked date."}
+{"decision":"SWEEP-R1-2","file":"docs/src/content/docs/modules/inventory.md","section":"Where our invariants change the source behaviour","action":"added","note":"Design decision 3 states the locked-date rule for cancellation."}
+{"decision":"SWEEP-R1-2","file":"docs/src/content/docs/modules/trade.md","section":"Where our invariants change the source behaviour","action":"rewritten","note":"Design decision 3 no longer subjects reversal to locks as a refusal."}
+{"decision":"SWEEP-R1-2","file":"docs/src/content/docs/modules/trade.md","section":"Requirements","action":"rewritten","note":"MOD-TRD-R-014 never refuses cancellation for a locked date."}
+{"decision":"SWEEP-R1-3","file":"docs/src/content/docs/modules/module-contract.md","section":"Acceptance","action":"rewritten","note":"Standard cost row: allowed with a warning, standard in force on the date, difference to variance."}
+{"decision":"SWEEP-R1-3","file":"docs/src/content/docs/modules/inventory.md","section":"Adoption of the domain specification","action":"added","note":"Standard cost row states the change to INV-R-052."}
+{"decision":"SWEEP-R1-4","file":"docs/src/content/docs/modules/module-contract.md","section":"Size and concurrency","action":"rewritten","note":"Lock request accepted, takes effect when revaluation finishes, user told."}
+{"decision":"SWEEP-R1-4","file":"docs/src/content/docs/modules/module-contract.md","section":"Requirements","action":"rewritten","note":"MOD-CTR-R-011 says the same."}
+{"decision":"SWEEP-R1-4","file":"docs/src/content/docs/modules/inventory.md","section":"Control accounts and reconciliation","action":"rewritten","note":"Close task and a new bullet state the pending-revaluation lock behaviour."}
+{"decision":"SWEEP-R1-4","file":"docs/src/content/docs/modules/inventory.md","section":"Requirements","action":"rewritten","note":"MOD-INV-R-008 says the same."}
+{"decision":"SWEEP-R1-5","file":"docs/src/content/docs/modules/module-contract.md","section":"Single source per value stream","action":"added","note":"Rule 2 kept as a refusal with the reason."}
+{"decision":"SWEEP-R1-5","file":"docs/src/content/docs/modules/module-contract.md","section":"Requirements","action":"added","note":"MOD-CTR-R-019 kept, with reason."}
+{"decision":"SWEEP-R1-5","file":"docs/src/content/docs/modules/inventory.md","section":"Working beside an external feed","action":"added","note":"Feed refusal kept, with reason."}
+{"decision":"SWEEP-R1-5","file":"docs/src/content/docs/modules/inventory.md","section":"Requirements","action":"added","note":"MOD-INV-R-019 kept, with reason."}
+{"decision":"SWEEP-R1-5","file":"docs/src/content/docs/modules/trade.md","section":"Requirements","action":"added","note":"MOD-TRD-R-021 kept, with reason."}
+{"decision":"SWEEP-R1-5","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Working beside an external feed","action":"added","note":"One source per branch and inbox refusal kept, with reason."}
+{"decision":"SWEEP-R1-5","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Requirements","action":"added","note":"MOD-POS-R-018 kept, with reason."}
+{"decision":"SWEEP-R1-6","file":"docs/src/content/docs/modules/module-contract.md","section":"The contract","action":"rewritten","note":"C8: one source on any business date."}
+{"decision":"SWEEP-R1-6","file":"docs/src/content/docs/modules/module-contract.md","section":"Enabling and disabling","action":"rewritten","note":"Enable and disable on any date; unmet conditions ask for a reason; open documents finished in core; cut-over entry."}
+{"decision":"SWEEP-R1-6","file":"docs/src/content/docs/modules/module-contract.md","section":"Single source per value stream","action":"rewritten","note":"Rules 1, 3 and 5: source changes by cut-over on any date."}
+{"decision":"SWEEP-R1-6","file":"docs/src/content/docs/modules/module-contract.md","section":"Requirements","action":"rewritten","note":"MOD-CTR-R-018 and R-019 allow any date."}
+{"decision":"SWEEP-R1-6","file":"docs/src/content/docs/modules/inventory.md","section":"Dependencies","action":"rewritten","note":"Enable and Disable rows allow any date, conditions ask for a reason."}
+{"decision":"SWEEP-R1-6","file":"docs/src/content/docs/modules/inventory.md","section":"Working beside an external feed","action":"rewritten","note":"Moving to feed allowed on any date."}
+{"decision":"SWEEP-R1-6","file":"docs/src/content/docs/modules/inventory.md","section":"Requirements","action":"rewritten","note":"MOD-INV-R-018 unmet need asks for a reason; R-019 per business date."}
+{"decision":"SWEEP-R1-6","file":"docs/src/content/docs/modules/trade.md","section":"Dependencies","action":"rewritten","note":"Enable and Disable rows allow any date."}
+{"decision":"SWEEP-R1-6","file":"docs/src/content/docs/modules/trade.md","section":"Working beside an external feed","action":"rewritten","note":"Both cut-over rows allow any date."}
+{"decision":"SWEEP-R1-6","file":"docs/src/content/docs/modules/trade.md","section":"Requirements","action":"rewritten","note":"MOD-TRD-R-021 per business date."}
+{"decision":"SWEEP-R1-6","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Dependencies","action":"rewritten","note":"Enable and Disable rows allow any date."}
+{"decision":"SWEEP-R1-6","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Working beside an external feed","action":"rewritten","note":"Source per business date; both cut-over rows allow any date."}
+{"decision":"SWEEP-R1-6","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Requirements","action":"rewritten","note":"MOD-POS-R-018 per business date."}
+{"decision":"SWEEP-R1-7","file":"docs/src/content/docs/modules/inventory.md","section":"Control accounts and reconciliation","action":"rewritten","note":"Stock-to-ledger difference asks for a reason at lock and year end; does not block."}
+{"decision":"SWEEP-R1-7","file":"docs/src/content/docs/modules/inventory.md","section":"Requirements","action":"rewritten","note":"MOD-INV-R-008 says the same."}
+{"decision":"SWEEP-R1-8","file":"docs/src/content/docs/modules/trade.md","section":"How an order becomes an invoice without double posting","action":"rewritten","note":"Second billing or billing over the ceiling is a warn check."}
+{"decision":"SWEEP-R1-8","file":"docs/src/content/docs/modules/trade.md","section":"Adoption of the domain specification","action":"rewritten","note":"Over-fulfilment row states the warn level for billing."}
+{"decision":"SWEEP-R1-8","file":"docs/src/content/docs/modules/trade.md","section":"Where our invariants change the source behaviour","action":"rewritten","note":"Design decisions 8 and 14 state warn, not refuse."}
+{"decision":"SWEEP-R1-8","file":"docs/src/content/docs/modules/trade.md","section":"Settings and rule-pack parameters","action":"rewritten","note":"Over-billing row states the warn level."}
+{"decision":"SWEEP-R1-9","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Counter and shift","action":"rewritten","note":"Shift can close with a warning; late bill posts on first open date."}
+{"decision":"SWEEP-R1-9","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Requirements","action":"rewritten","note":"MOD-POS-R-003 says the same."}
+{"decision":"SWEEP-R1-10","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Offline billing and synchronisation","action":"rewritten","note":"Offline credit sales, redemptions and unheld returns allowed with a warning, checked at sync; diagram label updated; portal-registration documents still not offline."}
+{"decision":"SWEEP-R1-10","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Returns and exchanges","action":"added","note":"Offline return of an unheld bill is a refund without the original bill."}
+{"decision":"SWEEP-R1-10","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Loyalty points and gift vouchers","action":"added","note":"Offline redemption shortfall shows as an exception."}
+{"decision":"SWEEP-R1-10","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Settings and rule-pack parameters","action":"added","note":"New entity setting, default allowed with a warning."}
+{"decision":"SWEEP-R1-10","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Requirements","action":"rewritten","note":"MOD-POS-R-014 overspend rule limited to online redemption."}
+{"decision":"SWEEP-R1-11","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Offline billing and synchronisation","action":"added","note":"Key and number refusals kept, with reason."}
+{"decision":"SWEEP-R1-11","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Requirements","action":"added","note":"MOD-POS-R-010 kept, with reason."}
+{"decision":"SWEEP-R1-12","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Counter and shift","action":"rewritten","note":"Difference above the amount asks for a reason; second-person approval optional."}
+{"decision":"SWEEP-R1-12","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Settings and rule-pack parameters","action":"rewritten","note":"Setting defaults to ask for a reason; amount 0."}
+{"decision":"SWEEP-R1-13","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Returns and exchanges","action":"rewritten","note":"Refund above paid-not-refunded asks for a reason; excess is a sales allowance."}
+{"decision":"SWEEP-R1-13","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Events sent to the posting engine","action":"added","note":"Counter refund row debits the excess as a sales allowance."}
+{"decision":"SWEEP-R1-13","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Requirements","action":"rewritten","note":"MOD-POS-R-008 says the same."}
+{"decision":"SWEEP-R1-14","file":"docs/src/content/docs/modules/point-of-sale.md","section":"The counter bill","action":"rewritten","note":"Unnamed unpaid part posts to walk-in account with exception; credit right stays."}
+{"decision":"SWEEP-R1-14","file":"docs/src/content/docs/modules/point-of-sale.md","section":"Events sent to the posting engine","action":"added","note":"Credit part row names the walk-in account."}
+{"decision":"SWEEP-R1-1","file":"docs/src/content/docs/modules/module-contract.md","section":"(whole page)","action":"none needed","note":"No statement on this page about invoice-before-movement delivery."}
+{"decision":"SWEEP-R1-3","file":"docs/src/content/docs/modules/trade.md","section":"(whole page)","action":"none needed","note":"No standard-cost date statement on this page."}
+{"decision":"SWEEP-R1-11","file":"docs/src/content/docs/modules/module-contract.md","section":"(whole page)","action":"none needed","note":"Only says a retry returns the first result, which already agrees."}

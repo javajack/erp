@@ -29,7 +29,7 @@ There are 52 pages with 2466 numbered requirements and gap rows.
 | [Gap analysis: ledger, structure, periods, banking](/domain-specs/finance-gap-ledger/) | 1 | 187 gap rows | Finance core pages compared with the accounting packages |
 | [Gap analysis: invoices, journals, payments, pricing](/domain-specs/finance-gap-documents/) | 1 | 116 gap rows | Finance core pages compared with the accounting packages |
 | [Gap analysis: budgets, recurring billing, dunning and statements](/domain-specs/finance-gap-periodic/) | 1 | 90 gap rows | Budgets, subscriptions, dunning, statements and report templates; Remaining accounting documents and helpers |
-| [Open decisions from the gap analysis](/domain-specs/open-decisions/) | 1 | 14 decisions | Review of the finance core pages after the gap rows were applied |
+| [Finance core decisions](/domain-specs/open-decisions/) | 1 | 15 decisions, all taken | Review of the finance core pages after the gap rows were applied; decided under the flexibility principle |
 
 ## How the pages were made and checked
 

@@ -36,7 +36,7 @@ The customer chooses one of three depths. The choice is recorded on the migratio
 
 - Design decision: the second depth is the default. It keeps ageing, statements and threshold tests working without bringing in old years.
 - Every depth keeps the source export files and their hashes with the migration. A registered person who must keep accounts under GST keeps them for 72 months from the annual return due date, longer while proceedings are open (`M-MIG-056`). The platform does not treat a partial import as a replacement for the source books.
-- Full history is loaded oldest year first: the opening entry, then that year's vouchers, then its [year-end close](/workflows/period-close/#year-end), then the next year. An opening entry is refused once a year-end close exists ([opening entries](/core/posting-rule-catalogue/#opening-entries)).
+- Full history is loaded oldest year first: the opening entry, then that year's vouchers, then its [year-end close](/workflows/period-close/#year-end), then the next year. An opening entry entered after a year-end close is not refused. An actor with the right to post there posts it on its date; for anyone else it posts in the first open period, linked to the intended date, with a note ([opening entries](/core/posting-rule-catalogue/#opening-entries)). [decision SWEEP-R3-11]
 - Design decision: imported vouchers carry the accounts, amounts and tax lines recorded in the source. Posting rules and the tax engine do not recompute them. Each imported journal must still balance and satisfy the [ledger invariants](/core/ledger-kernel/#invariants).
 
 ## Steps
@@ -48,7 +48,8 @@ flowchart LR
   C --> D[Human review of<br/>unmapped and ambiguous items]
   D --> E[Dry-run import]
   E --> F{Tie-outs pass?}
-  F -->|no| D
+  F -->|no: fix| D
+  F -->|no: commit with a reason| G
   F -->|yes| G[Commit]
   G --> H[Parallel-run checks<br/>for the first period]
 ~~~
@@ -74,7 +75,7 @@ Rules for reading Tally:
 
 - Export masters first, then vouchers (`M-MIG-008`).
 - Where closing balances of one period are to load as opening balances of the next, use XML; the export option for this exists for XML only (`M-MIG-006`).
-- In Tally.ERP 9, switch on bill-wise, cost centre and inventory details before exporting vouchers (`M-MIG-007`). The adapter rejects a voucher file in which a ledger that is kept bill-wise has no bill lines.
+- In Tally.ERP 9, switch on bill-wise, cost centre and inventory details before exporting vouchers (`M-MIG-007`). A voucher file in which a ledger that is kept bill-wise has no bill lines is not rejected. Those amounts are loaded as on-account balances (not set against any bill), with an exception (an item on a list that someone must look at and clear) [decision SWEEP-R4-15].
 - Resolve the source's data exceptions first. Records with exceptions do not take part in its reports and cannot be exported to another machine (`M-MIG-027`).
 - A live connector sends export requests only and always names the company. The same interface accepts imports that change the books (`M-MIG-010`), and a request with no company acts on whichever is active (`M-MIG-012`). The port is never opened to an untrusted network.
 - Changes after the first load are found by exporting the whole period again and comparing by voucher identifier (`M-MIG-014`). The marked-voucher export leaves out deletions (`M-MIG-028`), so it is not used alone.
@@ -230,10 +231,11 @@ The target is described in [open items](/core/open-items/).
 | Opening bill breakup | An opening item of the kind it was, with original number and date |
 | Party balance not covered by bills | One on-account item for the difference, listed for review |
 | Agst Ref with no matching bill | Held in review; never dropped and never matched by guess |
+| Voucher file with no bill lines for a bill-wise ledger | On-account balances on the party, with an exception [decision SWEEP-R4-15] |
 
 - An opening bill in Tally.ERP 9 takes the last date of the previous period as its bill date unless someone typed one (`M-MIG-021`). Bills on that date are flagged, because ageing may be wrong.
 - Migration never matches oldest-first on the source's behalf. An unallocated amount stays unallocated.
-- Opening items follow the [opening item rules](/core/open-items/#opening-items): a new party is created only after review, refused rows go to the rejection log, and the batch must tie to the control accounts.
+- Opening items follow the [opening item rules](/core/open-items/#opening-items): a new party is created only after review, refused rows go to the rejection log, and the batch is compared with the control accounts; a difference follows the [gates on the final load](#gates-on-the-final-load) [decision SWEEP-R4-15].
 - A foreign-currency bill carries its original amount, currency and rate. Where the source gives only the rupee figure, a person supplies the currency amount.
 
 ## Cost centres, godowns and batches
@@ -251,7 +253,7 @@ The target is described in [open items](/core/open-items/).
 
 - A godown is not assumed to be a branch. A person links locations to branches and registrations.
 - Stock held for others, or by others, is carried with its owner and holder and kept out of owned value where it is not owned.
-- Negative stock or a negative batch is shown in the dry run and corrected before commit.
+- Negative stock or a negative batch is shown in the dry run. It may be corrected before commit or carried over. The cut-over check is at level warn, and the items show on the exception list. [decision INV-1]
 - Design decision: stock quantities enter the stock ledger once, at the cut-over date. Earlier movements stay as readable history and do not feed valuation. Costs after cut-over therefore start from the opening layer.
 
 ## GST registrations and party GSTINs
@@ -273,9 +275,9 @@ PAN, TAN, withholding categories, lower-deduction certificates and amounts alrea
 
 ## Opening position and stock
 
-The opening entry uses the opening import event (`J162` in the [posting rule catalogue](/core/posting-rule-catalogue/)). At the start of a year it carries no income or expense lines. A mid-year cut-over carries year-to-date income and expense. Any difference goes to the opening difference account, which must be zero before a period is closed.
+The opening entry uses the opening import event (`J162` in the [posting rule catalogue](/core/posting-rule-catalogue/)). At the start of a year it carries no income or expense lines. A mid-year cut-over carries year-to-date income and expense. Any difference goes to the opening difference account. A balance left on that account at period close is a check at level ask for a reason by default: the close may go on, and the override is recorded (who, when, what the check said, the reason) and shown on the exception list. [decision CORE-15]
 
-Where Tally integrates accounts and inventory, the stock balance comes from inventory records (`M-MIG-004`). A mid-year source trial balance can therefore show opening stock while the closing value sits outside the ledgers. The platform keeps perpetual stock from cut-over, so the opening entry converts it.
+Where Tally integrates accounts and inventory, the stock balance comes from inventory records (`M-MIG-004`). A mid-year source trial balance can therefore show opening stock while the closing value sits outside the ledgers. An entity with perpetual accounting (the default) keeps perpetual stock from cut-over, so the opening entry converts it, as below. An entity may choose periodic accounting instead: quantities are still tracked, purchases are expensed and closing stock is posted by the [period-end stock entry](/core/posting-rule-catalogue/#periodic-stock-accounting). [decision INV-7]
 
 | Synthetic example, mid-year cut-over | Debit | Credit |
 |---|---|---|
@@ -284,19 +286,19 @@ Where Tally integrates accounts and inventory, the stock balance comes from inve
 | Net, equal to the source opening stock line | 1,00,000 | |
 
 - Stock value comes from the source's stock report at the cut-over date, by item, location and batch. The source valuation method is recorded.
-- Where history was imported and the stock accounts already hold the value, the stock ledger opening posts no second journal (the `J163` pattern). A difference is an approved adjustment.
+- Where history was imported and the stock accounts already hold the value, the stock ledger opening posts no second journal (the `J163` pattern). A difference at commit follows the [gates on the final load](#gates-on-the-final-load) [decision SWEEP-R4-15].
 - Without the inventory module, the closing value is loaded as a balance and stock follows the [periodic or feed route](/core/external-subledgers/#stock-valuation-movement).
 
 ## Cut-over sequence
 
 | Step | Action | Gate to pass before the next step |
 |---|---|---|
-| 1. Prepare | Agree depth and cut-over date; clear suspense, source exceptions and negative stock; back up the source | Source trial balance balances |
+| 1. Prepare | Agree depth and cut-over date; clear suspense and source exceptions; review negative stock, which may be carried over [decision INV-1]; back up the source | Source trial balance balances |
 | 2. Trial load | Connect or upload; map; dry run in a scratch ledger | Rejection log reviewed; every ledger mapped or listed |
 | 3. Parallel run | Source stays the book of record; changes are reloaded | Exit test in [parallel run](#parallel-run) |
 | 4. Freeze | Stop entry in the source up to the cut-over date; count stock and cash | Freeze time and final file hashes recorded |
 | 5. Final load | Masters, opening balances, open items, stock, vouchers | Counts by type equal the source |
-| 6. Verify | Run every check below on a dry run of the final files | All pass |
+| 6. Verify | Run every check below on a dry run of the final files | All are run. A failed trial balance, control account, open bill or stock agreement check leaves the commit at level ask for a reason [decision SWEEP-R4-15]. The negative stock check, at level warn, may be overridden with a record [decision INV-1]. The other checks pass, or a difference against outside evidence is accepted with its reason |
 | 7. Commit | One resumable, idempotent job; re-run the checks on committed figures | A person with approval rights signs the report |
 | 8. Switch | Set number series, filed-through markers and period locks; enable returns and feeds | No series repeats a number already used |
 | 9. After | Keep the source read-only | First period closed and first returns filed |
@@ -305,7 +307,7 @@ Before any live posting, a failed commit is undone by reversing the whole migrat
 
 ## Tie-outs
 
-Migration is accepted only when these agree between the source and the platform.
+These are compared between the source and the platform. A difference in the trial balance, control accounts, open bills or stock does not stop the commit: the commit is at level ask for a reason by default [decision SWEEP-R4-15].
 
 | Check | Rule |
 |---|---|
@@ -328,11 +330,12 @@ A signed migration report lists each check, its result and any accepted differen
 | Receivables and payables by party | Every party agrees to the paisa, both sides | All |
 | Receivables and payables by bill | Every open bill agrees in reference, date and amount; items sum to the control accounts | Current year and full history |
 | Stock | Quantity by item, location and batch agrees; value agrees to the source report and to the stock accounts to the paisa | All, where stock moves |
+| Negative stock | No item or batch is below zero. A check at level warn: negative stock may be carried over, the override is recorded (who, when, what the check said, the reason) and the items show on the exception list [decision INV-1] | All, where stock moves |
 | GST | Output, input, reverse charge and cash balances by registration and component agree to the returns filed up to the filed-through period and to the portal ledgers, with each difference explained line by line | All |
 | TDS and TCS | Payable, receivable and deposited amounts agree to challans and statements filed, by section and party | All |
 | Numbers and counts | Every source voucher is imported, excluded with a reason, or rejected | Current year and full history |
 
-Internal figures (trial balance, control accounts, stock accounts) have no tolerance. A difference against outside evidence, such as a filed return or a bank statement, may be accepted only with its reason, and it stays on the signed report. A difference is never absorbed into round-off or suspense.
+Internal figures (trial balance, control accounts, open bills, stock) have no tolerance: any difference fails the check. A failed check does not stop the commit. The commit is at level ask for a reason by default, and an entity may raise or lower it. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. Differences in value post to the opening-balance difference account with an exception; a difference in stock quantity shows on the exception list [decision SWEEP-R4-15]. A difference against outside evidence, such as a filed return or a bank statement, may be accepted only with its reason, and it stays on the signed report. A difference is never absorbed into round-off or suspense.
 
 ## Imported history is never reported again
 
@@ -419,7 +422,7 @@ Export is the mirror of import: the full dataset in an open format and in Tally-
 | MIG-R-005 | Source identifiers, names, numbers and dates are preserved and searchable | MIG-04 |
 | MIG-R-006 | The Tally adapter reads XML masters and vouchers, and JSON where the release provides it | `M-MIG-005`, `M-MIG-013` |
 | MIG-R-007 | A live source connection is read-only, names the company and is not exposed to an untrusted network | `M-MIG-010`, `M-MIG-012` |
-| MIG-R-008 | A voucher file lacking bill, cost centre or stock detail that the masters require is refused | `M-MIG-007` |
+| MIG-R-008 | A voucher file lacking cost centre or stock detail that the masters require is refused. One lacking bill lines is loaded as on-account balances, with an exception [decision SWEEP-R4-15] | `M-MIG-007` |
 | MIG-R-009 | Reloads add, change and remove by source identifier, including deletions | `M-MIG-014`, `M-MIG-028` |
 | MIG-R-010 | All 28 predefined Tally groups have a mapping; suspense, miscellaneous and new primary groups need a person | `M-MIG-001` |
 | MIG-R-011 | Party ledgers become parties on control accounts, not separate accounts | Ledger invariant K6 |
@@ -432,7 +435,7 @@ Export is the mirror of import: the full dataset in an open format and in Tally-
 | MIG-R-018 | A BUSY, Marg or Vyapar load is checked against that product's own trial balance, outstanding and stock figures | `M-MIG-031`, `M-MIG-035`, `M-MIG-050` |
 | MIG-R-019 | The Zoho Books connector respects rate limits and resumes without duplication | `M-MIG-044` |
 | MIG-R-020 | Voucher classes missing from a source export, such as receipts from a billing app, are stated before the load starts | `M-MIG-050` |
-| MIG-R-021 | Trial balance, control accounts, open bills and stock accounts agree to the paisa before commit is accepted | Tie-outs |
+| MIG-R-021 | Trial balance, control accounts, open bills and stock accounts are compared to the paisa before commit. A difference puts the commit at level ask for a reason by default and posts to the opening-balance difference account with an exception [decision SWEEP-R4-15] | Tie-outs |
 | MIG-R-022 | GST and TDS balances are compared with returns, statements and challans by registration and section | Tie-outs |
 | MIG-R-023 | Imported records carry a permanent origin mark and are excluded from every portal submission of history | No double reporting |
 | MIG-R-024 | Filed-through markers are set and approved before return preparation is enabled | No double reporting |
@@ -460,7 +463,7 @@ Export is the mirror of import: the full dataset in an open format and in Tally-
 
 | Open question | Recommendation |
 |---|---|
-| Imported history must post to control and inventory accounts, which accept only their sub-ledgers and the opening import | Extend the opening import class in the [ledger kernel](/core/ledger-kernel/) to imported history |
+| Imported history must post to control and inventory accounts, which accept their sub-ledger documents, the opening import and the manual journal cases [decision CORE-8] [decision CORE-10]; imported history as such is not one of these | Extend the opening import class in the [ledger kernel](/core/ledger-kernel/) to imported history |
 | Should FIFO layers be rebuilt from history | No in the first release; show the customer the difference in method |
 | Is the second depth the right default | Yes; confirm with pilot users |
 | May the platform write back to Tally during a parallel run | No; export for the customer to load, never write directly |
