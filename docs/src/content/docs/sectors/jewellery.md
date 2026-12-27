@@ -177,6 +177,8 @@ The amount exceeds the PAN limit, so PAN or Form 97 is asked for when the invoic
 | Scheme bonus expense | ₹5,000 | |
 | Gold savings scheme liability | | ₹5,000 |
 
+Where a scheme runs across a balance sheet date, the bonus earned up to that date is accrued then and not left to maturity.
+
 **J7. Redemption** against a taxable value of ₹60,000.
 
 | Account | Debit | Credit |
@@ -387,6 +389,7 @@ Nominated banks lend gold to jewellers. The December 2025 amendments, effective 
 
 - Current products sell karigar ledgers, scheme modules and old gold purchase at billing as separate features `S-JWL-052`, `S-JWL-053` (`08-105`). Keeping their grams and rupees in step with accounts is the gap this pack closes.
 - General accounting tools used with a separate billing package leave the metal account outside the books (Common practice, not sourced).
+- Auditor judgement on 28 December 2026, not researched: the daily tag and weight tally is done on paper and a missing piece is found late (SEC-JWL-R-053), and bullion bought with the rate unfixed leaves the owner unsure of the net metal position (SEC-JWL-R-054).
 
 ## What the pack contains
 
@@ -498,6 +501,8 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-JWL-R-050 | Year-end stock value must be lower of cost and net realisable value by tag or lot, with the write-down posted as a separate reversible entry. | `S-JWL-034`, `04-052` |
 | SEC-JWL-R-051 | Gold metal loans must be held in grams and rupees and revalued at each period end. A tenor beyond the parameter for the borrower type (domestic or exporter) is a check at level warn. [decision SWEEP-SEC5-49] | `S-JWL-054`; Design decision: exposure is in metal |
 | SEC-JWL-R-052 | The GML register must show permitted use of the drawn metal. | `S-JWL-055` [India] |
+| SEC-JWL-R-053 | A counter or branch count must be taken by scanning tags, with the weight read from the scale where one is connected. The count must list missing tags, tags found that are not in that stock and weight differences beyond a tolerance the entity sets. Each difference stays on the exception list until it is explained; a write-off follows edge case 11. | Design decision: auditor judgement, not researched; the daily tally is the main guard against theft |
+| SEC-JWL-R-054 | Bullion taken from a supplier with the rate not yet fixed must be held in grams with a provisional value. Fixing the rate, in whole or in part, posts the difference by the entity's policy, to the cost of that lot while it is in stock or to metal price gain or loss, and leaves the unfixed grams open. The metal position report must add own stock, metal with karigars, unfixed purchases, metal loans and rate-fixed customer orders into one net figure in fine grams. | Design decision: auditor judgement, not researched; unfixed buying is common and the exposure is in metal |
 
 ## Edge cases and scenarios
 
@@ -515,7 +520,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | 10 | Karigar loss exceeds the permitted percentage | Excess goes to recoverable or abnormal waste; input credit review for lost goods (`01-217`) |
 | 11 | Tag missing at stock count | Hold as suspected theft; on write-off, which asks for a reason (approval is an option), Dr Loss, Cr Finished jewellery at cost, with input credit reversal review [decision SWEEP-SEC5-32] |
 | 12 | Old gold tests lower at the refiner than at the counter | Post the shortfall to purity variance; do not restate the seller's voucher |
-| 13 | Jeweller receives a customer's own gold to make bangles | Memorandum register only; bill making as job work at the job work rate `S-JWL-005` |
+| 13 | Jeweller receives a customer's own gold to make bangles | Memorandum register only. Where the owner of the gold is a registered person, bill the making as job work at the job work rate `S-JWL-005`. Where the owner is an unregistered customer, the work is not job work as the Act defines it, and most guidance puts it at the residual rate for work on another person's goods, 18% and not 5%. The pack takes the rate from gst.rate by service class and the owner's registration status and flags the bill for review (see Not verified) |
 | 14 | Company scheme member stops paying at month seven | Balance stays a liability; apply by the redemption date or refund; forfeiting without terms and review is a check at level ask for a reason by default `S-JWL-049`; the screen states in plain words that no terms and review are recorded for the forfeiture. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC5-44] |
 | 15 | Silver article sold without HUID | Allowed, silver hallmarking is voluntary `S-JWL-048` |
 | 16 | District is added to mandatory hallmarking with old stock on the shelf | On the effective date list every unmarked tag in that branch; selling one before it is marked or exempt warns [decision SWEEP-SEC5-39] |
@@ -537,6 +542,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 - How PAN thresholds treat a transaction partly settled in kind.
 - Purity of old gold and allowed karigar loss are trade parameters with no statutory figure found.
 - Customs duty on gold was not researched.
+- The GST rate on making charges where an unregistered customer supplies the gold. Job work is defined as work on goods of another registered person, and CBIC Circular 126/45/2019 applied that reading to the general job-work entry. Secondary guidance seen on 28 December 2026 mostly says 18% and some says 5%; no ruling specific to Chapter 71 was opened.
 
 ## Verification
 

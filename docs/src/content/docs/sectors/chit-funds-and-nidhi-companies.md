@@ -365,6 +365,7 @@ Context only.
 - Chit products sold today automate the draw and post to ledgers (`S-CHT-072`, a vendor's claim).
 - Nidhi products list deposit, loan, interest and NDH export modules (`S-CHT-073`, a vendor's claim).
 - MCA reported in September 2026 that many companies acting as Nidhis were not compliant (`S-CHT-068`), so limit checks before each transaction matter.
+- Added in audit as the reviewer's judgement, not researched: daily and monthly collections are taken in cash by collectors, and receipts not handed in are the commonest loss; prized subscribers who stop paying are the foreman's main credit risk; and a Nidhi's pledged gold packets are seldom counted against the loan register. SEC-CHT-R-046 and SEC-CHT-R-047 answer the first and third.
 
 ## What the pack contains
 
@@ -427,8 +428,8 @@ Every rate, limit and period below is read from rule-pack parameters with effect
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-CHT-R-026 | [India] A loan above the per-member slab, or the reduced slab after unprofitable years, or to a member who defaulted on an earlier loan, is a check at level warn. [decision SWEEP-SEC5-14] | `S-CHT-051`, `S-CHT-052`, `S-CHT-091` |
-| SEC-CHT-R-027 | [India] A loan expects an allowed security with its value recorded. A missing security, or a tenor or value ratio outside the limit, is a check at level warn. [decision SWEEP-SEC5-14] | `S-CHT-053`, `S-CHT-054`, `S-CHT-059` |
+| SEC-CHT-R-026 | [India] A loan above the per-member slab, or the reduced slab after unprofitable years, or to a member who defaulted on an earlier loan, is a check at level ask for a reason by default. The screen states in plain words that the loan is made from members' deposits and shows the limit it is outside. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC5-14] | `S-CHT-051`, `S-CHT-052`, `S-CHT-091` |
+| SEC-CHT-R-027 | [India] A loan expects an allowed security with its value recorded. A missing security, or a tenor or value ratio outside the limit, is a check at level ask for a reason by default. The screen states in plain words that the loan is made from members' deposits and shows the limit it is outside. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC5-14] | `S-CHT-053`, `S-CHT-054`, `S-CHT-059` |
 | SEC-CHT-R-028 | [India] The share of non-mortgage property loans in the loan book must be checked before approval, at level warn. [decision SWEEP-SEC5-14] | `S-CHT-054` |
 | SEC-CHT-R-029 | [India] The loan rate defaults to reducing balance, within the ceiling, one rate per loan class. A rate above the ceiling or another basis is a check at level warn. [decision SWEEP-SEC5-14] | `S-CHT-055` |
 | SEC-CHT-R-030 | [India] Loans must be classified by age and provisions proposed by class. | `S-CHT-057`, `S-CHT-058` |
@@ -440,6 +441,15 @@ Every rate, limit and period below is read from rule-pack parameters with effect
 | SEC-CHT-R-044 | [India] A deposit from a member who does not yet hold the shareholding in nidhi.min_shares_by_deposit_type is a check at level warn. [decision SWEEP-SEC5-10] | `S-CHT-087` |
 | SEC-CHT-R-045 | [India] Admitting a minor as a member is a check at level warn (a guardian member may deposit in the minor's name). So is a share transfer above nidhi.share_transfer_limit while a loan or deposit subsists. [decision SWEEP-SEC5-10] | `S-CHT-089`, `S-CHT-088` |
 
+### Collection and pledged gold
+
+Added in audit as the reviewer's judgement; not researched.
+
+| Id | Requirement | Basis |
+|---|---|---|
+| SEC-CHT-R-046 | Money collected outside the office by a collector or agent must be receipted from the system at the time, with a receipt number the system issues, the subscriber or member, the ticket or account, the amount and the mode. The payer is sent the receipt (message or print). Each collector has a cash-in-hand balance made up of receipts not yet handed in. Hand-in to the cashier or bank is recorded against those receipts, and a balance not handed in by the end of the next working day (a setting) is an exception shown to the branch manager. A receipt is never edited; a wrong one is cancelled by a reversing entry with a reason, and cancelled receipts are listed per collector. The pass book or statement shown to the member is built from these receipts, so a member can check it. | Design decision: collectors' cash is where subscribers' and depositors' money is lost |
+| SEC-CHT-R-047 | [India] Pledged gold must be recorded per loan as a sealed packet with number, items, gross and net weight, purity, appraiser and value, and where it is kept. A packet register must be verifiable against a physical count, with missing or unmatched packets as exceptions. When pledged gold is sold after default, the sale must record the notice to the member and its date, the buyer and the proceeds, and post the proceeds against principal, interest and recorded costs in that order. Any surplus is a liability to the member and is not income; taking a surplus to income is a check at level ask for a reason by default, and the screen states that the surplus belongs to the member. A shortfall stays as a receivable until written off by a new entry. | Design decision: the gold and any sale surplus belong to the member; `S-CHT-060` |
+
 ### Tax, cash and filings
 
 | Id | Requirement | Basis |
@@ -450,7 +460,7 @@ Every rate, limit and period below is read from rule-pack parameters with effect
 | SEC-CHT-R-039 | [India] TDS must be computed per depositor per year above the threshold, with declarations honoured. | `02-037`, `02-285` |
 | SEC-CHT-R-040 | [India] A cash deposit, loan or repayment at or above the limit is a check at level warn that shows the consequence in law; so is a cash receipt at or above cash.receipt_limit. The entry saves if the user goes on. [decision SWEEP-SEC5-16] | `02-138`, `02-137` |
 | SEC-CHT-R-041 | [India] NDH-1, NDH-3 and NDH-4 data must be produced from the ledgers, with certification left to the professional. | `S-CHT-061`, `S-CHT-062`, `S-CHT-067` |
-| SEC-CHT-R-042 | [India] No product may be set up that takes deposits outside a chit or declared Nidhi. | `S-CHT-069`, `S-CHT-070` |
+| SEC-CHT-R-042 | [India] In this pack, setting up a product that takes deposits outside a sanctioned chit or a declared Nidhi is a check at level ask for a reason by default. The screen states in plain words that a deposit scheme that is not a regulated scheme is banned by law and that the money is the depositors'. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. Other regulated schemes exist in the law (for example deposits of co-operative societies and company deposits under the Companies Act); this pack does not model them. | `S-CHT-069`, `S-CHT-070` |
 | SEC-CHT-R-043 | A change to a posted draw or interest run must be made by reversal and re-posting, with reason. | Design decision: audit trail |
 
 ## Edge cases and scenarios
@@ -467,7 +477,7 @@ Every rate, limit and period below is read from rule-pack parameters with effect
 10. **Savings balance of ₹1,40,000.** Accrue interest on ₹1,00,000 only.
 11. **Depositor crosses ₹10,000 interest in March.** Deduct on the year's total, adjusting earlier periods (`02-340`).
 12. **Gold loan repaid in cash of ₹25,000.** Warn, showing the law; account transfer is the lawful way. If the user goes on, the receipt saves. [decision SWEEP-SEC5-16]
-13. **Gold price falls so that the ratio exceeds 80% at renewal.** The ratio is the legal ceiling at renewal `S-CHT-059`; renewing above it before the excess is repaid is a check at level warn that shows the ceiling. [decision SWEEP-SEC5-14]
+13. **Gold price falls so that the ratio exceeds 80% at renewal.** The ratio is the legal ceiling at renewal `S-CHT-059`; renewing above it before the excess is repaid is a check at level ask for a reason that shows the ceiling (SEC-CHT-R-027). [decision SWEEP-SEC5-14]
 14. **Depositor dies before maturity.** Repay the nominee with interest at the rate for the period run, without the 2% cut.
 15. **Unencumbered deposit broken to repay depositors.** Expects a recorded approval in NDH-2; breaking it without one is a check at level ask for a reason by default. The screen states in plain words that no approval is recorded for breaking the unencumbered deposit. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. Flag until restored. [decision SWEEP-SEC5-17]
 

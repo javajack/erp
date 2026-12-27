@@ -298,7 +298,7 @@ Professional tax and labour levies on staff come from the payroll module and Sta
 | CNG dispensing licence (Form G) | Stores expiry; it runs to 30 September, at most ten years | `S-PET-038` |
 | Dispensing units (Legal Metrology) | Verification due every 24 months under the central rules; certificate and seal numbers per nozzle | `S-PET-039` |
 | Government approved test centres | May be recorded as the verifying agency | `S-PET-040` |
-| Daily nozzle test and short delivery | Log test results; between 10 and 25 ml per 5 litres, recalibrate within 15 days; beyond the legal limit the guideline stops sales from the nozzle, and the system warns on any further sale recorded from it and advises taking it out of use [decision SWEEP-SEC1-53] | `S-PET-032` `S-PET-028` |
+| Daily nozzle test and short delivery | Log test results; between 10 and 25 ml per 5 litres, recalibrate within 15 days; beyond the legal limit the guideline stops sales from the nozzle, and the system asks for a reason on any further sale recorded from it and advises taking it out of use [decision SWEEP-SEC1-53] | `S-PET-032` `S-PET-028` |
 | Density | Record by 10 AM and after each load; a missing reference density can suspend sales | `S-PET-027` |
 | Retention | Daily sales and density registers, pump maintenance, purchase and sales bills: current and previous financial year; inspection records five years; licences. Tax law retention in the core is longer and prevails | `S-PET-033` |
 | Supply source | Fuel purchases only from the principal OMC | `S-PET-035` |
@@ -413,13 +413,15 @@ A check on this page is at level warn unless another level is stated; the entity
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-PET-R-027 | A credit sale must check the customer's limit, overdue days and vehicle authorisation before the slip is accepted. A failed check is at level warn; the entity may raise it to ask for approval. [decision SWEEP-SEC1-62] | `S-PET-050` |
-| SEC-PET-R-028 | Each credit slip must be a unique document with shift, nozzle, vehicle, litres and rate; a duplicate slip number is refused. This stays because two documents cannot share one identity. [decision SWEEP-SEC1-63] | Design decision: statements are built from slips. |
-| SEC-PET-R-029 | A customer statement must total by vehicle and product and tie to the receivable balance. | `S-PET-050` |
+| SEC-PET-R-028 | Each credit slip must be a unique document with shift, nozzle, vehicle, litres and rate; a duplicate slip number within one slip book or series is refused. This stays because two documents cannot share one identity. Two pre-printed books that repeat numbers are recorded as two series. [decision SWEEP-SEC1-63] | Design decision: statements are built from slips. |
+| SEC-PET-R-029 | A customer statement must total by vehicle and product and tie to the receivable balance. Statements must be produced on each customer's cycle and be shareable with the slips attached, and a reminder must check the balance again when it is sent. | `S-PET-050` |
 | SEC-PET-R-030 | Card, UPI and fleet card amounts must post to separate clearing accounts and clear against a settlement or statement line. Clearing one by a manual entry is a check at level warn. A settlement or statement line that arrives later for an amount already cleared by hand is matched to that entry, so the amount is cleared once. [decision SWEEP-SEC1-64] | Design decision: same rule as the core feed contract. |
 | SEC-PET-R-031 | Payment charges must be parameters by tender and date; a fee not yet in force must never be computed. [India] | `S-PET-043` `S-PET-044` |
 | SEC-PET-R-032 | Cash receipts that would take one person's receipts to `cash.receipt.limit` (₹2,00,000) in a day, a transaction or an event are a check at level warn that shows what the law requires. [India] [decision SWEEP-SEC1-11] | `S-PET-045` |
 | SEC-PET-R-033 | Cash expense entries above `cash.expense.limit` to one person in a day must be flagged as disallowable, with the higher goods-carriage limit applied only to such payees. [India] | `02-139` |
 | SEC-PET-R-034 | Prepaid fuel and customer advances must be liabilities until fuel is dispensed. | Design decision: revenue follows delivery. |
+| SEC-PET-R-060 | Cash from each closed shift must move to a safe or cash-in-hand account and from there to a deposit, and each deposit must be matched to its bank credit. Cash paid out for expenses or taken by the owner before deposit must be recorded as such. Cash held above a set amount or for more than a set number of days, and a deposit with no bank credit, are checks at level warn. | Design decision: the day's cash is large and passes through several hands |
+| SEC-PET-R-061 | A daily summary per outlet must be available to the owner without opening the books: litres and value by product, tender totals, shortage by attendant, tank variation, credit given and collected, cash banked and the oil company balance. An agent may send it on a schedule. | `08-163`; Design decision: owners often run the outlet from a distance |
 
 ### Valuation and price changes
 
@@ -455,7 +457,7 @@ A check on this page is at level warn unless another level is stated; the entity
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-PET-R-049 | The system must hold each licence and verification certificate with expiry and remind at configurable intervals, by default 90, 60 and 30 days. | `S-PET-037` `S-PET-039` `S-PET-038` |
-| SEC-PET-R-050 | A sale from a nozzle with lapsed verification, a tampered seal or a failed delivery test is a check at level warn that shows the legal consequence; it is still counted from the totaliser, and an exception stays until an authorised user clears the nozzle. [India] [decision SWEEP-SEC1-53] | `S-PET-032` |
+| SEC-PET-R-050 | A sale from a nozzle with lapsed verification is a check at level warn that shows the legal consequence. A sale from a nozzle with a tampered seal, or with a delivery test failed beyond the legal limit, is at level ask for a reason, because short delivery harms the customer, and the screen says so. In each case the sale is still counted from the totaliser, and an exception stays until an authorised user clears the nozzle. [India] [decision SWEEP-SEC1-53] | `S-PET-032` |
 | SEC-PET-R-051 | Registers required by the guideline must print for any date range and be retained for at least the longer of the guideline period and the core retention period. [India] | `S-PET-033` |
 | SEC-PET-R-052 | A supply restriction must be a dated parameter (per-vehicle litre cap, barred customer classes), off by default. When on, it is checked at slip entry at level warn, showing the order. [India] [decision SWEEP-SEC1-66] | `S-PET-041` `S-PET-042` |
 | SEC-PET-R-053 | A purchase of MS or HSD from any party other than the principal OMC is a check at level warn that shows the guideline; the user may record the reason. [decision SWEEP-SEC1-52] | `S-PET-035` |
@@ -481,7 +483,7 @@ A check on this page is at level warn unless another level is stated; the entity
 | No. | Situation | Treatment |
 |---|---|---|
 | 1 | Price changes at 6 AM while the night shift is open | Take readings at the change; price litres in two slabs. Without readings the shift can close with litres priced provisionally and an exception [decision SWEEP-SEC1-55] |
-| 2 | Credit customer disputes a slip after the month is closed | Do not edit the slip. Post a dated credit adjustment: Dr Sales of petrol, Cr customer, at level ask for a reason; approval is an option [decision SWEEP-SEC1-8] |
+| 2 | Credit customer disputes a slip after the month is closed | Do not edit the slip. The litres were dispensed, so sales follow the meter and are not reduced. Post a dated credit adjustment: Dr Attendant shortage recoverable or loss, Cr customer, at level ask for a reason; approval is an option. Dr Sales of petrol is used only where the dispute is about the rate charged [decision SWEEP-SEC1-8] |
 | 3 | Attendant fills 40 litres of diesel in a petrol vehicle | The meter sale stands. Record the drained fuel as contaminated stock outside saleable tanks and the compensation as expense: Dr loss, Cr cash or customer. |
 | 4 | Customer drives off without paying | Sales as per meter. Dr Attendant shortage recoverable or loss, Cr the missing tender; do not reduce litres. |
 | 5 | UPI succeeds on the customer's phone but never reaches the bank | Stays in UPI clearing and ages. After the dispute window, move to the customer or attendant with evidence. |
@@ -492,7 +494,7 @@ A check on this page is at level warn unless another level is stated; the entity
 | 10 | Price falls ₹2 and cost is still below the new price | No journal; the price change report shows the lower margin. |
 | 11 | OMC rejects the 60 litre shortage claim in J2 | Dr Fuel handling loss ₹5,640, Cr Shortage claims ₹5,640. |
 | 12 | Lubricant and fuel billed to a registered transporter together | Two documents: a State VAT fuel bill and a GST invoice; e-invoice the latter if the threshold applies. |
-| 13 | A nozzle fails its morning test by 60 ml per 5 litres | Record the test. The guideline stops sales from the nozzle until re-verification; the system warns on any sale recorded from it and advises taking it out of use. The limit is the legal one `S-PET-032` [decision SWEEP-SEC1-53] |
+| 13 | A nozzle fails its morning test by 60 ml per 5 litres | Record the test. The guideline stops sales from the nozzle until re-verification; the system asks for a reason on any sale recorded from it and advises taking it out of use. The limit is the legal one `S-PET-032` [decision SWEEP-SEC1-53] |
 | 14 | Outlet sold only fuel until now and starts selling lubricants | Compute aggregate turnover including fuel; register before the first taxable supply if over the threshold `S-PET-003`. |
 | 15 | A temporary order caps diesel per vehicle | Switch on the dated parameter; a second slip for the same vehicle that day above the cap is warned [decision SWEEP-SEC1-66] |
 | 16 | An advance is paid and the load arrives in the next financial year | The advance stays an asset at year end; stock and purchase book on receipt. |

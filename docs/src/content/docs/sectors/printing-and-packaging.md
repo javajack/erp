@@ -121,7 +121,7 @@ The pack uses the Manufacturing overlay in [chart of accounts](/core/chart-of-ac
 
 ### Valuation and revenue timing
 
-- Value paper, board and film by reel or lot. Job cost is materials issued at lot cost, plates, ink, outside processing, machine and finishing hours, and a share of overhead. Design decision: overhead basis (machine hour, impression or weight) is a firm setting.
+- Value paper, board and film by reel or lot, at the lower of cost and net realisable value. Job cost is materials issued at lot cost, plates, ink, outside processing, machine and finishing hours, and a share of overhead. Design decision: overhead basis (machine hour, impression or weight) is a firm setting.
 - Normal wastage is loaded on good output. Abnormal wastage and reprints are expensed.
 - Customer material never enters the printer's stock value.
 - Revenue on goods is recognised on dispatch or delivery as per terms. Revenue on a job charge is recognised when the work is done. Design decision: long orders delivered in lots are billed lot by lot.
@@ -460,7 +460,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-PRT-R-009 | An estimate must hold specification, quantity breaks, paper quantity including wastage, processes and price, and be versioned. | `S-PRT-070`, Design decision: repeat orders reuse it |
-| SEC-PRT-R-010 | A confirmed estimate must become an order without retyping, keeping proof approval date and tolerance. | Design decision: disputes turn on them |
+| SEC-PRT-R-010 | A confirmed estimate must become an order without retyping, keeping proof approval date and tolerance. An estimate holds a validity date and the paper, board or film rate it was priced on. Confirming it after the validity date, or when the latest purchase or quoted rate of that material is above the estimate rate by more than a tolerance setting, is a check at level warn that shows the margin at today's rate. | Design decision: disputes turn on them |
 | SEC-PRT-R-011 | [India] An advance must produce a receipt voucher, with tax on it only where the supply nature requires. | `S-PRT-037`, `S-PRT-038`, `01-043` |
 | SEC-PRT-R-012 | [India] The final invoice must adjust advances and the tax already paid on them. | `S-PRT-037` |
 | SEC-PRT-R-013 | Billed quantity outside the agreed over or under tolerance is at level ask for a reason; approval is an option the entity may set. [decision SWEEP-SEC5-51] | Design decision: common source of short payment |
@@ -470,7 +470,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-PRT-R-014 | Each production order gets a job card that collects material, plates, ink, outside process charges, hours and wastage. A cost booked with no job card is accepted against the order, with an exception until a card is set. [decision SWEEP-SEC5-52] | `S-PRT-073`, Design decision: margin needs one record |
-| SEC-PRT-R-015 | Paper and board must be stocked by GSM, size, BF and reel, with unit conversion between kilograms and sheets. | `S-PRT-069` |
+| SEC-PRT-R-015 | Paper and board must be stocked by GSM, size, BF and reel, with unit conversion between kilograms and sheets. A part-used reel stays in stock at its remaining weight under the same reel number. Usable offcuts and cut sheets returned from a job come back into stock at their weight or count and reduce that job's material cost; trim that is not usable goes to waste stock by weight. | `S-PRT-069` |
 | SEC-PRT-R-016 | Film must be stocked by reel, width and micron. | `S-PRT-068` |
 | SEC-PRT-R-017 | Wastage norms must be parameters by process and run length. Excess posts to abnormal loss by default and asks for a reason; the user may reclassify it with a reason. [decision SWEEP-SEC5-53] | Design decision: keeps job cost honest |
 | SEC-PRT-R-018 | The system must show estimate against actual by cost head for every job. | `S-PRT-073` |
@@ -493,7 +493,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 |---|---|---|
 | SEC-PRT-R-026 | [India] E-way bill need must be decided from value, goods rate status, movement purpose and State rule parameters. | `S-PRT-078`, `S-PRT-044`, `01-112` |
 | SEC-PRT-R-027 | [India] E-invoice applicability and reporting age limit must be checked at posting, including reverse-charge self-invoices where the rule pack requires registration on the portal. | `S-PRT-045`, `01-103`, `S-PRT-082` |
-| SEC-PRT-R-028 | [India] Uninvoiced completed services must be listed before the invoice time limit expires. | `01-061` |
+| SEC-PRT-R-028 | [India] Uninvoiced completed services must be listed before the invoice time limit expires. The same list must show every job delivered or dispatched on a challan, in full or in part, that has no invoice, with quantity, value at the order rate and age. Closing a job card with delivered quantity not invoiced is a check at level ask for a reason. | `01-061` |
 | SEC-PRT-R-029 | [India] Credit notes must state reason and be checked against the adjustment time limit. After it, the default is no tax reduction; a tax-reducing note is a check at level warn that shows the consequence before sending. [decision SWEEP-SEC5-24] | `01-070`, `01-071` |
 
 ### Input credit and refunds
@@ -535,10 +535,11 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-PRT-R-045 | [India] Receipts must record tax deducted by the customer separately from short payment and quality claims. | `S-PRT-046`, `02-038` |
+| SEC-PRT-R-045 | [India] Receipts must record tax deducted by the customer separately from short payment and quality claims. Each short payment is recorded against its invoice with a type (rate difference, quantity, quality, freight, late delivery, other) and the customer's debit note reference where there is one. It stays open on the receivable until a credit note is issued, the customer pays, or a person writes it off with a reason; it is never cleared silently. The ageing report totals open deductions by customer and type. | `S-PRT-046`, `02-038` |
 | SEC-PRT-R-046 | [India] Vendor bills must classify "work" against purchase by the source of material before deducting tax. | `S-PRT-046`, `S-PRT-047` |
 | SEC-PRT-R-047 | [India] Scrap sales must use a scrap item type that applies GST rate, tax collected at source and reverse charge or deduction flags. | `02-268`, `02-288`, `01-282`, `01-381` |
 | SEC-PRT-R-048 | [India] Due dates for micro and small suppliers default to no later than the payment-days parameter and show interest exposure. A later date is a check at level warn, and the exposure is still shown. [decision SWEEP-SEC5-57] | `02-214`, `02-215` |
+| SEC-PRT-R-054 | [India] Where the entity records its own Udyam registration as a micro or small enterprise, receivable ageing must show, per buyer, invoices unpaid beyond the agreed date or the payment-days parameter counted from acceptance, and the statutory interest on them at the rule-pack rate and compounding, as a memorandum figure. Nothing is posted until a person raises an interest claim or debit note. | `02-214`, `02-215`, `02-217`; Design decision: the printer is usually the small supplier waiting on a large buyer |
 | SEC-PRT-R-049 | [India] Cash receipts and payments over the limit parameters are a check at level warn that shows the consequence in law. [decision SWEEP-SEC5-16] | `02-137`, `02-139` |
 
 ### Reports
@@ -566,7 +567,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | 10 | Publisher returns unsold books to a school-book distributor account | Return against original bill of supply; reverse royalty accrued |
 | 11 | Author registers mid-year and asks to charge GST | Forward charge applies by default only as the declaration conditions allow (`S-PRT-030`); applying it outside them warns. Forward charge then replaces the publisher's reverse charge on that royalty, so one supply is never taxed both ways [decision SWEEP-SEC5-25] |
 | 12 | Laminate converter buys from a film supplier with no portal registration | Warn if the firm is obligated (`S-PRT-060`) [decision SWEEP-SEC5-56] |
-| 13 | Aluminium plate scrap changes hands | A registered seller charges GST and collects tax at source. A registered buyer from an unregistered seller pays reverse charge (`01-381`, `02-268`) |
+| 13 | Aluminium plate scrap changes hands | A registered seller charges GST and collects tax at source. A registered buyer from a registered seller may have to deduct GST at source (`01-183`, `01-184`), so the printer's receipt is short by that amount and the credit is claimed from the cash ledger. A registered buyer from an unregistered seller pays reverse charge (`01-381`, `02-268`) |
 | 14 | Books and labels printed on one press | Common capital goods reversal each month (`S-PRT-035`) |
 | 15 | Paper lost in a fire while held for a customer | Memorandum quantity written off with insurance claim; contract decides who bears it |
 

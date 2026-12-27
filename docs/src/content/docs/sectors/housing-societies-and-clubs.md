@@ -232,7 +232,7 @@ The pack must not decide this. It applies the statute by default and offers a re
 |---|---|---|
 | Exempt contribution per member per month | gst.rwa_member_limit = ₹7,500 | `S-SOC-001` |
 | Registration turnover | ₹20 lakh, ₹10 lakh in special category States | `S-SOC-041` |
-| Tax arises | Only when both the monthly charge exceeds the limit and turnover is at or above the threshold | `S-SOC-002` |
+| Tax arises | Only when both the monthly charge exceeds the limit and aggregate turnover exceeds the threshold | `S-SOC-002` |
 | Amount taxed when the limit is crossed | The whole charge, in the Board's view | `S-SOC-003` |
 | Two flats, one owner | Limit per flat | `S-SOC-004` |
 | Rate on taxable maintenance | 18% | `S-SOC-003` |
@@ -398,9 +398,11 @@ A check on this page is at level warn unless another level is stated; the entity
 |---|---|---|
 | SEC-SOC-R-010 [India] | Arrears interest is computed as simple, on overdue principal only, at no more than the parameter cap. A higher rate or another basis is a check at level warn that shows the legal limit. [decision SWEEP-SEC1-43] | `S-SOC-016` |
 | SEC-SOC-R-011 | Receipts are adjusted by default in the order the society's rule states (design default: interest, then oldest principal). A user may allocate otherwise, after a check at level warn. [decision SWEEP-SEC1-46] | Design decision: order must be explicit and visible |
-| SEC-SOC-R-012 | Every receipt must print and carry a serial that cannot be reused. | `S-SOC-028` |
+| SEC-SOC-R-012 | Every receipt must print and carry a serial that cannot be reused. A receipt issued in error is reversed with a reason and keeps its number; it is never deleted. The system must list reversed receipts and, for each person who collects cash or cheques, the amount collected against the amount banked, with its age. | `S-SOC-028` |
 | SEC-SOC-R-013 | Advances must be held as a liability and applied to later bills. | Design decision: not income until billed |
 | SEC-SOC-R-014 | Write-off or waiver of dues asks for a general body resolution reference; going on without it is a check at level ask for a reason by default. The screen states in plain words that this is members' money and that no general body resolution is recorded for the write-off or waiver. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC1-41] | Design decision: members' money |
+| SEC-SOC-R-045 | A bank credit that cannot be tied to a unit must post to an unallocated member receipts liability, not to income and not to a guessed unit, with an exception. Each unit may hold a virtual account number or payment reference so that a credit carries its unit. The system must propose the unit from the reference, the payer name and earlier payments from the same payer account, and a person confirms. When the credit is allocated, the receipt takes the date the money reached the bank, and arrears interest is worked out to that date. A receipt entered by hand and a bank line for the same payment are linked as one receipt and never counted twice. | Design decision: members pay by bank transfer without quoting the flat, which is the main cause of late receipts and wrong interest; common practice, not sourced |
+| SEC-SOC-R-046 | The system must keep a recovery record per defaulting unit: the stages the organisation has set (reminder, committee notice, final demand, reference for recovery under the State law), the date each was sent and by what means, and the reply. Each notice prints the statement of account with the interest working bill by bill at the rate and basis in force for each period. The State rule pack names the statutory form and waiting period for each stage where the State law has one; where it has none, the stages are the entity's own. Skipping a stage is a check at level warn. | Design decision: a recovery case fails when the society cannot show its notices and a correct interest working; common practice, not sourced. The statutory stages for any State were not researched |
 | SEC-SOC-R-015 [India] | Cash receipts at or above parameter it.cash_receipt.limit per person per day, transaction or occasion are a check at level warn that shows what the law requires. [decision SWEEP-SEC1-11] | `02-137` |
 
 ### GST
@@ -420,7 +422,7 @@ A check on this page is at level warn unless another level is stated; the entity
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-SOC-R-024 | Each fund must have its own ledger and show the investments held against it. | `S-SOC-028` |
+| SEC-SOC-R-024 | Each fund must have its own ledger and show the investments held against it, and the fund statement must show any amount by which a fund's balance exceeds the investments and earmarked bank balance held for it. Interest earned on a fund's investments is added to that fund by default, through income and expenditure and an appropriation; the entity may instead keep it as general income. | `S-SOC-028` |
 | SEC-SOC-R-025 | Using a fund asks for a resolution reference; going on without it is a check at level ask for a reason by default. The screen states in plain words that the fund is restricted and that no resolution is recorded for this use. [decision SWEEP-SEC1-41] Using more than the fund's balance is also a check at level ask for a reason by default. The screen states in plain words that the amount is more than the restricted fund holds. [decision SWEEP-SEC1-47] For both checks, the reason, the user and the time are recorded and shown on the exception list, and the entity may raise either to ask for approval or stop. | Design decision: funds are restricted |
 | SEC-SOC-R-026 [India] | Entrance fees, transfer fees and premium must post to the reserve fund. | `S-SOC-019` |
 | SEC-SOC-R-027 [India] | A transfer premium above the parameter for the local-body class, or an added donation head on a transfer, is a check at level warn that shows the limit. [decision SWEEP-SEC1-48] | `S-SOC-022`, `S-SOC-023` |

@@ -151,7 +151,7 @@ Rupee figures are illustrations. Rates are parameters; see the GST and income ta
 
 **3. Client pays the balance after deducting ₹10,000**
 
-The deducted amount is taken from the client's advice, never computed as a balancing figure.
+The deducted amount is taken from the client's advice, never computed as a balancing figure. Here the client deducted only on this payment. A client who also deducts when paying the retainer sends less in journal 1, and the difference is booked to TDS suffered there in the same way.
 
 | Account | Debit | Credit |
 |---|---|---|
@@ -536,7 +536,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-SVC-R-026 [India] | An invoice is marked export by default only when recipient location, place of supply and currency pass the export tests; otherwise it is taxed. Marking export when they fail is a check at level warn. [decision SWEEP-SEC5-66] | `01-292` |
-| SEC-SVC-R-027 [India] | Zero-rated invoicing without tax when no LUT is on file for that financial year is a check at level warn that shows the tax consequence. No LUT reference is made up. [decision SWEEP-SEC5-67] | `01-406` |
+| SEC-SVC-R-027 [India] | Zero-rated invoicing without tax when no LUT is on file for that financial year is a check at level warn that shows the tax consequence. No LUT reference is made up. The system must also alert from 30 days before each financial year starts (a setting) until the new LUT reference is recorded, because an LUT lasts one financial year. [decision SWEEP-SEC5-67] | `01-406` |
 | SEC-SVC-R-028 [India] | Each export invoice must carry a realisation due date from a dated parameter, with alerts 60 and 15 days before (alert days are settings) | `S-SVC-027`, `S-SVC-028` |
 | SEC-SVC-R-029 [India] | The LUT unpaid-export date must be tracked separately from the realisation date | `01-297` |
 | SEC-SVC-R-030 [India] | EDF due date must be computed from the invoice month and declaration type, and a receipt that meets the deemed-submission conditions (limit from a dated parameter) must close the item | `08-117`, `08-118`, `08-119`, `S-SVC-037` |
@@ -552,6 +552,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-SVC-R-035 [India] | Expected deduction must be proposed from the nature of engagement: professional, technical, or work including manpower | `S-SVC-001`, `02-038`, `02-040` |
 | SEC-SVC-R-036 [India] | The annual statement import must match by deductor TAN, period, section and amount, and list unmatched items both ways | `S-SVC-007`, `S-SVC-035` |
 | SEC-SVC-R-037 [India] | Periods before tax year 2026-27 must use old form names and sections | `02-001`, `02-005` |
+| SEC-SVC-R-054 [India] | The receivables follow-up list and the client statement must show, for each open invoice, the gross amount, the deduction expected (income tax and, for notified clients, GST deduction) and the net cash due, with the engagement and partner in charge. A receipt that is short of the net due must be classified at posting as tax deducted, agreed fee reduction, dispute, bank charge or still due; an unclassified shortfall stays on the receivable and on the exception list. | `02-040`, `01-182`; Design decision: firms chase the wrong amount and old invoices stay open for small unexplained differences |
 | SEC-SVC-R-038 [India] | The firm's own deductions on contractors, professionals, rent and partners must be computed by the India pack with cumulative thresholds | `02-038`, `02-075` |
 
 ### Professions, partners and client money
@@ -574,6 +575,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-SVC-R-047 | A staffing invoice is built by default from approved attendance and the payroll run, showing wages, employer costs and fee separately. Raising one before they are ready is a check at level warn. [decision SWEEP-SEC5-70] | Design decision: clients check each component |
 | SEC-SVC-R-048 [India] | The full billed amount must be the value of supply unless the pure-agent tests are met | `11-034` |
 | SEC-SVC-R-049 [India] | The system must warn when contract workers reach the licence threshold without a licence on file | `S-SVC-024`, `S-SVC-025` |
+| SEC-SVC-R-055 | For each staffing or facility invoice the system must be able to assemble a compliance set for that client, site and month: attendance, wage register, and the provident fund and state insurance payment references covering the deployed workers. A missing item is shown before the invoice is sent (level inform) and listed per client, because principal employers hold payment until they have it. A payment reference is taken from the payment record and is never made up. | Design decision: payment of staffing bills waits on proof of statutory payments |
 | SEC-SVC-R-050 | Engagement margin must include deployed wages, employer contributions and accrued leave or gratuity | Design decision: true margin |
 
 ### Reports and agents

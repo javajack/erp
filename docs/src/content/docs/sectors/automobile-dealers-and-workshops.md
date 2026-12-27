@@ -192,7 +192,7 @@ J3 charges GST without including the tax collected at source `S-AUT-037`. It ass
 | Deferred service contracts | 3,000 | |
 | Labour income | | 3,000 |
 
-**J11. OEM scheme payout of ₹50,000 by financial credit note**; no input credit reversal `S-AUT-019`.
+**J11. OEM scheme payout of ₹50,000 by financial credit note**; no input credit reversal `S-AUT-019`. This entry is for a payout earned on sales performance, such as a target incentive. A discount or rebate tied to identified purchases reduces the cost of those units instead: credit New vehicle stock if the unit is unsold, or Vehicle cost if it is sold (SEC-AUT-R-033).
 
 | Account | Dr ₹ | Cr ₹ |
 |---|---|---|
@@ -234,7 +234,8 @@ J3 charges GST without including the tax collected at source `S-AUT-037`. It ass
 | Extended warranty sold with the vehicle | Part of the vehicle supply if the same supplier; separate service if the warranty supplier differs | `S-AUT-036` |
 | Scrap tyres from unregistered persons | Reverse charge from 1 November 2026 | `S-AUT-029` |
 | Electrical and electronic waste, including spent batteries classed there, from unregistered persons | Reverse charge from 1 November 2026 | `S-AUT-041` |
-| These scraps and metal scrap bought from registered suppliers | GST tax deducted at source by the registered recipient, from 1 November 2026 | `S-AUT-041` |
+| Metal scrap from unregistered persons | Reverse charge since 10 October 2024 | `01-381` |
+| These scraps and metal scrap bought from registered suppliers | GST tax deducted at source by the registered recipient: metal scrap since 10 October 2024, tyre and electronic scrap from 1 November 2026 | `01-183`, `S-AUT-041` |
 | Income-tax collected at source on a vehicle | Not part of the GST value | `S-AUT-037` |
 
 ### Input credit
@@ -335,7 +336,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-AUT-R-007 | A manufacturer invoice must be matched unit by unit to chassis numbers and receipt, with transit stock shown separately. | Design decision. |
-| SEC-AUT-R-008 | Floor-plan funding must record each unit funded, lender, amount, dates, interest and repayment on sale, and flag units past the funding tenor. | `S-AUT-031` |
+| SEC-AUT-R-008 | Floor-plan funding must record each unit funded, lender, amount, dates, interest and repayment on sale, and flag units past the funding tenor. Each lender holds the number of days allowed between sale and repayment. A funded unit that is delivered and not repaid within those days is listed each day with the amount due. Because the check protects the lender, marking a funded unit repaid with no matching payment to the lender, or releasing its funding record while the loan is open, is a check at level ask for a reason. The lender's statement is matched unit by unit, and a unit on the statement that is not in stock, or in stock and funded but missing from the statement, is an exception. | `S-AUT-031` |
 | SEC-AUT-R-009 | Interest on funding must accrue per unit per day and be reportable against that unit margin. | Design decision: ageing cost decides discounting. |
 | SEC-AUT-R-010 | [India] Vehicle and parts purchases must take input credit where allowed and, by default, block it where the rule pack says so. A person may override the computed figure with a reason, as the [tax engine](/core/tax-engine/#stored-once-never-recomputed) allows. [decision SWEEP-SEC3-4] | `01-214`, `S-AUT-014` |
 
@@ -353,6 +354,8 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-AUT-R-018 | [India] The sale certificate (Form 21) and roadworthiness certificate (Form 22) data must be captured, with a Form 20 due date of seven days from delivery. | `S-AUT-023`, `S-AUT-024` |
 | SEC-AUT-R-019 | [India] An exchange must record the old vehicle as a purchase at agreed value and the new vehicle at full value; netting must not reduce taxable value. | Design decision: the two supplies are separate. |
 | SEC-AUT-R-020 | Booking advances must be held as liability by customer and vehicle, with refund and forfeiture reasons. | Design decision. |
+| SEC-AUT-R-043 | Registration, road tax and insurance money collected as pure agent must be held per customer and vehicle and cleared only by the payment to the authority or insurer, a refund to the customer, or a transfer the user makes. The system must list, per vehicle, the amount collected, the amount paid out and the difference, with its age. Because the money is held for the customer, moving an unspent balance to income is a check at level ask for a reason; the screen says that the amount kept is no longer a pure-agent collection and that GST is proposed on it (SEC-AUT-R-012). | `S-AUT-028`; Design decision: money held for an outside person, flexibility rule F10 |
+| SEC-AUT-R-046 | Where a sale is financed, the loan amount on the financier's delivery order must be a receivable from that financier, per vehicle, separate from the customer's own balance. The system must list vehicles delivered with the disbursal not yet received, by financier and age, and match each disbursal in the bank to its delivery order, showing any amount the financier held back. The payout or commission due from the financier on that loan is accrued against the same vehicle and matched to SEC-AUT-R-036 when paid. | Design decision: disbursals arrive days after delivery, often short, and are the largest receivable a dealer carries; common practice, not sourced |
 
 ### Used vehicles
 
@@ -367,20 +370,22 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-AUT-R-025 | A job card must capture chassis number, kilometres, complaints, estimate, approval, parts, labour, technician and delivery. | Design decision: base for billing and warranty. |
+| SEC-AUT-R-025 | A job card must capture chassis number, kilometres, complaints, estimate, approval, parts, labour, technician and delivery. Parts issued to a job card leave the store against that job card and are held as work in progress until billed, claimed or returned. Closing a job card or releasing the vehicle while an issued part is on no bill, warranty claim, internal line or return is a check at level ask for a reason. The system must list open job cards with the value of parts issued and their age. | Design decision: base for billing and warranty. |
 | SEC-AUT-R-026 | Job card lines must be typed paid, free service, warranty, extended warranty, insurance or internal. By default only paid and insurer lines bill the customer; billing another line type is a check at level warn. [decision SWEEP-SEC3-6] | `S-AUT-016`; Design decision. |
 | SEC-AUT-R-027 | [India] Free warranty replacement must not charge the customer GST or reverse input credit; a claim invoiced to the manufacturer must be taxed. | `S-AUT-016`, `S-AUT-017` |
 | SEC-AUT-R-028 | [India] A later-sold extended warranty must be billed as a separate service; one sold with the vehicle must follow the vehicle supply when the supplier is the same and be a separate service when the supplier differs. | `S-AUT-018`, `S-AUT-036` |
 | SEC-AUT-R-029 | Extended warranty and maintenance contract money received in advance must be deferred and released by period or service. | `04-108`; Design decision. |
 | SEC-AUT-R-030 | An insurance repair must split insurer and customer shares, deductible and salvage. | Design decision. |
-| SEC-AUT-R-031 | [India] Scrap tyres and electrical and electronic waste bought from unregistered persons must post reverse charge, and purchases of these and metal scrap from registered suppliers must deduct GST tax at source at the parameter rate, from the effective date. | `S-AUT-029`, `S-AUT-041` |
+| SEC-AUT-R-031 | [India] Scrap tyres, electrical and electronic waste and metal scrap bought from unregistered persons must post reverse charge, and purchases of these from registered suppliers must deduct GST tax at source at the parameter rate, each from its own effective date in the rule pack. Where the workshop sells such scrap to a registered buyer, the amount the buyer deducts must be held as recoverable until it shows in the cash ledger. | `S-AUT-029`, `S-AUT-041`, `01-381`, `01-183` |
 
 ### Incentives, commission and deductions
 
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-AUT-R-032 | Each manufacturer scheme payout is classified as price discount, financial credit note, tax credit note or service fee, by default before posting. An unclassified payout does not wait: it posts to the unassigned postings account and an exception asks for the class. [decision SWEEP-SEC3-7] | `S-AUT-019`, `S-AUT-020`, `S-AUT-021` |
-| SEC-AUT-R-033 | [India] A financial credit note must reduce cost without reversing input credit; a section 34 credit note must reverse credit. | `S-AUT-019`, `S-AUT-021` |
+| SEC-AUT-R-033 | [India] A financial credit note must not reverse input credit; a section 34 credit note must reverse credit. In the books, a discount or rebate tied to identified purchases reduces the cost of those units (stock if unsold, vehicle cost if sold), and a payout earned on sales performance posts to scheme income (J11). The class chosen in SEC-AUT-R-032 sets the default and the entity may choose the other treatment as its policy. | `S-AUT-019`, `S-AUT-021` |
+| SEC-AUT-R-044 | The system must keep a scheme register. Each manufacturer scheme holds its period, the condition, the amount per unit or slab, and the units, invoices or job cards that qualify. The expected amount is accrued per chassis or invoice when the condition is met (scheme income or cost reduction as in SEC-AUT-R-033). A credit note or statement from the manufacturer is allocated to those lines; an amount that cannot be allocated stays open as unallocated and is not taken to income a second time. The register shows expected, received, short-paid and rejected amounts by scheme and age. Writing off an expected amount is a check at level ask for a reason. | Design decision: scheme credit notes arrive late and as lump sums, and unclaimed schemes are lost margin; common practice, not sourced |
+| SEC-AUT-R-045 | Each warranty, free-service and extended-warranty job card line must create a claim on the manufacturer or warranty provider with parts, labour, submission date, the provider's claim number and status. A credit or payment received is matched to the claim. A rejected or short-paid claim asks for a reason and moves the difference to warranty cost. The system must age open claims and warn when a claim nears the provider's submission limit, held as a parameter per provider. | `S-AUT-017`; Design decision: unclaimed and rejected warranty work is a routine workshop loss; common practice, not sourced |
 | SEC-AUT-R-034 | [India] A payment for explicitly agreed promotional service must be invoiced with tax. | `S-AUT-020` |
 | SEC-AUT-R-035 | [India] Benefits in kind received from a manufacturer must be recorded at value, with the 10% deduction shown when the manufacturer is a specified person and the value is over ₹20,000. | `S-AUT-008` |
 | SEC-AUT-R-036 | [India] Finance and insurance commission must be booked with the tax deducted (2% or rates in force) as tax credit. | `S-AUT-009` |
@@ -390,10 +395,10 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-AUT-R-038 | [India] Demo vehicles must be capitalised as a separate class, with credit taken as allowed; on later sale the system must compute both the tax on the price and the capital-goods reversal amount and post the required one. | `S-AUT-014`, `S-AUT-015`, `S-AUT-038` |
+| SEC-AUT-R-038 | [India] Demo vehicles must be capitalised as a separate class, with credit taken as allowed; on later sale the system must compute both the tax on the price and the capital-goods reversal amount and post the higher of the two. | `S-AUT-014`, `S-AUT-015`, `S-AUT-038` |
 | SEC-AUT-R-039 | One tax amount is counted once: it sits in the depreciation base or in credit, never both. Claiming credit on tax already in the depreciation base, or depreciation on tax already taken as credit, is a check at level warn that shows the statutory consequence; if the user goes on, a new entry moves that tax from the one to the other. [decision SWEEP-SEC3-8] | `S-AUT-014` |
 | SEC-AUT-R-040 | Each branch, sub-dealer and workshop must have own stock location and series; transfer to a different GSTIN must raise a tax invoice. | Design decision: follows the multi-entity patterns. |
-| SEC-AUT-R-041 | The pack must give stock ageing by chassis with funding cost, pending registrations, warranty claims open, job card revenue and vehicle gross margin reports. | Design decision. |
+| SEC-AUT-R-041 | The pack must give stock ageing by chassis with funding cost, pending registrations, warranty claims open, job card revenue and vehicle gross margin reports. Gross margin per vehicle must show, for each chassis and salesperson: price, discount given, accessories given free at cost, any excess of the exchange allowance over the value at which the old vehicle was later sold or is carried, funding interest to the date of sale, scheme amounts expected and received, and finance and insurance commission on that sale. | Design decision. |
 | SEC-AUT-R-042 | Imports from manufacturer and dealer systems must be idempotent by chassis and job card number. | Design decision: avoid double posting. |
 
 ## Edge cases and scenarios

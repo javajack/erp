@@ -145,7 +145,7 @@ Amounts are illustrations. Rates come from the parameters in the GST section. In
 | City ledger, company | ₹20,000 | |
 | Guest ledger | | ₹53,680 |
 
-**J3. Advance of ₹23,600 for a stay at specified premises.**
+**J3. Advance of ₹23,600 for a stay priced above the slab, so taxed at 18%.**
 
 | Account | Debit | Credit |
 |---|---|---|
@@ -202,6 +202,8 @@ Then the payout. Commission ₹3,000 plus GST ₹540 is a cost, because the cred
 | Output SGST | | ₹125 |
 | OTA commission | ₹885 | |
 | OTA payable | | ₹885 |
+
+The operator is treated as crediting the hotel with what the guest pays directly, so it may deduct 0.1% on that amount too (`02-046`) and recover it through the commission statement. The hotel then posts Dr TDS receivable, Cr OTA payable for the amount shown.
 
 **J8. Unregistered homestay sold through an OTA under section 9(5).** The OTA pays the GST. The homestay books ₹1,000 and no tax; no income tax is deducted if the small-participant exemption applies (`02-046`).
 
@@ -474,7 +476,7 @@ A check on this page is at level warn unless another level is stated; the entity
 | SEC-HTL-R-001 | Each property must carry state, GSTIN, business-date cut-off, FSSAI number and specified-premises status for each financial year. [India] | `S-HTL-001`, `S-HTL-005`, `S-HTL-037` |
 | SEC-HTL-R-002 | A folio must hold one stay or event with every charge, payment, transfer and reversal, each with the business date, user and source outlet. | Design decision: the folio is the source document for tax and collection. |
 | SEC-HTL-R-003 | The system must keep business date separate from posting time and must use the business date for revenue, tax period and reports, except where the tax law date differs, which it must show. | `S-HTL-056` |
-| SEC-HTL-R-004 | A folio line must never be edited or deleted after night audit; a correction must be a dated reversal with a reason. Approval is an option the entity may set. [decision SWEEP-SEC1-8] | Design decision: locked days keep the trail. |
+| SEC-HTL-R-004 | Before night audit a folio line is voided, not removed: the void keeps the line, the user, the time and a reason, and shows in the night audit pack. A folio line must never be edited or deleted after night audit; a correction must be a dated reversal with a reason. Approval is an option the entity may set. [decision SWEEP-SEC1-8] | Design decision: locked days keep the trail. |
 | SEC-HTL-R-005 | Splitting or moving charges between folios must keep the original line reference and tax. | Design decision: split bills are routine for company and guest shares. |
 | SEC-HTL-R-006 | A paid-out must post to the folio as money advanced for the guest, not as hotel revenue. | Design decision: it is a recovery. |
 
@@ -512,6 +514,7 @@ A check on this page is at level warn unless another level is stated; the entity
 | SEC-HTL-R-024 | The ledger posting must be a balanced summary by department, tax rate and tender, with control totals for guest ledger, city ledger and advances. | `08-161`, `08-162` |
 | SEC-HTL-R-025 | A PMS day file is refused only if its totals do not tie to its lines, or if it is a second summary for a business date already posted (a new version of the first message is a correction), as for every [feed](/core/external-subledgers/). A missing account mapping does not reject the file: the line posts to the unassigned postings account with an exception. [decision SWEEP-SEC1-30] | Design decision: see [external subledgers](/core/external-subledgers/). |
 | SEC-HTL-R-026 | The guest ledger control account must equal the sum of open folio balances after each close; a difference must raise an exception. | Design decision: control account proof. |
+| SEC-HTL-R-063 | Night audit must list every room recorded as occupied, by the front desk or by housekeeping, that carries no room charge for the business date, and every complimentary, house-use or zero-rate night with the person who authorised it. Closing with an unexplained occupied room is a check at level ask for a reason. The pack must also list voids, allowances and discounts given at check-out, by user. | `S-HTL-055`; Design decision: unbilled rooms and check-out allowances are the common front-desk leak |
 
 ### Advances, cancellations and no-shows
 
@@ -531,7 +534,7 @@ A check on this page is at level warn unless another level is stated; the entity
 | SEC-HTL-R-033 | For an accommodation supplier not liable to register under section 22(1), a section 9(5) booking must carry no output tax in the hotel's books, even if the supplier holds a voluntary registration; for a hotel liable under section 22(1) the hotel must charge the tax. [India] | `S-HTL-020`, `S-HTL-021` |
 | SEC-HTL-R-034 | The system must warn when aggregate turnover approaches `gst.registration.threshold` for an unregistered property. [India] | `S-HTL-021` |
 | SEC-HTL-R-035 | A payout must be matched line by line to stays, showing gross, commission, tax on commission, TCS, TDS and net; an unexplained difference must stay open. | `S-HTL-058` |
-| SEC-HTL-R-036 | A commission invoice must be matched to the reservation and the stay, including no-shows and shortened stays. Paying one that is not matched is a check at level warn. [decision SWEEP-SEC1-31] | `S-HTL-058` |
+| SEC-HTL-R-036 | A commission invoice must be matched to the reservation and the stay, including no-shows and shortened stays. Paying one that is not matched is a check at level warn. [decision SWEEP-SEC1-31] Commission must be accrued on the stay date at the contract rate and trued up when the invoice arrives, so the month's cost does not wait for the invoice. | `S-HTL-058` |
 | SEC-HTL-R-037 | TCS must post to a receivable reconciled with the operator's return data; it must be expected only where the operator collects the money. [India] | `S-HTL-023`, `01-189`, `01-190` |
 | SEC-HTL-R-038 | TDS by the operator must be recorded on the parameter base and reconciled to the tax credit statement. [India] | `02-046` |
 | SEC-HTL-R-039 | Commission from a foreign platform must create a reverse-charge liability, a self-invoice and, where allowed, credit. [India] | `S-HTL-038`, `S-HTL-039` |
@@ -543,6 +546,7 @@ A check on this page is at level warn unless another level is stated; the entity
 |---|---|---|
 | SEC-HTL-R-041 | A transfer to city ledger above the company or agent account's credit limit is a check at level warn; the entity may raise it to ask for approval. [decision SWEEP-SEC1-32] With no active account, the balance posts to the walk-in customer account and an exception asks for the customer. [decision SWEEP-SEC1-33] | `S-HTL-057` |
 | SEC-HTL-R-042 | The city ledger invoice must carry the folio reference, guest name, stay dates and purchase order where required. | Design decision: these are what a company needs to pay. |
+| SEC-HTL-R-064 | Where a guest or company gives a GSTIN after the invoice is issued, the invoice is not edited. The system issues a credit note and a fresh invoice to the company, linked to the same folio, or records the amendment for GSTR-1 where the entity chooses that route. The supply is reported once, and the company is shown the period in which its credit will appear. Where e-invoicing applies, the new invoice is sent for a reference number. [India] | `S-HTL-033`, `01-084` |
 | SEC-HTL-R-043 | A receipt short by a tax deduction must post the deducted amount to TDS receivable until it appears in the tax statement. [India] | `02-038`, `02-027` |
 | SEC-HTL-R-044 | Cash receipts for one person in a day, one transaction or one event at or above `it.cash.receipt_limit` are a check at level warn that shows what the law requires. [India] [decision SWEEP-SEC1-11] | `02-137` |
 | SEC-HTL-R-045 | Settling a cash bill payment above `it.pan.hotel_cash_limit` with no PAN or declaration is a check at level warn; the bill settles and an exception asks for it. [India] [decision SWEEP-SEC1-34] | `S-HTL-042` |

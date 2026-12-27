@@ -389,7 +389,7 @@ Contractors typically run several sites under one State registration; a site in 
 
 ## Pain points and tools in use today
 
-Context only. Zoho Books offers fixed-cost and staff-hour project billing and ERPNext computes billing and costing from time and rates (`08-097`, `08-203`). Whether either handles measurement books, retention or project accounts was not examined. Common practice, not sourced: RA bills are prepared in spreadsheets and deductions are booked only when the money arrives, so retention and tax credits drift.
+Context only. Zoho Books offers fixed-cost and staff-hour project billing and ERPNext computes billing and costing from time and rates (`08-097`, `08-203`). Whether either handles measurement books, retention or project accounts was not examined. Common practice, not sourced: RA bills are prepared in spreadsheets and deductions are booked only when the money arrives, so retention and tax credits drift. Added in audit as the reviewer's judgement, not researched: site cash is sent as a lump and its vouchers arrive weeks later; cement and steel issued are never compared with the work measured; and labour gangs are paid weekly advances that are not netted off their bills. SEC-CON-R-048 to SEC-CON-R-050 answer these.
 
 ## What the pack contains
 
@@ -490,6 +490,16 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-CON-R-045 | [India] Sub-contractor withholding must use the payee type and thresholds in `tds.contract` on the transaction date. | `02-038` |
 | SEC-CON-R-046 | [India] Contract-worker registers must be produced by site from the muster. | `S-CON-044` |
 
+### Site cash, materials and labour advances
+
+Added in audit. These answer pains that the research did not source; see the note under Pain points.
+
+| Id | Requirement | Basis |
+|---|---|---|
+| SEC-CON-R-048 | Each site must be able to hold a cash imprest in the name of a person. Money sent to the site is an advance to that person, not an expense. Each voucher entered against it carries project, cost code, payee and a photo of the bill where there is one, and reduces the imprest. The imprest balance per person is shown daily, and a balance with no voucher for more than a set number of days (default 15) is an exception. [India] A cash payment to one payee in one day above the cash expense limit parameter is a check at level warn that shows the disallowance (`02-139`). | Design decision: site cash is where cost is lost or late; `02-139` |
+| SEC-CON-R-049 | For each project the system must produce a material reconciliation for the main materials the entity lists (by default cement, steel, aggregate, sand, bricks or blocks): received at site, issued to work, expected consumption from measured quantities multiplied by the entity's norm per BOQ item, stock by count, and the variance in quantity and value. A variance above a set percentage (default 5%) is an exception for the project manager. Where no norms are entered the report still shows received, issued and stock. | Design decision: wastage and theft show only against measured work |
+| SEC-CON-R-050 | Advances to a sub-contractor or labour gang (weekly subsistence payments included) must be held as an advance against that party and work order, and shown and recovered on its next bill, so that the bill prints gross work, tax, retention, tax deducted, advances recovered and net payable. An advance that takes the party's total advances above the value of its measured work not yet billed is a check at level warn that shows both figures. | Design decision: overpaid gangs leave the site |
+
 ### Agents
 
 | Id | Requirement | Basis |
@@ -504,7 +514,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | 2 | Retention released after five years, partly forfeited for defects | Receive the paid part; write off the rest as defect cost. Issue a credit note only if the price is reduced and the time limit allows (`04-264`); else no tax adjustment. |
 | 3 | Escalation agreed two years after completion | Debit note or supplementary bill; the rate to apply is not verified, so issuing it is a check at level ask for a reason, for the accountant to review. [decision SWEEP-SEC3-11] |
 | 4 | Rate changed on 22 September 2025 while a bill straddled it | Apply time-of-supply rules to each receipt and invoice (the 56th Council FAQ lists the cases); never re-rate posted bills silently. |
-| 5 | Mobilisation advance larger than remaining work after descoping | Recover only what bills allow; refund the rest, with a credit note on the advance tax within the limit. |
+| 5 | Mobilisation advance larger than remaining work after descoping | Recover only what bills allow; refund the rest. Where only a receipt voucher was issued for the advance, the refund goes on a refund voucher and the tax paid on that part is taken back through the advance-adjustment table of the return. A credit note is the document only where a tax invoice had been issued, and then within its time limit. (The refund voucher rule is added in audit from the reviewer's own knowledge of CGST section 31(3)(e), not from the claims file.) |
 | 6 | Booking cancelled after the credit-note time limit | Cancel the booking. By default there is no tax reversal; raising one is a check at level warn that shows the time limit has passed. Refund is a payment; the tax not adjustable is expensed or recovered per the agreement. [decision SWEEP-SEC3-26] |
 | 7 | Flat booked at ₹44 lakh, extra charges take it to ₹46 lakh | The unit no longer passes the affordable test. Recompute all demands and raise the differential. This is a check at level ask for a reason; the entity may require the accountant's approval. [decision SWEEP-SEC3-11] |
 | 8 | Project passes the 25% cost test but one buyer has paid only 8% | By default no revenue for that contract; include others that pass. Including it is a check at level warn. [decision SWEEP-SEC3-18] |
@@ -530,6 +540,8 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 - BOCW cess exemptions and State collection procedure; the text read was a commentary.
 - Tax on unsold units held as stock, and capital gains deferral for landowners under section 67, were not researched.
 - Joint venture and consortium accounting for government contracts.
+- Area-sharing joint development: the developer's construction service to the landowner for the landowner's flats (its value, and the time of supply at completion) is not specified on this page and was not researched. C13 covers only money paid to the landowner. Found in audit.
+- Whether the buyer's 1% deduction on a flat instalment (C9) is worked on the amount with or without GST was not checked.
 
 ## Verification
 

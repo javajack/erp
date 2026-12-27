@@ -192,3 +192,14 @@ My checks on the audit edits: compared every number and claim id on the 33 chang
 My checks: a script added up all 128 worked journals; every one balances. Read J3 and J4 of the government contractors page and J4 and J5 of the agri-input page by hand. Looked up two claims: metal scrap tax deduction (notification 25/2024, 2 percent, 10 October 2024) confirmed against the Council copy; fertiliser authorisation validity of five years not confirmed (no amending order found), and the page now says so. Looked up the e-invoicing of reverse-charge self-invoices from 1 January 2027 (notification 04/2026): confirmed from secondary commentary, and the existing pages state it consistently. All ten pages pass check_page with their claims files, have no "level stop" and no refusal wording outside statements of fact, and their diagrams render.
 
 **Not checked by me:** the corrections themselves beyond these samples; the verifiers' added requirements; quotes taken through the fetch tool's summaries. The charities pack has only 9 primary sources in 75 claims.
+
+
+## 69. Senior-model audit of all 35 sector packs, and the pain-point analysis (28 December 2026)
+
+Five runs of the most capable model (seven packs each) read every sector page in full. 169 findings (6 high, 94 medium, 69 low), 146 fixed on the pages; 66 requirements added. 465 pain points recorded with rank, evidence and the requirements that answer each. Records: research/sectors/fable-audit-F1..F5.jsonl and pain-F1..F5.jsonl.
+
+My checks: every page passes check_page with its claims file; no claim citation present before is missing after; every worked journal still balances by script; no check was set to stop; no em dash added. Read the corrected insurance journal 7 (98,000 bank plus 2,000 tax deducted against 1,00,000 commission) and agree with the fix. Three register records were stale after the runs raised checks to "ask for a reason" (SWEEP-SEC1-53, SWEEP-SEC4-22, SWEEP-SEC5-14); updated them and regenerated the register. Requirement counts on the sector overview refreshed (1,884).
+
+I wrote evidence/sector-pain-points.md myself. The theme counts come from keyword matching (first match wins, 44 of 249 top-ranked pains unmatched) and the section on what to build first is my reasoning, both labelled so on the page.
+
+**Not checked by me:** the other 168 findings and the 66 added requirements one by one; rules the runs added from their own knowledge; whether any pain point is real, since no user was asked.

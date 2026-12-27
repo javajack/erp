@@ -122,9 +122,9 @@ The core chart already lists a restaurant overlay; see [chart of accounts](/core
 
 ### Valuation and timing
 
-- Value stock at cost under the entity's chosen method. Input GST that cannot be credited is part of the cost.
+- Value stock at the lower of cost and net realisable value, with cost worked out by the entity's chosen formula (first-in first-out or weighted average). Input GST that cannot be credited is part of the cost.
 - Recognise food sales when served or delivered. An advance stays a liability until the event.
-- Recognise aggregator sales at the gross order value, with commission as expense, where the restaurant is the seller. See the principal or agent setting in [organisation patterns](/multi-entity/patterns/).
+- Recognise aggregator sales at the gross order value, with commission as expense, where the restaurant is the seller. A discount the restaurant funds reduces the sale and is not an expense. A discount the operator funds does not reduce the restaurant's sale. See the principal or agent setting in [organisation patterns](/multi-entity/patterns/).
 - Dimensions: outlet, channel, brand (cloud kitchens), kitchen or bar, event. Cost centres: kitchen, bar, service, delivery, central kitchen.
 
 ### Worked journals
@@ -484,13 +484,15 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-RST-R-016 | It must add no service charge by default. A configuration that adds one automatically is a check at level warn that shows what the consumer protection rule forbids. [India] [decision SWEEP-SEC2-46] | `S-RST-044` |
 | SEC-RST-R-017 | A tip given voluntarily must be recorded outside the bill value as a payable to staff, with a payout register; it must not be posted to income. | `S-RST-047`; Design decision: it is not the restaurant's money |
 | SEC-RST-R-018 | A complimentary item or void is a check at level ask for a reason, with approval an option the entity may set, and must still consume recipe stock if the food was made. [decision SWEEP-SEC2-41] | Design decision: food cost control |
+| SEC-RST-R-065 | A bill cancelled or reduced after it was printed or settled, a discount above the limit set for the user's role, a change of tender after settlement and a reprint of a settled bill are each a check at level ask for a reason, with approval an option the entity may set. A printed or settled bill is corrected by a credit note or a reversing entry and keeps its number; it is never deleted. The day-close report must list these events by user with count and value, and the owner can receive the list each day. | Design decision: the commonest counter theft is a bill cancelled, discounted or reprinted after the cash is taken; common practice, not sourced |
+| SEC-RST-R-066 | Cash paid out of the till (a market purchase, a supplier paid at the door, a staff advance, a refund) must be entered as a payout voucher with payee, purpose and amount, and an optional photo of the cash memo. A missing bill or an unregistered supplier does not stop the entry. The payout reduces the cash expected at day close, posts to the account chosen or to the unassigned postings account, and counts toward the per-payee daily limit in SEC-RST-R-055. Payouts with no supporting document are listed for review. | Design decision: daily market purchases are paid in cash from the till and are the main reason day-close cash does not agree; common practice, not sourced |
 
 ### Aggregators and settlements
 
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-RST-R-019 | For each app order the system must decide who pays the GST from premises status and supply type on the order date. [India] | `S-RST-032`, `S-RST-033` |
-| SEC-RST-R-020 | Where the operator pays, it must post the sale without output tax and must not issue a second tax invoice to the diner. [India] | `S-RST-034` |
+| SEC-RST-R-020 | Where the operator pays, it must post the sale without output tax and by default prints an order slip, not a tax invoice, for the diner. Issuing a second tax invoice for the same order is a check at level warn that says the operator has already invoiced it. [India] | `S-RST-034` |
 | SEC-RST-R-021 | Where the premises is specified, app orders must carry output tax in the restaurant's books. [India] | `S-RST-033` |
 | SEC-RST-R-022 | An order with restaurant food and other goods must be split, with tax and collection at source handled per line. [India] | `S-RST-036` |
 | SEC-RST-R-023 | Sales on which the operator pays must count towards aggregate turnover. [India] | `S-RST-035` |
@@ -499,7 +501,8 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-RST-R-026 | It must show commission, advertising, penalties, GST on fees, tax deducted and tax collected as separate lines. | `S-RST-058` |
 | SEC-RST-R-027 | It must check tax deducted against the dated `it.tds.eco` rate and raise an exception for a difference above one rupee. | `02-046`; Design decision: tolerance is a setting |
 | SEC-RST-R-028 | It must age unsettled orders against the contract payout cycle and warn before the dispute window closes. | `08-172`, `S-RST-058` |
-| SEC-RST-R-029 | Re-importing the same statement must not post twice. | Design decision: idempotency |
+| SEC-RST-R-029 | Re-importing the same statement must not post twice. An app order that reaches the books both through the point of sale day close and through the operator's order list or payout statement must post one sale, identified by the operator's order identifier; the second arrival links to the first. | Design decision: idempotency; an event is counted once |
+| SEC-RST-R-064 | Each app order must hold the menu value, the discount funded by the restaurant, the discount funded by the operator, and the packing and delivery charges as separate amounts. The sale posts net of the restaurant-funded discount only. The payout match (SEC-RST-R-025) must show, per order, the discount the operator charged to the restaurant against the campaign the restaurant agreed to, and raise an exception for a difference above the tolerance in SEC-RST-R-027. | Design decision: a seller-funded discount is a reduction of the sale, and the commonest payout dispute is a discount charged to the wrong party; common practice, not sourced |
 
 ### Input tax credit
 

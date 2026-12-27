@@ -286,7 +286,7 @@ For freight within India the registered recipient's location applies, else the h
 
 ### Returns
 
-Exempt lines go to the nil and exempt columns, forward charge lines to normal outward tables, and the recipient's reverse charge to GSTR-3B table 3.1(d) with credit in table 4(A) `01-239`. How the agency reports its own reverse charge sales in GSTR-1 was not verified.
+Exempt lines go to the nil and exempt columns, forward charge lines to normal outward tables, and the recipient's reverse charge to GSTR-3B table 3.1(d) with credit in table 4(A) `01-239`. The agency reports its own reverse charge sales in GSTR-1 as outward supplies on which the recipient pays tax (table 4B), with no tax of its own. Such sales count as exempt supplies when the agency works out how much of its common input credit to reverse (CGST section 17(3)). Both points are added in audit from the reviewer's own knowledge and are not in the claims file.
 
 E-commerce: the operator pays tax on omnibus passenger bookings unless the supplier is a company `S-TRN-019`, and from 1 November 2026 on delivery services of unregistered suppliers `S-TRN-015`.
 
@@ -338,7 +338,7 @@ A booking office keeps paid collections; a destination office or franchise keeps
 
 ## Pain points and tools in use today
 
-Vendor pages show transport software that records lorry receipts and logs fuel, toll and driver advances against trips `S-TRN-039`, and links trip finance with delivery proof `08-166` with trip cost views `08-167`. Common practice, not sourced: paper PODs returning late delay billing, and drivers' cash is settled from handwritten slips. These are vendor claims and context only, not proof of demand.
+Vendor pages show transport software that records lorry receipts and logs fuel, toll and driver advances against trips `S-TRN-039`, and links trip finance with delivery proof `08-166` with trip cost views `08-167`. Common practice, not sourced: paper PODs returning late delay billing, and drivers' cash is settled from handwritten slips. Added in audit as the reviewer's judgement, not researched: an agency that uses market vehicles pays most of the hire at loading and the balance on return of the POD, and loses track of balances, deductions and margin per lorry receipt (SEC-TRN-R-059 answers this); and an e-way bill that expires on the road brings tax and penalty at a check post (SEC-TRN-R-027). These are vendor claims and context only, not proof of demand.
 
 ## What the pack contains
 
@@ -410,7 +410,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 |---|---|---|
 | SEC-TRN-R-025 | [India] An e-way bill is needed before movement when the consignment value exceeds `ewb.value_threshold` (₹50,000) or an override applies. Marking dispatch without it must be a check at level warn that shows the consequence. [decision SWEEP-SEC3-53] | `01-110` |
 | SEC-TRN-R-026 | [India] Vehicle number (Part B) must be captured and every change logged with reason; the rules allow omission only within `ewb.partb_exempt_km` (50 km) within the State. Beyond that, dispatch without Part B is a check at level warn, and the user is told before anything the portal would reject is sent. [decision SWEEP-SEC3-47] | `S-TRN-023`, `01-113`, `13-331` |
-| SEC-TRN-R-027 | [India] Validity must be computed from `ewb.km_per_day` (200 km for ordinary cargo), and the portal takes an extension only from eight hours before to eight hours after expiry, from the current transporter. A request outside that is warned before sending. [decision SWEEP-SEC3-47] | `01-116`, `01-423` |
+| SEC-TRN-R-027 | [India] Validity must be computed from `ewb.km_per_day` (200 km for ordinary cargo), and the portal takes an extension only from eight hours before to eight hours after expiry, from the current transporter. A request outside that is warned before sending. The system must list every e-way bill for a consignment not yet delivered that expires within a set number of hours (default 12), with vehicle, driver phone and place last recorded, and show it to the branch that holds the trip. [decision SWEEP-SEC3-47] | `01-116`, `01-423` |
 | SEC-TRN-R-028 | [India] The portal does not generate a second e-way bill for the same document, so the system must warn before sending and show the first bill [decision SWEEP-SEC3-47]. It must allow a consolidated bill for one vehicle without merging invoices. | `13-330`, `13-240`, `01-398` |
 | SEC-TRN-R-029 | [India] Proposed ship-to GSTIN and closure features must stay switched off until the rule pack records them as in force. | `S-TRN-025` |
 
@@ -422,7 +422,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-TRN-R-031 | A driver advance must be an asset until settled by trip; settlement must show balance to recover or pay, and a new advance above the rule-pack limit with an unsettled trip must be a check at level ask for a reason. [decision SWEEP-SEC3-11] | `S-TRN-038`; Design decision: the approval limit controls leakage. |
 | SEC-TRN-R-032 | [India] FASTag statement lines must import with transaction id, vehicle, plaza, time and amount, post once, and match to trips; unmatched lines must stay in toll clearing. | Design decision: statement-to-trip matching; toll exemption `S-TRN-011` |
 | SEC-TRN-R-033 | Fuel entries must record litres, rate, odometer and pump bill, and the system must report kilometres per litre per vehicle and flag variance from the vehicle norm. | `S-TRN-038`; Design decision: norms are business settings. |
-| SEC-TRN-R-034 | Trip profit must be freight revenue less fuel, toll, driver cost, hire, loading, claims and allocated standing costs, shown with and without standing costs. | Design decision: allocation hides cash margin if only one figure is shown. |
+| SEC-TRN-R-034 | Trip profit must be freight revenue less fuel, toll, driver cost, hire, loading, claims and allocated standing costs, shown with and without standing costs. Standing costs of a vehicle for a month are spread over its trips by trip days by default; the entity may choose kilometres instead. Days with no trip stay on the vehicle as idle cost and are not loaded on to trips. | Design decision: allocation hides cash margin if only one figure is shown. |
 | SEC-TRN-R-035 | Vehicle costs without a trip (insurance, tax, permit, interest, depreciation) must post with a vehicle dimension. | Design decision: vehicle profit needs them. |
 
 ### Hired vehicles, deductions and income tax
@@ -435,6 +435,12 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-TRN-R-039 | [India] Cash paid to one person in a day for goods carriage hire must be a check at level warn above `cash.limit.transport` (₹35,000); other cash expenses must use the general limit (₹10,000). A payment that goes ahead posts with a disallowance flag. [decision SWEEP-SEC3-5] | `S-TRN-034` |
 | SEC-TRN-R-040 | [India] For an owner choosing presumptive taxation, the system must compute ₹1,000 per tonne of gross vehicle weight or unladen weight per month for heavy goods vehicles and ₹7,500 per month for other goods carriages, counting a part month as a month, and allow a higher declared profit. | `S-TRN-035` |
 | SEC-TRN-R-041 | [India] Tax depreciation for vehicles run on hire must use a separate rate parameter (30%), independent of book depreciation. | `S-TRN-036` |
+
+Added in audit:
+
+| Id | Requirement | Basis |
+|---|---|---|
+| SEC-TRN-R-059 | A consignment carried on a hired or market vehicle must have a hire record (lorry hire challan) linked to its lorry receipts, holding the owner or broker, vehicle, agreed hire, advance paid at loading and how it was paid, balance payable, where and on what condition the balance is due (by default on return of the proof of delivery), and any deduction for shortage, damage or late delivery with its reason. The balance is a payable to the owner from loading. Paying the balance before proof of delivery is recorded is a check at level warn. Paying more than the agreed hire less advances and deductions is a check at level ask for a reason. Tax deduction and the cash limit are tested on each payment (SEC-TRN-R-036 to SEC-TRN-R-039). A report must show, per lorry receipt, freight billed, hire agreed and the margin, and list hire balances due by owner and by broker. | Design decision: for an agency without its own trucks the hire balance is the main payable and the margin per receipt is the business |
 
 ### Claims, detention and accessorial charges
 
@@ -493,7 +499,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 - Treatment between 22 September 2025 and 31 October 2026 of vehicle renting charged at 18% to a body corporate.
 - Treatment and rate of detention, halting, loading and demurrage charges when billed separately.
 - The general warehousing rate for non-agricultural goods and the standard rate for freight forwarding services.
-- GSTR-1 table placement of a GTA's reverse charge sales, and credit reversal mechanics on them.
+- GSTR-1 table 4B for a GTA's reverse charge sales and their treatment as exempt for credit reversal are stated from the reviewer's knowledge; the current form and rule text were not opened in audit.
 - Wording of the forward charge invoice declaration and its current annexure text after the 2025 rate change.
 - Official text of the Carriage by Road Rules, 2011; the page relies on a secondary gist for Form 8, Form 5 and the liability cap.
 - E-way bill rule 138 is read from a reproduction; the official consolidated text was not opened.

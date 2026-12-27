@@ -314,6 +314,7 @@ GSTR-1 carries invoices, credit notes, the HSN summary and the document summary.
 | Collection at source on timber and forest produce | Section 394, row 3 (old 206C(1)) | `tcs.timber` 2% (`S-HBM-030`) |
 | Collection at source on scrap | Section 394, row 4 | `tcs.scrap` 2% (`S-HBM-031`); scrap means unusable waste from manufacture or mechanical working (`S-HBM-032`) |
 | Buyer declaration for manufacture | Section 394(2) | No collection (`S-HBM-033`); copy to the department by the 7th of the next month (`S-HBM-034`) |
+| Retail buyer for own use | Section 394(3) | No collection on a retail sale of timber or scrap bought for the buyer's personal consumption, nor from government and the other buyers the law excludes. Added in audit from the tax department's explainer on section 394; not in the claims file |
 | Who must collect | Section 402 | Individual or HUF only above `tcs.seller_turnover` ₹1 crore (`S-HBM-035`) |
 | No PAN | Section 397 | Higher of twice the rate or 5%, up to 20% (`S-HBM-036`) |
 | Deduction on purchase of goods | Section 393 (old 194Q) | 0.1% above ₹50 lakh from a seller, buyer turnover above ₹10 crore (`02-043`, `S-HBM-042`); not where tax is collected or deducted under another provision (`S-HBM-051`) |
@@ -365,6 +366,7 @@ Branches under one GST registration move stock on a delivery challan (`01-068`);
 - Paint dealers track bases by pack size and reconcile colourant drawn by formula with canister readings (`S-HBM-045`).
 - Hardware billing products offer contractor quotations, site challans and e-way bills from invoices (`S-HBM-046`).
 - General ledger tools support alternate and compound units (`S-HBM-047`), but site accounts, scheme accrual and cut pieces are often kept outside them (common practice, not sourced).
+- Added in audit as the reviewer's judgement, not researched: contractors dispute deliveries months later because nobody at the site signed for them (SEC-HBM-R-017 now records the receiver), and stock of loose hardware is never right because there is no routine count.
 
 ## What the pack contains
 
@@ -418,7 +420,7 @@ Every check below has a level (off, inform, warn, ask for a reason, ask for appr
 | SEC-HBM-R-014 | A customer must be able to hold many sites, each with its own balance, ageing, statement and contact, under one ledger account. | Design decision: one party, many jobs |
 | SEC-HBM-R-015 | A receipt must be allocatable by site and bill; an unallocated receipt must sit on the party as unallocated with an exception. | Design decision: rule F6 |
 | SEC-HBM-R-016 | A credit sale past limit or overdue days must raise a check showing the balance, oldest bill and site; the entity may set approval or stop. | Design decision: flexibility rule F2 |
-| SEC-HBM-R-017 | A challan must be convertible to one or many invoices and several challans to one invoice; uninvoiced challans must appear daily. | `01-068` |
+| SEC-HBM-R-017 | A challan must be convertible to one or many invoices and several challans to one invoice; uninvoiced challans must appear daily. A challan to a site must be able to record who received the goods there (name, phone, time, and a signature or photo taken on a phone), and the site statement must show for each delivery whether a receipt is on record. A challan older than a set number of days (default 7) with no receipt on record is an exception. | `01-068` |
 | SEC-HBM-R-018 | Freight, loading and unloading charged by the dealer must be lines of the same invoice, carrying the goods' rate by default, with mixed-rate bills apportioning by taxable value. [India] | `S-HBM-013`, `S-HBM-014` |
 | SEC-HBM-R-019 | Interest charged for late payment must be taxed when received, at the rate of the underlying goods by default. [India] | `S-HBM-015`, `S-HBM-016` |
 | SEC-HBM-R-020 | A cash receipt that takes one person's day, transaction or event total to `cash.receipt_bar` must raise a check at level ask for a reason that states the law bars the receipt, and offer other modes. [India] | `S-HBM-040` |
@@ -454,7 +456,7 @@ Every check below has a level (off, inform, warn, ask for a reason, ask for appr
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-HBM-R-037 | Timber and scrap sales by a liable seller must compute collection at source on a dated parameter, with PAN capture and the higher rate when PAN is missing. [India] | `S-HBM-030`, `S-HBM-031`, `S-HBM-035`, `S-HBM-036` |
+| SEC-HBM-R-037 | Timber and scrap sales by a liable seller must compute collection at source on a dated parameter, with PAN capture and the higher rate when PAN is missing. A sale marked as retail for the buyer's personal consumption, or to a buyer type the rule pack lists as excluded, carries no collection by default; the mark is kept on the bill, and the customer type "counter" proposes it. [India] | `S-HBM-030`, `S-HBM-031`, `S-HBM-035`, `S-HBM-036` |
 | SEC-HBM-R-038 | A buyer declaration must be attachable with its validity; the pack must list declarations to forward by the deadline. [India] | `S-HBM-033`, `S-HBM-034` |
 | SEC-HBM-R-039 | Metal scrap bought or sold must be tagged so that the tax engine applies GST deduction and reverse charge where their conditions are met; leaving either out must be at level ask for a reason. [India] | `S-HBM-020`, `S-HBM-021`, `01-381` |
 | SEC-HBM-R-040 | The pack must warn when turnover nears the composition, e-invoice, HSN-digit and presumptive limits. [India] | `01-012`, `S-HBM-027`, `01-029`, `S-HBM-041` |
@@ -477,7 +479,7 @@ Every check below has a level (off, inform, warn, ask for a reason, ask for appr
 | 1 | 10 boxes of tiles returned from site, 2 broken. Sold at ₹900 a box plus tax, cost ₹700 | Credit note for the agreed returned value: Dr Sales returns 9,000, Dr Output CGST 810, Dr Output SGST 810, Cr Contractor 10,620. Dr Stock 5,600 (8 boxes), Dr Breakage loss 1,400, Cr Cost of goods sold 7,000. Credit on the 2 broken boxes: Dr Breakage loss 252, Cr Input CGST 126, Cr Input SGST 126 |
 | 2 | Company credit note arrives in December for a supply of the previous financial year | After the time limit the company can give only a financial note: post Dr Supplier, Cr Turnover discount received; no credit reversal (`01-070`, `S-HBM-018`) |
 | 3 | Contractor does not confirm reversal of credit for a tax credit note | The note posts without reducing output tax, as the law permits no reduction (`S-HBM-017`). The user may issue it as a financial note, or reduce tax at level ask for a reason with the record kept |
-| 4 | Contractor in another State, delivery to a site in the dealer's State | Place of supply follows the bill-to direction rule where it applies; the screen shows both addresses and the tax type before saving |
+| 4 | Contractor in another State, delivery to a site in the dealer's State | Where the goods go to the contractor's own site, the place of supply is where the movement ends, which is the dealer's State: central and State tax, even though the bill carries the contractor's GSTIN of another State, and the contractor cannot use that State tax as credit at home. The bill-to ship-to rule (`S-HBM-025`) applies only where the goods are delivered to a third person on the buyer's direction. The screen shows both addresses, the tax type and this consequence before saving; a user change is a check and is recorded (SEC-HBM-R-034). The first sentence is the reviewer's reading of IGST section 10(1)(a), added in audit |
 | 5 | Payment of ₹2,50,000 in cash for steel | Check at ask for a reason (`S-HBM-040`); the receipt posts if confirmed and shows on the exception list |
 | 6 | Same cheque recorded from two counters | Second entry with the same instrument identity is recognised as the same event and not posted twice |
 | 7 | Vehicle breaks down and the e-way bill will lapse | Warn before expiry; extension is done on the portal; the pack records the new validity only as returned |

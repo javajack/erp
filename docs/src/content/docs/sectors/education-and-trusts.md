@@ -122,6 +122,8 @@ Figures are illustrations; rates are parameters. Same-state supply.
 | Student fee receivable | ₹30,000 | |
 | Fee received in advance | | ₹30,000 |
 
+The liability is fee billed for a period not yet taught, whether or not it has been received. An entity may instead raise each instalment in the books only when it falls due.
+
 **2. One of three months taught**
 
 | Account | Debit | Credit |
@@ -260,7 +262,7 @@ Assume it is the only anonymous and total donation is ₹10,00,000. Exempt porti
 | School board affiliation | Taxable, except central or state board affiliation of government schools | `S-EDU-057` |
 | Charitable activities (as defined) by an entity registered under section 12AA or 12AB | Exempt | `S-EDU-051` |
 | Transport, catering, security and cleaning bought by an institution | Exempt only for school-level institutions | `S-EDU-003` |
-| Hostel or accommodation up to ₹20,000 per person per month for at least 90 continuous days | Exempt | `S-EDU-004` |
+| Hostel or accommodation up to ₹20,000 per person per month for at least 90 continuous days | Exempt. This entry matters for hostels run by coaching centres, by bodies outside the institution definition and by private operators. A hostel run by an institution for its own students is commonly treated under the institution exemption (`S-EDU-002`) instead; see open questions | `S-EDU-004` |
 | Renting of precincts of a public religious place, owned or managed by a registered charitable or religious trust | Exempt below the room, hall and shop limits | `S-EDU-005` |
 | University affiliation of colleges | Taxable at 18% | `S-EDU-008` |
 | Skill and training | Only the listed approved bodies and courses; confirm the current entry | See open questions |
@@ -270,7 +272,7 @@ Parameters: `gst.edu.hostel.limit`, `gst.edu.hostel.days`, `gst.rate`, `gst.reli
 
 ### Registration and other points
 
-- Registration depends on taxable aggregate turnover above the threshold (`01-003`); exempt turnover counts towards aggregate turnover (`01-002`).
+- A body that makes only exempt supplies need not register. Once it makes any taxable supply, the threshold (`01-003`) is tested on aggregate turnover, which includes the exempt fees (`01-002`). So a school with large exempt fees and a small taxable sale, such as uniforms or hall rent, can be liable to register.
 - An institution making both exempt and taxable supplies apportions input credit (`01-228`, `01-229`).
 - Exempt supplies use a bill of supply (`01-065`).
 - Sale of books, uniforms and stationery is a supply of goods at its own rate; do not treat it as part of exempt tuition without review (design).
@@ -383,7 +385,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-EDU-R-002 [India] | The system must warn before expiry of NPO registration, donor approval, FCRA and coaching registrations | `S-EDU-045`, `S-EDU-049`, `S-EDU-012` |
 | SEC-EDU-R-003 [India] | GST taxability must be set per fee head from the institution level, the service (including arts, sports and entrance-examination exemptions) and a dated rule pack, never from the entity type alone | `S-EDU-001`, `S-EDU-055`, `S-EDU-056` |
 | SEC-EDU-R-004 [India] | Purchased transport, catering, security and cleaning must take the exemption only for school-level institutions | `S-EDU-003` |
-| SEC-EDU-R-005 [India] | Hostel exemption must test both the dated monthly limit and the continuous minimum stay, and warn if either fails | `S-EDU-004` |
+| SEC-EDU-R-005 [India] | Hostel exemption must test both the dated monthly limit and the continuous minimum stay, and warn if either fails. A hostel run by an institution within the definition for its own students may instead take the institution exemption as a recorded tax position, and the limit test then does not apply to it | `S-EDU-004`, `S-EDU-002` |
 | SEC-EDU-R-006 [India] | Religious-precinct rent must be tested for the owner's registration and against the dated limits per unit; charitable-activity exemption must be set per service, not per entity | `S-EDU-005`, `S-EDU-051` |
 
 ### Fees, concessions and refunds
@@ -402,6 +404,8 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-EDU-R-016 [India] | Refund slabs must not be applied to caution money and security deposit; reducing either by a slab by hand is a check at level ask for a reason by default. The screen states in plain words that this is money held for the student and that caution money is returned in full. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop [decision SWEEP-SEC2-21] | `S-EDU-014` |
 | SEC-EDU-R-017 [India] | A taxable refund must use a refund voucher or credit note. Tax is not reversed by default after the time limit; choosing to reverse it is a check at level warn that shows the limit [decision SWEEP-SEC2-22] | `01-067`, `01-070` |
 | SEC-EDU-R-018 [India] | A cash receipt reaching the dated cash limit is a check at level warn that shows the consequence in law [decision SWEEP-SEC2-1] | `02-137` |
+| SEC-EDU-R-051 | Each day's fee collection must be summarised by fee head, tender and collector and tied to cash deposited and to bank or gateway credits; a difference stays open against the collector. A cancelled receipt keeps its number, reason and user, is reversed and never removed, and appears on a daily list beside the concessions given that day. Where fees are collected in separate fee software, its day total is taken as a feed with control totals and is not posted twice | `S-EDU-009`; Design decision: fee cash is the main leak, and fee software is often separate from the books |
+| SEC-EDU-R-052 | A bank or gateway credit that cannot be tied to a student must post to a holding account for fees received and not identified, with an exception, and move to the student when identified. Until then it is not income and clears no due. A reference per student, such as a virtual account number or a payment link, must be supported so that most credits identify themselves | Design decision: parents pay by transfer with no reference |
 
 ### Funds and donations
 
@@ -411,7 +415,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-EDU-R-020 | A payment from a restricted fund outside its purpose or beyond its balance is a check at level ask for a reason; approval is an option the entity may set [decision SWEEP-SEC2-23] | `S-EDU-039` |
 | SEC-EDU-R-021 [India] | A corpus donation must hold the donor’s direction and the investment that backs it. The receipt is recorded at once; a missing direction or investment raises an exception until it is added [decision SWEEP-SEC2-62] | `S-EDU-022` |
 | SEC-EDU-R-022 | The system must report corpus funds against corpus investments and show any shortfall | `S-EDU-022` |
-| SEC-EDU-R-023 [India] | A donation receipt must hold donor identity, amount, mode, date and direction; missing identity marks it anonymous | `S-EDU-023` |
+| SEC-EDU-R-023 [India] | A donation receipt must hold donor name and address, identity number, amount, mode, date and direction. A receipt with no name and address is marked anonymous. One with a name and address but no identity number is not anonymous: it is a check at level warn, and it is listed as not yet reportable for the donor's deduction until the number is added | `S-EDU-023`, `S-EDU-031` |
 | SEC-EDU-R-024 [India] | Anonymous donations must be totalled and the taxable excess estimated with the dated limits and exceptions | `S-EDU-023`, `S-EDU-024` |
 | SEC-EDU-R-025 [India] | Donations in cash above the dated limit must be flagged as not deductible for the donor | `S-EDU-030` |
 | SEC-EDU-R-026 [India] | The donation statement and certificates must be generated from receipts and reconcile to the ledger total | `S-EDU-029`, `S-EDU-031` |
@@ -430,6 +434,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-EDU-R-034 [India] | Commercial activity must have separate books or dimension, and general public utility bodies must see the receipts share against the cap | `S-EDU-025`, `S-EDU-026` |
 | SEC-EDU-R-035 | The system must produce income and expenditure, receipts and payments and balance sheet with fund columns | `S-EDU-040`, `S-EDU-041` |
 | SEC-EDU-R-036 [India] | Audit and filing dates must be dated parameters that show their source, with the audit report date derived from the return due date | `S-EDU-028` |
+| SEC-EDU-R-053 | A grant project must hold the grantor's budget by line and period. Each payment from the restricted fund carries a budget line; spending beyond a line is a check at level ask for a reason. The system must produce a utilisation statement by budget line showing receipts, spend, balance and shared costs allocated on a stated basis, with every figure drilling to vouchers | `S-EDU-039`; Design decision: grantors release the next instalment against this statement |
 
 ### Foreign contribution
 
@@ -484,6 +489,7 @@ The entity may raise any check named below. Overrides are recorded as described 
 ## Not verified and open questions
 
 - The current wording of skill and vocational exemption entries after recent amendments.
+- Whether a hostel fee charged by an institution to its own students above the monthly limit, or for a stay under 90 days, is covered by the institution exemption (entry 66) or must meet the accommodation entry (entry 12A). Secondary sources differ, so the pack holds it as a recorded tax position.
 - Whether the September 2025 notifications altered any education or charity entry; the notification copy used is an annotated consolidation up to 2024.
 - The official gazette text of the FCRA Amendment Rules, 2026 and the FCRA Act sections (read through secondary summaries).
 - The Income-tax Rules, 2026 were read through third-party reproductions.

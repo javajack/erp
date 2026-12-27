@@ -379,7 +379,7 @@ A procurement manual describes collection slips and fat testing recorded in regi
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-DFP-R-017 | Each dispatch must record quantity and fat at source and at receipt, with the difference in quantity, fat and SNF. | `S-DFP-004` |
+| SEC-DFP-R-017 | Each dispatch must record quantity and fat at source and at receipt, with the difference in quantity, fat and SNF. The union's or buyer's payment advice must be matched dispatch by dispatch: the quantity, fat, SNF and rate it accepted against what was sent, and each deduction by type (inputs supplied, quality cut, fund contribution, other). A dispatch with no advice after the buyer's cycle, and an advice line with no dispatch, are exceptions. | `S-DFP-004` |
 | SEC-DFP-R-018 | Loss within `dairy.loss_tolerance` goes to cost; above it, to a loss account with a reason. | Design decision: exposes leakage |
 | SEC-DFP-R-019 | Rejected or sour milk must be recorded with stage and who bears it; before acceptance it creates no payable. | Design decision: event follows acceptance |
 | SEC-DFP-R-020 | Stock of different owners must be separate quantities; agency and job-work stock carry no value in the mill's books. | `S-DFP-041` |
@@ -390,8 +390,9 @@ A procurement manual describes collection slips and fat testing recorded in regi
 
 | Id | Requirement | Basis |
 |---|---|---|
+| SEC-DFP-R-052 | A dairy that sells packed milk and products on routes must settle each route each day: quantity loaded by item, quantity sold on cash and on credit by retailer, returns and leaked packs against the allowance in `dairy.route_leak_allowance`, cash and digital money handed in, and crates out and back. Returned or leaked quantity above the allowance, and cash short of sales, post to a route difference account in the salesman's name and are a check at level ask for a reason. A route not settled by the next day's loading is an exception. | Design decision: a small dairy's daily cash and spoilage loss sits on the routes; common practice, not sourced |
 | SEC-DFP-R-023 | A contract must hold season, agency, out-turn ratio by rice type, charge, securities and delivery schedule as parameters. [India] | `S-DFP-037`, `S-DFP-039`, `S-DFP-040`, `S-DFP-042` |
-| SEC-DFP-R-024 | The system must show rice due against paddy received and the schedule, and warn before a date is missed. [India] | `S-DFP-037`, `S-DFP-040` |
+| SEC-DFP-R-024 | The system must show rice due against paddy received and the schedule, and warn before a date is missed. The agency account must also show what the agency owes the mill by type (milling charge, transport, bags and packing, other claims) with the bill, its date and its age, and match each agency payment advice to those bills with every deduction typed. A deduction is held as a claim until accepted or written off with a reason. [India] | `S-DFP-037`, `S-DFP-040` |
 | SEC-DFP-R-025 | Delivery below the minimum out-turn must raise a check at level warn showing the shortfall quantity. [India] | `S-DFP-037` |
 | SEC-DFP-R-026 | Milling charges stated as tax inclusive must back out tax so that the total equals the agreed charge. [India] | `S-DFP-039` |
 | SEC-DFP-R-027 | Security and levy deposits must be assets with their release conditions, and interest on default must be computed from `milling.default_interest`, its start date and any `milling.penal_interest`. [India] | `S-DFP-042` |
@@ -418,7 +419,7 @@ A procurement manual describes collection slips and fat testing recorded in regi
 | SEC-DFP-R-038 | A producer company share register must hold holding, patronage, nominee, producer and active status; shares are equity only; a member who ceases to be a primary producer is flagged for surrender after notice and hearing. [India] | `S-DFP-010`, `S-DFP-011` |
 | SEC-DFP-R-039 | A share transfer other than to an active member, at par and with prior Board approval, or to a nominee on death, must raise a check at level ask for a reason that states the law does not permit it. [India] | `S-DFP-011` |
 | SEC-DFP-R-040 | Withheld price must be a separate liability per member with its Board decision. [India] | `S-DFP-007` |
-| SEC-DFP-R-041 | Patronage bonus must be allocated in proportion to each member's patronage from posted records, with the rounding difference stated. [India] | `S-DFP-009` |
+| SEC-DFP-R-041 | Patronage bonus must be allocated in proportion to each member's patronage from posted records, with the rounding difference stated. A co-operative society's year-end bonus or price difference uses the same allocation. The society chooses, as its bye-laws and auditor direct, whether it posts as an additional purchase price of the year or as an appropriation of surplus; the default is appropriation, and the choice is applied to the whole year. [India] | `S-DFP-009` |
 | SEC-DFP-R-042 | Limited return must be computed on share capital at the rate in the articles; a higher rate is a check at level ask for a reason. [India] | `S-DFP-008` |
 | SEC-DFP-R-043 | The year-end checklist must show the general reserve transfer, donation cap with its special resolution and loan tenors; a political contribution is a check at level ask for a reason that states it is prohibited. [India] | `S-DFP-013`, `S-DFP-014`, `S-DFP-015` |
 | SEC-DFP-R-044 | The co-operative deduction must be a computation report with eligible activity tagging; it must not be offered to a producer company, and it shows nil where the society has opted for a concessional rate. The same profit is deducted only once across the activity heads. [India] | `S-DFP-016`, `S-DFP-017`, `S-DFP-018`, `S-DFP-055` |
@@ -470,6 +471,8 @@ A procurement manual describes collection slips and fat testing recorded in regi
 - Legal metrology declarations, FSSAI dairy product standards and labelling, pollution consents and factory licensing.
 - E-way bill exemption for milk and grain.
 - Value of by-products retained by a miller as part of the consideration for GST.
+- The GST rate on grinding or milling for an unregistered customer, which is not job work as the Act defines it.
+- Tax deducted at source on limited return (a dividend) and on interest paid to members; no source was read.
 - Co-operative audit, state co-operative law reserves and multi-State society rules.
 - The dairy capacity criteria: some websites still list litre limits, while the FSSAI order says it supersedes earlier criteria.
 

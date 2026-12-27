@@ -205,6 +205,8 @@ Rates and amounts are examples. Intra-State supply is assumed unless stated.
 | Invoice: Output CGST | | 1,750.00 |
 | Invoice: Output SGST | | 1,750.00 |
 
+Journal 6 credits revenue at invoice, which is right only when the tour is performed in the same period. Where the invoice is raised before travel, the credit goes to tour revenue billed in advance (a liability) and moves to revenue on the travel date, as SEC-TRV-R-046 says.
+
 **7. Hotel deposit ₹50,000; hotel bill ₹40,000 plus 5% GST that is not creditable**
 
 | Event and account | Debit | Credit |
@@ -299,7 +301,7 @@ The 5% tour operator entry read for this page offers no 18% choice in its text; 
 
 **Air travel agent valuation (rule 32(3)).** The agent may treat the value as 5% of basic fare for domestic bookings and 10% for international ones (`S-TRV-001`). It is an option. Otherwise value is the actual consideration. The pack stores the method and applies it consistently; whether commission and fees are wholly covered by the deemed value is not verified.
 
-**Money changing.** Value is the margin against the RBI reference rate (`S-TRV-003`), or on option the slab value: 1% up to ₹1 lakh with a ₹250 minimum, then ₹1,000 plus 0.5% up to ₹10 lakh, then ₹5,500 plus 0.1% up to ₹60,000 (`S-TRV-004`). This applies only where the business is itself authorised.
+**Money changing.** Value is the margin against the RBI reference rate (`S-TRV-003`), or on option the slab value: 1% up to ₹1 lakh with a ₹250 minimum, then ₹1,000 plus 0.5% up to ₹10 lakh, then ₹5,500 plus 0.1% of the amount above ₹10 lakh, with the value capped at ₹60,000 (`S-TRV-004`). This applies only where the business is itself authorised.
 
 **Pure agent.** Exclude a disbursement only when authorised by the customer, shown separately, additional to own service and recovered at actual, with no title taken (`S-TRV-005`, `S-TRV-006`).
 
@@ -430,6 +432,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-TRV-R-002 | A file should record destination type, travel dates, travellers and customer type before invoicing. Invoicing without them is a check at level warn with an exception, and no exemption is assumed from a missing fact. [decision SWEEP-SEC2-52] | `S-TRV-013`, `02-083` |
 | SEC-TRV-R-003 [India] | Each service item must carry agent, principal or pure agent status, and posting must follow it. A line for an item with none posts to the unassigned postings account with an exception. [decision SWEEP-SEC2-53] | `S-TRV-039`, `S-TRV-006` |
 | SEC-TRV-R-004 | A ticket number is unique per airline and identifies one ticket, so the same ticket is not recorded as sold twice. A reissue, refund or exchange is a linked event on it. [decision SWEEP-SEC2-54] | Design decision: prevents double billing |
+| SEC-TRV-R-046 | Package revenue and file costs must be recognised by travel date, not by invoice date. An invoice raised before the tour starts posts to a liability for tour revenue billed in advance, and supplier bills and deposits used for that file sit as prepaid tour costs. Both move to profit and loss on the travel start date, or by stage for a long tour where the entity chooses. Tax follows the invoice and the advance as before. The month-end and year-end report must list files invoiced but not yet travelled, with the revenue and cost held back. Posting package revenue to income before travel by hand is a check at level warn. | `04-085`, `S-TRV-024`; Design decision: tours sold in March and travelled in May otherwise put revenue and cost in different years |
 | SEC-TRV-R-005 | Closing a file with unmatched supplier bills, refunds or advances is a check at level ask for a reason; approval is an option the entity may set. [decision SWEEP-SEC2-55] | Design decision: true margin |
 
 ### GST determination
@@ -462,6 +465,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-TRV-R-024 [India] | TCS rate must be chosen by the collection date from the rule pack, with collections before the new Act commenced kept under the old law. | `02-007` |
 | SEC-TRV-R-025 [India] | A cancellation must show TCS already collected and whether it is returned or left for the buyer to claim; the rule is a reviewed setting. | Design decision: treatment not verified |
 | SEC-TRV-R-026 [India] | The pack must give the data for Form 143 and certificates, reconciled to the TCS payable account. | `02-093`, `02-103` |
+| SEC-TRV-R-047 [India] | For a customer who gives a GSTIN, each ticket must record the GSTIN passed to the airline at booking and whether the airline's own tax invoice has been received and sent to the customer. The system must list tickets where it is missing, by airline and customer, and warn at booking when a registered customer's ticket has no GSTIN on it. The airline's invoice is the customer's credit document; the agency does not create it. | `S-TRV-011`, `S-TRV-012`; Design decision: corporate customers hold payment and lose input credit when the airline invoice is missing |
 | SEC-TRV-R-027 [India] | Airline TDS must be booked per commission line and matched to the tax credit statement. | `02-025` |
 | SEC-TRV-R-028 [India] | A cash receipt at or above parameter it.cash_receipt.limit per person per day, transaction or occasion is a check at level warn that shows the consequence in law. [decision SWEEP-SEC2-1] | `02-137` |
 | SEC-TRV-R-029 [India] | Forex remittances must record purpose, traveller PAN and LRS use declared by the traveller. | `S-TRV-030`, `S-TRV-031` |
@@ -473,7 +477,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-TRV-R-030 | The BSP cycle and due dates must be parameters per IATA code; the software must warn before a due date with the amount. | `S-TRV-033`, `S-TRV-034` |
 | SEC-TRV-R-031 | BSP import must match by ticket number and list missing, extra and amount mismatches; nothing posts automatically above a tolerance of ₹1. | `S-TRV-036`; design decision on tolerance |
 | SEC-TRV-R-032 | ADM and ACM must be recorded with reason, dispute status, due date and recovery party. | `S-TRV-036` |
-| SEC-TRV-R-033 | Supplier deposits must show balance by supplier and currency and warn below a minimum. | `S-TRV-038` |
+| SEC-TRV-R-033 | Supplier deposits must show balance by supplier and currency and warn below a minimum. A portal, consolidator or hotel wallet statement must import and match line by line against bookings, top-ups and refunds, by booking reference or ticket number, and list debits with no booking in the books and refunds promised but not credited. A statement line already matched is not posted again. | `S-TRV-038` |
 | SEC-TRV-R-034 | A cancellation must record separately the supplier's charge, the agency's charge and the refund due, each with tax. | `S-TRV-023` |
 | SEC-TRV-R-035 [India] | Cancellation and no-show charges must take the principal supply's rate. | `S-TRV-023` |
 | SEC-TRV-R-036 [India] | After the credit note time limit the refund reduces no GST by default, and the user must be told first. Reducing it is a check at level warn. [decision SWEEP-SEC2-22] | `S-TRV-026` |

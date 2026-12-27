@@ -372,6 +372,7 @@ Multiple forms: Indian branches in several States (separate GST registrations an
 - Billing and recognition are separate in subscription revenue tools (`08-169`).
 - Gateway settlement reports need matching by settlement reference, which can be missing (`08-095`, `08-096`).
 - The exchange control change in 2026 removed SOFTEX and set new filing dates (`08-116`, `08-117`).
+- Added in audit as the reviewer's judgement, not researched: the commonest audit finding in a small software company is foreign tools paid by card with no reverse charge (SEC-ITS-R-027); and tax deducted by Indian customers that never reaches the credit statement is found only when the refund is cut (SEC-ITS-R-037 now matches it each quarter).
 
 ## What the pack contains
 
@@ -455,12 +456,12 @@ Checks use the levels of the [flexibility principle](/product/flexibility-princi
 |---|---|---|
 | SEC-ITS-R-035 | Foreign tax withheld must be an open item by country, invoice and tax year until credited or written to expense. One amount must never be both. | `S-ITS-035`; Design decision: firm point 5 |
 | SEC-ITS-R-036 | The credit working must take the lower of Indian tax on the income and foreign tax, and show the date Form 44 is due and whether an accountant must verify it. [India] | `S-ITS-034`, `S-ITS-035` |
-| SEC-ITS-R-037 | Tax deducted by Indian customers must be expected from the item's nature, the difference from the actual deduction listed, and the actual posted. [India] | `02-040` |
+| SEC-ITS-R-037 | Tax deducted by Indian customers must be expected from the item's nature, the difference from the actual deduction listed, and the actual posted. Each deduction posted must stay open by customer, TAN where known, invoice and quarter until it is matched to the tax credit statement downloaded from the tax portal; after each quarter's statement the system must list deductions in the books that are missing or lower in the statement, with the customer to chase, and credits in the statement with no entry in the books. Claiming an unmatched deduction in the tax working is a check at level warn. [India] | `02-040` |
 | SEC-ITS-R-038 | AE customers and vendors must be flagged and their transactions listed for Form 48. [India] | `05-125`, `05-126` |
 | SEC-ITS-R-039 | For cost-plus contracts the margin on operating expense must be computed with a stated cost base, including group stock option cost, and compared with the parameter. [India] | `S-ITS-032` |
 | SEC-ITS-R-040 | The option schedule must charge expense over vesting, reverse forfeitures and hold value at grant. | `04-105` |
 | SEC-ITS-R-041 | A deferred perquisite tax must be stored per employee and allotment with its trigger dates; the earliest of the parameter months, sale or leaving must raise it in payroll, once. [India] | `S-ITS-033` |
-| SEC-ITS-R-042 | Capitalising development needs an approved project; a transfer without it is a check at level ask for approval. | `04-078`, `04-102` |
+| SEC-ITS-R-042 | Capitalising development needs an approved project; a transfer without it is a check at level ask for a reason by default, and the entity may raise it to ask for approval. | `04-078`, `04-102` |
 
 ### Channels, currency and reports
 

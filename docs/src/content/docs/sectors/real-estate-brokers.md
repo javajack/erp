@@ -169,6 +169,8 @@ TDS of ₹3,200 already deducted stays in TDS suffered until it is claimed or th
 | Unrecovered GST on late clawbacks | ₹28,800 | |
 | Clawback payable to developer | | ₹1,88,800 |
 
+Journal 5 is the worse case, where the developer deducts the gross amount. Where the developer has kept its input credit on the original invoice, the recovery should be ₹1,60,000 only, by a credit note without tax, and then no tax is lost. The accountant should ask for that before accepting the gross deduction.
+
 **6. Registered sub-broker takes 40% of journal 1; the firm must deduct TDS**
 
 | Account | Debit | Credit |
@@ -452,6 +454,8 @@ Rates and limits come from rule-pack parameters. Amounts are rounded as the tax 
 | SEC-BRK-R-020 | [India] The system must track aggregate turnover and warn before the registration, scheme, e-invoice and PMLA thresholds. | `S-BRK-030`, `01-013`, `07-130`, `S-BRK-016` |
 | SEC-BRK-R-021 | [India] An advance against own fee must issue a receipt voucher and post tax, reversed on the final invoice. | `01-044`, `01-066` |
 | SEC-BRK-R-022 | [India] A credit note after the tax cut-off posts by default without reducing output tax and says so on the document; reducing the tax is a check at level warn, with the consequence shown before anything is sent. [decision SWEEP-SEC4-15] | `01-070` |
+| SEC-BRK-R-055 | [India] A fee whose milestone is met and which is not invoiced within parameter gst.service_invoice_days (30 days) must raise a check at level warn. The check states the invoice time limit and that tax can fall due on the date the service was provided, even without an invoice. | `01-061`, `01-044` |
+| SEC-BRK-R-056 | The brokerage register must show, for each unpaid invoice, the output tax already paid on it and the days outstanding, with a total per developer. A fee claim the developer has not yet accepted may be sent as a pro forma that posts nothing and takes no invoice number. | Design decision: brokers pay tax on invoices that developers settle months later |
 
 ### Clawback
 
@@ -488,7 +492,7 @@ Rates and limits come from rule-pack parameters. Amounts are rounded as the tax 
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-BRK-R-038 | [India] Each receipt must record the TDS deducted, its section and tax year. | `02-025` |
-| SEC-BRK-R-039 | [India] The system must match TDS suffered with the annual statement and list missing, short and unknown entries. | `02-009`, `02-100` |
+| SEC-BRK-R-039 | [India] The system must match TDS suffered with the annual statement and list missing, short and unknown entries. It must also compare, by developer and tax year, the amount the statement shows as paid or credited with the fees invoiced and recognised, and list the difference, since a deductor may deduct on a provision before any invoice. | `02-009`, `02-100` |
 | SEC-BRK-R-040 | [India] A reward in kind must be recorded at its value with its TDS. | `02-045` |
 
 ### Buyer and tenant help

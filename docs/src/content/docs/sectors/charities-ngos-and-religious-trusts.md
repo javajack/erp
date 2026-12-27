@@ -193,6 +193,10 @@ Amounts are illustrations.
 | Bank: FCRA receiving account | | ₹10,00,000 |
 | Administrative expense (FC) | ₹1,20,000 | |
 | Bank: FCRA utilisation account | | ₹1,20,000 |
+| Foreign contribution fund | ₹1,20,000 | |
+| Grant income released: FC | | ₹1,20,000 |
+
+The last two lines release the fund for the amount spent, so the income and expenditure account shows the expense and its funding together in the restricted column and the fund balance equals the unspent contribution.
 
 Interest on the FC deposit is also foreign contribution `S-NGO-049`: debit the FCRA bank, credit FC interest income.
 
@@ -416,7 +420,7 @@ The research notes an illustrative need: tell the trustees what cash can be spen
 | SEC-NGO-R-011 | A donation in kind must be recorded with description, quantity or weight, valuation basis and valuer, and must be marked as not deductible for the donor. [India] | `S-NGO-030` |
 | SEC-NGO-R-012 | Receipts must print the approval and registration numbers and periods, and must not state that the donor will save tax. [India] | `S-NGO-031`, `S-NGO-032` |
 | SEC-NGO-R-013 | The anonymous total must be shown against the higher of `npo.anonymous_floor` and `npo.anonymous_share`, with the exclusions that follow from the objects class and any direction to an institution. It is a report and an inform check, never a limit on receiving. [India] | `S-NGO-009` |
-| SEC-NGO-R-014 | Hundi counting must record box, date, denominations, at least two counters and the deposit reference; a count entered by one person is a check at level warn. | Design decision: protects offerings (rule F10 raises to ask for a reason where the entity chooses) |
+| SEC-NGO-R-014 | Hundi counting must record box, date, denominations, at least two counters and the deposit reference; a count entered by one person is a check at level ask for a reason, and the screen states that offerings are to be counted by at least two people. | Design decision: protects offerings (rule F10) |
 | SEC-NGO-R-015 | The difference between a count sheet and the bank credit must stay in a clearing account until explained; it must not be netted against income silently. | Design decision: traceability |
 | SEC-NGO-R-016 | Refund or return of a donation must post as a new entry that reduces the same fund and the donor statement data (firm rule 2). | `S-NGO-039` |
 
@@ -431,6 +435,8 @@ The research notes an illustrative need: tell the trustees what cash can be spen
 | SEC-NGO-R-021 | A grant's accounting method (liability released on spend, or restricted income) must be chosen per grant; a change posts an adjustment entry. | `S-NGO-069` |
 | SEC-NGO-R-022 | An asset grant must be released with depreciation where the deferred method is chosen. | `S-NGO-069` |
 | SEC-NGO-R-023 | At grant closure the unspent balance must move to refundable or to carry forward by an explicit entry. | Design decision: no silent release |
+| SEC-NGO-R-059 | One expense line must be able to be split across grants and funds by amount or percentage, and a shared cost (salary, rent, vehicle) must be able to follow a dated allocation rule with its basis (time sheet, headcount, area). The parts of a line always total the line. A voucher is reported to funders for no more than its amount in total: a utilisation certificate or funder report that would take the sum claimed on one voucher across all funders above the voucher amount is not produced until the split is corrected, because that would count one expense twice (firm rule 5). Each funder report shows the allocated share and the basis. | Design decision: shared costs are the main cause of the same bill being shown to two funders |
+| SEC-NGO-R-060 | An advance to staff, a field office or an implementing partner for programme work must be held per person and grant as an advance, aged, and settled against bills. It is not programme expense, grant spend or application until settled. A utilisation certificate or the application report for a period with unsettled advances charged to that grant or year must list them (level inform), and treating an unsettled advance as spend is a check at level ask for a reason. | `S-NGO-014`; Design decision: advances booked as spend overstate utilisation and application |
 
 ### Utilisation certificates and funder reports
 
@@ -466,7 +472,7 @@ The research notes an illustrative need: tell the trustees what cash can be spen
 | SEC-NGO-R-041 | A donation paid to another registered NPO must count at `npo.interorg_application` (85%), and a corpus donation to one at nil. [India] | `S-NGO-015` |
 | SEC-NGO-R-042 | Each accumulation must keep amount, year, purpose, period, filing reference, investment and use; use for another purpose, lapse or payment to another registered body must show in specified income. [India] | `S-NGO-010`, `S-NGO-018` |
 | SEC-NGO-R-043 | Depreciation on an asset whose cost was counted as application must be excluded from application. [India] | `S-NGO-016` |
-| SEC-NGO-R-044 | A payment or benefit to a related person must be tagged and reported; it is a check at level ask for approval where the entity sets it, else warn, stating that the benefit is specified income. [India] | `S-NGO-026`, `S-NGO-010` |
+| SEC-NGO-R-044 | A payment or benefit to a related person must be tagged and reported; it is a check at level ask for a reason by default, which the entity may raise to ask for approval, stating that an unreasonable benefit is specified income. Where approval is set, the related person or the user who raised the payment cannot be its only approver. [India] | `S-NGO-026`, `S-NGO-010` |
 | SEC-NGO-R-045 | Commercial activity must be a separate segment with its own books view; for a public utility body receipts must be shown against `npo.gpu_commercial_cap`, with the check stating the tax effect of a breach. [India] | `S-NGO-020`, `S-NGO-021`, `S-NGO-023` |
 | SEC-NGO-R-046 | Deadlines for Form 112, the return, Form 113, Form 114 and the accumulation and deemed application filings must be calendar tasks from parameters. [India] | `S-NGO-017`, `S-NGO-018`, `S-NGO-037`, `S-NGO-038`, `S-NGO-039` |
 | SEC-NGO-R-047 | Form 113 data must aggregate donations of the same kind per donor for the year and split joint donations by stated share, else equally. [India] | `S-NGO-039` |
@@ -488,7 +494,7 @@ The research notes an illustrative need: tell the trustees what cash can be spen
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-NGO-R-053 | Gold, silver and other valuables must have a weight and custody ledger reconciled to the accounts; a count difference posts as an adjustment with approval where set. | Design decision: trust property |
+| SEC-NGO-R-053 | Gold, silver and other valuables must have a weight and custody ledger reconciled to the accounts; a count difference posts as an adjustment at level ask for a reason, with approval by a second person where the entity sets it. | Design decision: trust property |
 | SEC-NGO-R-054 | Books and documents must be retained for at least `npo.retention_years` (six) from the end of the tax year, longer where a case is reopened. [India] | `S-NGO-040` |
 | SEC-NGO-R-055 | The entity must be able to set, as separation of duties, that the person who counts or receives cash does not approve the reconciliation. | Design decision: access rights stay firm |
 

@@ -403,7 +403,7 @@ Every check below has a level (off, inform, warn, ask for a reason, ask for appr
 |---|---|---|
 | SEC-AGI-R-028 | A farmer credit memo must carry season, crop and due date. | `S-AGI-038` |
 | SEC-AGI-R-029 | A sale over the farmer's limit or past-season dues must raise a check showing the balance. | Design decision: flexibility rule F2 |
-| SEC-AGI-R-030 | Interest must be charged only where terms are recorded for the farmer, must be shown separately on the statement and must be taxed with the underlying goods at the time it is received. A rate or basis not agreed at the sale must raise a check at level ask for a reason. [India] | `S-AGI-014`, `S-AGI-062` |
+| SEC-AGI-R-030 | Interest must be charged only where terms are recorded for the farmer, must be shown separately on the statement and must be taxed with the underlying goods at the time it is received. Where one memo has lines in more than one tax class, the interest must be split between them in proportion to the unpaid value of each class unless the terms say otherwise, and the working must be kept. A rate or basis not agreed at the sale must raise a check at level ask for a reason. [India] | `S-AGI-014`, `S-AGI-062` |
 | SEC-AGI-R-031 | A farmer statement must show every memo, receipt, return and interest line in plain language and be printable in the local language. | Design decision: the farmer must be able to check it |
 | SEC-AGI-R-032 | Produce taken in settlement of dues must be recorded as a purchase at a stated rate and weight, set off against the balance. | Design decision: no netting without a document |
 | SEC-AGI-R-033 | A cash receipt reaching the `cash.receipt_bar` value must raise a check at level ask for a reason. [India] | `S-AGI-043` |
@@ -416,7 +416,7 @@ Every check below has a level (off, inform, warn, ask for a reason, ask for appr
 | SEC-AGI-R-035 | An expiry return must offer the fresh-supply route and the credit-note route, post the right entry for each and keep the company's acceptance. One lot of returned goods must be settled by one route only. [India] | `S-AGI-050`, `S-AGI-051` |
 | SEC-AGI-R-036 | A credit-note route past the time limit must post without tax and say so. [India] | `S-AGI-051`, `01-070` |
 | SEC-AGI-R-037 | Stock destroyed or written off must post the loss and the reversal of the credit taken together, once only. [India] | `01-217`, `S-AGI-052` |
-| SEC-AGI-R-038 | Company schemes must record slabs, period, products and note type, with accrual and reconciliation to notes received; the accrual must be reversed when the note is booked so the discount is counted once. | Design decision: period profit |
+| SEC-AGI-R-038 | Company schemes must record slabs, period, products and note type, with accrual and reconciliation to notes received; the accrual must be reversed when the note is booked so the discount is counted once. A company's statement of account must be matchable line by line with the books, listing notes on the statement that are not in the books and claims in the books (scheme, return, price difference, freight) that the company has not credited, with the age of each. | Design decision: period profit |
 | SEC-AGI-R-039 | Unsold-season returns must be tracked against each company's return window. | `S-AGI-047` |
 | SEC-AGI-R-040 | Item tax must follow HSN, use and packing condition by date; a fertiliser item marked not for fertiliser use must take the other rate. [India] | `S-AGI-001`, `S-AGI-002`, `S-AGI-003` |
 | SEC-AGI-R-041 | Common input tax must be apportioned monthly between exempt and taxable turnover and recalculated for the financial year by the parameter date, posting only the difference from what was already reversed, with the working kept. [India] | `S-AGI-049`, `S-AGI-061` |
@@ -430,7 +430,7 @@ Every check below has a level (off, inform, warn, ask for a reason, ask for appr
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-AGI-R-045 | Equipment must be tracked by serial, with chassis and engine numbers for tractors, warranty dates and finance or subsidy references. | Design decision: each unit is claimed separately |
-| SEC-AGI-R-046 | Where a government subsidy is part of the price, the document must show the price, the subsidy and who pays it, and the tax value must follow the government-subsidy exclusion only after the accountant confirms the case. [India] | `S-AGI-013` |
+| SEC-AGI-R-046 | Where a government subsidy is part of the price, the document must show the price, the subsidy and who pays it, and the tax value must follow the government-subsidy exclusion only after the accountant confirms the case. Where the subsidy is paid to the dealer, that part must post to a receivable from the paying department against the application or sanction number, not to the farmer, and be aged until received. [India] | `S-AGI-013` |
 
 ## Edge cases and scenarios
 

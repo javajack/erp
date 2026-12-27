@@ -425,6 +425,7 @@ Common forms are several yards under one registration, yards in different States
 | SEC-SCR-R-008 | Buy and sell rates must be held by grade, location and effective time, and each document must store the rate used and its source. | Design decision: rates move within a day |
 | SEC-SCR-R-009 | A rate on a document outside `scrap.rate_band` around the card must ask for a reason. | Design decision: owner control without blocking |
 | SEC-SCR-R-010 | A provisional price must be markable; fixing the final price must create a linked debit or credit note with GST and TCS on the difference. [India] | `01-069` |
+| SEC-SCR-R-059 | The system must hold open purchase and sale contracts by grade with quantity, rate (fixed or provisional) and delivery date, and reduce each as loads are weighed against it. The daily position report must show, by grade: stock in hand at cost and at today's rate, quantity bought but not yet received, quantity sold at a fixed rate but not yet dispatched, and the net uncovered quantity with its gain or loss at today's rate. A fixed-rate sale contract that takes the uncovered quantity of a grade below zero is a check at level inform. | Design decision: margin is made or lost on the open position, which the owner otherwise carries in his head; common practice, not sourced |
 | SEC-SCR-R-011 | A missing day rate must not stop a purchase: the voucher takes the last rate, marked provisional, with an exception. | Design decision: rule F6 |
 
 ### Purchases from unregistered sellers
@@ -434,8 +435,9 @@ Common forms are several yards under one registration, yards in different States
 | SEC-SCR-R-012 | The reverse charge test must use supplier registration status, buyer registration, HSN and date of supply, from `gst.rcm.goods`. [India] | `S-SCR-003`, `S-SCR-004` |
 | SEC-SCR-R-013 | For each reverse charge inward supply the system must create the self-invoice with its own series and, on payment, the payment voucher. [India] | `S-SCR-013`, `S-SCR-014` |
 | SEC-SCR-R-014 | A self-invoice not issued within `gst.rcm.self_invoice_days` of receipt must warn and state the interest and penalty exposure. [India] | `S-SCR-015`, `01-338` |
-| SEC-SCR-R-015 | Reverse charge liability must post by component and be paid from cash; the system must not set it off against credit. [India] | `01-232` |
+| SEC-SCR-R-015 | Reverse charge liability must post by component and be proposed for payment from cash, not from credit. Changing the proposal to use credit is a check at level warn that says the law requires cash and the portal will not accept the set-off. [India] | `01-232` |
 | SEC-SCR-R-016 | A supplier without a stated registration status must be treated as unregistered for the computation, marked for confirmation. | Design decision: rule F6, tax is not missed |
+| SEC-SCR-R-060 | An advance to a supplier or collection agent must record what it is for (expected grade, quantity or value, and date) where known, and be adjusted against the purchase vouchers of that party in date order by default. The advance ageing must show, per party, the advance outstanding, the days since the last delivery and the value delivered since the advance. A further advance to a party whose earlier advance is older than `scrap.advance_age_days` with no delivery is a check at level warn. | Design decision: advances that are never delivered against are the trade's commonest bad debt; common practice, not sourced |
 | SEC-SCR-R-017 | The seller's identity reference and bank details must be capturable on the first purchase, with access limited by role. A missing item is a warn check. | Design decision: traceability of cash-heavy buying; access rights are firm |
 
 ### GST deduction at source

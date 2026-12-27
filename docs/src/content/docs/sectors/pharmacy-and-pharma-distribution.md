@@ -290,7 +290,8 @@ The circular predates the 2026 amendments and the September 2025 rate change. Wh
 
 - A C&F or commission agent that invoices in its own name is an agent under Schedule I: goods moved to it are a supply (`S-PHA-048`). If the agent invoices in the principal's name, they are not (`S-PHA-049`).
 - A pharmacy selling both exempt and taxable drugs apportions common input credit under rule 42 (`01-228`).
-- A marketplace that collects the money deducts tax at source and files a monthly statement (`01-191`).
+- A marketplace that collects the money collects GST at source on the net taxable value and files a monthly statement (`01-191`). The income tax it deducts is a separate matter (J11).
+- When a drug moves into the exemption annexure, the credit already taken on stock of that drug held on the day before must be reversed, because the stock will now be sold exempt (CGST section 18(4) and rule 44; added in audit from the reviewer's own knowledge, not in the claims file). The same applies to a dealer who moves into composition. The 22 September 2025 list is the worked case: Dr ineligible input tax written off, Cr input tax, for the tax on the purchase bills of the batches in hand.
 
 Reverse charge: this research found no rule special to the drug trade. The core reverse charge tables apply.
 
@@ -318,7 +319,7 @@ Reverse charge: this research found no rule special to the drug trade. The core 
 | Tax collected on sale of goods | 206C(1H) | Ceased | `02-263` |
 | Presumptive business income | 58 (44AD) | Turnover limit ₹2 crore, or ₹3 crore with cash at most 5% | `02-126` |
 | Tax audit | 63 (44AB) | ₹1 crore, or ₹10 crore with cash at most 5% | `02-130` |
-| Cash receipt | 186 (269ST) | ₹2,00,000 or more refused in cash | `02-137` |
+| Cash receipt | 186 (269ST) | ₹2,00,000 or more may not be taken in cash; the law puts the penalty on the receiver. The system warns and does not refuse (SEC-PHA-R-058) | `02-137` |
 | Cash expense | 36(4) (40A(3)) | Over ₹10,000 a payee a day disallowed | `02-139` |
 
 CBDT guidance under old section 194R: sales and cash discounts, rebates and free quantity need no deduction; free medicine samples to doctors are a benefit, and for a doctor employed by a hospital the benefit is treated as given to the hospital (`S-PHA-053`). The new-Act position on this guidance is not verified.
@@ -487,6 +488,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 
 | Id | Requirement | Basis |
 |---|---|---|
+| SEC-PHA-R-060 | A purchase bill must be enterable without retyping: from the supplier's file (CSV or spreadsheet), from the e-invoice data of a registered supplier, or from a photo or PDF read by the system. Each line is matched to an item by the supplier's code, then barcode, then name, pack and MRP; batch, expiry, MRP, PTR, free quantity and scheme discount are carried per line. A line that cannot be matched, or whose MRP, rate or expiry differs from the last purchase beyond a set tolerance, is shown for a person to confirm and is not posted silently. The same supplier bill number from the same supplier in the same year is a check at level warn. The bill total must agree with the supplier's total to the rupee or the difference is shown before posting. | Design decision: answers the daily purchase-entry load; added in audit |
 | SEC-PHA-R-032 | A purchase must record supplier licence number, batch, expiry and manufacturer per line, and give each purchase bill the licensee's own serial number in date order. A missing detail is marked "not recorded" and raised as an exception; the purchase is still booked. [decision SWEEP-SEC2-27] | `S-PHA-007`, `S-PHA-057` |
 | SEC-PHA-R-033 | Free quantity on an invoice must enter stock and spread the line cost over billed and free units. | Design decision: true unit cost |
 | SEC-PHA-R-034 | Schemes must be dated, by item and party, and must record who funds them so the claim on the company is raised. | `S-PHA-055`, Design decision: claim follows funding |
@@ -504,7 +506,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-PHA-R-041 | A return must be validated against the original purchase or sale batch. An unmatched batch is a check at level ask for a reason; a named approver is an option the entity may set. [decision SWEEP-SEC2-36] | `15-038`, Design decision: fraud control |
 | SEC-PHA-R-042 | [India] The user must choose the fresh-supply or credit-note route per return, and the document type must follow. | `15-141`, `15-219` |
 | SEC-PHA-R-043 | [India] A composition or unregistered returner is offered the documents the circular gives them. Using another document is a check at level warn. [decision SWEEP-SEC2-37] | `15-142`, `15-143` |
-| SEC-PHA-R-044 | [India] Each claim must stay open until credit note, replacement or write-off, and age from despatch. | `08-222`, Design decision: track recovery |
+| SEC-PHA-R-044 | [India] Each claim must stay open until credit note, replacement or write-off, and age from despatch. This covers scheme and rate-difference claims on a company as well as expiry and breakage claims. A credit note received must be matched to the claim lines it settles (claim number, bill, item and batch); a note that cannot be matched is held as unallocated against the supplier, and the part of a claim it does not cover stays open. | `08-222`, Design decision: track recovery |
 | SEC-PHA-R-045 | [India] Destruction or write-off must reverse input credit from the batch's purchase record, under the dated parameter `gst.itc.blocked.expired`. | `01-217`, `15-144` |
 | SEC-PHA-R-046 | [India] The recommended removal of that block must be held as announced, with no automatic effect until a commencement date is loaded. | `S-PHA-047` |
 | SEC-PHA-R-047 | A short or rejected claim must post the difference to expiry loss with the reason. | Design decision: explain lost margin |
@@ -529,6 +531,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-PHA-R-056 | [India] The period close must compute rule 42 reversal from exempt and total turnover per registration. | `01-228` |
 | SEC-PHA-R-057 | [India] A composition registration must by default put no tax on memos and take no input credit on purchases. Doing either is a check at level warn. [decision SWEEP-SEC2-39] | `01-015` |
 | SEC-PHA-R-058 | [India] Cash receipts must be totalled per person, day, transaction and occasion, and a receipt reaching the cash limit parameter is a check at level warn that shows the consequence in law. [decision SWEEP-SEC2-1] | `02-137` |
+| SEC-PHA-R-061 | [India] When an item's exemption flag takes effect, or the registration moves to composition, the system must list the stock of affected batches held on the previous day with the input tax on their purchase bills, and propose the reversal journal for a person to post. Not posting it is a check at level warn that shows the amount. | CGST section 18(4), rule 44; added in audit, not in the claims file |
 | SEC-PHA-R-059 | Near-expiry stock must be written down to recoverable value at period end where the supplier will not take it back. | `15-130` |
 
 ## Edge cases and scenarios
@@ -561,6 +564,7 @@ The entity may raise any check named below. Overrides are recorded as described 
 - Which GST rate applies to a return supply of stock bought before 22 September 2025.
 - Whether a "10+1" trade scheme on the invoice is within the buy-one-get-one reasoning.
 - Credit reversal on the retailer's side when a return is settled by a financial note.
+- Whether income tax deducted by a marketplace is worked on the amount with or without GST. J11 uses the gross of ₹1,050. Guidance under the old Act excluded GST shown separately on the invoice when tax was deducted at the time of credit; whether it carries into the new Act was not checked.
 - Penalty changes to the Drugs and Cosmetics Act by the Jan Vishwas (Amendment of Provisions) Act, 2026 were not specified here.
 - Schedule X drug list, NDPS rules for psychotropic substances at retail, and State-level narcotic permits.
 - The NDPS rules copy read is from the Central Bureau of Narcotics and its amendment date was not confirmed.

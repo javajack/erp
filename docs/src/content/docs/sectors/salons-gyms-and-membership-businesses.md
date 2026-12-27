@@ -430,6 +430,7 @@ Where the selling and serving outlets are different legal persons, a brand-wide 
 - Salon software already reports liability for gift cards and deposits and expired value (`S-MEM-039`), and sets commission rules by item type (`S-MEM-040`).
 - Gym software handles freeze with billing pause and end-date extension (`S-MEM-037`, `S-MEM-038`).
 - The gap this pack targets is the link from these operational records to a ledger with correct GST and deferred revenue. That gap is common practice, not sourced.
+- Added in audit as the reviewer's judgement, not researched: the owner's sharpest daily worry is services given and not billed, sessions marked used without the member present, and discounts given freely at the desk. SEC-MEM-R-059 answers this.
 
 ## What the pack contains
 
@@ -501,7 +502,7 @@ Checks named here are at the default level and the entity may raise them. When a
 | SEC-MEM-R-025 [India] | For plans that are a continuous supply (period above parameter gst.continuous_supply.min_months, with due dates), invoices must be raised on or before each due date whether or not the money has arrived. | `S-MEM-005`, `S-MEM-006` |
 | SEC-MEM-R-026 [India] | Advances without invoices must flow to Table 11A and their adjustment to 11B. | `11-075`, `11-077` |
 | SEC-MEM-R-027 [India] | Common credit must be apportioned treating no-credit-rate services as exempt, with the working kept per month. | `S-MEM-045` |
-| SEC-MEM-R-028 [India] | Composition eligibility must test turnover against the parameter, inter-State supply, tax-collecting operator supply and all registrations on the PAN; crossing the limit must end composition from that day. | `S-MEM-001`, `S-MEM-003` |
+| SEC-MEM-R-028 [India] | Composition eligibility must test turnover against the parameter, inter-State supply, tax-collecting operator supply and all registrations on the PAN. Before the owner opts, the system must show a comparison for the last twelve months of sales: tax borne at the composition rate on all turnover, against the tax charged to customers at the normal rate plus the input credit given up. When turnover crosses the limit the system must say so the same day and show that the option lapses from that day; switching to tax invoices is the default, and issuing a bill of supply after that day is a check at level warn. | `S-MEM-001`, `S-MEM-003` |
 | SEC-MEM-R-029 [India] | A composition outlet must print a bill of supply with no tax line. | `S-MEM-002`, `01-066` |
 | SEC-MEM-R-030 [India] | Rent from an unregistered landlord must raise a self-invoice and reverse-charge liability for a regular taxpayer, and none for a composition taxpayer. | `01-073`, `01-269` |
 
@@ -540,6 +541,14 @@ Checks named here are at the default level and the entity may raise them. When a
 | SEC-MEM-R-049 | Tips must post to a liability, never to revenue, with a payout sheet per person. | `S-MEM-049` |
 | SEC-MEM-R-050 | Royalty must be computed from a defined base (collections or redeemed revenue, net of GST and refunds) stored in the franchise terms. | Design decision: the two bases differ for prepaid plans |
 | SEC-MEM-R-051 | Cross-outlet redemption must create a settlement entry between selling and serving outlets. | Design decision: liability follows the seller |
+
+### Daily control
+
+Added in audit as the reviewer's judgement of what the owner of such a business most needs; not researched.
+
+| Id | Requirement | Basis |
+|---|---|---|
+| SEC-MEM-R-059 | The day close for an outlet must list, per provider: appointments marked done and member check-ins that have no bill and no redemption against them; bills with a discount above the provider's or cashier's set limit; bills cancelled or credit notes raised that day with the user; redemptions recorded with no check-in or appointment; and takings by tender against the till count, UPI and card settlements. Appointments and check-ins come from the system's own records or from an imported feed; where neither exists the list shows bills and tenders only and says that visits are not being compared. Closing the day with items on the list is a check at level warn, and the items stay on the exception list. | Design decision: unbilled services, false redemptions and free discounts are the main leak in a service counter |
 
 ### Limits and reporting
 
@@ -584,6 +593,7 @@ The levels named here are defaults; the entity may raise them.
 ## Not verified and open questions
 
 - Gym and fitness input credit: the 57th GST Council recommended limited same-line credit, but no notification was found (`S-MEM-055`). The official gazette text of Notification 06/2026 was not opened. Keep the credit parameter off until the group 99972 entry is amended.
+- A salon or gym that held input credit, stock of consumables or capital goods on 22 September 2025, when its services moved from 18% with credit to 5% without credit: whether and how much credit had to be reversed on that day was not researched. Found in audit; a CA must confirm before the opening balances of such a business are loaded.
 - Whether a prepaid package of named services is a voucher or an advance for GST. The pack treats it as an advance. A CA must confirm.
 - Instalment plans that straddle 22 September 2025: how section 14 applies to each periodic invoice of a continuous supply should be confirmed by a CA.
 - With the voucher time-of-supply rule omitted, whether money taken on a stored-value card can itself fix the time of supply before redemption. The pack taxes on redemption.

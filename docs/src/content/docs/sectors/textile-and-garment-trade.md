@@ -241,6 +241,8 @@ The input credit on the abnormal part is flagged for review against the blocked-
 | GST not recoverable on late return | ₹1,000 | |
 | Trade receivable | | ₹21,000 |
 
+Where the pieces come back, stock is received at cost as in journal 8 (Dr Finished stock, Cr Cost of goods sold).
+
 **10. Purchase of grey unpaid for 180 days.** Taxable ₹2,00,000, GST ₹10,000 (`S-TEX-029`, `01-225`). Interest is computed separately.
 
 | Account | Debit | Credit |
@@ -313,7 +315,7 @@ Inverted duty means the tax rate on inputs is higher than on outputs. Accumulate
 
 - Goods on approval must be invoiced at acceptance or six months from removal, whichever is earlier (`S-TEX-022`). They move on a challan with an e-way bill where applicable (`S-TEX-023`). A salesman who carries goods into another State and sells there makes an inter-State supply (`S-TEX-024`).
 - The e-way threshold is ₹50,000 as a general rule (`S-TEX-025`), but inter-State job work movement needs a bill at any value (`S-TEX-026`, `01-112`). States vary the intra-State rule: Gujarat exempts intra-State job work movement of hank, yarn, fabric and garments (`S-TEX-028`); West Bengal applies ₹50,000 from 1 June 2026, with job work exemptions (`01-285`).
-- A bill cannot be raised on a base document older than 180 days (`01-125`). This matters when approval or job work challans are old.
+- An e-way bill cannot be raised on a base document older than 180 days (`01-125`). This matters when approval or job work challans are old.
 - Bill-to and ship-to differ often, for instance when a mill sends finished goods straight to the buyer. A principal may supply from the job worker's premises only if it has declared them as its own additional place of business or a statutory exception applies; the system checks the registration at level warn, and the user may go on [decision SWEEP-SEC3-30]. The statutory exceptions include a registered job worker (`S-TEX-067`).
 
 ### Job work
@@ -471,6 +473,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-TEX-R-014 | [India] Interest or penalty received for delayed payment must be taxed at the rate of the underlying goods on the date of receipt, computed tax-inclusive when the terms say so. | `S-TEX-030`, `S-TEX-031` |
 | SEC-TEX-R-015 | A deduction taken by a buyer must stay as a disputed open item against the bill until accepted or rejected; it must never be netted off silently. | `S-TEX-058`, `08-085` |
 | SEC-TEX-R-016 | Credit limit and overdue checks must run when a challan or invoice is raised, at level warn. [decision SWEEP-SEC3-44] | Design decision: controls exposure on long credit |
+| SEC-TEX-R-055 | A new customer or agent record must hold who introduced the party (broker or agent), the station, and the result and date of a GSTIN look-up where one was made. The status and registration date come only from the portal and are never made up. A challan or invoice to a party with no introducer, a cancelled or suspended GSTIN, or a registration newer than an entity-set age is a check at level warn, and such parties show on a list with their open exposure until someone reviews them. | `S-TEX-059`; Design decision: outstation buyers who take goods on credit and disappear are a known loss in cloth markets |
 
 ### Approval and sale or return
 

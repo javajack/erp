@@ -177,9 +177,11 @@ Figures are illustrations. GST is 18% (`S-FIN-041`). TDS on commission is 2% for
 
 | Account | Debit | Credit |
 |---|---|---|
-| Bank | ₹83,051 | |
-| TDS suffered | ₹1,695 | |
-| Trail commission | | ₹84,746 |
+| Bank | ₹98,000 | |
+| TDS suffered | ₹2,000 | |
+| Trail commission | | ₹1,00,000 |
+
+The base is the same ₹1,00,000 as in journal 5, because AMC rates are exclusive of GST (`S-FIN-032`). Only the GST add-on is not paid (`S-FIN-044`).
 
 **8. Trail from an AMC registered in another State**
 
@@ -361,6 +363,7 @@ Context only.
 - Loan clawback windows run from disbursement and are set agreement by agreement (`S-FIN-038`); sub-DSA splits are recalculated per lender and product (`S-FIN-039`).
 - Insurance brokers and corporate agents face the registration changeover and salesperson tagging in early 2027 (`S-FIN-046`, `S-FIN-047`).
 - IRDAI is reported to have consulted on new commission limits in 2026; nothing final was confirmed. Treat commission rates as data, not code.
+- Auditor judgement on 28 December 2026, not researched: a mutual fund distributor must raise a GST invoice on every AMC each month before its cut-off or lose the add-on, and does it by hand from the registrar's statement (SEC-FIN-R-049).
 
 ## What the pack contains
 
@@ -400,7 +403,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-FIN-R-008 | Principal statements must be imported without edit, with file, date and totals retained. | Design decision: evidence |
+| SEC-FIN-R-008 | Principal statements must be imported without edit, with file, date and totals retained. The same statement, identified by principal, period and file or statement reference, must not post twice (firm point: an event is counted once); a different file for a period already imported is a check at level ask for a reason. | Design decision: evidence |
 | SEC-FIN-R-009 | Each line must match a business record; unmatched lines must stay visible and must not be dropped. | `S-FIN-040` |
 | SEC-FIN-R-010 | The system must show expected, received and difference by principal, product and reference. | `S-FIN-040` |
 | SEC-FIN-R-011 | Gross commission, recoveries, TDS, GST and net are posted separately by default. Booking income net is a check at level warn. [decision SWEEP-SEC5-20] | Design decision: reconciliation and tax |
@@ -433,6 +436,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-FIN-R-028 | [India] ITC apportionment must include reverse-charge turnover in exempt value. | `S-FIN-004` |
 | SEC-FIN-R-029 | [India] AMC GST add-on must be tracked as invoiced, accepted and paid, with a due reminder before the AMC's upload date. | `S-FIN-033` |
 | SEC-FIN-R-030 | [India] For an unregistered or scheme distributor, expected commission must exclude the GST add-on. | `S-FIN-032`, `01-015` |
+| SEC-FIN-R-049 | [India] From an imported AMC or registrar brokerage statement the system must draft one tax invoice per AMC registration and period for the commission that carries the GST add-on, with place of supply and tax split worked out, and a credit note where the statement shows a net recovery. The drafts are listed against each AMC's upload date, and a statement line is invoiced once. | `S-FIN-032`, `S-FIN-033`, `S-FIN-042`; Design decision: auditor judgement, not researched; a distributor bills many AMCs every month |
 
 ### Income tax
 

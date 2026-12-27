@@ -70,7 +70,7 @@ Facts about what the law, a government portal or a bank does were not changed an
 | SWEEP-SEC5-11 | Creating a current account or unregulated deposit product was impossible. | Not offered by default; creating one is a check at level warn. | Statutory check |
 | SWEEP-SEC5-12 | Deposits or loans beyond the NOF multiple, NDH-4 bar, term or rate limits. | Check at level ask for a reason by default (F10) showing the bar in law. | Statutory check |
 | SWEEP-SEC5-13 | Brokerage or incentive payment for deposits or loans. | Check at level warn. | Statutory check |
-| SWEEP-SEC5-14 | Loans over slab, without security, or beyond tenor, value or rate limits. | Check at level warn; a liquid deposit shortfall is warned before lending. | Statutory check |
+| SWEEP-SEC5-14 | Loans over slab, without security, or beyond tenor, value or rate limits. | Check at level ask for a reason, because it protects depositors (rule F10); a liquid deposit shortfall is shown before lending. | Statutory check |
 | SWEEP-SEC5-15 | Dividend above ceiling; branches outside the permitted conditions. | Check at level warn. | Statutory check |
 | SWEEP-SEC5-16 | Cash receipts, payments, loans or repayments at or above statutory limits. | Check at level warn showing the consequence; the entry saves; related receipts are still counted together. | Statutory check |
 | SWEEP-SEC5-17 | Breaking unencumbered deposits required a recorded approval. | Approval is still expected; breaking without one is a check at level ask for a reason by default (F10) and is flagged. | Statutory check |
@@ -272,7 +272,7 @@ Facts about what the law, a government portal or a bank does were not changed an
 |---|---|---|---|
 | SWEEP-SEC1-51 | Valuation method fixed once per entity | Change allowed and posts a revaluation | Second way offered |
 | SWEEP-SEC1-52 | Outlet-to-outlet transfer and purchase from another supplier | Check at level warn showing the guideline | Business rule |
-| SWEEP-SEC1-53 | Sales from a nozzle with lapsed verification, bad seal or failed test | Check at level warn; sales counted from totaliser; exception until cleared | Statutory check |
+| SWEEP-SEC1-53 | Sales from a nozzle with lapsed verification, bad seal or failed test | Check at level ask for a reason, because it protects the motorist (rule F10); sales counted from totaliser; exception until cleared | Statutory check |
 | SWEEP-SEC1-54 | Sale refused with no tax regime, or tax model unanswered | Recorded with tax undetermined and exception | Missing set-up |
 | SWEEP-SEC1-55 | Shift cannot close without readings at a price change | Closes; litres priced provisionally at shift-start price; later correction | Missing set-up |
 | SWEEP-SEC1-56 | Totaliser mismatch or break without an approved event | Warning or exception; only an incomputable nozzle is kept as draft | Business rule |
@@ -355,7 +355,7 @@ Facts about what the law, a government portal or a bank does were not changed an
 
 | Tag | What was refused | Now | Kind |
 |---|---|---|---|
-| SWEEP-SEC4-22 | Billing above MRP or a reduced price was refused, with no override | Check at level warn showing the breach; the entity may raise it. | Statutory check |
+| SWEEP-SEC4-22 | Billing above MRP or a reduced price was refused, with no override | Check at level ask for a reason showing the breach, because it protects the consumer (rule F10); the entity may raise it. | Statutory check |
 | SWEEP-SEC4-23 | Store was mandatory on every income, stock and tender line | A missing store takes the entity default, else stays blank, with an exception. | Missing set-up |
 | SWEEP-SEC4-24 | Tax invoice required buyer details above the threshold | Missing detail is a check at level warn; the bill goes through with an exception. | Statutory check |
 | SWEEP-SEC4-25 | Invoice numbers over the maximum length were not allowed | A longer series is a check at level warn that shows the sixteen-character legal limit; numbers stay unique. | Statutory check |

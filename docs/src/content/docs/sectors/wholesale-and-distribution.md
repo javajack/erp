@@ -415,6 +415,7 @@ See [organisation patterns](/multi-entity/patterns/).
 - Distribution software advertises beat plans, van loading sheets and trip reconciliation (`S-WHL-036`), schemes and collection tracking (`08-083`, `08-084`) and returns with claims and credit notes (`08-085`).
 - Accounting packages already offer credit limits (`S-WHL-034`) and post-dated cheque vouchers (`S-WHL-035`).
 - A reported difficulty is that bank reconciliation still takes time after a feed import (`07-036`). This page does not rank products.
+- Auditor judgement on 28 December 2026, not researched: distributors re-key into their books what they already billed in the principal's system (SEC-WHL-R-052), and cannot see the return each agency earns on the money locked in it (SEC-WHL-R-053).
 
 ## What the pack contains
 
@@ -486,7 +487,7 @@ Module detail is in [selling, buying and pricing](/domain-specs/trade-cycles/), 
 | SEC-WHL-R-024 | A tax credit note past `gst.cn_cutoff` is offered as a financial note by default; going on with a tax note is a check at level warn, with the consequence shown before anything is sent. [India] [decision SWEEP-SEC4-15] | `01-070` |
 | SEC-WHL-R-025 | The discount rule must be chosen by the credit note date; notes for earlier supplies must be flagged for review. [India] | `S-WHL-002` |
 | SEC-WHL-R-026 | Incoming tax credit notes must be matched to IMS records and the reversal quantum recorded as full, partial or nil with a remark. [India] | `01-261` |
-| SEC-WHL-R-027 | A claim must hold evidence (invoices, quantities, photos of damage), amount claimed, approved and settled; writing off a difference after settlement asks for a reason (level: ask for a reason); the entity may set ask for approval. [decision SWEEP-SEC4-1] | `08-085` |
+| SEC-WHL-R-027 | A claim must hold evidence (invoices, quantities, photos of damage), amount claimed, approved and settled; writing off a difference after settlement asks for a reason (level: ask for a reason); the entity may set ask for approval. [decision SWEEP-SEC4-1] The system must show when an invoice line is already on another claim for the same scheme, and claiming it again is a check at level ask for a reason. | `08-085` |
 | SEC-WHL-R-028 | A claim window from the principal's terms must raise a task before it lapses. | `08-085` |
 | SEC-WHL-R-029 | A payment for a defined promotional service must be invoiced as a supply, not netted as discount. [India] | `S-WHL-005` |
 | SEC-WHL-R-030 | Expired-goods returns must offer the two routes and record which was used; destruction must post the credit reversal. [India] | `S-WHL-015`, `S-WHL-016`, `04-388` |
@@ -517,10 +518,12 @@ Module detail is in [selling, buying and pricing](/domain-specs/trade-cycles/), 
 | SEC-WHL-R-045 | Money collected for a principal must sit in a liability and never in income. | `S-WHL-019` |
 | SEC-WHL-R-046 | Where a del credere agent is a Schedule I agent, buyer interest must be added to the value of its supply. [India] | `S-WHL-022` |
 | SEC-WHL-R-047 | Benefits to dealers other than discounts and rebates must accumulate per recipient and deduct tax above the threshold before release; releasing without the deduction is a check at level warn. [decision SWEEP-SEC4-46] [India] | `02-045`, `S-WHL-031`, `S-WHL-032` |
-| SEC-WHL-R-048 | Scrap and other listed goods sales must collect at source unless a valid declaration is on file. [India] | `02-080`, `02-085` |
+| SEC-WHL-R-048 | Scrap and other listed goods sales collect at source by default unless a valid declaration is on file; billing such a sale without the collection is a check at level warn that shows the liability. [India] | `02-080`, `02-085` |
 | SEC-WHL-R-049 | The sale-of-goods collection that ceased must not be applied to any bill dated on or after `tcs.sale_of_goods.end_date`. [India] | `02-263` |
 | SEC-WHL-R-050 | Repacked or imported packages must print the required declarations from item and party masters. [India] | `S-WHL-029`, `S-WHL-030` |
 | SEC-WHL-R-051 | Posted bills, notes and trip sheets must be reversed, never deleted, and every edit logged. [India] | `S-WHL-038` |
+| SEC-WHL-R-052 | Bills, purchases, credit notes and claim statements exported from a principal's distributor management system must be importable by file, keyed on the principal's document number, so that the distributor does not key them twice. The same document must post once (firm point: an event is counted once). A line whose item, customer or tax does not map is kept with an exception and does not stop the rest of the file. | Design decision: auditor judgement, not researched; principals make distributors bill in the principal's own system |
+| SEC-WHL-R-053 | A report by principal must show the money locked in that agency (stock, retailer dues and claims receivable, less the principal's payable) against the margin earned after schemes, claims written off and discounts, for a chosen period. | Design decision: auditor judgement, not researched; a distributor keeps or drops an agency on its return on money locked |
 
 ## Edge cases and scenarios
 

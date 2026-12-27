@@ -379,6 +379,7 @@ See [organisation patterns](/multi-entity/patterns/).
 - Serial numbers typed by hand are error-prone; a vendor guide advises scanning them `15-055`.
 - Products in this line offer serial and IMEI tracking, sometimes only on higher editions `15-081` `15-221`.
 - No-cost EMI is often an interest amount given up as discount, which complicates what the dealer's sale value is (`S-ELR-026`). This is commentary, not measured data.
+- Auditor judgement on 28 December 2026, not researched: the dealer keys each sale again into the brand's portal, and support is lost on units the portal did not register (SEC-ELR-R-051).
 
 ## What the pack contains
 
@@ -481,6 +482,7 @@ See [organisation patterns](/multi-entity/patterns/).
 | SEC-ELR-R-048 | Items sold under the entity's own brand or imported must be flagged for e-waste producer duties. [India] | `S-ELR-027` `S-ELR-028` |
 | SEC-ELR-R-049 | An agent may match settlements, draft claims and list exposed stock. It must not file a claim or return, or change a price, without the approval the entity sets. | Design decision: separation of duties |
 | SEC-ELR-R-050 | A free disposal of a unit or demo asset must record recipient and value, and the tax engine must apply one treatment only: a Schedule I supply with credit kept, or a gift with credit reversed. [India] | `S-ELR-032` `S-ELR-022` |
+| SEC-ELR-R-051 | Sales by serial must be exportable in each brand's sell-out format, and a brand's sell-out, activation or scheme statement must be importable and matched to the store's own sales by serial. The match must list serials sold but not credited, credited but not sold by this store, and credited at a different amount. A statement line received again must not post again (firm point: an event is counted once). | Design decision: auditor judgement, not researched; brands pay support on what their own portal shows |
 
 ## Edge cases and scenarios
 
@@ -489,7 +491,7 @@ See [organisation patterns](/multi-entity/patterns/).
 | 1 | A 43-inch television sold in August 2025 at 28% is returned later | Credit note at the original rate and value; after 30 November following that year, only a financial credit note |
 | 2 | An air-conditioner bought before 22 September 2025 is sold after it | Sale at the current rate (`S-ELR-005`); purchase credit stays as taken |
 | 3 | DOA phone on the day of sale | Credit note and new invoice, or exchange of serial on a challan if the brand replaces free; record both serials |
-| 4 | Customer returns a financed appliance | Reverse the sale; Dr Sales returns and output tax, Cr Finance company receivable; recover the settlement and the brand's subvention share |
+| 4 | Customer returns a financed appliance | Reverse the sale: Dr Sales returns and output tax, Cr the customer for the down payment, Cr the financier for the financed amount (its receivable if it has not yet paid, a payable to it if it has). Reverse the subvention fee and its input credit against the financier's credit note, and the brand's share of the fee |
 | 5 | Finance company pays short by ₹500 | Keep ₹500 open on the financier; write off only with a reason: Dr Subvention and finance charges, Cr Finance company receivable |
 | 6 | Customer offers ₹2,50,000 cash for a home theatre | Check at warn showing the cash limit `02-137`. Taking ₹50,000 by bank still leaves ₹2,00,000 in cash, which reaches the limit; the cash must be below it |
 | 7 | Brand rejects part of a claim | Dr Scheme income reversal (or stock cost), Cr Brand claims receivable, with the reason |

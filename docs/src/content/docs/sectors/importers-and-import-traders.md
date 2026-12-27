@@ -176,6 +176,8 @@ The shipment: goods of USD 10,000. An advance of USD 3,000 is paid at ₹90. Tit
 | Input GST | ₹1,440 | |
 | Customs broker | | ₹24,440 |
 
+Where a port or shipping line bills us by name and the broker only pays it for us, the charge and its tax are booked from that bill, and the tax is our input credit. The broker's debit note for it carries no tax.
+
 **J7. Goods received in the godown; the shipment cost closes.**
 
 | Account | Debit | Credit |
@@ -420,6 +422,7 @@ One IEC serves the legal entity (design assumption, not verified), while GST reg
 | SEC-IMP-R-018 | Where goods are received before all bills arrive, an estimated landed cost may be used; the bill, when it comes, must replace the estimate and never add to it. | Design decision: trade cannot wait for the last bill |
 | SEC-IMP-R-019 | A shipment open beyond `imp.shipment_open_days` without receipt must appear on the exception list. | Design decision: catches lost or unrecorded goods |
 | SEC-IMP-R-020 | Short, damaged or excess receipts must be recorded against the shipment with the claim or loss account chosen. | Design decision: separates insurance claim from cost |
+| SEC-IMP-R-056 | A customs broker must have a running account: advances given, duty and third-party charges paid on our behalf, and the broker's own fee. Each reimbursement must cite the third party's bill or the duty challan, and the system must list reimbursements with no supporting document. Duty the broker paid is matched to the bill of entry and is not booked twice. | `11-034`; Design decision: brokers send one debit note that mixes all three |
 
 ### Foreign currency and payments
 
@@ -431,8 +434,10 @@ One IEC serves the legal entity (design assumption, not verified), while GST reg
 | SEC-IMP-R-024 | An advance followed by payment through a different AD bank must warn and state that both banks are to be informed. [India] | `S-IMP-037` |
 | SEC-IMP-R-025 | An advance with no goods by the contract date must ask for a reason and show the repatriation duty and its effect on later advances. [India] | `S-IMP-041` |
 | SEC-IMP-R-026 | An advance for gold or silver imports must raise a warn check stating that the regulations permit no advance. [India] | `S-IMP-040` |
-| SEC-IMP-R-027 | Payment status per bill of entry must be shown, and matched to the bank's IDPMS statement; the closure status comes only from the bank. [India] | `S-IMP-036`, `S-IMP-042` |
+| SEC-IMP-R-027 | Payment status per bill of entry must be shown, and matched to the bank's IDPMS statement; the closure status comes only from the bank. Each outward remittance, advance included, must be mapped to the bill or bills of entry it pays. A bill of entry with no remittance mapped, and an advance with no bill of entry, beyond parameter periods must appear on the exception list with the documents the bank still needs. [India] | `S-IMP-036`, `S-IMP-042` |
 | SEC-IMP-R-028 | A set-off or third party payment must record the bank's permission reference; without it the entry posts with a warn check. | `S-IMP-043`; Design decision: the bank decides, the books record |
+| SEC-IMP-R-055 | A letter of credit register must hold number, bank, amount, currency, expiry, margin deposit, the shipment it covers and the due date of each usance bill. Opening and amendment charges are expensed by default; adding them to shipment cost asks for a reason. When the bank pays the supplier and finances the importer, by buyer's credit or a similar loan, the payable moves from the supplier to a bank borrowing by a linked entry, so that the supplier is not shown as unpaid and the liability is counted once. Its interest accrues as finance cost. | Design decision: many trade imports are paid under bank credit |
+| SEC-IMP-R-057 | An exposure report must show open payables and committed orders by currency and due date against forward contracts booked. A forward contract register holds bank, amount, rate, maturity and the payable it covers. Its accounting entries are proposed for the accountant and are not posted by the system on its own. | Design decision: the entity's hedging policy and accounting framework decide the entries |
 
 ### GST
 
@@ -490,7 +495,7 @@ One IEC serves the legal entity (design assumption, not verified), while GST reg
 | 4 | Part shipments against one advance | Allocate the advance rate across shipments in order; the balance stays in advances |
 | 5 | Supplier never ships and refunds part of the advance | Record the refund at its rate, the difference as exchange gain or loss, and follow the repatriation rule (`S-IMP-041`) |
 | 6 | Container held; demurrage and detention charged | Expense by default; keep the reason |
-| 7 | Goods damaged in transit, insurer pays part | Claim receivable for the insured part; the rest is a loss. Credit reversal on destroyed goods was not researched |
+| 7 | Goods damaged in transit, insurer pays part | Claim receivable for the insured part; the rest is a loss. Input credit on goods lost or destroyed is blocked (`04-388`), so the IGST on the destroyed part is reversed and follows the goods into the claim or the loss. How this applies to goods lost before clearance was not researched |
 | 8 | High sea sale at a price below cost | Post the loss; the IGST at clearance is the buyer's (`S-IMP-027`) |
 | 9 | Warehoused goods sold in bond to a trader who clears later | Not our supply (`S-IMP-024`); the buyer pays IGST on the higher value (`S-IMP-017`) |
 | 10 | Import of services from a related foreign company with no invoice | A service from a related person abroad in the course of business is a supply even without payment (`S-IMP-060`); raise it to the accountant. Valuation was not researched |

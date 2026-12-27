@@ -217,7 +217,7 @@ A deduction under appeal stays in a disputed bucket instead of being written off
 
 Simplified illustration of D1 = E/F x C2 with no non-business use `01-228` `01-229` `S-HLT-031`. The year-end true-up is a further entry.
 
-**J13. Advocate fee ₹20,000 under reverse charge at an exempt-only hospital**
+**J13. Advocate fee ₹20,000 under reverse charge at a registered hospital that uses it only for exempt healthcare**
 
 | Account | Debit | Credit |
 | --- | --- | --- |
@@ -226,7 +226,7 @@ Simplified illustration of D1 = E/F x C2 with no non-business use `01-228` `01-2
 | RCM CGST payable |  | ₹1,800 |
 | RCM SGST payable |  | ₹1,800 |
 
-The tax is paid in cash and becomes cost because no taxable supply uses the service `S-HLT-011`. The 18% is a rate parameter.
+The tax is paid in cash and becomes cost because no taxable supply uses the service `S-HLT-011`. The 18% is a rate parameter. The journal assumes the hospital holds a GST registration (for its pharmacy or taxable rooms, say). A hospital with only exempt supplies that is not liable to register is a separate question; see Not verified.
 
 ## GST
 
@@ -263,7 +263,7 @@ A person supplying only exempt or non-taxable goods or services is not liable to
 
 ### Reverse charge
 
-Exempt status does not remove reverse charge. Advocate, director, specified transport and other notified services are tested; the tax is paid in cash and credit is tested separately `S-HLT-011`.
+For a registered hospital, exempt status does not remove reverse charge. Advocate, director, specified transport and other notified services are tested; the tax is paid in cash and credit is tested separately `S-HLT-011`.
 
 ### Input tax credit
 
@@ -399,6 +399,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-HLT-R-011 | [India] A bill with only exempt lines must print as a bill of supply; a bill with taxable lines must show tax for those lines and, where mixed, print as an invoice-cum-bill of supply. | `01-065` `01-066` |
 | SEC-HLT-R-012 | The bill must round each tax head to the nearest paisa and the payable total to the nearest rupee, showing the round-off as its own line. | Design decision: round-off must be visible and posted |
 | SEC-HLT-R-013 | A final bill must be immutable; corrections must be by credit or debit note that refers to it. | Design decision: audit trail |
+| SEC-HLT-R-057 | Before a discharge or visit bill is made final the system must list every order, test, procedure and stock issue on the episode that is neither on the bill nor covered by the package. Finalising with items on the list is a check at level warn; each item left off is recorded with user and reason and shown on a daily report of unbilled services by department. | Design decision: services done and never billed are the largest quiet loss in a hospital |
 | SEC-HLT-R-014 | The published rate list must be printable in the local language and English from the same tariff master that bills. | `S-HLT-016` `S-HLT-018` |
 
 ### Deposits, receipts and cash
@@ -411,6 +412,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-HLT-R-018 | [India] A cash deposit or refund at or above the cash loan and deposit limit parameter (currently ₹20,000) is a check at level warn. It posts as a patient deposit or its refund, and an exception asks the accountant to classify it. [decision SWEEP-SEC2-6] | `02-138` and Design decision: whether a patient deposit is a specified sum or advance needs a CA view |
 | SEC-HLT-R-019 | A refund must refer to the original receipt and print a voucher. Above an entity-set amount it is a check at level ask for a reason; approval by a second user is an option the entity may set. [decision SWEEP-SEC2-7] | Design decision: refunds are a common leak |
 | SEC-HLT-R-020 | Daily cash, card and UPI collections must be reconciled per counter and shift. Closing the day before that is a check at level ask for a reason. [decision SWEEP-SEC2-8] | Design decision: standard cash control |
+| SEC-HLT-R-056 | A discount or concession on a bill, and a credit note or cancellation of a bill against which money was already received, is a check at level ask for a reason, with a reason code and the name of the person who authorised it. Approval by a second user above an entity-set amount or percentage is an option the entity may set. A daily report must list discounts, cancellations, credit notes and refunds by user, counter and authoriser, next to the cash collected by that user. | Design decision: a bill discounted or cancelled after cash is taken is the usual way counter cash is stolen |
 
 ### Insurance, TPA and scheme claims
 
@@ -431,7 +433,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | Id | Requirement | Basis |
 | --- | --- | --- |
 | SEC-HLT-R-030 | A doctor master must record whether the person is an employee, a retained professional or a visiting consultant, with PAN and share terms by service and effective date. | Design decision: salary and professional fee are taxed differently |
-| SEC-HLT-R-031 | Consultant shares must be computed from billed or collected amounts as the agreement says, with a statement per doctor that reverses when a bill is credited. | `S-HLT-005` and Design decision: payout disputes need line evidence |
+| SEC-HLT-R-031 | Consultant shares must be computed from billed or collected amounts as the agreement says, with a statement per doctor that reverses when a bill is credited. Where the agreement says the doctor shares in payer disallowances, the statement must also reduce the share by the disallowed part of that bill when the settlement is posted, and show the claim it came from. | `S-HLT-005` and Design decision: payout disputes need line evidence |
 | SEC-HLT-R-032 | [India] Tax deduction on professional fees must use the rate and yearly threshold parameters (currently 10% and ₹50,000) with a PAN-wise running total, and salaried doctors must go through payroll. | `02-040` `02-017` |
 | SEC-HLT-R-033 | [India] A payout set up as a commission for referring a patient or specimen, or made to a payee flagged as a referrer only, is a check at level ask for a reason by default. The screen states in plain words what the conduct regulation forbids. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC2-11] | `S-HLT-014` `S-HLT-015` |
 | SEC-HLT-R-034 | Outsourced tests must link the sent sample, the reference lab’s charge and the patient bill, and list charges with no matching patient bill. | Design decision: prevents paying for tests never billed |
@@ -462,11 +464,11 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 
 | Id | Requirement | Basis |
 | --- | --- | --- |
-| SEC-HLT-R-045 | A licence register must hold each registration with number, authority, premises, validity and renewal alert (clinical establishment, drug sale, PNDT, radiation, bio-medical waste, narcotics). | `S-HLT-035` and Design decision: a lapsed licence stops the service |
+| SEC-HLT-R-045 | A licence register must hold each registration with number, authority, premises, validity and renewal alert (clinical establishment, drug sale, PNDT, radiation, bio-medical waste, narcotics). | `S-HLT-035` and Design decision: a lapsed licence puts the service at risk, so the alert is a check at level warn and never stops billing |
 | SEC-HLT-R-046 | Retention must be set per record class, keeping the longest applicable period from the retention parameters (currently: medical records three years, PNDT two years, bio-medical waste five years, GST 72 months from the annual return due date). | `S-HLT-013` `S-HLT-020` `S-HLT-021` `S-HLT-039` for the periods; Design decision: longest period wins and legal holds extend it |
 | SEC-HLT-R-047 | Imaging centres doing pre-natal procedures must produce the monthly PNDT report by the due-day parameter (currently the 5th of the next month) and must not record or print the sex of a foetus. | `S-HLT-019` and Design decision: sex determination is unlawful; the field must not exist |
 | SEC-HLT-R-048 | [India] A medical professional keeping books under rule 46 must be able to print the daily case register (Form 25) and stock of medicines. | `02-319` |
-| SEC-HLT-R-049 | Access to clinical data from finance screens must be limited to what billing and claims need. | `S-HLT-034` and Design decision: least access for health data |
+| SEC-HLT-R-049 | Access to clinical data from finance screens must be limited by role to what billing and claims need. By default a finance role sees the episode, bill lines, payer, approved amounts and the list of claim documents, and does not see clinical notes or results. Opening a claim document is recorded with user and time. | `S-HLT-034` and Design decision: least access for health data |
 
 ### Branches and trusts
 
@@ -504,6 +506,7 @@ The entity may raise any check named below. Overrides are recorded as described 
 - Whether later amendments changed circular 32/06/2018.
 - GST rates for cosmetic services, canteen and hospital restaurant supplies, and franchise fees.
 - Composition eligibility for hospital pharmacy or canteen.
+- Whether a hospital with only exempt supplies, which is not liable to register `S-HLT-030`, must register only to pay reverse charge. The compulsory registration rule for reverse charge and the exemption from registration for exempt-only suppliers point different ways, and views differ. J13 and SEC-HLT-R-044 apply to a registered hospital; for an unregistered one the system books the bill at cost with no reverse charge line and shows the question to the CA.
 - TDS on government scheme payments, and on payments to reference labs (professional fee or contract).
 - Whether patient deposits are "advances" or "specified sums" for the cash loan and deposit rules.
 - Trust provisions of the Income-tax Act, 2025 against official text.

@@ -479,6 +479,8 @@ See [organisation patterns](/multi-entity/patterns/).
 | SEC-MPW-R-016 | The employer's PF or ESI share must never be included in a wage deduction computed by the system. A manual line that does so must be a check at level ask for a reason. [India] | `S-MPW-047` |
 | SEC-MPW-R-017 | Wage slips must be issued electronically or in print on or before payment, in the form set for the appropriate government. [India] | `S-MPW-031` `S-MPW-034` `03-216` |
 | SEC-MPW-R-018 | On exit, the system must list wages, leave pay, bonus share and gratuity due, with their due dates. [India] | `03-027` `03-034` |
+| SEC-MPW-R-057 | The system must produce the monthly PF and ESI contribution files in the portal formats from the payroll run, and tie each challan to the run by site. A worker with no UAN, ESI number or verified identity is still paid; the worker is listed as an exception with the dues held against them, and the list is shown before the files are produced. [India] | `S-MPW-049`, `S-MPW-051`; Design decision: joiners and leavers change every month |
+| SEC-MPW-R-058 | Two workers sharing a bank account, identity number, UAN or phone, a worker with attendance at two sites in overlapping hours, and attendance for a worker with no joining record must each be a check at level ask for a reason before the wage is released. | Design decision: ghost and duplicate workers are the common payroll leak at remote sites |
 
 ### Bonus and gratuity
 
@@ -544,7 +546,7 @@ See [organisation patterns](/multi-entity/patterns/).
 | SEC-MPW-R-051 | Uniform and equipment issues must be recorded per worker, returnable items tracked, and unreturned items listed at exit before any recovery. | Design decision: recovery needs evidence |
 | SEC-MPW-R-052 | A recovery for loss must require the worker, item, value and note of neglect, and be a check at level ask for a reason. [India] | `S-MPW-037` |
 | SEC-MPW-R-053 | Site profit must include wages, relievers, employer contributions, bonus and gratuity accrual, uniforms, consumables, supervision allocation and deductions, and show unallocated cost separately. | Design decision: margin is thin and hidden by shared cost |
-| SEC-MPW-R-054 | A funding view must show, for each client, payroll paid and not yet collected, with its age. | Design decision: wages fall due before clients pay |
+| SEC-MPW-R-054 | A funding view must show, for each client, payroll paid and not yet collected, with its age. It must also show the GST and statutory dues already paid on that client's unpaid invoices. | Design decision: wages fall due before clients pay |
 | SEC-MPW-R-055 | The system must flag employees who may count for the additional-employee deduction, with wages, days, payment mode and PF status, for the accountant to certify. [India] | `S-MPW-018` |
 | SEC-MPW-R-056 | An agent may draft bills, challans, reminders and the compliance pack. It must not release a wage or statutory payment or file a return without the approval the entity sets. | Design decision: separation of duties |
 

@@ -192,7 +192,7 @@ Return to stock, then write off. Input credit on destroyed goods is reversed; he
 
 **6. Operator accepts a claim of ₹4,000 for a unit lost in its warehouse**
 
-Treated as compensation for lost stock; the GST character of the claim needs the accountant's decision.
+Treated as compensation for lost stock; the GST character of the claim needs the accountant's decision. The lost unit also leaves stock at its cost, with the input credit reversal, by the second entry of journal 5; the claim is income against that loss and does not replace it.
 
 | Account | Debit | Credit |
 |---|---|---|
@@ -409,9 +409,9 @@ A check on this page is at level warn unless another level is stated; the entity
 | SEC-ECM-R-001 | Each channel must record who sells, who collects and who invoices, and posting must follow that record | Design decision: principal and collector differ by channel |
 | SEC-ECM-R-002 | Orders must be keyed by channel, order id and order-item id; a repeat import must change nothing | Design decision: idempotency |
 | SEC-ECM-R-003 | An order line with an unmapped listing code must not be posted to a default item. The order is kept as a draft for completion with an exception; a user may post it before mapping, and no stock moves for that line until the code is mapped. [decision SWEEP-SEC1-2] | Design decision: stock accuracy |
-| SEC-ECM-R-004 | Sales must post gross; fees and promotions must post to expense accounts | Design decision: the seller is principal, and netting hides turnover |
+| SEC-ECM-R-004 | Sales must post gross of operator fees, at the value on the seller's invoice. A discount shown on that invoice reduces the sale; fees and promotions the operator bills or deducts must post to expense accounts | Design decision: the seller is principal, and netting hides turnover |
 | SEC-ECM-R-005 [India] | An unregistered buyer's place of supply must come from the recorded invoice address state | `01-037` |
-| SEC-ECM-R-006 [India] | Operator-generated invoices must be imported with their number and not renumbered | `01-062` |
+| SEC-ECM-R-006 [India] | Operator-generated invoices must be imported with their number and not renumbered. The imported invoice attaches to its order line (SEC-ECM-R-002) and posts one sale; an order line that already has a posted invoice does not post a second one | `01-062` |
 
 ### Settlements and clearing
 
@@ -422,7 +422,7 @@ A check on this page is at level warn unless another level is stated; the entity
 | SEC-ECM-R-009 | The system must show delivered orders with no settlement after the channel's cycle | Design decision: finds unpaid orders |
 | SEC-ECM-R-010 | Reserves held and released must be tracked separately from fees | `S-ECM-015` |
 | SEC-ECM-R-011 | Each payout must match a bank line by reference and amount, with tolerance as a setting | Design decision: bank proof |
-| SEC-ECM-R-012 | The system must compare charged fees with the stored rate card and list differences | Design decision: fee disputes |
+| SEC-ECM-R-012 | For each order line the system must work out the expected commission (by category and price band), fixed and closing fees, and shipping (by the item master's weight and dimensions, the weight slab and the zone) from the dated rate card stored for the operator or courier, compare each with the amount charged, and list the differences above a tolerance setting with the weight the operator or courier billed. The list totals by fee type and feeds the claims tracker (SEC-ECM-R-030) | Design decision: fee disputes |
 | SEC-ECM-R-013 | Courier remittances must clear COD receivable per shipment, showing shortfalls | `S-ECM-016` |
 | SEC-ECM-R-014 | Gateway payouts must split payment, refund, fee, tax on fee and dispute lines | `S-ECM-017`, `S-ECM-018` |
 
@@ -441,7 +441,7 @@ A check on this page is at level warn unless another level is stated; the entity
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-ECM-R-020 [India] | For an unregistered seller profile, an inter-state order or an operator sale in a second state is a check at level warn that shows what the law expects. The order goes on if the user chooses. [decision SWEEP-SEC1-5] | `S-ECM-005` |
-| SEC-ECM-R-021 [India] | Turnover against the threshold must be tracked per PAN with early warning | `S-ECM-005`, `01-002` |
+| SEC-ECM-R-021 [India] | Turnover against the threshold must be tracked per PAN, with a warning when it reaches a set share of the threshold (default 80%) and again when it is crossed | `S-ECM-005`, `01-002` |
 | SEC-ECM-R-022 [India] | For a composition seller profile, an inter-state order is a check at level warn that shows the consequence. [decision SWEEP-SEC1-5] | `S-ECM-004` |
 | SEC-ECM-R-023 [India] | For a rule 14B registration the system must check, at level warn, that a home-state registration exists, that the sale is through an operator and that there is only one such registration per state; warn before the cap in `gst.rule14b.cap`; and flag a withdrawn warehouse consent with its amendment due date. [decision SWEEP-SEC1-6] | `01-018`, `S-ECM-024` |
 | SEC-ECM-R-024 [India] | GSTR-1 must classify operator supplies into table 14 by operator GSTIN and avoid counting them twice in the totals | `S-ECM-007` |
@@ -453,10 +453,10 @@ A check on this page is at level warn unless another level is stated; the entity
 |---|---|---|
 | SEC-ECM-R-026 | A return must link to the original order line and record whether goods arrived, their condition and the refund | `S-ECM-013` |
 | SEC-ECM-R-027 [India] | A credit note after the tax cutoff is proposed with no tax adjustment. A person may add one with a reason, as for any [tax override](/core/tax-engine/), and is warned that the law does not allow it in the return; the document still stands in the books. [decision SWEEP-SEC1-7] | `01-070` |
-| SEC-ECM-R-028 | Stock must be re-entered only on physical receipt, never on the return request | Design decision: stock accuracy |
+| SEC-ECM-R-028 | Stock is re-entered on physical receipt, not on the return request. Re-entering it before receipt is a check at level warn, and the unit is shown as in transit until the receipt is recorded | Design decision: stock accuracy |
 | SEC-ECM-R-029 [India] | Writing off damaged or lost goods must propose the input credit reversal | `01-217` |
-| SEC-ECM-R-030 | Claims for lost or damaged stock must be tracked from filing to settlement | Design decision: recovery |
-| SEC-ECM-R-031 [India] | Transfers between own registrations must raise an invoice and an e-way bill where required | `01-048`, `01-110` |
+| SEC-ECM-R-030 | Claims for lost or damaged stock must be tracked from filing to settlement. Each channel holds its claim window in days. A return debited by the operator with no warehouse receipt, a receipt marked wrong, used or damaged, and a unit the operator reports lost each open a claim task with its last date, and the system warns before the window closes. A claim not filed by the window is listed with its value | Design decision: recovery |
+| SEC-ECM-R-031 [India] | Transfers between own registrations must raise an invoice and an e-way bill where required. Where the operator moves the seller's stock between its fulfilment centres in different states, the system must import the operator's stock transfer report, raise the transfer invoices from it between the two registrations, and list any movement in the report that has no invoice | `01-048`, `01-110` |
 | SEC-ECM-R-032 | Stock at fulfilment centres must be a location with counts reconciled to operator inventory reports | Design decision: custody |
 
 ### Consumer rules and invoices
@@ -475,6 +475,7 @@ A check on this page is at level warn unless another level is stated; the entity
 | SEC-ECM-R-037 | Deductions on a platform payment must become draft debit or credit notes. Posting one is at level ask for a reason; approval is an option the entity may set. [decision SWEEP-SEC1-8] | Design decision: no silent write-off |
 | SEC-ECM-R-038 | Agents may parse reports and propose matches and claims, but must not submit returns or write off beyond their autonomy level | Design decision: control |
 | SEC-ECM-R-039 | Every report figure must drill to the order line and source file | Design decision: audit |
+| SEC-ECM-R-047 | The system must report contribution per order line, item and channel: sale value less returns, cost of goods, operator fees, shipping and return shipping, gateway or collection fees, write-offs of returned stock, and advertising spend allocated by the campaign or item it was spent on, or by sales value where no link exists. Each figure drills to its settlement line. | Design decision: an owner needs profit per item after returns and fees to decide what to list; common practice, not sourced |
 | SEC-ECM-R-040 | A social-channel UPI receipt with no matching order is kept as an unallocated advance with an exception. A user may record it as a sale without an order, after a check at level warn. That sale takes up the advance, and an order recorded later is linked to it, so no second sale is booked. [decision SWEEP-SEC1-9] | Design decision: avoids unexplained receipts |
 
 ### Documents, cash and filing
@@ -514,7 +515,7 @@ A check on this page is at level warn unless another level is stated; the entity
 - Rajya Sabha passage, assent and commencement of the CGST (Amendment) Bill, 2026.
 - State e-way bill thresholds and state-specific enrolment limits.
 - The GST character of operator claim reimbursements.
-- The base on which operators compute the 0.1% income-tax deduction when GST is shown separately.
+- The base on which operators compute the 0.1% income-tax deduction when GST is shown separately. The auditor's recollection is that a 2023 CBDT guideline circular takes the amount without GST where the tax is shown separately and the deduction is made on credit; journal 2 follows the operator's report and that circular was not opened.
 - Operator-specific fee schedules, settlement cycles and report columns: vendor guides only; official seller documentation was not opened.
 - Legal Metrology declarations for online listings, and packaging producer-responsibility rules.
 - The official gazette text of the 2026 consumer e-commerce amendment (read through a law-firm article).

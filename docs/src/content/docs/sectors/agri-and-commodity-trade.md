@@ -330,7 +330,7 @@ Checks named here are at the default level and the entity may raise them. When a
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-AGR-R-006 | An agency sale must post gross produce value to the principal payable and only commission and agent charges to income. | `S-AGR-013`, `S-AGR-028` |
+| SEC-AGR-R-006 | An agency sale must post gross produce value to the principal payable and only commission and agent charges to income. Moving any other amount from a principal payable to the agent's income, or writing a principal payable back, is a check at level ask for a reason by default. The screen states in plain words that the money belongs to the farmer until it is paid. The reason, the user and the time are recorded and shown on the exception list, and the entity may raise the check to ask for approval or stop. | `S-AGR-013`, `S-AGR-028` |
 | SEC-AGR-R-007 | The system must produce the buyer bill and the seller sale voucher from one auction record, with State-specific form numbers as rule-pack data (Haryana Forms I and J). | `S-AGR-018` |
 | SEC-AGR-R-008 | [India] For a principal who is an agriculturist and whose produce is exempt, the system must not treat the commission agent as compulsorily registrable on the agency alone; it must flag review when reverse charge applies. | `S-AGR-014` |
 | SEC-AGR-R-009 | [India] Where the agent invoices the buyer in its own name for a taxable supply of a taxable principal, the system must route it as a Schedule I agency supply and tell the user that registration is required (level warn). The invoice still posts. [decision SWEEP-SEC4-3] | `S-AGR-013`, `S-AGR-014` |
@@ -338,6 +338,8 @@ Checks named here are at the default level and the entity may raise them. When a
 | SEC-AGR-R-011 | [India] Market fee payable must have a due date from the State parameter (seven days in Haryana) and a payment register. | `S-AGR-020` |
 | SEC-AGR-R-012 | The system must export the daily dealer return of purchases and sales with fee status (Haryana Form M). | `S-AGR-019` |
 | SEC-AGR-R-013 | A settlement to a principal must net advances, interest, charges and prior payments and show each on the statement. | `S-AGR-018` |
+| SEC-AGR-R-045 | Interest on farmer advances must be worked out per farmer on the daily balance, from the date of each advance to the date of each recovery, at a rate held per party or season with an effective date (monthly or yearly rate, simple by default). The working must print as a statement the farmer can read, with each advance, each sale adjusted and the days counted. Interest posts at settlement or at period end as the entity chooses, and changing or waiving the computed figure is allowed with a reason. Any State limit on the rate is rule-pack data and a rate above it is a check at level warn. | `S-AGR-017`; Design decision: the farmer account is settled once a season and the interest working is where disputes start. State moneylending limits were not verified. |
+| SEC-AGR-R-046 | Each buyer must have credit days and a credit limit by market custom. The system must show, daily, what is due from each buyer against what has been paid out to farmers for those sales, and work out interest on a buyer's overdue balance at the agreed rate as a proposed debit note. A sale to a buyer over the limit or with overdue bills is a check at level warn. | Design decision: the agent pays the farmer at once and carries the buyer's credit, so buyer delay is the agent's largest cost |
 
 ### Purchases, payments and cash limits
 

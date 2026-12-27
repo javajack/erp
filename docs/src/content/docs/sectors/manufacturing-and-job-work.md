@@ -214,7 +214,7 @@ Residual job-work rate 18% on ₹50,000; contractor tax at 2% on the value befor
 
 ### J8 Inputs not returned within the limit
 
-Challan value ₹40,000 at 18%. Tax is dated back to the send-out date and interest is added when computed. The job worker reimburses the tax.
+Challan value ₹40,000 at 18%. Tax is dated back to the send-out date and interest is added when computed. The job worker reimburses the tax in this example. Where the job worker does not bear it, the debit is an expense of the principal and no receivable is shown.
 
 | Account | Debit | Credit |
 |---|---:|---:|
@@ -424,7 +424,7 @@ The common shape is factory, depot and outside job worker (see [organisation pat
 
 ## Pain points and tools in use today
 
-These notes are context, not a comparison. Tally documents job-work flows with material-out and material-in vouchers for principal and worker (`15-040`, `15-233`). ERPNext permits several consumption entries against a work order (`08-192`); a user issue reports negative finished-goods valuation after repost on particular versions (`15-173`, medium confidence). BUSY and TallyPrime show Udyam fields and MSME ageing (`06-265`, `06-320`). Common practice, not sourced: small units track job-work challans in spreadsheets and find lapsed ones at year end.
+These notes are context, not a comparison. Tally documents job-work flows with material-out and material-in vouchers for principal and worker (`15-040`, `15-233`). ERPNext permits several consumption entries against a work order (`08-192`); a user issue reports negative finished-goods valuation after repost on particular versions (`15-173`, medium confidence). BUSY and TallyPrime show Udyam fields and MSME ageing (`06-265`, `06-320`). Common practice, not sourced: small units track job-work challans in spreadsheets and find lapsed ones at year end. Auditor judgement on 28 December 2026, not researched: the monthly stock statement for the bank is built by hand and does not agree with the books (SEC-MFG-R-051), and large customers pay net of debit notes that the factory learns of only from the payment advice (SEC-MFG-R-052).
 
 ## What the pack contains
 
@@ -493,14 +493,14 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-MFG-R-027 | Backdated cost entries in an open period must revalue affected production entries through reverse-and-repost; for a closed period, an actor with the right to post there posts on the date, and for anyone else the difference posts in the first open period, linked to the original date, with a note. [decision SWEEP-SEC3-33] | Design decision: ledger never edits posted lines. |
 | SEC-MFG-R-028 | Valuation must round unit cost to six decimals and journal amounts to paise, with the residue posted to the last output line. | Design decision: keeps journals balanced and reproducible. |
 | SEC-MFG-R-029 | Power and fuel must be allocated to cost centres by a chosen basis (sub-meter, machine hours or ratio) with fixed and variable parts separate. | `S-MFG-014` |
-| SEC-MFG-R-030 | [India] No GST credit may be claimed on electricity energy charges. | `S-MFG-036` |
+| SEC-MFG-R-030 | [India] The energy charge on an electricity bill carries no GST, so the system proposes no credit on it; a credit line entered against it is a check at level warn. | `S-MFG-036` |
 
 ### Scrap, samples and losses
 
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-MFG-R-031 | [India] A scrap item must carry its class so that reverse charge, GST TDS and income-tax collection are determined from parameters on the document date. | `01-381`, `01-282`, `01-183`, `02-080` |
-| SEC-MFG-R-032 | [India] A scrap sale to a buyer who has given the manufacturing-use declaration must not collect tax, and the declaration must be stored against the invoice. | `02-085` |
+| SEC-MFG-R-032 | [India] A scrap sale to a buyer who has given the manufacturing-use declaration does not collect tax by default, and the declaration must be stored against the invoice. Leaving the collection off with no declaration on file is a check at level warn that shows the liability. | `02-085` |
 | SEC-MFG-R-033 | [India] A purchase of listed waste from an unregistered supplier must create the self-invoice and payment voucher and the reverse-charge liability. | `01-058`, `01-282`, `01-381` |
 | SEC-MFG-R-034 | [India] Disposals marked destroyed, lost, stolen, written off, gift or free sample must compute and post the input tax reversal for the goods and their inputs, with the basis shown. | `04-388`, `11-009` |
 | SEC-MFG-R-035 | [India] The reversal rule must be effective-dated so that a commenced amendment changes only later events; a pending Bill must not. | `S-MFG-031`, `S-MFG-032` |
@@ -534,6 +534,8 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-MFG-R-048 | [India] Cost-record applicability must be computed from turnover, export share, zone flag and product class; the system must warn when a threshold is within 10%. | `S-MFG-024`, `S-MFG-025`, `S-MFG-026`, `S-MFG-027` |
 | SEC-MFG-R-049 | The job-work agent may draft reminders, recall requests and deemed-supply proposals but must not post or file. [decision SWEEP-SEC3-25] | Design decision: tax events need a person. |
 | SEC-MFG-R-050 | [India] Every parameter used in a posting must be stored with its version on the journal explanation. | Design decision: audit reproducibility. |
+| SEC-MFG-R-051 | The system must produce the monthly stock and book-debt statement for a working-capital lender from the stock ledger and the receivable ageing. The lender's margins and the items it does not count (old debts, stock at job workers, slow stock) are settings, and the drawing power is worked out and shown. Recording a statement as submitted with figures that differ from the books is a check at level ask for a reason, and the difference is kept with the statement. | Design decision: auditor judgement, not researched; rule F10, a lender relies on the statement |
+| SEC-MFG-R-052 | A customer's deduction from a payment (rejection, short receipt, rate difference or other debit note) must be recorded from the payment advice against the invoices it names and held as an open disputed item by type. It stays open until it is accepted with a credit note, rebilled by a supplementary invoice or written off with a reason; it must not be posted to discount by default. A price revision with back effect must draft the supplementary invoice or credit note for each original invoice. | Design decision: auditor judgement, not researched; large customers pay net of their own debit notes |
 
 ## Edge cases and scenarios
 
@@ -557,7 +559,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 
 ## Not verified and open questions
 
-- Whether income-tax collection on scrap is on the value with or without GST. The pack holds it as `tcs.base`.
+- Whether income-tax collection on scrap is on the value with or without GST. The pack holds it as `tcs.base`. J11 works it on the value before GST. The other reading, that the collection is on the amount payable by the buyer and so includes GST, gives ₹9,440 in J11. Published guidance seen on 28 December 2026 was split and no CBDT text was opened, so the accountant sets the parameter and J11 is not to be read as the rule.
 - The tax-deduction base on job-work bills where GST is shown separately. Parameter `tds.base_excludes_gst`.
 - Effect of the MSMED interest and disallowance provisions under the new Act where the supplier registers later.
 - Cost-rule thresholds were read from a 2015 study copy; later amendments to sector tables were not checked.

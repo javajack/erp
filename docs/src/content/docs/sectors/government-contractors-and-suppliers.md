@@ -362,6 +362,7 @@ There is no franchise model. The multi-location forms are branch registrations i
 - One State contract clause shows royalty held back until a certificate is produced (`S-GVC-030`).
 - Contract bodies run their own portals for measurements, such as the CPWD electronic measurement book (`S-GVC-022`).
 - GeM generates the acceptance and payment trail for its own orders (`S-GVC-014`, `S-GVC-015`). No import from GeM or a departmental portal has been verified.
+- Auditor judgement on 28 December 2026, not researched: GST is paid on a bill months before the department pays it, and nobody has one figure for the cash locked (SEC-GVC-R-051); site cash is spent by supervisors with few bills and reaches the books late (SEC-GVC-R-052).
 
 ## What the pack contains
 
@@ -427,7 +428,7 @@ Checks use the levels of the [flexibility principle](/product/flexibility-princi
 | SEC-GVC-R-027 | The same advice must not post twice for one payment reference; this is the firm rule that an event is counted once. An advice without a reference that matches another on deductor, date, bills and net amount is a check at level ask for a reason. | Design decision: firm point 5 |
 | SEC-GVC-R-028 | A liquidated damages deduction must post to its own expense account and must not by itself create a GST credit note. [India] | `S-GVC-044` |
 | SEC-GVC-R-029 | A running bill recorded as submitted before the required registrations are on file is a check at level warn, showing that payment may be withheld. [India] | `S-GVC-023` |
-| SEC-GVC-R-030 | A missing statutory due for workers on a contract (wage register, provident fund or insurance payment) must be a check at level ask for a reason. [India] | Design decision: rule F10 |
+| SEC-GVC-R-030 | When a bill is recorded as submitted, or a month is closed, for a contract on which a statutory due for its workers for that period is not recorded (wage register, provident fund or state insurance payment), the system must raise a check at level ask for a reason that names the missing item and says who is exposed. [India] | Design decision: rule F10 |
 
 ### Tax credit reconciliation
 
@@ -463,6 +464,8 @@ Checks use the levels of the [flexibility principle](/product/flexibility-princi
 | SEC-GVC-R-048 | The cess, royalty and security rates used on a contract must be stored with the contract as dated values, so a later parameter change does not restate old bills. | Design decision: history is fixed |
 | SEC-GVC-R-049 | A credit note dated or declared after the parameter cut-off must not reduce output tax; the note posts without tax, and a user choosing to reduce it is a check at level ask for a reason, saying the law does not allow it. [India] | `S-GVC-059` |
 | SEC-GVC-R-050 | The same cess must not be charged to cost twice. A bill deduction for work whose cess the business has already paid must be held as recoverable until adjusted or refunded. [India] | `S-GVC-057`; Design decision: firm point 5 |
+| SEC-GVC-R-051 | A statement by contract and customer office must show the cash locked with the government: bills unpaid with the GST already paid on them, retention, deposits and margin money, royalty held, and GST TDS and income tax deducted but not yet available as credit. Each line shows its age and the event that releases it. | Design decision: auditor judgement, not researched; tax is paid on the invoice long before the department pays |
+| SEC-GVC-R-052 | Each site must be able to run an imprest: cash given to a supervisor, expenses claimed against it with or without a bill, and the balance in hand. A claim with no bill posts with an exception. A cash payment to one payee in a day above the parameter limit is a check at level warn that says the expense is not deductible. A labour payment names the contract and the muster or wage sheet it relates to. [India] | `02-139`; Design decision: auditor judgement, not researched; site cash is where contract cost goes missing |
 
 ## Edge cases and scenarios
 

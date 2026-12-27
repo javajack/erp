@@ -370,6 +370,7 @@ Exporters rarely run franchises. Multi-location exporters may have several GSTIN
 - The realisation period moved during 2026: regulations notified in January set fifteen months and a September amendment made it nine `S-EXP-013`.
 - RoDTEP has been extended in short steps, so exporters cannot be sure of the rate on future orders `S-EXP-024`.
 - General accounting tools cover multi-currency export invoices and GSTR-1 (`06-293`); the shipment-to-remittance-to-refund chain is what the pack adds (Design decision).
+- Auditor judgement on 28 December 2026, not researched: money is received but the shipping bill stays open at the bank because the remittance was never tagged to it (SEC-EXP-R-051), and drawback and refund credits land as lump sums that nobody can trace to a shipping bill (SEC-EXP-R-052).
 
 ## What the pack contains
 
@@ -481,6 +482,8 @@ A check on this page is at level warn unless another level is stated; the entity
 | SEC-EXP-R-048 | Imports from the bank, customs or e-BRC files must be idempotent. An unmatched line does not post by itself: it is kept with an exception until it is matched or a user posts it to the unassigned postings account. [decision SWEEP-SEC1-22] | Design decision: same rules as external feeds. |
 | SEC-EXP-R-049 | An agent may draft refund claims and explain mismatches but must not file, extend a LUT or write off a receivable. | Design decision: these carry legal responsibility. |
 | SEC-EXP-R-050 | For an e-invoice-covered entity, a self-invoice for import of services (such as overseas agent commission) dated on or after the parameter effective date must be queued for an invoice reference number. [India] | `S-EXP-048` |
+| SEC-EXP-R-051 | Each inward remittance must carry the bank's remittance reference and be allocated to shipping bills. The system must list shipping bills that the books show as realised but the bank's file still shows open in EDPMS, and those open on both, with age, and draft from that list the request to the AD bank to tag remittances to shipping bills. The EDPMS status shown is only what the bank's file or advice says; the system never works it out (firm point: an outside system's answer is not invented). [India] | `S-EXP-030`, `S-EXP-016`; Design decision: auditor judgement, not researched; untagged remittances keep bills open at the bank |
+| SEC-EXP-R-052 | Drawback and IGST refund credits that reach the bank as one sum for several shipping bills must be matched to shipping bills from the customs scroll or the exporter's own list, clearing each bill's receivable once. An unmatched part stays on an exception, and a shipping bill with no credit after a number of days the entity sets is listed with its last recorded customs status. [India] | `S-EXP-005`, `S-EXP-026`; Design decision: auditor judgement, not researched; credits arrive without the shipping bill named |
 
 ## Edge cases and scenarios
 
@@ -519,7 +522,7 @@ A check on this page is at level warn unless another level is stated; the entity
 - Re-import of returned export goods: customs duty and benefit repayment.
 - Tax deduction on commission to a non-resident agent: chargeability was not checked.
 - Postal export procedure and benefits.
-- A longer realisation period, reported in secondary sources as twelve months, for exports invoiced or settled in rupees under the 2026 regulations as amended in September 2026. The orchestrating model saw this in a search summary only; the nine-month parameter above must not be applied to rupee-invoiced exports until this is checked.
+- The twelve-month period for exports invoiced or settled in rupees rests on the text of the September 2026 amendment (`S-EXP-014`), so the earlier doubt about it is closed. How the bank classes a shipment invoiced in foreign currency and settled in rupees should be confirmed with the AD bank.
 - GST rate on ocean and air freight and on export insurance.
 
 ## Verification
