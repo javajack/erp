@@ -1,19 +1,19 @@
 {
  "package": "H-HR-RPT",
  "source": "hrms",
- "rules": 224,
+ "rules": 207,
  "by_kind": {
-  "report": 112,
-  "defaulting": 7,
-  "validation": 18,
-  "permission": 20,
-  "calculation": 54,
-  "data-model": 2,
-  "state": 11
+  "report": 94,
+  "defaulting": 9,
+  "validation": 15,
+  "calculation": 55,
+  "permission": 21,
+  "state": 11,
+  "data-model": 2
  },
  "india_specific": 0,
  "confidence": {
-  "high": 224
+  "high": 207
  },
  "dispositions": 0,
  "by_disposition": {},
@@ -25,7 +25,7 @@
  "doctypes": 0,
  "doctypes_unmentioned": [],
  "disposition_share_pct": 0.0,
- "citations": 360,
+ "citations": 403,
  "verifier_version": 2,
  "errors": 0,
  "warnings": [],

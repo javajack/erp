@@ -88,6 +88,8 @@ The Serial No Ledger reads non-cancelled stock ledger entries with posting date-
 
 **Evidence** [serial_no_ledger.py L99–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/serial_no_ledger/serial_no_ledger.py#L99-L108) `get_data`; [stock_ledger.py L2863–2876](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2863-L2876) `get_stock_ledger_entries`; [stock_ledger.py L2897–2909](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2897-L2909) `get_stock_ledger_entries`; [stock_ledger.py L2923–2929](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2923-L2929) `get_stock_ledger_entries`; [serial_no.js L35–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_no/serial_no.js#L35-L39) `<module>`; [serial_no_ledger.js L4–68](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/serial_no_ledger/serial_no_ledger.js#L4-L68) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-rpt-1-256"></a>

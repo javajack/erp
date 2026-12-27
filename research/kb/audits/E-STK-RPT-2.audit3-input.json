@@ -1,0 +1,1604 @@
+{
+ "package": "E-STK-RPT-2",
+ "round": 3,
+ "population": {
+  "rules": 303,
+  "money_rules": 106,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "E-STK-RPT-2-294",
+   "package": "E-STK-RPT-2",
+   "title": "Average age of each item",
+   "kind": "calculation",
+   "applies_to": [
+    "Warehouse wise Item Balance Age and Value report"
+   ],
+   "trigger": "called-by:execute",
+   "statement": "The balance and age report generates FIFO ageing with the report filters and, because it does not ask for warehouse-wise figures, aggregates it per item. An item without ageing data is left out of the report entirely. The age is the quantity weighted number of days from each queue slot date to the to date, rounded to 2 decimals, and 0 when the queue is empty or its total quantity is 0. A serial number slot counts as a quantity of 1.",
+   "conditions": [],
+   "steps": [],
+   "formula": "age = round(sum(date_diff(to_date, date of slot) * qty) / sum(qty), 2)",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py",
+     "symbol": "execute",
+     "start": 46,
+     "end": 46,
+     "anchors": [
+      "FIFOSlots",
+      "generate"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py",
+     "symbol": "execute",
+     "start": 69,
+     "end": 81,
+     "anchors": [
+      "item_ageing",
+      "fifo_queue",
+      "get_average_age"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_ageing/stock_ageing.py",
+     "symbol": "get_average_age",
+     "start": 129,
+     "end": 135,
+     "anchors": [
+      "date_diff",
+      "age_qty",
+      "total_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_ageing/stock_ageing.py",
+     "symbol": "FIFOSlots.generate",
+     "start": 323,
+     "end": 327,
+     "anchors": [
+      "show_warehouse_wise_stock",
+      "_aggregate_details_by_item"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_ageing/stock_ageing.py",
+     "symbol": "get_slot_qty",
+     "start": 138,
+     "end": 142,
+     "anchors": [
+      "is_qty_slot"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-2-248",
+   "package": "E-STK-RPT-2",
+   "title": "Server method that repairs the selected cancelled vouchers",
+   "kind": "state",
+   "applies_to": [
+    "Stock Ledger Entry",
+    "Serial and Batch Bundle"
+   ],
+   "trigger": "api:erpnext.stock.report.stock_ledger_entries_of_cancelled_vouchers.stock_ledger_entries_of_cancelled_vouchers.fix_uncancelled_entries, client",
+   "statement": "`fix_uncancelled_entries` may be called only by a Stock Manager or System Manager. It takes the selected report rows, as a list or JSON text, and reduces them to distinct pairs of voucher type and voucher number. A voucher whose `docstatus` is no longer 2 is skipped without a message, because the data sent by the browser may be stale. For each remaining voucher the user permissions are checked (rule E-STK-RPT-2-223) and the voucher is repaired (rule E-STK-RPT-2-224). A success message is then shown once, saying that the ledger entries of the selected vouchers were cancelled and reposting was queued, even when every voucher was skipped.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Refused with a permission error when the user has neither the Stock Manager nor the System Manager role.",
+    "Refused with a permission error when a record the repair would change is not permitted to the user (rule E-STK-RPT-2-223)."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The repair covers the whole voucher, not only the item and warehouse of the selected row.",
+    "The browser button asks for at least one checked row and a confirmation, and refreshes the report afterwards."
+   ],
+   "porting_notes": [
+    "The method commits nothing itself between vouchers, so it relies on the framework request transaction to undo earlier vouchers when a later one is refused."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_ledger_entries_of_cancelled_vouchers/stock_ledger_entries_of_cancelled_vouchers.py",
+     "symbol": "fix_uncancelled_entries",
+     "start": 205,
+     "end": 223,
+     "anchors": [
+      "only_for",
+      "selected_rows",
+      "validate_voucher_permission"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_ledger_entries_of_cancelled_vouchers/stock_ledger_entries_of_cancelled_vouchers.js",
+     "symbol": "<module>",
+     "start": 55,
+     "end": 76,
+     "anchors": [
+      "getCheckedRows",
+      "fix_uncancelled_entries"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_ledger_entries_of_cancelled_vouchers/test_stock_ledger_entries_of_cancelled_vouchers.py",
+     "symbol": "TestStockLedgerEntriesOfCancelledVouchers.test_fix_requires_stock_manager"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_ledger_entries_of_cancelled_vouchers/test_stock_ledger_entries_of_cancelled_vouchers.py",
+     "symbol": "TestStockLedgerEntriesOfCancelledVouchers.test_fix_reposts_future_entries"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-2-121",
+   "package": "E-STK-RPT-2",
+   "title": "Vouchers with accounting entries but no stock entries",
+   "kind": "report",
+   "applies_to": [
+    "Stock and Account Value Comparison"
+   ],
+   "trigger": "called-by:get_data",
+   "statement": "Each remaining general ledger voucher is listed with stock value 0 and a difference equal to minus its account value, with no minimum threshold.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_and_account_value_comparison/stock_and_account_value_comparison.py",
+     "symbol": "get_gl_ledgers_with_no_stock_ledger_entries",
+     "start": 72,
+     "end": 90,
+     "anchors": [
+      "ledger_type",
+      "difference_value",
+      "GL Entry"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-2-091",
+   "package": "E-STK-RPT-2",
+   "title": "Adding a receipt to the age queue",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock Ageing",
+    "Stock Balance",
+    "Stock Closing Entry",
+    "Warehouse wise Item Balance Age and Value"
+   ],
+   "trigger": "called-by:FIFOSlots._process_stock_ledger_entry",
+   "statement": "A receipt first reuses stock issued by the same voucher from the same item and warehouse. Otherwise serial items get one slot per serial number and batch items batch slots; else if the oldest slot is zero or negative the receipt is added to it and takes the new date; else a new slot of quantity, posting date and value is appended. The test on the head slot is made only on a quantity slot, and an appended slot holds the movement quantity, the posting date and the value difference.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_ageing/stock_ageing.py",
+     "symbol": "FIFOSlots._compute_incoming_stock",
+     "start": 719,
+     "end": 742,
+     "anchors": [
+      "transfer_data",
+      "_add_serial_fifo_slots",
+      "_add_to_negative_fifo_head"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_ageing/stock_ageing.py",
+     "symbol": "FIFOSlots._add_to_negative_fifo_head",
+     "start": 829,
+     "end": 832,
+     "anchors": [
+      "FIFO_DATE_INDEX",
+      "stock_value_difference"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-2-007",
+   "package": "E-STK-RPT-2",
+   "title": "GL-only reposting is offered to Accounts Managers",
+   "kind": "permission",
+   "applies_to": [
+    "Stock and Account Value Comparison"
+   ],
+   "trigger": "client",
+   "statement": "The Repost GL Entries button is added only for users with the Accounts Manager role. It calls `create_gl_reposting_entries` with the ticked rows and the company filter directly, without a confirmation step, and the browser code does not reload the report afterwards.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_and_account_value_comparison/stock_and_account_value_comparison.js",
+     "symbol": "<module>",
+     "start": 78,
+     "end": 95,
+     "anchors": [
+      "has_role",
+      "create_gl_reposting_entries"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-2-225",
+   "package": "E-STK-RPT-2",
+   "title": "Which serial and batch bundles the repair cancels",
+   "kind": "state",
+   "applies_to": [
+    "Stock Ledger Entries of Cancelled Vouchers report",
+    "Serial and Batch Bundle"
+   ],
+   "trigger": "called-by:validate_voucher_permission and cancel_serial_and_batch_bundles",
+   "statement": "The bundles are those of the same voucher type and number with a `docstatus` other than 0 that are either not yet flagged cancelled or still submitted. Bundles recorded under a different voucher type, such as a POS invoice or asset repair, are not included.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_ledger_entries_of_cancelled_vouchers/stock_ledger_entries_of_cancelled_vouchers.py",
+     "symbol": "get_bundles_to_cancel",
+     "start": 272,
+     "end": 279,
+     "anchors": [
+      "docstatus",
+      "is_cancelled",
+      "or_filters"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-2-025",
+   "package": "E-STK-RPT-2",
+   "title": "Multi-row repost from the variance report",
+   "kind": "integration",
+   "applies_to": [
+    "Stock Ledger Variance",
+    "Repost Item Valuation"
+   ],
+   "trigger": "client",
+   "statement": "The Create Reposting Entries button needs ticked rows. After confirmation it calls the invariant check's `create_reposting_entries` with the rows only, without item or warehouse arguments.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "No row is ticked: the user is asked to select rows."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_ledger_variance/stock_ledger_variance.js",
+     "symbol": "<module>",
+     "start": 85,
+     "end": 119,
+     "anchors": [
+      "create_reposting_entries",
+      "selected_rows",
+      "stock_ledger_invariant_check"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-2-290",
+   "package": "E-STK-RPT-2",
+   "title": "Checks before the warehouse wise balance report runs",
+   "kind": "validation",
+   "applies_to": [
+    "Warehouse wise Item Balance Age and Value report"
+   ],
+   "trigger": "report:Warehouse wise Item Balance Age and Value",
+   "statement": "The from date must not be later than the to date. A reposting notice is shown when a valuation repost is queued or running. Without an item or warehouse filter the report refuses to run when more than 500000 uncancelled ledger entries exist in the whole system.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Refused when the from date is later than the to date.",
+    "Refused when neither item nor warehouse is filtered and the ledger is larger than the limit."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py",
+     "symbol": "execute",
+     "start": 28,
+     "end": 34,
+     "anchors": [
+      "validate_date_range",
+      "is_reposting_item_valuation_in_progress",
+      "validate_filters"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py",
+     "symbol": "validate_filters",
+     "start": 131,
+     "end": 138,
+     "anchors": [
+      "item_code",
+      "warehouse",
+      "is_cancelled",
+      "500000"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/utils.py",
+     "symbol": "validate_date_range",
+     "start": 35,
+     "end": 43,
+     "anchors": [
+      "from_date",
+      "to_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/utils.py",
+     "symbol": "is_reposting_item_valuation_in_progress",
+     "start": 776,
+     "end": 783,
+     "anchors": [
+      "Queued",
+      "In Progress"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-2-274",
+   "package": "E-STK-RPT-2",
+   "title": "Differences settled by an Adjustment Entry are hidden",
+   "kind": "report",
+   "applies_to": [
+    "Stock Valuation Comparison report",
+    "Stock Reconciliation"
+   ],
+   "trigger": "called-by:get_rows_to_show",
+   "statement": "The latest Adjustment Entry of an item and warehouse is the last uncancelled ledger row, by posting time, of a `Stock Reconciliation` with that purpose, dated up to the to date when one is given. A differing entry posted before it is marked `adjusted_by` with that voucher. Unless `show_adjusted_differences` is set, the entry no longer counts as a difference, and when all entries are shown its difference figures are set to 0.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_valuation_comparison/stock_valuation_comparison.py",
+     "symbol": "get_rows_to_show",
+     "start": 104,
+     "end": 113,
+     "anchors": [
+      "adjusted_by",
+      "show_adjusted_differences",
+      "DIFFERENCE_FIELDS"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/valuation_adjustment.py",
+     "symbol": "get_adjusted_until",
+     "start": 997,
+     "end": 1025,
+     "anchors": [
+      "ADJUSTMENT_ENTRY",
+      "is_cancelled"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-2-014",
+   "package": "E-STK-RPT-2",
+   "title": "Stock Ledger filters and defaults",
+   "kind": "defaulting",
+   "applies_to": [
+    "Stock Ledger"
+   ],
+   "trigger": "client",
+   "statement": "Company, From Date and To Date are mandatory; company defaults to the user's default, From Date to one month before today and To Date to today. Valuation Field Type offers Currency and Float, default Currency. Enable Serial / Batch Bundle (`segregate_serial_batch_bundle`) is off by default. Warehouses, items, item group, batch, brand, voucher number (free text), project and Include UOM are optional.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_ledger/stock_ledger.js",
+     "symbol": "<module>",
+     "start": 6,
+     "end": 27,
+     "anchors": [
+      "from_date",
+      "to_date",
+      "company"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_ledger/stock_ledger.js",
+     "symbol": "<module>",
+     "start": 116,
+     "end": 129,
+     "anchors": [
+      "valuation_field_type",
+      "segregate_serial_batch_bundle"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_ledger/stock_ledger.js",
+     "symbol": "<module>",
+     "start": 70,
+     "end": 115,
+     "anchors": [
+      "item_group",
+      "voucher_no",
+      "include_uom"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-2-264",
+   "package": "E-STK-RPT-2",
+   "title": "Serial numbers considered for restoring",
+   "kind": "report",
+   "applies_to": [
+    "Stock Qty vs Serial No Count report"
+   ],
+   "trigger": "called-by:restore_serial_nos_in_stock",
+   "statement": "Candidates are serial numbers with a submitted, uncancelled inward bundle line of the item in the warehouses whose master is not Active or Expired, or records a warehouse outside them.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_qty_vs_serial_no_count/stock_qty_vs_serial_no_count.py",
+     "symbol": "get_serial_nos_received_in",
+     "start": 170,
+     "end": 191,
+     "anchors": [
+      "is_cancelled",
+      "distinct",
+      "status",
+      "warehouses"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-2-145",
+   "package": "E-STK-RPT-2",
+   "title": "Stranded pool value",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock Balance"
+   ],
+   "trigger": "called-by:StockBalanceReport.set_pool_rate_on_dimension_rows",
+   "statement": "When all dimensions are shown unfiltered, pool value not explained by quantity times rate, if non-zero at float precision, is added to the row without dimensions, which is created if missing.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_balance/stock_balance.py",
+     "symbol": "StockBalanceReport.get_pool_balances",
+     "start": 280,
+     "end": 304,
+     "anchors": [
+      "stranded_value",
+      "pools",
+      "float_precision"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_balance/stock_balance.py",
+     "symbol": "StockBalanceReport.add_stranded_pool_values",
+     "start": 294,
+     "end": 304,
+     "anchors": [
+      "add_stranded_pool_values"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-2-076",
+   "package": "E-STK-RPT-2",
+   "title": "Ageing ledger replay and Adjustment Entries",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock Ageing",
+    "Stock Balance",
+    "Stock Closing Entry",
+    "Warehouse wise Item Balance Age and Value"
+   ],
+   "trigger": "called-by:FIFOSlots.generate",
+   "statement": "Entries are replayed one at a time in the order read. Before the replay the engine collects the old-style serial reconciliation lines, the submitted return Subcontracting Receipts and the float precision. When no ready entries were passed in, it then loads a closing balance, reads all batch and item valuation settings, and opens a streaming cursor over the ledger, because other queries would break that cursor. Adjustment Entry rows are passed through the lot netting (`net_by_lot`) before being processed, so stock keeps its age. Entries passed in by a caller get no closing balance, and their settings are looked up on demand.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "Streaming cursors forbid other queries while rows are read."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_ageing/stock_ageing.py",
+     "symbol": "FIFOSlots._process_stock_ledger_entries",
+     "start": 347,
+     "end": 372,
+     "anchors": [
+      "AdjustmentNetting",
+      "net_by_lot",
+      "unbuffered_cursor"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/valuation_adjustment.py",
+     "symbol": "AdjustmentNetting.net_by_lot",
+     "start": 801,
+     "end": 815,
+     "anchors": [
+      "split_by_lot",
+      "lot_changes"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-2-012",
+   "package": "E-STK-RPT-2",
+   "title": "Stock Balance highlighting and jump to ledger",
+   "kind": "report",
+   "applies_to": [
+    "Stock Balance",
+    "Stock Ledger"
+   ],
+   "trigger": "client",
+   "statement": "A positive outgoing quantity (`out_qty`) is shown in red and a positive incoming quantity (`in_qty`) in green. A button opens the Stock Ledger report with the same filter values.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_balance/stock_balance.js",
+     "symbol": "<module>",
+     "start": 149,
+     "end": 167,
+     "anchors": [
+      "out_qty",
+      "in_qty",
+      "set_route"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-2-125",
+   "package": "E-STK-RPT-2",
+   "title": "Transaction reposting for purchase vouchers",
+   "kind": "posting",
+   "applies_to": [
+    "Repost Item Valuation",
+    "Stock and Account Value Comparison"
+   ],
+   "trigger": "called-by:create_reposting_entries",
+   "statement": "For each distinct Purchase Receipt or Purchase Invoice row (invoices with `update_stock` off are skipped) a queued transaction repost is submitted with the row's posting date and time, negative stock allowed and valuation rate recalculation. A duplicate rolls back to a savepoint and the loop continues.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_and_account_value_comparison/stock_and_account_value_comparison.py",
+     "symbol": "repost_based_on_transaction",
+     "start": 246,
+     "end": 286,
+     "anchors": [
+      "update_stock",
+      "recalculate_valuation_rate",
+      "savepoint"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [
+    "A code comment speaks of a silent weekly job calling this helper, but no scheduled caller was found in the application sources."
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-2-285",
+   "package": "E-STK-RPT-2",
+   "title": "Draft Adjustment Entry from the comparison",
+   "kind": "posting",
+   "applies_to": [
+    "Stock Valuation Comparison report",
+    "Stock Reconciliation"
+   ],
+   "trigger": "called-by:make_adjustment_entry",
+   "statement": "The remaining pairs are passed to the adjustment entry builder. Pairs with no plan or with a plan reason are reported as not adjusted, the reason being that of the plan or that there are no stock transactions by then. The entry name is returned only when it received item rows. The builder prepares a `Stock Reconciliation` with purpose Adjustment Entry, flagged as made from the valuation comparison, with the chosen date and time as set posting time, the given difference account or else the company stock adjustment account, and the company cost centre. It adds the rows of every plan without a reason and saves it as a draft only when there are rows.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_valuation_comparison/stock_valuation_comparison.py",
+     "symbol": "make_adjustment_entry",
+     "start": 549,
+     "end": 564,
+     "anchors": [
+      "make_draft_adjustment_entry",
+      "plans",
+      "adjustment_entry"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/valuation_adjustment.py",
+     "symbol": "make_adjustment_entry",
+     "start": 317,
+     "end": 341,
+     "anchors": [
+      "ADJUSTMENT_ENTRY",
+      "is_made_from_valuation_comparison",
+      "set_posting_time",
+      "insert"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/valuation_adjustment.py",
+     "symbol": "get_stock_adjustment_account",
+     "start": 344,
+     "end": 347,
+     "anchors": [
+      "stock_adjustment_account",
+      "Stock Adjustment"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/valuation_adjustment.py",
+     "symbol": "make_item_row",
+     "start": 350,
+     "end": 360,
+     "anchors": [
+      "allow_zero_valuation_rate",
+      "use_serial_batch_fields"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [
+    "How the adjustment plans and their rows are computed belongs to the adjustment module and is not described here."
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-2-008",
+   "package": "E-STK-RPT-2",
+   "title": "Value comparison actions need ticked rows",
+   "kind": "validation",
+   "applies_to": [
+    "Stock and Account Value Comparison"
+   ],
+   "trigger": "client",
+   "statement": "Both reposting buttons of the value comparison refuse to continue when no row is ticked.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "No row is ticked: the user is asked to select rows."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_and_account_value_comparison/stock_and_account_value_comparison.js",
+     "symbol": "<module>",
+     "start": 99,
+     "end": 108,
+     "anchors": [
+      "get_selected_rows",
+      "getCheckedRows"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-2-213",
+   "package": "E-STK-RPT-2",
+   "title": "Single opening row of a dimension filtered ledger",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock Ledger report"
+   ],
+   "trigger": "called-by:execute",
+   "statement": "The per item and warehouse openings of a dimension filtered ledger are added into one opening row with total quantity, total stock value and an average rate of value over quantity, or 0 when the quantity is 0. Without openings the result is empty and no opening row is shown.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_ledger/stock_ledger.py",
+     "symbol": "get_inv_dimension_opening_row",
+     "start": 960,
+     "end": 973,
+     "anchors": [
+      "stock_value",
+      "valuation_rate"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_ledger/stock_ledger.py",
+     "symbol": "execute",
+     "start": 67,
+     "end": 67,
+     "anchors": [
+      "opening_rows"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-2-013",
+   "package": "E-STK-RPT-2",
+   "title": "Inventory dimension filters on Stock Balance and Stock Ledger",
+   "kind": "automation",
+   "applies_to": [
+    "Stock Balance",
+    "Stock Ledger",
+    "Inventory Dimension"
+   ],
+   "trigger": "client",
+   "statement": "Both reports ask the server for the inventory dimensions and add a multi-select filter for each one that has no filter yet (inserted at position 8 in Stock Balance and 10 in Stock Ledger); an existing filter with the same field name is turned into a multi-select. In Stock Balance an added filter shows only when `show_dimension_wise_stock` is ticked. Each added or converted filter takes its choices from the records of the dimension document type, and an added filter is labelled with that document type name. In Stock Ledger an added filter is always shown.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_balance/stock_balance.js",
+     "symbol": "<module>",
+     "start": 169,
+     "end": 169,
+     "anchors": [
+      "add_inventory_dimensions",
+      "Stock Balance"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_ledger/stock_ledger.js",
+     "symbol": "<module>",
+     "start": 172,
+     "end": 172,
+     "anchors": [
+      "add_inventory_dimensions",
+      "Stock Ledger"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/utils.js",
+     "symbol": "<module>",
+     "start": 358,
+     "end": 392,
+     "anchors": [
+      "get_inventory_dimensions",
+      "show_dimension_wise_stock",
+      "MultiSelectList"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-2-198",
+   "package": "E-STK-RPT-2",
+   "title": "Batch filter on the listed ledger rows",
+   "kind": "report",
+   "applies_to": [
+    "Stock Ledger report"
+   ],
+   "trigger": "called-by:get_stock_ledger_entries",
+   "statement": "With a `batch_no` filter a row is listed when it names that batch directly or uses one of the bundles that contain it. Those bundles are the submitted batch bundles with a voucher number that have a line with the batch. With no such bundle only the direct batch field is matched.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_ledger/stock_ledger.py",
+     "symbol": "get_stock_ledger_entries",
+     "start": 526,
+     "end": 534,
+     "anchors": [
+      "batch_no",
+      "get_serial_and_batch_bundles"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_ledger/stock_ledger.py",
+     "symbol": "get_serial_and_batch_bundles",
+     "start": 541,
+     "end": 558,
+     "anchors": [
+      "has_batch_no",
+      "voucher_no",
+      "batch_no"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-2-069",
+   "package": "E-STK-RPT-2",
+   "title": "Ageing buckets for quantity and value",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock Ageing"
+   ],
+   "trigger": "called-by:get_report_row",
+   "statement": "A slot goes into the first age range whose limit is greater than or equal to its age in days, otherwise into the last open bucket. Its quantity (1 for serialised items) and value are added to the bucket, rounding each running sum to the float precision. When a bucket's quantity is zero and its value is near zero at 2 decimals, the value is set to 0.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_ageing/stock_ageing.py",
+     "symbol": "get_range_age",
+     "start": 145,
+     "end": 157,
+     "anchors": [
+      "has_serial_no",
+      "stock_value",
+      "add_to_range_bucket"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_ageing/stock_ageing.py",
+     "symbol": "get_age_bucket_index",
+     "start": 160,
+     "end": 177,
+     "anchors": [
+      "age_limit",
+      "round_off_if_near_zero",
+      "bucket_index"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/valuation.py",
+     "symbol": "round_off_if_near_zero",
+     "start": 274,
+     "end": 281,
+     "anchors": [
+      "precision",
+      "10**precision"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_ageing/stock_ageing.py",
+     "symbol": "add_to_range_bucket",
+     "start": 170,
+     "end": 177,
+     "anchors": [
+      "add_to_range_bucket"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-2-083",
+   "package": "E-STK-RPT-2",
+   "title": "Processing one ledger entry for ageing",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock Ageing",
+    "Stock Balance",
+    "Stock Closing Entry",
+    "Warehouse wise Item Balance Age and Value"
+   ],
+   "trigger": "called-by:FIFOSlots._process_stock_ledger_entries",
+   "statement": "Each entry belongs to an item and warehouse queue. A positive quantity is treated as a receipt and anything else as an issue, which takes from the newest slots for LIFO items and from the oldest otherwise. Then reconciliation revaluation, balance update and serial trimming follow. An entry with zero quantity therefore goes down the issue path.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_ageing/stock_ageing.py",
+     "symbol": "FIFOSlots._process_stock_ledger_entry",
+     "start": 498,
+     "end": 515,
+     "anchors": [
+      "LIFO",
+      "_compute_incoming_stock",
+      "_trim_serial_fifo_queue"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-2-302",
+   "package": "E-STK-RPT-2",
+   "applies_to": [
+    "Warehouse wise Item Balance Age and Value report"
+   ],
+   "conditions": [],
+   "steps": [],
+   "formula": "bal_qty = sum(qty_diff); bal_val = sum(stock_value_difference)",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The report's rows later use only the balance quantity and balance value of a group (rule E-STK-RPT-2-293)."
+   ],
+   "porting_notes": [],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "title": "Running balance quantity, value and valuation rate",
+   "kind": "calculation",
+   "trigger": "called-by:get_item_warehouse_map",
+   "statement": "Every ledger row, whatever its posting date, adds its quantity change to the group's balance quantity (`bal_qty`) and its value change to the balance value (`bal_val`). The group's valuation rate (`val_rate`) is overwritten with the valuation rate of each row, so the rate of the last row processed remains, even if that value is empty.",
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py",
+     "symbol": "get_item_warehouse_map",
+     "start": 208,
+     "end": 208,
+     "anchors": [
+      "stock_value_difference",
+      "value_diff"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py",
+     "symbol": "get_item_warehouse_map",
+     "start": 222,
+     "end": 224,
+     "anchors": [
+      "val_rate",
+      "valuation_rate",
+      "bal_qty",
+      "bal_val"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py",
+     "symbol": "execute",
+     "start": 60,
+     "end": 61,
+     "anchors": [
+      "bal_qty",
+      "bal_val"
+     ]
+    }
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-2-267",
+   "package": "E-STK-RPT-2",
+   "title": "Last movement of serial numbers from bundles, then old ledger text",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock Qty vs Serial No Count report"
+   ],
+   "trigger": "called-by:restore_serial_nos_in_stock and sync_serial_no_status_for_item",
+   "statement": "The last movement is taken from serial and batch bundles; only for serial numbers not found there is the older text field of the ledger consulted.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_qty_vs_serial_no_count/stock_qty_vs_serial_no_count.py",
+     "symbol": "get_last_ledger_moves",
+     "start": 242,
+     "end": 247,
+     "anchors": [
+      "get_last_bundle_moves",
+      "set_legacy_last_moves",
+      "missing"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-2-030",
+   "package": "E-STK-RPT-2",
+   "title": "Synchronising serial numbers to the stock ledger",
+   "kind": "integration",
+   "applies_to": [
+    "Stock Qty vs Serial No Count",
+    "Serial No"
+   ],
+   "trigger": "client",
+   "statement": "The Sync Serial No Status button requires a warehouse to be chosen. After the user confirms that warehouse and status of the counted serial numbers will be set to match the stock ledger, it calls `sync_serial_no_status` for that warehouse. Only the warehouse is sent, so no item is passed even though the method accepts one. The page is frozen during the call, and the browser code does not reload the report.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "No warehouse is chosen: the user is asked to select one and nothing happens."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_qty_vs_serial_no_count/stock_qty_vs_serial_no_count.js",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 27,
+     "anchors": [
+      "sync_serial_no_status",
+      "warehouse",
+      "confirm"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-2-169",
+   "package": "E-STK-RPT-2",
+   "title": "Snapshot computation of current period balances",
+   "kind": "report",
+   "applies_to": [
+    "Stock Balance report"
+   ],
+   "trigger": "called-by:StockBalanceReport.run (snapshot)",
+   "statement": "For the current period the snapshot run collects the opening vouchers, loads the ledger copy and counts serial number reconciliations. It combines the individually replayed ledger rows with the pre-summed segments, sorts them by `row_no` and passes them through `AdjustmentNetting`. That step merges consecutive rows of one Adjustment Entry (a `Stock Reconciliation` of that purpose, flagged `is_adjustment_entry`, whose document status is not draft) for the same item and warehouse into one entry: quantity and value difference are summed, and balance quantity, stock value and rate come from the last row. Each resulting change is applied in order. Finally rows with no figures are removed, keeping the inventory dimension fields out of the zero test.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_balance/stock_balance_snapshot.py",
+     "symbol": "StockBalanceSnapshotReport.prepare_item_warehouse_map_for_current_period",
+     "start": 181,
+     "end": 193,
+     "anchors": [
+      "load_ledger",
+      "AdjustmentNetting",
+      "row_no",
+      "filter_items_with_no_transactions"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/valuation_adjustment.py",
+     "symbol": "AdjustmentNetting.is_adjustment",
+     "start": 758,
+     "end": 764,
+     "anchors": [
+      "is_adjustment_entry",
+      "voucher_type"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/valuation_adjustment.py",
+     "symbol": "AdjustmentNetting.net",
+     "start": 765,
+     "end": 808,
+     "anchors": [
+      "merged_key",
+      "stock_value_difference"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_balance/test_stock_balance_snapshot.py",
+     "symbol": "TestStockBalanceSnapshot.test_adjustment_entry_is_a_plain_delta"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-2-196",
+   "package": "E-STK-RPT-2",
+   "title": "Stock Ledger columns",
+   "kind": "report",
+   "applies_to": [
+    "Stock Ledger report",
+    "Stock Ledger Entry preview"
+   ],
+   "trigger": "report:Stock Ledger, called-by:get_stock_ledger_preview",
+   "statement": "The columns are date, item, item name, stock unit, one link column per inventory dimension, in quantity, out quantity, balance quantity, warehouse, item group, brand, description, incoming rate, average balance rate, outgoing rate, balance value, value change, voucher type, voucher number, bundle, batch, serial number, project and company. The average and outgoing rate columns take their type from `valuation_field_type` and format as company currency only when it is Currency. The bundle, batch and serial columns are hidden unless `segregate_serial_batch_bundle` is set. The same column list is reused by the stock ledger preview of an unsaved transaction.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_ledger/stock_ledger.py",
+     "symbol": "get_columns",
+     "start": 302,
+     "end": 400,
+     "anchors": [
+      "get_inventory_dimensions",
+      "valuation_field_type",
+      "in_out_rate"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_ledger/stock_ledger.py",
+     "symbol": "get_columns",
+     "start": 401,
+     "end": 475,
+     "anchors": [
+      "stock_value_difference",
+      "segregate_serial_batch_bundle",
+      "company"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "get_stock_ledger_preview",
+     "start": 2964,
+     "end": 3005,
+     "anchors": [
+      "get_sl_columns",
+      "update_stock"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-2-038",
+   "package": "E-STK-RPT-2",
+   "title": "Total Stock Summary filters",
+   "kind": "defaulting",
+   "applies_to": [
+    "Total Stock Summary"
+   ],
+   "trigger": "client",
+   "statement": "Group By is mandatory with choices Warehouse (default) and Company. Company is mandatory with the user's default, and is hidden when grouping by Company. The company filter stays declared mandatory even while it is hidden.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/total_stock_summary/total_stock_summary.js",
+     "symbol": "<module>",
+     "start": 5,
+     "end": 25,
+     "anchors": [
+      "group_by",
+      "depends_on",
+      "Warehouse"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [
+    "The company filter is both required and hidden when grouping by Company; how the form treats that is decided by the framework."
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-2-021",
+   "package": "E-STK-RPT-2",
+   "title": "Invariant check filters",
+   "kind": "defaulting",
+   "applies_to": [
+    "Stock Ledger Invariant Check"
+   ],
+   "trigger": "client",
+   "statement": "The report takes one item (stock items only) and one warehouse, both declared with a `mandatory` property, plus Show Incorrect Entries (`show_incorrect_entries`), off by default. Rows can be ticked.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_ledger_invariant_check/stock_ledger_invariant_check.js",
+     "symbol": "<module>",
+     "start": 14,
+     "end": 55,
+     "anchors": [
+      "mandatory",
+      "show_incorrect_entries",
+      "is_stock_item"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [
+    "The form property used is `mandatory`, not the usual required flag, so whether the form enforces it is decided by the framework."
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-2-010",
+   "package": "E-STK-RPT-2",
+   "title": "Stock Balance item and warehouse pickers",
+   "kind": "defaulting",
+   "applies_to": [
+    "Stock Balance",
+    "Item",
+    "Warehouse"
+   ],
+   "trigger": "client",
+   "statement": "Items and warehouses are multi-select. The item picker searches up to 10 stock items (`is_stock_item` 1) within the chosen item group. The warehouse picker is narrowed by warehouse type and company when set. Item results are narrowed by item group only when one is chosen.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_balance/stock_balance.js",
+     "symbol": "<module>",
+     "start": 37,
+     "end": 91,
+     "anchors": [
+      "item_query",
+      "is_stock_item",
+      "warehouse_type"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py",
+   "symbol": "execute",
+   "start": 27,
+   "end": 94,
+   "rule_ids": [
+    "E-STK-RPT-2-073",
+    "E-STK-RPT-2-290",
+    "E-STK-RPT-2-291",
+    "E-STK-RPT-2-292",
+    "E-STK-RPT-2-293",
+    "E-STK-RPT-2-294",
+    "E-STK-RPT-2-295",
+    "E-STK-RPT-2-296",
+    "E-STK-RPT-2-299",
+    "E-STK-RPT-2-300",
+    "E-STK-RPT-2-302",
+    "E-STK-RPT-2-304"
+   ]
+  },
+  {
+   "path": "erpnext/stock/report/stock_and_account_value_comparison/stock_and_account_value_comparison.py",
+   "symbol": "validate_closed_periods",
+   "start": 384,
+   "end": 430,
+   "rule_ids": [
+    "E-STK-RPT-2-127"
+   ]
+  },
+  {
+   "path": "erpnext/stock/report/stock_ledger/stock_ledger.py",
+   "symbol": "get_opening_balance_from_batch",
+   "start": 645,
+   "end": 731,
+   "rule_ids": [
+    "E-STK-RPT-2-203",
+    "E-STK-RPT-2-204"
+   ]
+  },
+  {
+   "path": "erpnext/stock/report/stock_ageing/stock_ageing.py",
+   "symbol": "FIFOSlots._consume_fifo_slots",
+   "start": 930,
+   "end": 965,
+   "rule_ids": [
+    "E-STK-RPT-2-096"
+   ]
+  }
+ ]
+}

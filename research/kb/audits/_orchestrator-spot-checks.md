@@ -133,3 +133,7 @@ The lane dropped 11 of 72 rules and its notes did not say why, so I read its dro
 ## 60. Consolidation of E-STK-RPT-2 after an id collision in the merge step
 
 The merge step left 11 ids each carried by two different rules; the consolidation lane was told to renumber them. Checked afterwards: no id is carried twice; the seven chunk outputs hold 311 rules and the final file 303, and exactly 8 chunk rules have no rule in the final file with the same opening words, which equals the 8 duplicates the lane says it folded. Read one fold (chunk rule 048 into rule 170): rule 170 states the same numbering, opening test and replay test, with the precision unit as a formula. The automatic check had flagged it only because field names were replaced by words. A scan of all 62 packages finds no other duplicate id.
+
+## 61. Consolidation of H-HR-RPT after 19 duplicate ids in the merge step
+
+The consolidation lane folded 27 overlapping rules and moved 18 to new ids. Checked: no id is carried twice; 234 chunk rules less 27 folded equals the 207 in the final file. Read two folds the automatic check flagged for missing field names: screen-filter rule 013 into rule 157 (leave ledger) and rule 015 into rule 161 (monthly attendance). Both targets state the same defaults, required filters, company limits and choices in words. Nothing lost in the two checked.

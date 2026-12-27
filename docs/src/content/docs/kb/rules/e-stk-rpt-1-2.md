@@ -84,6 +84,8 @@ If the company has at most one non-group account of type Stock, no warehouse res
 
 **Tests cited** `TestIncorrectStockValueReport.test_rows_of_warehouses_under_another_account_are_left_out`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-rpt-1-126"></a>
@@ -223,9 +225,15 @@ The report has one row per selected item in item code order with name, group, br
 
 `calculation` · trigger `called-by:execute` · applies to Item Prices · confidence high
 
-Currency precision is the default `currency_precision` when set, otherwise the number of decimals implied by the default `number_format` (falling back to the pattern #,###.##).
+Currency precision is the default `currency_precision`, converted to an integer, when it is not empty, and otherwise the number of decimals implied by the default `number_format` (falling back to the pattern #,###.##). The Item Prices report then uses 2 whenever this result is 0.
+
+**Edge cases**
+
+- A configured precision of 0, or a number format without decimals, is replaced by 2 in Item Prices.
 
 **Evidence** [utils.py L1328–1334](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1328-L1334) `get_currency_precision`; [item_prices.py L26–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/item_prices/item_prices.py#L26-L26) `execute`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -348,6 +356,8 @@ val_rate = sum(actual_qty * valuation_rate) / sum(actual_qty)
 
 **Evidence** [item_prices.py L237–255](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/item_prices/item_prices.py#L237-L255) `get_valuation_rate`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-rpt-1-144"></a>
@@ -391,6 +401,8 @@ When warehouses are selected in the Item Shortage Report, each selected warehous
 **Evidence** [item_shortage_report.py L65–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/item_shortage_report/item_shortage_report.py#L65-L70) `get_warehouses_with_descendants`; [item_shortage_report.py L56–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/item_shortage_report/item_shortage_report.py#L56-L57) `get_data`; [nestedset.py L455–470](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L455-L470) `get_descendants_of`
 
 **Tests cited** `TestItemShortageReport.test_group_warehouse_includes_its_warehouses`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -936,16 +948,13 @@ The Itemwise Recommended Reorder Level report makes one row per item returned by
 
 - Items with no movement are still listed, with a reorder level equal to `safety_stock`.
 - Returns larger than deliveries can make delivered quantity, the average and the level negative; no floor is applied.
-
-**Open questions**
-
-- The dates are optional in the form; what happens to the day count when one is missing depends on the framework's date parsing.
+- A missing From Date or To Date is read as the current date when the period length is computed; the movement queries then refuse to run without both dates (see [E-STK-RPT-1-185](/kb/rules/e-stk-rpt-1-2/#e-stk-rpt-1-185)).
 
 **Formula**
 
 days = (to_date - from_date) + 1; avg = round((consumed + delivered) / days, float_precision); reorder level = avg * lead_time_days + safety_stock
 
-**Evidence** [itemwise_recommended_reorder_level.py L13–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/itemwise_recommended_reorder_level/itemwise_recommended_reorder_level.py#L13-L51) `execute`; [utils.py L35–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L35-L43) `validate_date_range`; [data.py L1242–1255](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1242-L1255) `rounded`
+**Evidence** [itemwise_recommended_reorder_level.py L13–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/itemwise_recommended_reorder_level/itemwise_recommended_reorder_level.py#L13-L51) `execute`; [utils.py L35–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L35-L43) `validate_date_range`; [data.py L1242–1255](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1242-L1255) `rounded`; [data.py L119–127](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L119-L127) `getdate`
 
 **Tests cited** `TestItemwiseRecommendedReorderLevel.test_from_date_after_to_date_is_refused_with_the_right_message`, `TestItemwiseRecommendedReorderLevel.test_bundle_deliveries_count_for_their_components`
 
@@ -1159,6 +1168,8 @@ Vendor invoices are read from the Landed Cost Vendor Invoice rows with `docstatu
 **Evidence** [landed_cost_report.py L155–176](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/landed_cost_report/landed_cost_report.py#L155-L176) `get_vendor_invoices`; [landed_cost_report.py L71–73](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/landed_cost_report/landed_cost_report.py#L71-L73) `get_data`
 
 **Tests cited** `TestLandedCostReport.test_vendor_invoices_are_listed_on_their_own_rows`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1559,6 +1570,8 @@ If the scope check passes and the user has select permission on Batch, the batch
 
 **Tests cited** `TestSerialAndBatchSummary.test_batch_filter_lists_nothing_without_access_to_batches`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-rpt-1-219"></a>
@@ -1625,6 +1638,8 @@ Each ledger run applies the user's Warehouse user permissions for Stock Ledger E
 
 **Evidence** [stock_ledger.py L825–839](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger/stock_ledger.py#L825-L839) `apply_permitted_warehouses`; [stock_ledger.py L31–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger/stock_ledger.py#L31-L33) `execute`; [negative_batch_report.py L97–109](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/negative_batch_report/negative_batch_report.py#L97-L109) `get_data`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-rpt-1-225"></a>
@@ -1636,6 +1651,8 @@ Each ledger run applies the user's Warehouse user permissions for Stock Ledger E
 The browser requires Company (user default) and Date (today) for the Product Bundle Balance report and offers item, item group, brand and warehouse filters. The item picker is limited to non-stock items (`is_stock_item` 0). Rows without a `parent_item`, that is the bundle rows, are shown in bold. The server itself requires none of these filters.
 
 **Evidence** [product_bundle_balance.js L4–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/product_bundle_balance/product_bundle_balance.js#L4-L66) `<module>`; [product_bundle_balance.py L19–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/product_bundle_balance/product_bundle_balance.py#L19-L20) `execute`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1679,6 +1696,8 @@ Starting records of a trace are read from the Serial No or Batch master, with th
 A lookup by name returns that master record of the traced document type, or nothing if it does not exist there.
 
 **Evidence** [serial_no_and_batch_traceability.py L332–335](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/serial_no_and_batch_traceability/serial_no_and_batch_traceability.py#L332-L335) `ReportData.get_serial_no_batches`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1735,6 +1754,8 @@ A node takes its quantity, warehouse and posting date-time from the submitted en
 **Evidence** [serial_no_and_batch_traceability.py L200–230](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/serial_no_and_batch_traceability/serial_no_and_batch_traceability.py#L200-L230) `ReportData.get_data_from_sabb`
 
 **Tests cited** `TestSerialNoAndBatchTraceability.test_backward_trace_sums_every_output_row_of_the_batch`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1897,6 +1918,8 @@ Going forward, only Stock Entries of purpose Manufacture or Repack lead onward; 
 **Evidence** [serial_no_and_batch_traceability.py L484–509](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/serial_no_and_batch_traceability/serial_no_and_batch_traceability.py#L484-L509) `ReportData.process_manufacture_or_repack_entry`; [serial_no_and_batch_traceability.py L529–540](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/serial_no_and_batch_traceability/serial_no_and_batch_traceability.py#L529-L540) `ReportData.process_manufacture_or_repack_entry`
 
 **Tests cited** `TestSerialNoAndBatchTraceability.test_forward_trace_gives_customers_to_every_entry_making_the_batch`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

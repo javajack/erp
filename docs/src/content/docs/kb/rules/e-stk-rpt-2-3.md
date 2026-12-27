@@ -241,9 +241,11 @@ Among the candidate serial numbers, those whose last ledger movement has a posit
 
 `report` · trigger `called-by:restore_serial_nos_in_stock` · applies to Stock Qty vs Serial No Count report · confidence high
 
-Candidates are serial numbers with a submitted, uncancelled inward bundle line of the item in the warehouses whose master is not Active or Expired, or records a warehouse outside them.
+Candidates are serial numbers with a submitted, uncancelled inward bundle line of the item in the warehouses, whose master either has a status other than Active or Expired, or has no warehouse or a warehouse outside those warehouses. An empty warehouse on the master counts as outside them.
 
 **Evidence** [stock_qty_vs_serial_no_count.py L170–191](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_qty_vs_serial_no_count/stock_qty_vs_serial_no_count.py#L170-L191) `get_serial_nos_received_in`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -286,6 +288,8 @@ Without any movement the serial number loses its warehouse and becomes Inactive.
 The last movement is taken from serial and batch bundles; only for serial numbers not found there is the older text field of the ledger consulted.
 
 **Evidence** [stock_qty_vs_serial_no_count.py L242–247](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_qty_vs_serial_no_count/stock_qty_vs_serial_no_count.py#L242-L247) `get_last_ledger_moves`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -378,6 +382,8 @@ Entries before `from_date` are replayed but not compared. The `show` filter defa
 The latest Adjustment Entry of an item and warehouse is the last uncancelled ledger row, by posting time, of a `Stock Reconciliation` with that purpose, dated up to the to date when one is given. A differing entry posted before it is marked `adjusted_by` with that voucher. Unless `show_adjusted_differences` is set, the entry no longer counts as a difference, and when all entries are shown its difference figures are set to 0.
 
 **Evidence** [stock_valuation_comparison.py L104–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_valuation_comparison/stock_valuation_comparison.py#L104-L113) `get_rows_to_show`; [valuation_adjustment.py L997–1025](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation_adjustment.py#L997-L1025) `get_adjusted_until`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -542,13 +548,15 @@ The fiscal years of the company containing today and containing the entry date a
 
 `posting` · trigger `called-by:make_adjustment_entry` · applies to Stock Valuation Comparison report, Stock Reconciliation · confidence high
 
-The remaining pairs are passed to the adjustment entry builder. Pairs with no plan or with a plan reason are reported as not adjusted, the reason being that of the plan or that there are no stock transactions by then. The entry name is returned only when it received item rows. The builder prepares a `Stock Reconciliation` with purpose Adjustment Entry, flagged as made from the valuation comparison, with the chosen date and time as set posting time, the given difference account or else the company stock adjustment account, and the company cost centre. It adds the rows of every plan without a reason and saves it as a draft only when there are rows.
+The remaining pairs are passed to the adjustment entry builder. Pairs with no plan or with a plan reason are reported as not adjusted, the reason being that of the plan or that there are no stock transactions by then. The entry name is returned only when it received item rows. The builder prepares a `Stock Reconciliation` with purpose Adjustment Entry, flagged as made from the valuation comparison, with the chosen date and time as set posting time and the company cost centre. The difference account is the given one, else the company `stock_adjustment_account`, else any non-group account of the company whose account type is Stock Adjustment. It adds the rows of every plan without a reason and saves it as a draft only when there are rows. Each row carries the item, warehouse, quantity, valuation rate, batch number and serial numbers (one per line). `allow_zero_valuation_rate` is 1 when the valuation rate is zero or empty and 0 otherwise, and `use_serial_batch_fields` is 1 when a batch or serial numbers are present and 0 otherwise.
 
 **Open questions**
 
 - How the adjustment plans and their rows are computed belongs to the adjustment module and is not described here.
 
 **Evidence** [stock_valuation_comparison.py L549–564](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_valuation_comparison/stock_valuation_comparison.py#L549-L564) `make_adjustment_entry`; [valuation_adjustment.py L317–341](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation_adjustment.py#L317-L341) `make_adjustment_entry`; [valuation_adjustment.py L344–347](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation_adjustment.py#L344-L347) `get_stock_adjustment_account`; [valuation_adjustment.py L350–360](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation_adjustment.py#L350-L360) `make_item_row`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -621,6 +629,8 @@ The from date must not be later than the to date. A reposting notice is shown wh
 
 **Evidence** [warehouse_wise_item_balance_age_and_value.py L28–34](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py#L28-L34) `execute`; [warehouse_wise_item_balance_age_and_value.py L131–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py#L131-L138) `validate_filters`; [utils.py L35–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L35-L43) `validate_date_range`; [utils.py L776–783](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L776-L783) `is_reposting_item_valuation_in_progress`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-rpt-2-291"></a>
@@ -668,7 +678,7 @@ For the balance and age report an `item_code` filter is used as given; otherwise
 
 `calculation` · trigger `called-by:execute` · applies to Warehouse wise Item Balance Age and Value report · confidence high
 
-For each item and warehouse group of a known item, the balance quantity is placed in the column of its warehouse and the balance value counted only if the warehouse has a column. Values and quantities are then summed per item across warehouses. Item name, item group and brand are shown with the value.
+For each item and warehouse group of a known item, the balance quantity is placed in the column of its warehouse and the balance value counted only if the warehouse has a column. Values and quantities are then summed per item across warehouses. Item name, item group and brand are shown with the value. Item rows come out in the order in which each item first appears when the groups are sorted by company, item and warehouse; no other sort is applied.
 
 **Edge cases**
 
@@ -694,6 +704,8 @@ The balance and age report generates FIFO ageing with the report filters and, be
 age = round(sum(date_diff(to_date, date of slot) * qty) / sum(qty), 2)
 
 **Evidence** [warehouse_wise_item_balance_age_and_value.py L46–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py#L46-L46) `execute`; [warehouse_wise_item_balance_age_and_value.py L69–81](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py#L69-L81) `execute`; [stock_ageing.py L129–135](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L129-L135) `get_average_age`; [stock_ageing.py L323–327](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L323-L327) `FIFOSlots.generate`; [stock_ageing.py L138–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L138-L142) `get_slot_qty`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -890,6 +902,8 @@ Every ledger row, whatever its posting date, adds its quantity change to the gro
 bal_qty = sum(qty_diff); bal_val = sum(stock_value_difference)
 
 **Evidence** [warehouse_wise_item_balance_age_and_value.py L208–208](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py#L208-L208) `get_item_warehouse_map`; [warehouse_wise_item_balance_age_and_value.py L222–224](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py#L222-L224) `get_item_warehouse_map`; [warehouse_wise_item_balance_age_and_value.py L60–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py#L60-L61) `execute`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

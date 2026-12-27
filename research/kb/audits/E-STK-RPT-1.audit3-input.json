@@ -1,0 +1,1864 @@
+{
+ "package": "E-STK-RPT-1",
+ "round": 3,
+ "population": {
+  "rules": 250,
+  "money_rules": 72,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "E-STK-RPT-1-237",
+   "package": "E-STK-RPT-1",
+   "title": "Quantity of a value on its source document",
+   "kind": "calculation",
+   "applies_to": [
+    "Serial No and Batch Traceability",
+    "Serial and Batch Bundle"
+   ],
+   "trigger": "called-by:prepare_source_data",
+   "statement": "A node takes its quantity, warehouse and posting date-time from the submitted entries of its batch number, or else its serial number, in uncancelled bundles of its source document. The quantity is the signed sum of all those entries; warehouse and posting time come from the first one returned, with no stated order. With no matching entry the node keeps what it had.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/serial_no_and_batch_traceability/serial_no_and_batch_traceability.py",
+     "symbol": "ReportData.get_data_from_sabb",
+     "start": 200,
+     "end": 230,
+     "anchors": [
+      "voucher_no",
+      "results",
+      "qty"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/serial_no_and_batch_traceability/test_serial_no_and_batch_traceability.py",
+     "symbol": "TestSerialNoAndBatchTraceability.test_backward_trace_sums_every_output_row_of_the_batch"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-1-255",
+   "package": "E-STK-RPT-1",
+   "title": "Serial No Ledger selection",
+   "kind": "report",
+   "applies_to": [
+    "Serial No Ledger",
+    "Stock Ledger Entry"
+   ],
+   "trigger": "report:Serial No Ledger",
+   "statement": "The Serial No Ledger reads non-cancelled stock ledger entries with posting date-time at or before the As On Date (today when empty) and Posting Time (00:00:00 when empty), oldest first and then by creation, for the item and for the warehouse with its descendants when given. No company condition and no serial number condition is applied by this reading. With no entries the report is empty.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The View Ledgers button of the Serial No form opens the report for that number as of now.",
+    "The browser requires the item, limits it to serial-tracked items and prefills date and time with now; with an empty time only entries up to the start of the day count.",
+    "Descendant warehouses are read with the user's permissions by the framework helper `get_descendants_of`."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/serial_no_ledger/serial_no_ledger.py",
+     "symbol": "get_data",
+     "start": 99,
+     "end": 108,
+     "anchors": [
+      "posting_date",
+      "get_descendants_of",
+      "check_serial_no"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_ledger.py",
+     "symbol": "get_stock_ledger_entries",
+     "start": 2863,
+     "end": 2876,
+     "anchors": [
+      "item_code",
+      "warehouse"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_ledger.py",
+     "symbol": "get_stock_ledger_entries",
+     "start": 2897,
+     "end": 2909,
+     "anchors": [
+      "posting_time",
+      "00:00:00"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_ledger.py",
+     "symbol": "get_stock_ledger_entries",
+     "start": 2923,
+     "end": 2929,
+     "anchors": [
+      "is_cancelled"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/serial_no/serial_no.js",
+     "symbol": "<module>",
+     "start": 35,
+     "end": 39,
+     "anchors": [
+      "posting_time",
+      "Serial No Ledger"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/serial_no_ledger/serial_no_ledger.js",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 68,
+     "anchors": [
+      "has_serial_no",
+      "As On Date"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-1-112",
+   "package": "E-STK-RPT-1",
+   "title": "Cancelled bundles still used by live ledger entries",
+   "kind": "validation",
+   "applies_to": [
+    "Serial and Batch Bundle",
+    "Stock Ledger Entry"
+   ],
+   "trigger": "report:Incorrect Serial and Batch Bundle",
+   "statement": "A bundle is reported when it is cancelled (`docstatus` 2 and `is_cancelled` 1) but a non-cancelled Stock Ledger Entry references it. A bundle referenced by several such entries appears once per entry.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/incorrect_serial_and_batch_bundle/incorrect_serial_and_batch_bundle.py",
+     "symbol": "get_linked_cancelled_sabb",
+     "start": 111,
+     "end": 140,
+     "anchors": [
+      "is_cancelled",
+      "docstatus",
+      "inner_join"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-1-024",
+   "package": "E-STK-RPT-1",
+   "title": "Item Wise Consumption filters",
+   "kind": "report",
+   "applies_to": [
+    "Item Wise Consumption"
+   ],
+   "trigger": "client",
+   "statement": "The Item Wise Consumption form offers Supplier (`supplier`), From Date (`from_date`, default first day of the current month) and To Date (`to_date`, default last day of the current month). None of the three is mandatory.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/item_wise_consumption/item_wise_consumption.js",
+     "symbol": "<module>",
+     "start": 5,
+     "end": 27,
+     "anchors": [
+      "supplier",
+      "month_start",
+      "month_end"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-1-125",
+   "package": "E-STK-RPT-1",
+   "title": "Warehouses belonging to the selected stock account",
+   "kind": "report",
+   "applies_to": [
+    "Incorrect Stock Value Report",
+    "Warehouse",
+    "Account"
+   ],
+   "trigger": "called-by:get_data",
+   "statement": "If the company has at most one non-group account of type Stock, no warehouse restriction is used. Otherwise only non-group warehouses whose resolved inventory account is the selected account are used, and if there are none the report is empty.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/incorrect_stock_value_report/incorrect_stock_value_report.py",
+     "symbol": "get_account_warehouses",
+     "start": 77,
+     "end": 95,
+     "anchors": [
+      "account_type",
+      "get_warehouse_account_map",
+      "is_group"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/incorrect_stock_value_report/incorrect_stock_value_report.py",
+     "symbol": "get_data",
+     "start": 56,
+     "end": 58,
+     "anchors": [
+      "get_account_warehouses",
+      "warehouses"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/incorrect_stock_value_report/test_incorrect_stock_value_report.py",
+     "symbol": "TestIncorrectStockValueReport.test_rows_of_warehouses_under_another_account_are_left_out"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-1-055",
+   "package": "E-STK-RPT-1",
+   "title": "Serial numbers in stock before the report period",
+   "kind": "calculation",
+   "applies_to": [
+    "Available Serial No",
+    "Serial and Batch Bundle",
+    "Stock Ledger Entry"
+   ],
+   "trigger": "called-by:process_stock_ledger_entries",
+   "statement": "When a From Date is given, the starting serial balance for each item and warehouse is rebuilt from history. It uses non-cancelled entries of the items and warehouses seen in the report that are before 00:00:00 of From Date or belong to an opening voucher. Bundled entries contribute the sum of their bundle quantities per serial number; entries without a bundle but with `serial_no` text contribute +1 per serial number when `actual_qty` is above zero and -1 otherwise. A serial number is in stock only when its net sum is above zero.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The history query applies no company, voucher, project, batch or inventory dimension filter.",
+    "Balance serial numbers start in sorted order."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/available_serial_no/available_serial_no.py",
+     "symbol": "get_serial_nos_in_stock",
+     "start": 69,
+     "end": 94,
+     "anchors": [
+      "before_from_date",
+      "serial_qty",
+      "opening_entries"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/available_serial_no/available_serial_no.py",
+     "symbol": "get_bundle_serial_qty",
+     "start": 97,
+     "end": 106,
+     "anchors": [
+      "Sum",
+      "serial_and_batch_bundle"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/available_serial_no/available_serial_no.py",
+     "symbol": "get_legacy_serial_entries",
+     "start": 109,
+     "end": 118,
+     "anchors": [
+      "serial_and_batch_bundle",
+      "actual_qty",
+      "posting_datetime"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/available_serial_no/available_serial_no.py",
+     "symbol": "process_stock_ledger_entries",
+     "start": 58,
+     "end": 60,
+     "anchors": [
+      "get_serial_nos_in_stock",
+      "from_date"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/available_serial_no/test_available_serial_no.py",
+     "symbol": "TestStockLedgerReeport.test_balance_serial_nos_include_stock_before_from_date"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/available_serial_no/test_available_serial_no.py",
+     "symbol": "TestStockLedgerReeport.test_serial_nos_of_entries_without_bundle_are_in_the_balance"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-1-023",
+   "package": "E-STK-RPT-1",
+   "title": "Item Variant Details filters and tree display",
+   "kind": "report",
+   "applies_to": [
+    "Item Variant Details"
+   ],
+   "trigger": "client",
+   "statement": "The Item Variant Details form offers multi-selects for Items (`item`), Item Groups (`item_group`) and Warehouses (`warehouse`), all optional. The Items suggestions include only items with `has_variants` set to 1, that is template items. The result is displayed as a tree in which each row's parent is given by its `template` value.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/item_variant_details/item_variant_details.js",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 30,
+     "anchors": [
+      "has_variants",
+      "parent_field",
+      "MultiSelectList"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-1-047",
+   "package": "E-STK-RPT-1",
+   "title": "Zero batch balances are omitted",
+   "kind": "report",
+   "applies_to": [
+    "Available Batch Report"
+   ],
+   "trigger": "report:Available Batch Report",
+   "statement": "After merging, a row is left out only when its balance quantity is exactly equal to 0. No rounding is applied first, so negative balances and very small floating point remainders are listed.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/available_batch_report/available_batch_report.py",
+     "symbol": "parse_batchwise_data",
+     "start": 80,
+     "end": 89,
+     "anchors": [
+      "balance_qty",
+      "continue"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-1-248",
+   "package": "E-STK-RPT-1",
+   "title": "Forward step through manufacture or repack",
+   "kind": "calculation",
+   "applies_to": [
+    "Serial No and Batch Traceability",
+    "Stock Entry"
+   ],
+   "trigger": "called-by:set_forward_data",
+   "statement": "Going forward, only Stock Entries of purpose Manufacture or Repack lead onward; other Stock Entries add nothing. The finished item line of the entry is taken, or, when the consumed movement is mapped to a finished serial number or batch and a matching finished entry exists, the line of that entry. One node is kept per finished item, entry and mapped value, with the consuming movement as its child; later consumptions reaching the same node are added as further children. If the node has a number, its onward movements are also traced as children of the node.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "An entry without a finished item line is ignored."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/serial_no_and_batch_traceability/serial_no_and_batch_traceability.py",
+     "symbol": "ReportData.process_manufacture_or_repack_entry",
+     "start": 484,
+     "end": 509,
+     "anchors": [
+      "purpose",
+      "fg_entries",
+      "batch_details"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/serial_no_and_batch_traceability/serial_no_and_batch_traceability.py",
+     "symbol": "ReportData.process_manufacture_or_repack_entry",
+     "start": 529,
+     "end": 540,
+     "anchors": [
+      "raw_materials",
+      "set_forward_data"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/serial_no_and_batch_traceability/test_serial_no_and_batch_traceability.py",
+     "symbol": "TestSerialNoAndBatchTraceability.test_forward_trace_gives_customers_to_every_entry_making_the_batch"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-1-145",
+   "package": "E-STK-RPT-1",
+   "title": "Selected warehouses include their descendants",
+   "kind": "report",
+   "applies_to": [
+    "Item Shortage Report",
+    "Warehouse"
+   ],
+   "trigger": "called-by:get_data",
+   "statement": "When warehouses are selected in the Item Shortage Report, each selected warehouse is replaced by itself plus every warehouse below it in the warehouse tree, without duplicates, and only Bins in that set are listed. A warehouse with no children contributes only itself. The descendants are read with the current user's permissions, so a child warehouse the user may not see is left out, while the selected warehouses themselves are always kept.",
+   "conditions": [
+    "The `warehouse` filter is not empty."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/item_shortage_report/item_shortage_report.py",
+     "symbol": "get_warehouses_with_descendants",
+     "start": 65,
+     "end": 70,
+     "anchors": [
+      "get_descendants_of",
+      "Warehouse"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/item_shortage_report/item_shortage_report.py",
+     "symbol": "get_data",
+     "start": 56,
+     "end": 57,
+     "anchors": [
+      "warehouses"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/nestedset.py",
+     "symbol": "get_descendants_of",
+     "start": 455,
+     "end": 470,
+     "anchors": [
+      "ignore_permissions",
+      "get_list"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/item_shortage_report/test_item_shortage_report.py",
+     "symbol": "TestItemShortageReport.test_group_warehouse_includes_its_warehouses"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-1-089",
+   "package": "E-STK-RPT-1",
+   "title": "Delayed days per delivery line",
+   "kind": "calculation",
+   "applies_to": [
+    "Delayed Item Report",
+    "Sales Order"
+   ],
+   "trigger": "called-by:DelayedItemReport.get_data",
+   "statement": "For line-level delay, each delivery line's expected date is the `delivery_date` of the Sales Order Item it references (`so_detail` under its sales order). Delayed days are the delivery document's posting date minus that date, and only lines with more than 0 delayed days are kept.",
+   "conditions": [],
+   "steps": [],
+   "formula": "delayed_days = posting_date - delivery_date",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/delayed_item_report/delayed_item_report.py",
+     "symbol": "DelayedItemReport.filter_transactions_data",
+     "start": 95,
+     "end": 119,
+     "anchors": [
+      "so_detail",
+      "delayed_days",
+      "delivery_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/delayed_item_report/delayed_item_report.py",
+     "symbol": "DelayedItemReport.get_data",
+     "start": 82,
+     "end": 88,
+     "anchors": [
+      "delayed_days",
+      "filter_transactions_data"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/delayed_item_report/test_delayed_item_report.py",
+     "symbol": "TestDelayedItemReport.test_deliveries_on_time_are_not_listed"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [
+    "The result for a line whose order item cannot be found or has no delivery date depends on the framework's date difference helper."
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-1-110",
+   "package": "E-STK-RPT-1",
+   "title": "Incorrect bundle report result",
+   "kind": "report",
+   "applies_to": [
+    "Incorrect Serial and Batch Bundle",
+    "Serial and Batch Bundle"
+   ],
+   "trigger": "report:Incorrect Serial and Batch Bundle",
+   "statement": "The report lists submitted bundles that no ledger entry references, followed by cancelled bundles still referenced by a live ledger entry. Columns are bundle, voucher type, voucher number, voucher row and the cancelled flag. Item code and warehouse filters are matched exactly against the bundle.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/incorrect_serial_and_batch_bundle/incorrect_serial_and_batch_bundle.py",
+     "symbol": "execute",
+     "start": 10,
+     "end": 23,
+     "anchors": [
+      "unlinked_bundles",
+      "linked_cancelled_bundles"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/incorrect_serial_and_batch_bundle/incorrect_serial_and_batch_bundle.py",
+     "symbol": "get_columns",
+     "start": 26,
+     "end": 65,
+     "anchors": [
+      "voucher_detail_no",
+      "is_cancelled"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/incorrect_serial_and_batch_bundle/incorrect_serial_and_batch_bundle.py",
+     "symbol": "get_unlinked_serial_batch_bundles",
+     "start": 103,
+     "end": 104,
+     "anchors": [
+      "filters",
+      "field"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-1-041",
+   "package": "E-STK-RPT-1",
+   "title": "Reports that add a total row",
+   "kind": "report",
+   "applies_to": [
+    "Available Batch Report",
+    "Batch-Wise Balance History",
+    "Item Wise Consumption"
+   ],
+   "trigger": "report:Available Batch Report",
+   "statement": "The report definitions of Available Batch Report, Batch-Wise Balance History and Item Wise Consumption switch on the total row (`add_total_row` 1), so the framework appends a totals row to the rows that the report returns. Which columns the framework sums is not defined in this package.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "The total row is produced by the reporting framework, not by the report code."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/available_batch_report/available_batch_report.json",
+     "symbol": "<module>",
+     "start": 2,
+     "end": 2,
+     "anchors": [
+      "add_total_row"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.json",
+     "symbol": "<module>",
+     "start": 2,
+     "end": 2,
+     "anchors": [
+      "add_total_row"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/item_wise_consumption/item_wise_consumption.json",
+     "symbol": "<module>",
+     "start": 2,
+     "end": 2,
+     "anchors": [
+      "add_total_row"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/available_batch_report/available_batch_report.js",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 4,
+     "anchors": [
+      "query_reports"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.js",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 4,
+     "anchors": [
+      "query_reports"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/item_wise_consumption/item_wise_consumption.js",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 4,
+     "anchors": [
+      "query_reports"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [
+    "Which column types the framework includes in the total row."
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-1-037",
+   "package": "E-STK-RPT-1",
+   "title": "Roles allowed to run the batch, serial number and bundle reports",
+   "kind": "permission",
+   "applies_to": [
+    "Available Batch Report",
+    "Available Serial No",
+    "Batch Item Expiry Status",
+    "Batch-Wise Balance History",
+    "Incorrect Serial and Batch Bundle",
+    "Incorrect Serial No Valuation",
+    "Negative Batch Report",
+    "Serial and Batch Summary",
+    "Serial No and Batch Traceability",
+    "Serial No Ledger",
+    "Serial No Service Contract Expiry",
+    "Serial No Status",
+    "Serial No Warranty Expiry"
+   ],
+   "trigger": "report:Available Batch Report",
+   "statement": "Each of the batch, serial number and bundle reports is open only to the roles listed in its report definition. Available Batch Report and Available Serial No and Batch Item Expiry Status and Batch-Wise Balance History: Stock User, Accounts Manager. Incorrect Serial and Batch Bundle: Stock User, Purchase Manager, Delivery Manager, System Manager, Delivery User, Manufacturing User, Purchase User, Stock Manager, Manufacturing Manager, Maintenance User. Incorrect Serial No Valuation: Stock User, Accounts Manager, Accounts User, Stock Manager. Negative Batch Report and Serial No and Batch Traceability: System Manager, Purchase User, Purchase Manager, Stock User, Stock Manager, Delivery User, Delivery Manager, Manufacturing User, Manufacturing Manager. Serial and Batch Summary: System Manager, Sales User, Purchase User, Stock User, Maintenance User. Serial No Ledger: Stock User, Purchase User, Sales User. Serial No Service Contract Expiry and Serial No Status and Serial No Warranty Expiry: Item Manager, Stock Manager, Stock User.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/available_batch_report/available_batch_report.json",
+     "symbol": "<module>",
+     "start": 24,
+     "end": 31,
+     "anchors": [
+      "roles",
+      "role"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/available_serial_no/available_serial_no.json",
+     "symbol": "<module>",
+     "start": 20,
+     "end": 27,
+     "anchors": [
+      "roles",
+      "role"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/batch_item_expiry_status/batch_item_expiry_status.json",
+     "symbol": "<module>",
+     "start": 19,
+     "end": 26,
+     "anchors": [
+      "roles",
+      "role"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.json",
+     "symbol": "<module>",
+     "start": 19,
+     "end": 26,
+     "anchors": [
+      "roles",
+      "role"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/incorrect_serial_and_batch_bundle/incorrect_serial_and_batch_bundle.json",
+     "symbol": "<module>",
+     "start": 24,
+     "end": 55,
+     "anchors": [
+      "roles",
+      "role"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/incorrect_serial_no_valuation/incorrect_serial_no_valuation.json",
+     "symbol": "<module>",
+     "start": 23,
+     "end": 36,
+     "anchors": [
+      "roles",
+      "role"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/negative_batch_report/negative_batch_report.json",
+     "symbol": "<module>",
+     "start": 25,
+     "end": 53,
+     "anchors": [
+      "roles",
+      "role"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/serial_and_batch_summary/serial_and_batch_summary.json",
+     "symbol": "<module>",
+     "start": 22,
+     "end": 38,
+     "anchors": [
+      "roles",
+      "role"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/serial_no_and_batch_traceability/serial_no_and_batch_traceability.json",
+     "symbol": "<module>",
+     "start": 24,
+     "end": 52,
+     "anchors": [
+      "roles",
+      "role"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/serial_no_ledger/serial_no_ledger.json",
+     "symbol": "<module>",
+     "start": 23,
+     "end": 33,
+     "anchors": [
+      "roles",
+      "role"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/serial_no_service_contract_expiry/serial_no_service_contract_expiry.json",
+     "symbol": "<module>",
+     "start": 23,
+     "end": 33,
+     "anchors": [
+      "roles",
+      "role"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/serial_no_status/serial_no_status.json",
+     "symbol": "<module>",
+     "start": 23,
+     "end": 33,
+     "anchors": [
+      "roles",
+      "role"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/serial_no_warranty_expiry/serial_no_warranty_expiry.json",
+     "symbol": "<module>",
+     "start": 23,
+     "end": 33,
+     "anchors": [
+      "roles",
+      "role"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/available_batch_report/available_batch_report.js",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 5,
+     "anchors": [
+      "query_reports",
+      "filters"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-1-225",
+   "package": "E-STK-RPT-1",
+   "title": "Product Bundle Balance browser filters",
+   "kind": "defaulting",
+   "applies_to": [
+    "Product Bundle Balance"
+   ],
+   "trigger": "client",
+   "statement": "The browser requires Company (user default) and Date (today) for the Product Bundle Balance report and offers item, item group, brand and warehouse filters. The item picker is limited to non-stock items (`is_stock_item` 0). Rows without a `parent_item`, that is the bundle rows, are shown in bold. The server itself requires none of these filters.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/product_bundle_balance/product_bundle_balance.js",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 66,
+     "anchors": [
+      "is_stock_item",
+      "parent_item",
+      "get_today"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/product_bundle_balance/product_bundle_balance.py",
+     "symbol": "execute",
+     "start": 19,
+     "end": 20,
+     "anchors": [
+      "filters"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-1-069",
+   "package": "E-STK-RPT-1",
+   "title": "Batch movements recorded in serial and batch bundles",
+   "kind": "calculation",
+   "applies_to": [
+    "Batch-Wise Balance History",
+    "Serial and Batch Bundle",
+    "Stock Ledger Entry"
+   ],
+   "trigger": "called-by:get_stock_ledger_entries",
+   "statement": "Bundled batch movements join non-cancelled ledger rows (`docstatus` below 2, `has_batch_no` 1, `posting_datetime` up to 23:59:59.999999 of To Date) to their Serial and Batch Entry rows and sum entry quantity and value difference per voucher, batch and entry warehouse. The batch filter applies to the bundle entry; item, company, warehouse and warehouse type apply to the ledger row. After a stock closing only rows with `posting_date` after the closing date are read, and `to_datetime` cuts off later rows.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py",
+     "symbol": "get_stock_ledger_entries_for_batch_bundle",
+     "start": 184,
+     "end": 209,
+     "anchors": [
+      "has_batch_no",
+      "batch_package",
+      "stock_value_difference"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py",
+     "symbol": "get_stock_ledger_entries_for_batch_bundle",
+     "start": 211,
+     "end": 235,
+     "anchors": [
+      "warehouse_type",
+      "start_from",
+      "to_datetime"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/batch_wise_balance_history/test_batch_wise_balance_history.py",
+     "symbol": "TestBatchWiseBalanceHistory.test_warehouse_type_does_not_widen_the_selected_warehouse"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-1-048",
+   "package": "E-STK-RPT-1",
+   "title": "Available Batch Report filters on company, item, batch, date and expiry",
+   "kind": "report",
+   "applies_to": [
+    "Available Batch Report"
+   ],
+   "trigger": "called-by:get_batchwise_data_from_stock_ledger",
+   "statement": "Both balance queries are restricted by company, item code and batch number when those filters have values. Only ledger rows with `posting_datetime` up to and including 23:59:59.999999 of the report date (`to_date`) count. Unless `include_expired_batches` is set, only batches whose expiry date is on or after the report date, or which have no expiry date, are included; a batch expiring on the report date is still included. When `show_item_name` is set the item name is read from the Batch record.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Expiry is judged against the report date, not against the current date, so a past report date can list batches that have expired since."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/available_batch_report/available_batch_report.py",
+     "symbol": "get_query_based_on_filters",
+     "start": 156,
+     "end": 171,
+     "anchors": [
+      "include_expired_batches",
+      "posting_datetime",
+      "expiry_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/available_batch_report/available_batch_report.py",
+     "symbol": "get_query_based_on_filters",
+     "start": 187,
+     "end": 190,
+     "anchors": [
+      "show_item_name",
+      "item_name"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/available_batch_report/test_available_batch_report.py",
+     "symbol": "TestAvailableBatchReport.test_expired_batches_are_left_out_for_a_past_date"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/available_batch_report/test_available_batch_report.py",
+     "symbol": "TestAvailableBatchReport.test_batch_issued_after_today_is_listed_for_today"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-1-233",
+   "package": "E-STK-RPT-1",
+   "title": "Single record lookup during recursion",
+   "kind": "report",
+   "applies_to": [
+    "Serial No and Batch Traceability"
+   ],
+   "trigger": "called-by:ReportData.get_component_sources",
+   "statement": "A lookup by name returns that master record of the traced document type, or nothing if it does not exist there.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/serial_no_and_batch_traceability/serial_no_and_batch_traceability.py",
+     "symbol": "ReportData.get_serial_no_batches",
+     "start": 332,
+     "end": 335,
+     "anchors": [
+      "doctype.name",
+      "data"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-1-135",
+   "package": "E-STK-RPT-1",
+   "title": "Currency precision source",
+   "kind": "calculation",
+   "applies_to": [
+    "Item Prices"
+   ],
+   "trigger": "called-by:execute",
+   "statement": "Currency precision is the default `currency_precision` when set, otherwise the number of decimals implied by the default `number_format` (falling back to the pattern #,###.##).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "get_currency_precision",
+     "start": 1328,
+     "end": 1334,
+     "anchors": [
+      "currency_precision",
+      "number_format"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/item_prices/item_prices.py",
+     "symbol": "execute",
+     "start": 26,
+     "end": 26,
+     "anchors": [
+      "get_currency_precision"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-1-078",
+   "package": "E-STK-RPT-1",
+   "title": "Vouchers considered for COGS come from the general ledger",
+   "kind": "report",
+   "applies_to": [
+    "COGS By Item Group",
+    "GL Entry"
+   ],
+   "trigger": "called-by:get_data",
+   "statement": "The voucher list comes from GL Entry rows of the company for the COGS account (with its child accounts) up to To Date, excluding cancelled rows, limited by the user's record permissions and, with no finance book chosen, to rows without a finance book. Opening-entry handling follows the Accounts Settings option `ignore_is_opening_check_for_reporting`. Rows posted before From Date are then discarded.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Accounts Settings `ignore_is_opening_check_for_reporting`: when off, entries marked as opening are fetched regardless of To Date."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "If the company has no default expense account, the account condition is not added and vouchers of all accounts are collected.",
+    "With the opening-entry check in force, a row marked as opening is fetched even when it is dated after To Date, and it is kept because only rows before From Date are discarded."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/cogs_by_item_group/cogs_by_item_group.py",
+     "symbol": "get_filtered_entries",
+     "start": 78,
+     "end": 87,
+     "anchors": [
+      "get_gl_entries",
+      "date_diff",
+      "from_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/general_ledger/general_ledger.py",
+     "symbol": "get_conditions",
+     "start": 245,
+     "end": 251,
+     "anchors": [
+      "ignore_is_opening_check_for_reporting",
+      "get_accounts_with_children"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/general_ledger/general_ledger.py",
+     "symbol": "get_conditions",
+     "start": 312,
+     "end": 325,
+     "anchors": [
+      "ignore_is_opening",
+      "to_date",
+      "is_opening"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/general_ledger/general_ledger.py",
+     "symbol": "get_conditions",
+     "start": 343,
+     "end": 354,
+     "anchors": [
+      "finance_book",
+      "is_cancelled",
+      "build_match_conditions"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/general_ledger/general_ledger.py",
+     "symbol": "get_gl_entries",
+     "start": 213,
+     "end": 216,
+     "anchors": [
+      "company",
+      "get_conditions"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [
+    "How row matching against an empty account behaves when the company has no default expense account."
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-1-121",
+   "package": "E-STK-RPT-1",
+   "title": "Listing and totals of flagged serial numbers",
+   "kind": "report",
+   "applies_to": [
+    "Incorrect Serial No Valuation"
+   ],
+   "trigger": "called-by:get_data",
+   "statement": "For each flagged serial number, its movements dated on or after From Date are listed. Its full-history quantity and value are added to an overall balance row. A serial total row and blank separator follow unless both its total quantity and value are exactly 0. The overall balance row is always appended last, even when nothing is flagged.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/incorrect_serial_no_valuation/incorrect_serial_no_valuation.py",
+     "symbol": "get_incorrect_serial_nos",
+     "start": 71,
+     "end": 93,
+     "anchors": [
+      "total_value",
+      "total_dict",
+      "check_incorrect_serial_data"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-1-042",
+   "package": "E-STK-RPT-1",
+   "title": "Negative Batch Report runs as a prepared report",
+   "kind": "report",
+   "applies_to": [
+    "Negative Batch Report"
+   ],
+   "trigger": "report:Negative Batch Report",
+   "statement": "The Negative Batch Report definition is marked as a prepared report (`prepared_report` 1), so the framework generates its result as a stored background run instead of computing it inside the page request.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "Queueing, storage and expiry of prepared results belong to the framework."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/negative_batch_report/negative_batch_report.json",
+     "symbol": "<module>",
+     "start": 21,
+     "end": 21,
+     "anchors": [
+      "prepared_report"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/negative_batch_report/negative_batch_report.js",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 4,
+     "anchors": [
+      "query_reports"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "medium",
+   "open_questions": [
+    "Whether a site can switch this flag off on the report record."
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-1-218",
+   "package": "E-STK-RPT-1",
+   "title": "Batch picker results",
+   "kind": "report",
+   "applies_to": [
+    "Serial and Batch Summary",
+    "Batch"
+   ],
+   "trigger": "api:erpnext.stock.report.serial_and_batch_summary.serial_and_batch_summary.get_batch_nos",
+   "statement": "If the scope check passes and the user has select permission on Batch, the batch picker works in one of two ways. With voucher numbers it takes one submitted, uncancelled bundle matching the voucher type and numbers and returns the batch numbers of its entries, filtered by typed text on the batch number, or else only entries that have one; the item filter is not applied. Without voucher numbers it lists the Batch records of the item that the user may see whose name contains the typed text. The paging arguments are ignored.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Only one bundle of the named vouchers is searched."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/serial_and_batch_summary/serial_and_batch_summary.py",
+     "symbol": "get_batch_nos",
+     "start": 251,
+     "end": 288,
+     "anchors": [
+      "serial_batch_bundle",
+      "batch_no",
+      "get_list"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/serial_and_batch_summary/test_serial_and_batch_summary.py",
+     "symbol": "TestSerialAndBatchSummary.test_batch_filter_lists_nothing_without_access_to_batches"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-1-053",
+   "package": "E-STK-RPT-1",
+   "title": "Ledger entries listed by Available Serial No",
+   "kind": "report",
+   "applies_to": [
+    "Available Serial No",
+    "Stock Ledger Entry"
+   ],
+   "trigger": "called-by:execute",
+   "statement": "The report lists non-cancelled Stock Ledger Entry rows with `docstatus` below 2 whose `posting_datetime` falls between 00:00:00 of From Date and 23:59:59.999999 of To Date, for the selected items, ordered by posting date-time and then creation time. Voucher number, project and company filters apply when given (unless the name is also an inventory dimension field), configured inventory dimension filters restrict their columns, a batch filter matches the batch number or a bundle containing it, and a warehouse filter covers the warehouse tree.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_ledger/stock_ledger.py",
+     "symbol": "get_stock_ledger_entries",
+     "start": 479,
+     "end": 510,
+     "anchors": [
+      "posting_datetime",
+      "is_cancelled",
+      "docstatus"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_ledger/stock_ledger.py",
+     "symbol": "get_stock_ledger_entries",
+     "start": 512,
+     "end": 538,
+     "anchors": [
+      "inventory_dimension_fields",
+      "apply_warehouse_filter",
+      "batch_no"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/available_serial_no/available_serial_no.py",
+     "symbol": "execute",
+     "start": 27,
+     "end": 27,
+     "anchors": [
+      "get_stock_ledger_entries"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-1-224",
+   "package": "E-STK-RPT-1",
+   "title": "Warehouse permissions in the Negative Batch ledger runs",
+   "kind": "permission",
+   "applies_to": [
+    "Negative Batch Report",
+    "Warehouse"
+   ],
+   "trigger": "called-by:get_data",
+   "statement": "Each ledger run applies the user's Warehouse user permissions for Stock Ledger Entry. When the user has such permissions, the warehouse of the run is kept only if it is among the permitted leaf warehouses (`is_group` 0); otherwise the run returns no rows, so nothing is reported for that warehouse.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_ledger/stock_ledger.py",
+     "symbol": "apply_permitted_warehouses",
+     "start": 825,
+     "end": 839,
+     "anchors": [
+      "permitted",
+      "is_group"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_ledger/stock_ledger.py",
+     "symbol": "execute",
+     "start": 31,
+     "end": 33,
+     "anchors": [
+      "apply_permitted_warehouses"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/negative_batch_report/negative_batch_report.py",
+     "symbol": "get_data",
+     "start": 97,
+     "end": 109,
+     "anchors": [
+      "stock_ledger_execute",
+      "warehouse"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-1-062",
+   "package": "E-STK-RPT-1",
+   "title": "Net batch quantity across bundled and direct ledger entries",
+   "kind": "calculation",
+   "applies_to": [
+    "Batch",
+    "Stock Ledger Entry",
+    "Serial and Batch Bundle"
+   ],
+   "trigger": "called-by:set_permitted_batch_qty",
+   "statement": "The net quantity of a batch in a set of warehouses is the sum, over non-cancelled ledger rows there, of Serial and Batch Entry quantities for that batch in the rows' bundles, plus `actual_qty` of rows that name the batch directly and have no bundle. No date limit is applied.",
+   "conditions": [],
+   "steps": [],
+   "formula": "batch_qty = sum(bundle entry qty) + sum(actual_qty of rows without a bundle)",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/batch_item_expiry_status/batch_item_expiry_status.py",
+     "symbol": "get_batch_qty_in_warehouses",
+     "start": 118,
+     "end": 143,
+     "anchors": [
+      "bundle_qty",
+      "ledger_qty",
+      "actual_qty"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-1-143",
+   "package": "E-STK-RPT-1",
+   "title": "Item valuation rate across warehouses",
+   "kind": "calculation",
+   "applies_to": [
+    "Item Prices",
+    "Bin"
+   ],
+   "trigger": "called-by:execute",
+   "statement": "The valuation rate of an item is the quantity-weighted average of `valuation_rate` over its Bins whose `actual_qty` is above 0: the sum of `actual_qty` times `valuation_rate` divided by the sum of `actual_qty`. All warehouses of all companies are pooled, and no conversion between company currencies is made. Bins with zero or negative stock are left out, and an item with no Bin holding positive stock gets no entry.",
+   "conditions": [
+    "Only Bins with `actual_qty` greater than 0 take part."
+   ],
+   "steps": [],
+   "formula": "val_rate = sum(actual_qty * valuation_rate) / sum(actual_qty)",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/item_prices/item_prices.py",
+     "symbol": "get_valuation_rate",
+     "start": 237,
+     "end": 255,
+     "anchors": [
+      "valuation_rate",
+      "actual_qty",
+      "val_rate"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-1-193",
+   "package": "E-STK-RPT-1",
+   "title": "Vendor invoices of a landed cost voucher",
+   "kind": "report",
+   "applies_to": [
+    "Landed Cost Report",
+    "Landed Cost Vendor Invoice"
+   ],
+   "trigger": "called-by:get_data",
+   "statement": "Vendor invoices are read from the Landed Cost Vendor Invoice rows with `docstatus` 1 whose parent is one of the listed vouchers, ordered by row number, and grouped per voucher. They are not narrowed by the receipt filters. When no voucher is listed, they are not queried.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/landed_cost_report/landed_cost_report.py",
+     "symbol": "get_vendor_invoices",
+     "start": 155,
+     "end": 176,
+     "anchors": [
+      "vendor_invoice",
+      "docstatus"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/landed_cost_report/landed_cost_report.py",
+     "symbol": "get_data",
+     "start": 71,
+     "end": 73,
+     "anchors": [
+      "landed_vouchers"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/landed_cost_report/test_landed_cost_report.py",
+     "symbol": "TestLandedCostReport.test_vendor_invoices_are_listed_on_their_own_rows"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-1-086",
+   "package": "E-STK-RPT-1",
+   "title": "Delayed Item Report date check and output",
+   "kind": "report",
+   "applies_to": [
+    "Delayed Item Report"
+   ],
+   "trigger": "report:Delayed Item Report",
+   "statement": "The report refuses a From Date after the To Date and then lists late deliveries per item line. It shows the source document (of the Based On type), customer, shipping address, expected delivery date, actual delivery date (the posting date), item code and name, quantity, rate, amount, delayed days, sales order and customer PO number. When nothing is late it returns no rows.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "From Date after To Date: the user is told From Date must be before To Date."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/delayed_item_report/delayed_item_report.py",
+     "symbol": "execute",
+     "start": 13,
+     "end": 18,
+     "anchors": [
+      "validate_date_range",
+      "DelayedItemReport"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/delayed_item_report/delayed_item_report.py",
+     "symbol": "DelayedItemReport.__init__",
+     "start": 22,
+     "end": 26,
+     "anchors": [
+      "get_columns",
+      "get_data"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/delayed_item_report/delayed_item_report.py",
+     "symbol": "DelayedItemReport.get_columns",
+     "start": 121,
+     "end": 178,
+     "anchors": [
+      "delivery_date",
+      "delayed_days",
+      "shipping_address_name"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/utils.py",
+     "symbol": "validate_date_range",
+     "start": 35,
+     "end": 43,
+     "anchors": [
+      "from_date",
+      "get_datetime"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-RPT-1-025",
+   "package": "E-STK-RPT-1",
+   "title": "Itemwise Recommended Reorder Level filters",
+   "kind": "report",
+   "applies_to": [
+    "Itemwise Recommended Reorder Level"
+   ],
+   "trigger": "client",
+   "statement": "The Itemwise Recommended Reorder Level form requires Item Group (`item_group`). From Date (`from_date`, default start of the current fiscal year), To Date (`to_date`, default today) and Brand (`brand`) are optional.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "These constraints are applied by the browser filter form only; the server report must be reviewed separately for what it enforces."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/itemwise_recommended_reorder_level/itemwise_recommended_reorder_level.js",
+     "symbol": "<module>",
+     "start": 5,
+     "end": 31,
+     "anchors": [
+      "item_group",
+      "get_fiscal_year",
+      "brand"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "erpnext/stock/report/purchase_receipt_trends/purchase_receipt_trends.py",
+   "symbol": "get_chart_data",
+   "start": 22,
+   "end": 58,
+   "rule_ids": [
+    "E-STK-RPT-1-209"
+   ]
+  },
+  {
+   "path": "erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py",
+   "symbol": "get_last_valuation_rates",
+   "start": 289,
+   "end": 315,
+   "rule_ids": [
+    "E-STK-RPT-1-072"
+   ]
+  },
+  {
+   "path": "erpnext/stock/report/delayed_item_report/delayed_item_report.py",
+   "symbol": "DelayedItemReport.filter_transactions_data",
+   "start": 90,
+   "end": 119,
+   "rule_ids": [
+    "E-STK-RPT-1-089",
+    "E-STK-RPT-1-090"
+   ]
+  },
+  {
+   "path": "erpnext/stock/report/bom_search/bom_search.py",
+   "symbol": "execute",
+   "start": 11,
+   "end": 47,
+   "rule_ids": [
+    "E-STK-RPT-1-075"
+   ]
+  }
+ ]
+}

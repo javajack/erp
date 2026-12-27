@@ -240,6 +240,8 @@ When all dimensions are shown unfiltered, pool value not explained by quantity t
 
 **Evidence** [stock_balance.py L280–304](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_balance/stock_balance.py#L280-L304) `StockBalanceReport.get_pool_balances`; [stock_balance.py L294–304](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_balance/stock_balance.py#L294-L304) `StockBalanceReport.add_stranded_pool_values`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-rpt-2-146"></a>
@@ -631,6 +633,8 @@ For the current period the snapshot run collects the opening vouchers, loads the
 **Evidence** [stock_balance_snapshot.py L181–193](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_balance/stock_balance_snapshot.py#L181-L193) `StockBalanceSnapshotReport.prepare_item_warehouse_map_for_current_period`; [valuation_adjustment.py L758–764](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation_adjustment.py#L758-L764) `AdjustmentNetting.is_adjustment`; [valuation_adjustment.py L765–808](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation_adjustment.py#L765-L808) `AdjustmentNetting.net`
 
 **Tests cited** `TestStockBalanceSnapshot.test_adjustment_entry_is_a_plain_delta`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1029,9 +1033,11 @@ The opening row is converted to the included unit only when exactly one item is 
 
 `report` · trigger `report:Stock Ledger, called-by:get_stock_ledger_preview` · applies to Stock Ledger report, Stock Ledger Entry preview · confidence high
 
-The columns are date, item, item name, stock unit, one link column per inventory dimension, in quantity, out quantity, balance quantity, warehouse, item group, brand, description, incoming rate, average balance rate, outgoing rate, balance value, value change, voucher type, voucher number, bundle, batch, serial number, project and company. The average and outgoing rate columns take their type from `valuation_field_type` and format as company currency only when it is Currency. The bundle, batch and serial columns are hidden unless `segregate_serial_batch_bundle` is set. The same column list is reused by the stock ledger preview of an unsaved transaction.
+The columns are date, item, item name, stock unit, one link column per inventory dimension, in quantity, out quantity, balance quantity, warehouse, item group, brand, description, incoming rate, average balance rate, outgoing rate, balance value, value change, voucher type, voucher number, bundle, batch, serial number, project and company. The average and outgoing rate columns take their type from `valuation_field_type` and format as company currency only when it is Currency. The bundle, batch and serial columns are hidden unless `segregate_serial_batch_bundle` is set. The stock ledger preview of an unsaved transaction builds on this column definition but filters it: hidden columns are dropped and only item, stock unit, in quantity, out quantity, balance quantity, warehouse, incoming rate, outgoing rate, balance value and value change are shown.
 
-**Evidence** [stock_ledger.py L302–400](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger/stock_ledger.py#L302-L400) `get_columns`; [stock_ledger.py L401–475](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger/stock_ledger.py#L401-L475) `get_columns`; [stock_controller.py L2964–3005](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2964-L3005) `get_stock_ledger_preview`
+**Evidence** [stock_ledger.py L302–400](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger/stock_ledger.py#L302-L400) `get_columns`; [stock_ledger.py L401–475](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger/stock_ledger.py#L401-L475) `get_columns`; [stock_controller.py L2964–3005](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2964-L3005) `get_stock_ledger_preview`; [stock_controller.py L3042–3055](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3042-L3055) `get_columns`
+
+**Audit** round 3 (after the re-read): inaccurate, then corrected
 
 ---
 
@@ -1060,6 +1066,8 @@ The report lists uncancelled ledger rows with `docstatus` below 2 whose posting 
 With a `batch_no` filter a row is listed when it names that batch directly or uses one of the bundles that contain it. Those bundles are the submitted batch bundles with a voucher number that have a line with the batch. With no such bundle only the direct batch field is matched.
 
 **Evidence** [stock_ledger.py L526–534](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger/stock_ledger.py#L526-L534) `get_stock_ledger_entries`; [stock_ledger.py L541–558](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger/stock_ledger.py#L541-L558) `get_serial_and_batch_bundles`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1288,6 +1296,8 @@ The per item and warehouse openings of a dimension filtered ledger are added int
 
 **Evidence** [stock_ledger.py L960–973](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger/stock_ledger.py#L960-L973) `get_inv_dimension_opening_row`; [stock_ledger.py L67–67](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger/stock_ledger.py#L67-L67) `execute`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-rpt-2-214"></a>
@@ -1473,6 +1483,8 @@ The repair reads the active ledger rows of the voucher (`is_cancelled` 0), order
 The bundles are those of the same voucher type and number with a `docstatus` other than 0 that are either not yet flagged cancelled or still submitted. Bundles recorded under a different voucher type, such as a POS invoice or asset repair, are not included.
 
 **Evidence** [stock_ledger_entries_of_cancelled_vouchers.py L272–279](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger_entries_of_cancelled_vouchers/stock_ledger_entries_of_cancelled_vouchers.py#L272-L279) `get_bundles_to_cancel`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1833,5 +1845,7 @@ With `include_uom` each row uses the conversion factor of its item for that unit
 **Evidence** [stock_ledger_entries_of_cancelled_vouchers.py L205–223](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger_entries_of_cancelled_vouchers/stock_ledger_entries_of_cancelled_vouchers.py#L205-L223) `fix_uncancelled_entries`; [stock_ledger_entries_of_cancelled_vouchers.js L55–76](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger_entries_of_cancelled_vouchers/stock_ledger_entries_of_cancelled_vouchers.js#L55-L76) `<module>`
 
 **Tests cited** `TestStockLedgerEntriesOfCancelledVouchers.test_fix_requires_stock_manager`, `TestStockLedgerEntriesOfCancelledVouchers.test_fix_reposts_future_entries`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---

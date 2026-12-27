@@ -4,7 +4,7 @@
 
 This package holds the first set of stock reports of ERPNext: batch and serial balances and traceability, ledger integrity checks, delay and trend analysis, cost of goods sold, replenishment, price and item lookups, landed cost and reservation listings. A report reads the stock ledger, documents and master data and returns rows, sometimes with a chart. It posts nothing. The single exception is the bundle repair action of one integrity report (E-STK-RPT-1-113, E-STK-RPT-1-114).
 
-Rules carry the ids used below. Who may open each report is set by role lists (E-STK-RPT-1-901001 to E-STK-RPT-1-039). Three reports add a total row (E-STK-RPT-1-041), and the Negative Batch Report runs as a stored background report (E-STK-RPT-1-042).
+Rules carry the ids used below. Who may open each report is set by role lists (E-STK-RPT-1-037 to E-STK-RPT-1-039). Three reports add a total row (E-STK-RPT-1-041), and the Negative Batch Report runs as a stored background report (E-STK-RPT-1-042).
 
 ## Entities
 
@@ -41,7 +41,7 @@ No report has a lifecycle. The states of source records that change what is read
 
 ### Batch history (Batch-Wise Balance History)
 1. When the estimated ledger size exceeds 100000 rows, require an item, warehouse or warehouse type filter; always require both dates, in order (E-STK-RPT-1-098).
-2. Load the last completed stock closing before From Date, if any (E-STK-RPT-1-066, E-STK-RPT-1-901001).
+2. Load the last completed stock closing before From Date, if any (E-STK-RPT-1-066, E-STK-RPT-1-067).
 3. Read direct and bundled movements after it (E-STK-RPT-1-068 to E-STK-RPT-1-070).
 4. Accumulate opening, in, out and balance (E-STK-RPT-1-071).
 5. Revalue pooled batches at the warehouse rate (E-STK-RPT-1-072, E-STK-RPT-1-073).
@@ -75,7 +75,7 @@ Stock Reconciliation reuses this run to list batches on hand (E-STK-RPT-1-074).
 | Days to expiry | Expiry date minus today, blank without expiry | E-STK-RPT-1-063 |
 | Pooled batch value | Balance quantity times latest warehouse valuation rate | E-STK-RPT-1-072, E-STK-RPT-1-073 |
 | In/out rate | Value difference over quantity, rounded to system precision | E-STK-RPT-1-056 |
-| Delay days | Posting date minus promised date; line date or order header date | E-STK-RPT-1-089 to E-STK-RPT-1-091 |
+| Delay days | Posting date minus promised date (line date or order header date; today when that date is missing) | E-STK-RPT-1-089 to E-STK-RPT-1-091 |
 | Trends | Period buckets of 1, 3, 6 or 12 months summing stock quantity and company currency net amount | E-STK-RPT-1-095 to E-STK-RPT-1-097, E-STK-RPT-1-208 |
 | COGS by item group | Negated value differences of rows booked to the expense account, rolled up the tree | E-STK-RPT-1-043, E-STK-RPT-1-077 to E-STK-RPT-1-080, E-STK-RPT-1-082 to E-STK-RPT-1-085 |
 | FIFO consistency | Running quantity and value against the stored queue; tolerances 0.001 and 0.1 | E-STK-RPT-1-103 to E-STK-RPT-1-105 |
@@ -215,7 +215,7 @@ None found in this package.
 
 ### Reports defined only by a report definition file
 
-These have no logic of their own in the package. Apart from their access roles (E-STK-RPT-1-901001, E-STK-RPT-1-038) no rule covers them; the descriptions come from reading the definition files and are not verified by citations.
+These have no logic of their own in the package. Apart from their access roles (E-STK-RPT-1-037, E-STK-RPT-1-038) no rule covers them; the descriptions come from reading the definition files and are not verified by citations.
 
 | Report | What it lists |
 |---|---|
@@ -262,6 +262,5 @@ Performance and concurrency:
 - Whether counting the closing date twice for direct batch rows is intended (E-STK-RPT-1-068).
 - With no default expense account the voucher query covers all accounts (E-STK-RPT-1-078); which of those rows then pass the row-level account match is not established (E-STK-RPT-1-043).
 - Whether to reproduce the COGS roll-up or sum true subtrees (E-STK-RPT-1-084).
-- The delay result for a missing order line or delivery date (E-STK-RPT-1-089).
 - The full fallback order of the warehouse account helper (E-STK-RPT-1-126).
 - Batch components are looked up in the Serial No master while tracing serial numbers, then fall back to bundle history (E-STK-RPT-1-241).

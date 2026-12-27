@@ -6,7 +6,7 @@ sidebar:
 pagefind: true
 ---
 
-Each rule can carry open questions: points its author could not settle from the code alone, or behaviour of the source that looks unintended. They are listed here so that a decision is taken on each before it is built. There are **662 questions in 61 packages**.
+Each rule can carry open questions: points its author could not settle from the code alone, or behaviour of the source that looks unintended. They are listed here so that a decision is taken on each before it is built. There are **664 questions in 62 packages**.
 
 ## Accounts controller and tax totals
 
@@ -396,8 +396,6 @@ Each rule can carry open questions: points its author could not settle from the 
 | [E-STK-RPT-1-068](/kb/rules/e-stk-rpt-1-1/#e-stk-rpt-1-068) | Batch movements recorded directly on ledger entries | Whether the apparent double count of the closing date for direct-batch rows is intended. |
 | [E-STK-RPT-1-078](/kb/rules/e-stk-rpt-1-1/#e-stk-rpt-1-078) | Vouchers considered for COGS come from the general ledger | How row matching against an empty account behaves when the company has no default expense account. |
 | [E-STK-RPT-1-084](/kb/rules/e-stk-rpt-1-1/#e-stk-rpt-1-084) | COGS roll-up to parent item groups | The root total is correct, but intermediate totals on uneven trees look wrong; a re-implementation should confirm whether to reproduce this or to sum true subtrees. |
-| [E-STK-RPT-1-089](/kb/rules/e-stk-rpt-1-1/#e-stk-rpt-1-089) | Delayed days per delivery line | The result for a line whose order item cannot be found or has no delivery date depends on the framework's date difference helper. |
-| [E-STK-RPT-1-180](/kb/rules/e-stk-rpt-1-2/#e-stk-rpt-1-180) | Recommended reorder level computation | The dates are optional in the form; what happens to the day count when one is missing depends on the framework's date parsing. |
 | [E-STK-RPT-1-181](/kb/rules/e-stk-rpt-1-2/#e-stk-rpt-1-181) | Order of variant rows within a template | That an unordered permission-aware list uses the document type sort settings is framework behaviour not cited here. |
 | [E-STK-RPT-1-241](/kb/rules/e-stk-rpt-1-2/#e-stk-rpt-1-241) | Finding the sources of a component | When tracing serial numbers, a batch component is looked up in the Serial No master and therefore falls back to its bundle history. |
 
@@ -695,6 +693,15 @@ Each rule can carry open questions: points its author could not settle from the 
 | [H-CLAIMS-LIFECYCLE-295](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-295) | Merge recent transactions | How the list query treats a negative limit was not established. |
 | [H-CLAIMS-LIFECYCLE-613](/kb/rules/h-claims-lifecycle-6/#h-claims-lifecycle-613) | Price other standard references | What account will the separate party accounting service select for sales and purchase orders under site-specific defaults? |
 | [H-CLAIMS-LIFECYCLE-652](/kb/rules/h-claims-lifecycle-6/#h-claims-lifecycle-652) | Advance rate write-back is not wired to events | No caller of this method was found in the HRMS or ERPNext sources; external clients may call it. |
+
+## HR reports and pages
+
+| Rule | Subject | Open question |
+|---|---|---|
+| [H-HR-RPT-157](/kb/rules/h-hr-rpt-1/#h-hr-rpt-157) | Leave Ledger browser filters, default dates and View Ledger entry point | The button does not set the employee status filter; whether its Active default still applies (hiding entries of non-active employees) depends on the framework's report page. |
+| [H-HR-RPT-208](/kb/rules/h-hr-rpt-2/#h-hr-rpt-208) | Base attendance selection | Whether the report page omits unticked checkboxes and empty fields from the filters depends on the framework. |
+| [H-HR-RPT-233](/kb/rules/h-hr-rpt-2/#h-hr-rpt-233) | Public job application form creates Job Applicants | How the framework enforces the single-submission and edit settings for guests was not traced. |
+| [H-HR-RPT-234](/kb/rules/h-hr-rpt-2/#h-hr-rpt-234) | Resume link check on the application form | Whether the Job Applicant document type validates the link on save is outside this chunk. |
 
 ## Recruitment, appraisal, training and remaining HR documents
 

@@ -361,6 +361,8 @@ The Item Variant Details form offers multi-selects for Items (`item`), Item Grou
 
 **Evidence** [item_variant_details.js L4–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/item_variant_details/item_variant_details.js#L4-L30) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-rpt-1-024"></a>
@@ -372,6 +374,8 @@ The Item Variant Details form offers multi-selects for Items (`item`), Item Grou
 The Item Wise Consumption form offers Supplier (`supplier`), From Date (`from_date`, default first day of the current month) and To Date (`to_date`, default last day of the current month). None of the three is mandatory.
 
 **Evidence** [item_wise_consumption.js L5–27](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/item_wise_consumption/item_wise_consumption.js#L5-L27) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -388,6 +392,8 @@ The Itemwise Recommended Reorder Level form requires Item Group (`item_group`). 
 - These constraints are applied by the browser filter form only; the server report must be reviewed separately for what it enforces.
 
 **Evidence** [itemwise_recommended_reorder_level.js L5–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/itemwise_recommended_reorder_level/itemwise_recommended_reorder_level.js#L5-L31) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -557,6 +563,8 @@ Each of the batch, serial number and bundle reports is open only to the roles li
 
 **Evidence** [available_batch_report.json L24–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/available_batch_report/available_batch_report.json#L24-L31) `<module>`; [available_serial_no.json L20–27](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/available_serial_no/available_serial_no.json#L20-L27) `<module>`; [batch_item_expiry_status.json L19–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/batch_item_expiry_status/batch_item_expiry_status.json#L19-L26) `<module>`; [batch_wise_balance_history.json L19–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.json#L19-L26) `<module>`; [incorrect_serial_and_batch_bundle.json L24–55](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/incorrect_serial_and_batch_bundle/incorrect_serial_and_batch_bundle.json#L24-L55) `<module>`; [incorrect_serial_no_valuation.json L23–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/incorrect_serial_no_valuation/incorrect_serial_no_valuation.json#L23-L36) `<module>`; [negative_batch_report.json L25–53](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/negative_batch_report/negative_batch_report.json#L25-L53) `<module>`; [serial_and_batch_summary.json L22–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/serial_and_batch_summary/serial_and_batch_summary.json#L22-L38) `<module>`; [serial_no_and_batch_traceability.json L24–52](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/serial_no_and_batch_traceability/serial_no_and_batch_traceability.json#L24-L52) `<module>`; [serial_no_ledger.json L23–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/serial_no_ledger/serial_no_ledger.json#L23-L33) `<module>`; [serial_no_service_contract_expiry.json L23–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/serial_no_service_contract_expiry/serial_no_service_contract_expiry.json#L23-L33) `<module>`; [serial_no_status.json L23–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/serial_no_status/serial_no_status.json#L23-L33) `<module>`; [serial_no_warranty_expiry.json L23–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/serial_no_warranty_expiry/serial_no_warranty_expiry.json#L23-L33) `<module>`; [available_batch_report.js L4–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/available_batch_report/available_batch_report.js#L4-L5) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-rpt-1-038"></a>
@@ -620,6 +628,8 @@ The report definitions of Available Batch Report, Batch-Wise Balance History and
 
 **Evidence** [available_batch_report.json L2–2](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/available_batch_report/available_batch_report.json#L2-L2) `<module>`; [batch_wise_balance_history.json L2–2](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.json#L2-L2) `<module>`; [item_wise_consumption.json L2–2](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/item_wise_consumption/item_wise_consumption.json#L2-L2) `<module>`; [available_batch_report.js L4–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/available_batch_report/available_batch_report.js#L4-L4) `<module>`; [batch_wise_balance_history.js L4–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.js#L4-L4) `<module>`; [item_wise_consumption.js L4–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/item_wise_consumption/item_wise_consumption.js#L4-L4) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-rpt-1-042"></a>
@@ -639,6 +649,8 @@ The Negative Batch Report definition is marked as a prepared report (`prepared_r
 - Whether a site can switch this flag off on the report record.
 
 **Evidence** [negative_batch_report.json L21–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/negative_batch_report/negative_batch_report.json#L21-L21) `<module>`; [negative_batch_report.js L4–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/negative_batch_report/negative_batch_report.js#L4-L4) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -708,6 +720,8 @@ After merging, a row is left out only when its balance quantity is exactly equal
 
 **Evidence** [available_batch_report.py L80–89](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/available_batch_report/available_batch_report.py#L80-L89) `parse_batchwise_data`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-rpt-1-048"></a>
@@ -725,6 +739,8 @@ Both balance queries are restricted by company, item code and batch number when 
 **Evidence** [available_batch_report.py L156–171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/available_batch_report/available_batch_report.py#L156-L171) `get_query_based_on_filters`; [available_batch_report.py L187–190](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/available_batch_report/available_batch_report.py#L187-L190) `get_query_based_on_filters`
 
 **Tests cited** `TestAvailableBatchReport.test_expired_batches_are_left_out_for_a_past_date`, `TestAvailableBatchReport.test_batch_issued_after_today_is_listed_for_today`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -799,9 +815,11 @@ The item set for the report is every Item with `has_serial_no` equal to 1, narro
 
 `report` · trigger `called-by:execute` · applies to Available Serial No, Stock Ledger Entry · confidence high
 
-The report lists non-cancelled Stock Ledger Entry rows with `docstatus` below 2 whose `posting_datetime` falls between 00:00:00 of From Date and 23:59:59.999999 of To Date, for the selected items, ordered by posting date-time and then creation time. Voucher number, project and company filters apply when given (unless the name is also an inventory dimension field), configured inventory dimension filters restrict their columns, a batch filter matches the batch number or a bundle containing it, and a warehouse filter covers the warehouse tree.
+The report lists non-cancelled Stock Ledger Entry rows with `docstatus` below 2 whose `posting_datetime` falls between 00:00:00 of From Date and 23:59:59.999999 of To Date, for the selected items, ordered by posting date-time and then creation time. Voucher number, project and company filters apply when given (unless the name is also an inventory dimension field), configured inventory dimension filters restrict their columns, a batch filter matches the batch number or a bundle containing it, and a warehouse filter covers the warehouse tree. The listing is not final: when the item, warehouse and From Date filters are set, the opening balance step removes rows of Opening Stock reconciliations dated on From Date and counts them in the opening (see [E-STK-RPT-1-054](/kb/rules/e-stk-rpt-1-1/#e-stk-rpt-1-054)).
 
-**Evidence** [stock_ledger.py L479–510](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger/stock_ledger.py#L479-L510) `get_stock_ledger_entries`; [stock_ledger.py L512–538](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger/stock_ledger.py#L512-L538) `get_stock_ledger_entries`; [available_serial_no.py L27–27](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/available_serial_no/available_serial_no.py#L27-L27) `execute`
+**Evidence** [stock_ledger.py L479–510](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger/stock_ledger.py#L479-L510) `get_stock_ledger_entries`; [stock_ledger.py L512–538](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger/stock_ledger.py#L512-L538) `get_stock_ledger_entries`; [available_serial_no.py L27–27](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/available_serial_no/available_serial_no.py#L27-L27) `execute`; [stock_ledger.py L749–766](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger/stock_ledger.py#L749-L766) `get_opening_balance`; [available_serial_no.py L34–34](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/available_serial_no/available_serial_no.py#L34-L34) `execute`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -846,6 +864,8 @@ When a From Date is given, the starting serial balance for each item and warehou
 **Evidence** [available_serial_no.py L69–94](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/available_serial_no/available_serial_no.py#L69-L94) `get_serial_nos_in_stock`; [available_serial_no.py L97–106](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/available_serial_no/available_serial_no.py#L97-L106) `get_bundle_serial_qty`; [available_serial_no.py L109–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/available_serial_no/available_serial_no.py#L109-L118) `get_legacy_serial_entries`; [available_serial_no.py L58–60](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/available_serial_no/available_serial_no.py#L58-L60) `process_stock_ledger_entries`
 
 **Tests cited** `TestStockLedgerReeport.test_balance_serial_nos_include_stock_before_from_date`, `TestStockLedgerReeport.test_serial_nos_of_entries_without_bundle_are_in_the_balance`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -964,6 +984,8 @@ The net quantity of a batch in a set of warehouses is the sum, over non-cancelle
 batch_qty = sum(bundle entry qty) + sum(actual_qty of rows without a bundle)
 
 **Evidence** [batch_item_expiry_status.py L118–143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/batch_item_expiry_status/batch_item_expiry_status.py#L118-L143) `get_batch_qty_in_warehouses`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1087,11 +1109,17 @@ Direct batch movements are non-cancelled rows with `docstatus` below 2, a non-em
 
 `calculation` · trigger `called-by:get_stock_ledger_entries` · applies to Batch-Wise Balance History, Serial and Batch Bundle, Stock Ledger Entry · confidence high
 
-Bundled batch movements join non-cancelled ledger rows (`docstatus` below 2, `has_batch_no` 1, `posting_datetime` up to 23:59:59.999999 of To Date) to their Serial and Batch Entry rows and sum entry quantity and value difference per voucher, batch and entry warehouse. The batch filter applies to the bundle entry; item, company, warehouse and warehouse type apply to the ledger row. After a stock closing only rows with `posting_date` after the closing date are read, and `to_datetime` cuts off later rows.
+Bundled batch movements join non-cancelled ledger rows (`docstatus` below 2, `has_batch_no` 1, `posting_datetime` up to 23:59:59.999999 of To Date) to their Serial and Batch Entry rows and sum entry quantity and value difference per voucher, batch and entry warehouse. The batch filter applies to the bundle entry; item, company and warehouse apply to the ledger row. Warehouse type restricts the ledger row only when no warehouse is selected and the type has at least one non-group warehouse (`is_group` 0). After a stock closing only rows with `posting_date` after the closing date are read, and `to_datetime` cuts off later rows.
+
+**Edge cases**
+
+- A warehouse type with no non-group warehouse adds no warehouse restriction, so movements of all warehouses are read.
 
 **Evidence** [batch_wise_balance_history.py L184–209](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py#L184-L209) `get_stock_ledger_entries_for_batch_bundle`; [batch_wise_balance_history.py L211–235](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py#L211-L235) `get_stock_ledger_entries_for_batch_bundle`
 
 **Tests cited** `TestBatchWiseBalanceHistory.test_warehouse_type_does_not_widen_the_selected_warehouse`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -1248,6 +1276,8 @@ The voucher list comes from GL Entry rows of the company for the COGS account (w
 
 **Evidence** [cogs_by_item_group.py L78–87](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/cogs_by_item_group/cogs_by_item_group.py#L78-L87) `get_filtered_entries`; [general_ledger.py L245–251](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L245-L251) `get_conditions`; [general_ledger.py L312–325](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L312-L325) `get_conditions`; [general_ledger.py L343–354](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L343-L354) `get_conditions`; [general_ledger.py L213–216](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L213-L216) `get_gl_entries`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-rpt-1-079"></a>
@@ -1358,6 +1388,8 @@ The report refuses a From Date after the To Date and then lists late deliveries 
 
 **Evidence** [delayed_item_report.py L13–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/delayed_item_report/delayed_item_report.py#L13-L18) `execute`; [delayed_item_report.py L22–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/delayed_item_report/delayed_item_report.py#L22-L26) `DelayedItemReport.__init__`; [delayed_item_report.py L121–178](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/delayed_item_report/delayed_item_report.py#L121-L178) `DelayedItemReport.get_columns`; [utils.py L35–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L35-L43) `validate_date_range`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-rpt-1-087"></a>
@@ -1394,19 +1426,21 @@ An item group or customer group filter includes the chosen group and all its des
 
 `calculation` · trigger `called-by:DelayedItemReport.get_data` · applies to Delayed Item Report, Sales Order · confidence high
 
-For line-level delay, each delivery line's expected date is the `delivery_date` of the Sales Order Item it references (`so_detail` under its sales order). Delayed days are the delivery document's posting date minus that date, and only lines with more than 0 delayed days are kept.
+For line-level delay, each delivery line's expected date is the `delivery_date` of the Sales Order Item it references (`so_detail` under its sales order). Delayed days are the delivery document's `posting_date` minus that date, and only lines with more than 0 delayed days are kept. When no date is found, because no order item matches or its `delivery_date` is blank, the date helper uses the current date as the expected date.
 
-**Open questions**
+**Edge cases**
 
-- The result for a line whose order item cannot be found or has no delivery date depends on the framework's date difference helper.
+- A line without an expected date therefore has delayed days of posting date minus today, so it is dropped unless the delivery is dated after today; its expected date stays empty in the row.
 
 **Formula**
 
-delayed_days = posting_date - delivery_date
+delayed_days = posting_date - (delivery_date, or today when empty)
 
-**Evidence** [delayed_item_report.py L95–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/delayed_item_report/delayed_item_report.py#L95-L119) `DelayedItemReport.filter_transactions_data`; [delayed_item_report.py L82–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/delayed_item_report/delayed_item_report.py#L82-L88) `DelayedItemReport.get_data`
+**Evidence** [delayed_item_report.py L95–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/delayed_item_report/delayed_item_report.py#L95-L119) `DelayedItemReport.filter_transactions_data`; [delayed_item_report.py L82–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/delayed_item_report/delayed_item_report.py#L82-L88) `DelayedItemReport.get_data`; [data.py L340–342](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L340-L342) `date_diff`; [data.py L345–347](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L345-L347) `days_diff`; [data.py L119–127](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L119-L127) `getdate`
 
 **Tests cited** `TestDelayedItemReport.test_deliveries_on_time_are_not_listed`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -1416,13 +1450,13 @@ delayed_days = posting_date - delivery_date
 
 `calculation` · trigger `report:Delayed Order Report` · applies to Delayed Order Report, Sales Order · confidence high
 
-The order report refuses a From Date after the To Date, then reuses the delayed delivery line selection in consolidated mode. The expected date of every line is the `delivery_date` of the Sales Order header, not of the order line, and lines with delayed days of 0 or less are dropped.
+The order report refuses a From Date after the To Date, then reuses the delayed delivery line selection in consolidated mode. The expected date of every line is the `delivery_date` of the Sales Order header, not of the order line, and lines with delayed days of 0 or less are dropped. A line whose order header gives no `delivery_date` is measured against the current date, because the date helper reads an empty date as today.
 
 **Refused when**
 
 - From Date after To Date: the user is told From Date must be before To Date.
 
-**Evidence** [delayed_order_report.py L13–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/delayed_order_report/delayed_order_report.py#L13-L25) `execute`; [delayed_item_report.py L90–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/delayed_item_report/delayed_item_report.py#L90-L117) `DelayedItemReport.filter_transactions_data`; [delayed_item_report.py L82–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/delayed_item_report/delayed_item_report.py#L82-L88) `DelayedItemReport.get_data`; [utils.py L35–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L35-L43) `validate_date_range`
+**Evidence** [delayed_order_report.py L13–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/delayed_order_report/delayed_order_report.py#L13-L25) `execute`; [delayed_item_report.py L90–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/delayed_item_report/delayed_item_report.py#L90-L117) `DelayedItemReport.filter_transactions_data`; [delayed_item_report.py L82–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/delayed_item_report/delayed_item_report.py#L82-L88) `DelayedItemReport.get_data`; [utils.py L35–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L35-L43) `validate_date_range`; [data.py L345–347](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L345-L347) `days_diff`; [data.py L119–127](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L119-L127) `getdate`
 
 ---
 
@@ -1749,6 +1783,8 @@ The report lists submitted bundles that no ledger entry references, followed by 
 
 **Evidence** [incorrect_serial_and_batch_bundle.py L10–23](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/incorrect_serial_and_batch_bundle/incorrect_serial_and_batch_bundle.py#L10-L23) `execute`; [incorrect_serial_and_batch_bundle.py L26–65](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/incorrect_serial_and_batch_bundle/incorrect_serial_and_batch_bundle.py#L26-L65) `get_columns`; [incorrect_serial_and_batch_bundle.py L103–104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/incorrect_serial_and_batch_bundle/incorrect_serial_and_batch_bundle.py#L103-L104) `get_unlinked_serial_batch_bundles`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-rpt-1-111"></a>
@@ -1757,7 +1793,7 @@ The report lists submitted bundles that no ledger entry references, followed by 
 
 `validation` · trigger `report:Incorrect Serial and Batch Bundle` · applies to Serial and Batch Bundle, Stock Ledger Entry, POS Invoice · confidence high
 
-A bundle is reported as unlinked when it is submitted (`docstatus` 1), not cancelled, and no Stock Ledger Entry, cancelled or not, references it. Bundles of Installation Note, Job Card, Maintenance Schedule and Pick List are ignored, as are bundles of a submitted POS Invoice, whose stock is not yet posted.
+A bundle is reported as unlinked when it is submitted (`docstatus` 1), not cancelled, and no Stock Ledger Entry, cancelled or not, references it. Bundles of Installation Note, Job Card, Maintenance Schedule and Pick List are ignored, as are bundles of a submitted POS Invoice, whose stock is not yet posted. Every report filter that is passed in is also applied as an exact match on the field of that name on the bundle; with no filters, no such restriction applies.
 
 **Evidence** [incorrect_serial_and_batch_bundle.py L68–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/incorrect_serial_and_batch_bundle/incorrect_serial_and_batch_bundle.py#L68-L108) `get_unlinked_serial_batch_bundles`
 
@@ -1769,9 +1805,11 @@ A bundle is reported as unlinked when it is submitted (`docstatus` 1), not cance
 
 `validation` · trigger `report:Incorrect Serial and Batch Bundle` · applies to Serial and Batch Bundle, Stock Ledger Entry · confidence high
 
-A bundle is reported when it is cancelled (`docstatus` 2 and `is_cancelled` 1) but a non-cancelled Stock Ledger Entry references it. A bundle referenced by several such entries appears once per entry.
+A bundle is reported when it is cancelled (`docstatus` 2 and `is_cancelled` 1) and a non-cancelled Stock Ledger Entry references it. Every report filter that is passed in is also applied as an exact match on the field of that name on the bundle; with no filters, no such restriction applies. A bundle referenced by several such entries appears once per entry.
 
 **Evidence** [incorrect_serial_and_batch_bundle.py L111–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/incorrect_serial_and_batch_bundle/incorrect_serial_and_batch_bundle.py#L111-L140) `get_linked_cancelled_sabb`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -1912,8 +1950,10 @@ Running quantity and running value are accumulated over all movements of a seria
 
 `report` · trigger `called-by:get_data` · applies to Incorrect Serial No Valuation · confidence high
 
-For each flagged serial number, its movements dated on or after From Date are listed. Its full-history quantity and value are added to an overall balance row. A serial total row and blank separator follow unless both its total quantity and value are exactly 0. The overall balance row is always appended last, even when nothing is flagged.
+For each flagged serial number, its movements dated on or after From Date are listed, or all its movements when no From Date is given. Its full-history quantity and value are added to an overall balance row. A serial total row and blank separator follow unless both its total quantity and value are exactly 0. The overall balance row is always appended last, even when nothing is flagged.
 
 **Evidence** [incorrect_serial_no_valuation.py L71–93](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/incorrect_serial_no_valuation/incorrect_serial_no_valuation.py#L71-L93) `get_incorrect_serial_nos`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
