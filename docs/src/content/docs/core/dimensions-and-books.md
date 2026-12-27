@@ -126,7 +126,7 @@ The provider, pegs and maximum age are settings changed by an accountant with co
 - A peg states that N units of the pegged currency equal one unit of its base currency. [gap GP-C-031] From the pegged currency to its base the rate is 1 ÷ N, and from the base to the pegged currency it is N. Tests must cover both directions for every peg path. [gap GP-C-031]
 - Each peg is an effective-dated record with a positive decimal N. A currency has at most one active peg on any date. [gap GP-C-032] Saving must be refused for a peg of a currency to itself, for a chain (a base that is itself pegged on those dates) and for a ratio that is zero, negative or not a number. [gap GP-C-032] The peg is read for the transaction date, and the journal keeps the rate used. [gap GP-C-032]
 - For a provider rate, ask for the pair with each pegged currency replaced by its base. Then multiply by the target's N and divide by the source's N, taking N as 1 for a currency that is not pegged. [gap GP-C-033] The provider rate and the final rate must each be a finite number above zero. A peg path with no rate between the base currencies passes to the next source. [gap GP-C-033]
-- Pegs ship as dated reference data in a pack. An accountant with configuration rights may edit them, and each change is audited. [gap GP-C-034]
+- Pegs ship as dated reference data in a pack, which the accountant named below may edit. [gap GP-C-034]
 
 ### Bank statement lines in foreign currency
 

@@ -185,7 +185,7 @@ All of these are refused before anything is posted, naming the field or row.
 
 ### Till and cashier sessions
 
-- A till or cashier session must be a record for one user and one till, with a start and end, the opening float, payouts, hand-overs, refunds and credit sales. [gap GP-A-041] For each tender it holds the system total and the counted or declared amount; the difference is counted or declared less expected. Expected cash is the opening float plus cash received, less payouts, refunds and hand-overs. Credit sales are shown but are not money in any tender. [gap GP-A-041] A session must be approved, and any over or short is posted once, with its reason, as in day-end cash-up. Shifts of an external counter system arrive by [feed](/core/external-subledgers/) and are not re-keyed as sessions. [gap GP-A-041]
+- A till or cashier session must be a record for one user and one till, with a start and end, the opening float, payouts, hand-overs, refunds and credit sales. [gap GP-A-041] For each tender it holds the system total and the counted or declared amount; the difference is counted or declared less expected. For a tender other than cash the expected amount is the system total. Expected cash is the opening float plus cash received, less payouts, refunds and hand-overs. Credit sales are shown but are not money in any tender. [gap GP-A-041] A session must be approved, and any over or short is posted once, with its reason, as in day-end cash-up. Shifts of an external counter system arrive by [feed](/core/external-subledgers/) and are not re-keyed as sessions. [gap GP-A-041]
 - A session's start and end are each a date and time, and the start must be before the end. A session may cross midnight and the business day. [gap GP-C-035]
 
 ## Requirements

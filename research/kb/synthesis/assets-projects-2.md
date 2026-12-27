@@ -53,7 +53,7 @@ Booked prefix coverage: from the last retained date, or the regular date at inde
 Pending years = pending months / 12. With the total-days setting on, pending days = final boundary − last booked date − 1 day, or final boundary − availability without a booked date. (E-ASSETS-178)
 
 ### AST-R-038 Generation loop
-Initialise the pending value and the year's opening value from the book's carrying value; then for each row from the gap to the final count: refresh the fiscal year, reuse a booked date if one exists, calculate the charge (linear function for Straight Line and Manual, declining function otherwise); if the row date is at or beyond a disposal date apply the disposal stub and stop; else apply first-row or last-row proration. (E-ASSETS-170)
+Initialise the pending value and the year's opening value from the book's carrying value; then for each row from the gap to the final count: refresh the fiscal year, reuse a booked date if one exists, calculate the charge (linear function for Straight Line and Manual, declining function otherwise); if the row date is at or beyond a disposal date apply the disposal stub and stop; else apply first-row proration, or last-row proration on a pro rata schedule; the loop also ends early once rows are being skipped. (E-ASSETS-170)
 
 - Inputs are derived before any row in this order: pending months, number of periods (which fixes the final date and the partial first period), the proration recheck for declining methods with a frequency other than 12, then the daily divisor. (E-ASSETS-422)
 
@@ -142,7 +142,7 @@ Skip rows already linked or later than the cutoff. Otherwise create a journal of
 
 | Effect | Debit | Credit | Reversal |
 |---|---|---|---|
-| General ledger | Depreciation expense | Accumulated depreciation | Cancel the journal |
+| General ledger | Depreciation expense | Accumulated depreciation | Cancel the journal; for lines on an Expense account this unlinks the row and restores carrying value (E-ASSETS-090) |
 
 ### AST-R-057 Journal write-back and cancellation
 Only journal lines of type depreciation that name an asset, sit on an expense-root account and carry a debit change the asset. For calculating assets, link the first unlinked active row of the journal's book with the same date and amount (debit precision); even without a match subtract the debit from that book's (or first) carrying value; otherwise subtract from the header. Refresh status and counts. (E-ASSETS-089) Cancellation reverses this: add the debit back; clear the first matching journal link across active books and restore that book's value, falling back to the journal's book or the first. (E-ASSETS-090)

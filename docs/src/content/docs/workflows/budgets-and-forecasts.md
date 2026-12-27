@@ -9,7 +9,7 @@ sidebar:
 
 | Feature | Detail |
 |---|---|
-| Structure | Amount per account or account group, per period, per any combination of entity, branch and dimensions |
+| Structure | Amount per account or account group [gap GP-B-001], per period, per any combination of entity, branch and dimensions |
 | Versions | Original, revised, latest estimate; each kept for comparison |
 | Entry | Spreadsheet-style grid, import, copy last year's actuals with a percentage change, spread a yearly figure by a seasonality pattern |
 | Drivers | Lines can be formulas on statistical accounts: rooms sold times average rate, headcount times cost per head, covers times average bill |
@@ -44,7 +44,7 @@ The finance administrator sets budgets' control modes and the budget settings be
 ### Limits
 
 - A budget has two limits, each with its own control mode: the **annual** amount, and the **accumulated monthly** amount, which is the sum of the period shares (monthly by default) for periods that have started on or before the document's posting date. [gap GL-A-104]
-- A budget on a group (of accounts, branches or dimension values) is compared with the total of everything beneath it. A document is tested against every budget that covers its line. [gap GL-A-104] The group total adds up the use of every node under the group; no node gets its own copy of the group amount. [gap GP-B-002]
+- A budget on a group (of accounts, branches or dimension values) is compared with the total of everything beneath it. A document is tested against every budget that covers its line. [gap GL-A-104] No node under the group gets its own copy of the group amount. [gap GP-B-002]
 
 ### What counts against a limit
 
@@ -57,17 +57,16 @@ The finance administrator sets budgets' control modes and the budget settings be
 
 - The components in the table are added together and the sum is compared with the limit; they are never compared with it one by one. [gap GP-B-003]
 - Each commitment is placed in a period by its own date: the request date for a request and the order date for an order. [gap GP-C-004] A request quantity not yet ordered must be converted to the unit in which the estimated rate is stated before it is multiplied. [gap GP-C-004] A foreign amount is converted to functional currency at the order's rate for an order, and at the rate for the request date for a request. [gap GP-C-004] A commitment that is closed, stopped, rejected or cancelled releases its amount at once. [gap GP-C-004]
-- The annual test counts items dated within the fiscal year. The monthly test counts those from the start of the year to the end of the posting date's month. An amount that has moved from request to order to bill counts once. [gap GL-A-104] The monthly test leaves out actuals dated after the posting date's month, even within the same fiscal year. [gap GP-B-004]
+- The annual test counts items dated within the fiscal year. The monthly test counts those from the start of the year to the end of the posting date's month, so later-dated actuals of the same fiscal year are left out. [gap GP-B-004] An amount that has moved from request to order to bill counts once. [gap GL-A-104]
 - A limit is exceeded only when the total less the limit, rounded to the currency precision, is above zero; reaching it exactly is allowed. A document that does not increase the amount used, such as a credit or reversal, is not tested. [gap GL-A-104]
-- The test runs when a request or order is approved and when a bill or journal posts. It runs inside that transaction with the budget's balances locked, so two concurrent documents cannot both use the same remainder; the later one is tested against the first. [gap GL-A-104] A clash between concurrent requests on the same budget must return a distinct, retryable conflict result, never an over-budget refusal. Retrying with the same idempotency key must be safe. [gap GP-C-005]
+- The test runs when a request or order is approved and when a bill or journal posts. It runs inside that transaction with the budget's balances locked, so two concurrent documents cannot both use the same remainder; the later one is tested against the first. [gap GL-A-104] Where a clash between concurrent operations on the same budget stops one of them, it must return a distinct, retryable conflict result, never an over-budget refusal. Retrying with the same idempotency key must be safe. [gap GP-C-005]
 - Every change that increases an approved commitment (an amendment, an added line, a higher quantity or rate, or a re-opening) must be tested again for the increase. [gap GP-A-005]
 - The test applies to the final lines, after [splits](/core/dimensions-and-books/#splits-and-allocation-shares) and derived lines. It must not apply to closing journals or to reversals made by period close. [gap GP-A-006]
 
 ### Budget records and versions
 
-- A budget line may name one account or an account group. [gap GP-B-001]
 - A budget line must have an amount above zero and must name accounts and dimension values that belong to its entity. Otherwise saving must be refused, naming the field. [gap GP-A-001]
-- At most one version of a budget may control spending for the same entity, account or account group, dimension values and period. A second live budget whose period overlaps, even by one day, must be refused; cancelled budgets are ignored. The system must enforce this with a constraint, so that two concurrent saves cannot both succeed. [gap GP-A-002]
+- At most one version of a budget may control spending for the same entity, account or account group, dimension values and period. A second budget for them whose period overlaps, even by one day, must be refused; a revision of the same budget is not a second budget, and cancelled budgets are ignored. The system must enforce this with a constraint, so that two concurrent saves cannot both succeed. [gap GP-A-002]
 - While a revision is in draft or awaiting approval, the earlier approved version must keep controlling. Approving the revision switches control to it in one atomic step. [gap GP-B-006]
 - Activating a budget or a revision whose annual amount is below the amount already used (as counted in [what counts against a limit](#what-counts-against-a-limit)) must show the used amount. [gap GP-A-003] Activation is then refused (the default) or, where the entity's setting allows it, approved explicitly with the shortfall recorded. An amount equal to the used amount passes. The test runs at every activation, revisions included. [gap GP-A-003]
 

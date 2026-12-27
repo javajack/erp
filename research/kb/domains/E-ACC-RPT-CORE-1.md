@@ -108,7 +108,7 @@ Each company becomes a column (statements) or is merged by account name (trial b
 | Topic | Rules |
 |---|---|
 | Conversion divides by the rate; equal currencies are 1; missing rate refuses | E-ACC-RPT-CORE-1-287 to E-ACC-RPT-CORE-1-289 |
-| Process-wide rate cache | E-ACC-RPT-CORE-1-042, E-ACC-RPT-CORE-1-288 |
+| Process-wide rate cache | E-ACC-RPT-CORE-1-294, E-ACC-RPT-CORE-1-288 |
 | Presentation currency for ledger rows; account currency shortcut | E-ACC-RPT-CORE-1-286, E-ACC-RPT-CORE-1-290, E-ACC-RPT-CORE-1-291 |
 | Consolidated translation: transaction rate for profit and loss and equity, closing rate otherwise, reserve for the difference | E-ACC-RPT-CORE-1-212 to E-ACC-RPT-CORE-1-223, E-ACC-RPT-CORE-1-231 |
 
@@ -137,7 +137,7 @@ None. No rule in this package records a ledger effect.
 | Budget Variance | Dimension type must be valid | E-ACC-RPT-CORE-1-152 |
 | Tree filters | Named nodes must exist | E-ACC-RPT-CORE-1-102 |
 | Currency | Rate must exist | E-ACC-RPT-CORE-1-205, E-ACC-RPT-CORE-1-242, E-ACC-RPT-CORE-1-289 |
-| Consolidated Trial Balance | Fiscal year required; dates inside it; companies readable and in one tree | E-ACC-RPT-CORE-1-237, E-ACC-RPT-CORE-1-238 |
+| Consolidated Trial Balance | Fiscal year required; dates inside it; companies readable and in one tree | E-ACC-RPT-CORE-1-236, E-ACC-RPT-CORE-1-238 |
 | Account Balance | Read permission; fiscal year of today for future dates | E-ACC-RPT-CORE-1-046 |
 | Party register | Read permission on party; accounts selectable or readable | E-ACC-RPT-CORE-1-305, E-ACC-RPT-CORE-1-306 |
 
@@ -195,7 +195,7 @@ None.
 - Both receivable ledger passes keep all rows in memory; a large ledger is a memory hot spot (E-ACC-RPT-CORE-1-053).
 - Ties in the ledger ordering come back in database order, and grouping relies on party-first order (E-ACC-RPT-CORE-1-065, E-ACC-RPT-CORE-1-088). The delivery note list order is not stable (E-ACC-RPT-CORE-1-068).
 - Removing a due date edits the cached detail record (E-ACC-RPT-CORE-1-067).
-- The exchange rate cache is process wide and its key holds no site or company; scope it to a request or tenant (E-ACC-RPT-CORE-1-042, E-ACC-RPT-CORE-1-288).
+- The exchange rate cache is process wide and its key holds no site or company; scope it to a request or tenant (E-ACC-RPT-CORE-1-294, E-ACC-RPT-CORE-1-288).
 - Statements run one query per period and section, consolidated statements one per company and root account, and consolidated receivables scale with the company count (E-ACC-RPT-CORE-1-134, E-ACC-RPT-CORE-1-181, E-ACC-RPT-CORE-1-230).
 - Month names come from a database function and are matched with names formatted in the application (E-ACC-RPT-CORE-1-159).
 - Behaviour that looks faulty and needs a decision: Cash Flow repeats the net change row with balances and its chart drops the last two series whatever they are (E-ACC-RPT-CORE-1-175, E-ACC-RPT-CORE-1-179); budget actuals are counted once per covering distribution row (E-ACC-RPT-CORE-1-158); the consolidated balance sheet does not recompute the provisional total (E-ACC-RPT-CORE-1-191); the growth view differs for a zero or negative previous value (E-ACC-RPT-CORE-1-282).

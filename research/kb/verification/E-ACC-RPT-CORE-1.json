@@ -1,20 +1,19 @@
 {
  "package": "E-ACC-RPT-CORE-1",
  "source": "erpnext",
- "rules": 307,
+ "rules": 312,
  "by_kind": {
-  "report": 146,
+  "report": 148,
   "defaulting": 20,
   "integration": 3,
-  "calculation": 114,
-  "data-model": 2,
-  "permission": 6,
+  "calculation": 118,
+  "permission": 7,
   "validation": 14,
   "naming": 2
  },
  "india_specific": 0,
  "confidence": {
-  "high": 307
+  "high": 312
  },
  "dispositions": 0,
  "by_disposition": {},
@@ -26,11 +25,13 @@
  "doctypes": 0,
  "doctypes_unmentioned": [],
  "disposition_share_pct": 0.0,
- "citations": 512,
+ "citations": 663,
  "verifier_version": 2,
- "errors": 0,
+ "errors": 1,
  "warnings": [],
- "error_list": [],
+ "error_list": [
+  "E-ACC-RPT-CORE-1: the chapter refers to rule ids that do not exist: E-ACC-RPT-CORE-1-100, E-ACC-RPT-CORE-1-148"
+ ],
  "uncovered_defs": [],
  "uncovered_throws": []
 }

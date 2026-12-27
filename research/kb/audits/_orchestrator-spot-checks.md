@@ -93,3 +93,15 @@ The settings table in the assets page (part 5) was changed from "left as draft" 
 48. Restaurants sector page, worked journals J1 to J15: added up every entry by hand; all balance, and the tax amounts follow from the stated rates (5 per cent on food, 18 per cent on commission, 0.1 per cent deducted by the operator, 5 per cent composition, 10 per cent on royalty). The liquor purchase in J8 shows tax collected at 2 per cent as an illustration; I did not confirm the current rate myself.
 49. Two claims added or corrected by the verification lanes, checked by my own web search (search summaries of secondary sources only, no primary text opened): FSSAI licences issued from 1 April 2026 have perpetual validity (retail page); delivery services through an e-commerce operator at 5 per cent without input credit from 1 November 2026 (restaurants and transport pages). Both are consistent with what several independent sources report. The sources disagree on the notification number for the second.
 50. Report pages after verification: added up the horizontal trading account, profit and loss account, appropriation account, the grouped view and its balance sheet for the specimen firm by hand (72,30,000; 21,10,000; 8,90,000; 29,80,000); all agree, and the 8,90,000 and 2,38,000 profits reconcile through interest 1,12,000 and remuneration 5,40,000. The verification lane found the chart of accounts mapped security deposits to long-term loans and advances; corrected accounts A038 to A040 on the chart page to other non-current assets.
+
+## 51. Chit fund worked journals (sector pack, 27 Dec 2026)
+
+Added up journals 1 to 10 by hand. Journal 3: 1,58,200 + 10,000 + 900 + 900 + 30,000 = 2,00,000. Prize 2,00,000 less discount 40,000 less GST 1,800 on commission = 1,58,200. Share of discount 40,000 less 10,000 = 30,000 = 1,500 x 20. Journal 5: 50,000 + 1,08,200 = 1,58,200. All balance. The 18% rate on commission rests on S-CHT-034, a secondary source at medium confidence; not confirmed by me.
+
+## 52. Exporters: nine-month realisation from 1 October 2026 (S-EXP-013)
+
+My own web search (secondary sources and an RBI notification listing; pages not opened): commencement 1 October 2026 and nine months for goods are supported. The same sources report twelve months for rupee-invoiced or rupee-settled exports, which the page did not have. Added to the page's not-verified list; not added as a claim because I read a search summary only.
+
+## 53. Fuel stations: Delhi petrol build-up (S-PET-017)
+
+81.06 + 4.47 + 16.59 = 102.12, and 16.59 / (81.06 + 4.47) = 19.4%, consistent with VAT charged on price plus commission. My own web search found the 102.12 retail price on aggregator sites for November 2026; it did not find an official component breakdown for that date, so the three components are supported only by the lane's vendor source.

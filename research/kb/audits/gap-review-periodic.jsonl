@@ -1,0 +1,87 @@
+{"id":"GP-A-001","page":"workflows/budgets-and-forecasts","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-A-002","page":"workflows/budgets-and-forecasts","verdict":"fixed","detail":"contradiction: a draft revision counted as a second live budget, against GP-B-006; revisions now excluded"}
+{"id":"GP-A-003","page":"workflows/budgets-and-forecasts","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-A-004","page":"workflows/budgets-and-forecasts","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-A-005","page":"workflows/budgets-and-forecasts","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-A-006","page":"workflows/budgets-and-forecasts","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-A-007","page":"workflows/budgets-and-forecasts","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-A-008","page":"core/documents, platform/integrations","verdict":"fixed","detail":"follow-up: sentence added to platform/integrations"}
+{"id":"GP-A-009","page":"core/documents","verdict":"fixed","detail":"contradiction: agreement holds one cycle (GP-A-008), so the refusal is now a line stating a different cycle"}
+{"id":"GP-A-010","page":"core/documents","verdict":"fixed","detail":"contradiction: start-of-period rule conflicted with calendar alignment. Owner question: a trial ending on the start date does not move the anchor (rule boundary is \"later than\")"}
+{"id":"GP-A-011","page":"core/documents","verdict":"fixed","detail":"contradiction: \"bill every unbilled period\" ignored periods recorded as skipped (GP-A-015, GP-A-016)"}
+{"id":"GP-A-012","page":"core/documents","verdict":"fixed","detail":"contradiction: unique constraint would have blocked the permitted re-billing after cancellation"}
+{"id":"GP-A-013","page":"core/documents","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-A-014","page":"core/documents","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-A-015","page":"core/documents","verdict":"fixed","detail":"contradiction: after import, the next run would have billed all past periods (GP-A-011); they are now recorded as skipped"}
+{"id":"GP-A-016","page":"core/documents","verdict":"left for owner","detail":"Default \"continue billing while overdue\" is a choice made in writing; the row names no default and the source holds billing by default. Owner to confirm"}
+{"id":"GP-A-017","page":"core/documents","verdict":"fixed","detail":"boundary: Cancelled status applies from the effective date, not from the cancellation request"}
+{"id":"GP-A-018","page":"core/documents","verdict":"fixed","detail":"contradiction: final billing took in skipped periods, against GP-A-016"}
+{"id":"GP-A-019","page":"core/documents","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-A-020","page":"core/documents","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-A-021","page":"workflows/sales-and-receivables","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-A-022","page":"core/open-items","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-A-023","page":"core/open-items","verdict":"fixed","detail":"boundary: level counts earlier notices and is fixed at posting"}
+{"id":"GP-A-024","page":"workflows/sales-and-receivables","verdict":"fixed","detail":"boundary: at most one default text, not exactly one"}
+{"id":"GP-A-025","page":"workflows/sales-and-receivables","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-A-026","page":"workflows/sales-and-receivables","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-A-027","page":"workflows/sales-and-receivables","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-A-028","page":"workflows/sales-and-receivables","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-A-029","page":"workflows/sales-and-receivables","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-A-030","page":"workflows/sales-and-receivables","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-A-031","page":"workflows/period-close","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-A-032","page":"workflows/period-close","verdict":"fixed","detail":"contradiction: the GL-A-086 bullet said the key is line and period only; reversal count added there"}
+{"id":"GP-A-033","page":"workflows/reporting","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-A-034","page":"workflows/reporting","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-A-035","page":"workflows/reporting","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-A-036","page":"workflows/reporting","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-A-037","page":"workflows/reporting","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-A-038","page":"workflows/reporting","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-A-039","page":"workflows/reporting","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-A-040","page":"core/open-items","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-A-041","page":"workflows/banking-and-cash","verdict":"fixed","detail":"boundary: expected amount for non-cash tenders was undefined"}
+{"id":"GP-A-042","page":"workflows/period-close","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-A-043","page":"core/ledger-kernel","verdict":"fixed","detail":"contradiction: with unclosed profit inside equity, removing the closing transfer unbalanced the comparison"}
+{"id":"GP-B-001","page":"workflows/budgets-and-forecasts","verdict":"fixed","detail":"duplicate of the Budgets table; marker moved there, sentence removed. Owner question: may balance-sheet (capital spending) accounts be budgeted"}
+{"id":"GP-B-002","page":"workflows/budgets-and-forecasts","verdict":"fixed","detail":"duplicate: first clause repeated the group rule; trimmed"}
+{"id":"GP-B-003","page":"workflows/budgets-and-forecasts","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-B-004","page":"workflows/budgets-and-forecasts","verdict":"fixed","detail":"duplicate of the monthly-test sentence; merged into it"}
+{"id":"GP-B-005","page":"workflows/budgets-and-forecasts","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-B-006","page":"workflows/budgets-and-forecasts","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-B-007","page":"core/documents","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-B-011","page":"workflows/reporting","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-B-012","page":"workflows/reporting","verdict":"fixed","detail":"ambiguity: what \"it is refused or labelled\" referred to"}
+{"id":"GP-C-001","page":"workflows/budgets-and-forecasts","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-C-002","page":"workflows/budgets-and-forecasts","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-C-003","page":"workflows/budgets-and-forecasts","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-C-004","page":"workflows/budgets-and-forecasts","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-C-005","page":"workflows/budgets-and-forecasts","verdict":"fixed","detail":"ambiguity: \"requests\" read as purchase requests; also did not fit the lock-and-wait rule above"}
+{"id":"GP-C-006","page":"workflows/budgets-and-forecasts","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-C-007","page":"core/documents","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-C-008","page":"core/documents","verdict":"fixed","detail":"boundary: \"full period\" undefined for a cut final or aligned first period"}
+{"id":"GP-C-009","page":"core/documents","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-C-010","page":"core/documents","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-C-011","page":"workflows/sales-and-receivables","verdict":"fixed","detail":"contradiction: \"interest is simple\" conflicted with statutory compound interest for micro and small enterprises"}
+{"id":"GP-C-012","page":"workflows/sales-and-receivables","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-C-013","page":"workflows/sales-and-receivables","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-C-014","page":"core/open-items, workflows/sales-scenarios","verdict":"fixed","detail":"follow-up: sentence added to workflows/sales-scenarios S31. Note: S31 accounting shows only J169 on collection while sales-and-receivables (GD-B-011) accrues a debit note; this predates the gap rows"}
+{"id":"GP-C-015","page":"workflows/sales-and-receivables","verdict":"fixed","detail":"contradiction: default ageing limit 120 against 180 on reports/books-and-registers"}
+{"id":"GP-C-016","page":"workflows/sales-and-receivables","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-C-017","page":"workflows/sales-and-receivables","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-C-018","page":"workflows/sales-and-receivables","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-C-019","page":"workflows/sales-and-receivables","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-C-020","page":"workflows/period-close","verdict":"fixed","detail":"wording: default stated twice"}
+{"id":"GP-C-021","page":"core/posting-rule-catalogue","verdict":"fixed","detail":"boundary: a stop date equal to the service end still releases the rest"}
+{"id":"GP-C-022","page":"core/posting-rule-catalogue","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-C-023","page":"workflows/period-close","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-C-024","page":"workflows/period-close","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-C-025","page":"workflows/period-close","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-C-026","page":"workflows/reporting","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-C-027","page":"workflows/reporting","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-C-028","page":"workflows/reporting","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-C-029","page":"workflows/reporting","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-C-030","page":"workflows/reporting","verdict":"fixed","detail":"ambiguity: version used by a report with comparative columns"}
+{"id":"GP-C-031","page":"core/dimensions-and-books","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-C-032","page":"core/dimensions-and-books","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-C-033","page":"core/dimensions-and-books","verdict":"ok","detail":"matches row and rules; no conflict found"}
+{"id":"GP-C-034","page":"core/dimensions-and-books","verdict":"fixed","detail":"duplicate: who edits pegs and the audit were already stated"}
+{"id":"GP-C-035","page":"workflows/banking-and-cash","verdict":"ok","detail":"matches row and rules; no conflict found"}

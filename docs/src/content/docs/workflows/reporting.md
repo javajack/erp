@@ -58,7 +58,7 @@ People and agents should ask "what was gross margin by store last quarter?" with
 | Measures | Revenue, cost of goods sold, gross margin, operating expenses, EBITDA, receivables, payables, cash, input credit available |
 | Dimensions | Time, entity, branch, department, project, party, account group, tax registration, custom dimensions |
 | Definitions | Each measure is defined once in terms of account role tags and layers, with a plain-language description |
-| Guardrails | Row-level access by entity and branch scope; a measure cannot be computed across scopes the caller cannot see. This applies to every report: it is either refused or labelled as limited to the named scope, and never shows a partial total without saying so. [gap GP-B-012] |
+| Guardrails | Row-level access by entity and branch scope; a measure cannot be computed across scopes the caller cannot see. The same holds for every report: where the caller's scope does not cover all that it asks for, it is refused or labelled as limited to the named scope, and never shows a partial total without saying so. [gap GP-B-012] |
 
 A natural-language question is translated to a semantic query, never to free-form SQL. The answer carries the definition used, the filters applied and links to the underlying documents, so it can be checked.
 
@@ -87,7 +87,7 @@ Return preparation is a reporting exercise with a statutory schema as the layout
 - A report definition must support three kinds of line: lines that select accounts by their attributes, lines computed from other lines by their codes, and layout lines (blank, section break, column break). [gap GP-A-033] Account classifications used by definitions must be stable codes. [gap GP-A-033]
 - Every line that selects accounts must state its measure (opening balance, closing balance, or movement as debits less credits) and its sign presentation. [gap GP-A-034]
 - Saving a definition, including one imported or shipped by a pack, must be refused for a badly formed, duplicate or reserved line code, a missing measure or formula, a reference to an unknown line, a circular reference, or an invalid formula or account filter. [gap GP-A-035] A line code starts with a letter and holds only letters, digits and underscores. The refusal lists every error. [gap GP-A-035]
-- Report definitions are versioned and effective-dated; a change creates a new version. A report uses the version effective on the end date of its period. [gap GP-C-030] Each issued statement must record the definition version it used, and as-known-on reporting must apply to definitions as well as entries. [gap GP-C-030]
+- Report definitions are versioned and effective-dated; a change creates a new version. A report uses one version for all its columns: the one effective on the end date of its current period. [gap GP-C-030] Each issued statement must record the definition version it used, and as-known-on reporting must apply to definitions as well as entries. [gap GP-C-030]
 - A custom function used by a report must be registered, read-only and run within the caller's scopes. An unregistered function is refused. [gap GP-A-039]
 
 ### Figures and periods

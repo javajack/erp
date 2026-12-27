@@ -26,7 +26,7 @@ Gross = round(net + additional cost + cumulative value adjustment) and accumulat
 | Accumulated depreciation | accumulated, only if non-zero | |
 | Disposal account, difference = proceeds − carrying value | if negative (loss) | if positive (gain) |
 
-Zero difference gives no line. Amounts are the same in account and company currency. A capitalisation or sale may supply its own voucher identity (both type and number). The company disposal account and depreciation cost center are both mandatory. (E-ASSETS-106) Public lookup of them needs company read. (E-ASSETS-106)
+Zero difference gives no line. Design decision: post the same amount as account-currency and company-currency value. A capitalisation or sale may supply its own voucher identity (both type and number). The company disposal account and depreciation cost center are both mandatory. (E-ASSETS-106) Public lookup of them needs company read. (E-ASSETS-106)
 
 ### AST-R-061 Reversing a sale (return or cancellation)
 Post the mirror lines: debit fixed asset gross, credit accumulated depreciation (even when zero), difference = |carrying| − |proceeds|, debit the disposal account when negative, credit it when positive. (E-ASSETS-102)

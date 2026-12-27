@@ -553,7 +553,7 @@ Each identifier (ID) links to its scenario. Frequency is a design estimate for a
 | Accounting entry | `J169` debit bank for the amount collected, credit late-fee income and applicable output tax. |
 | Return and statement effect | Map taxable domestic additions to the outward reconciliation (`01-388`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm)) and registered debit notes to GSTR-1 9B (`11-043`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/Creation_of_Outward_Supplies_Return_in_GSTR-1.htm)). |
 | Deadlines and limits | Use actual receipt for the tax trigger (`11-051`, [Tax board](https://cbic-gst.gov.in/pdf/CGST-Act-2017-amended-01012022.pdf)) (`11-013`, [India Code](https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content)) and track issue month for a debit note (`01-069`, [Maharashtra GST](https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf)). |
-| What the platform checks | Split the incoming amount between principal and late charge. Stop duplicate accrual and receipt postings. |
+| What the platform checks | Split the incoming amount between principal and late charge. Stop duplicate accrual and receipt postings. On cancelling a reminder notice, cancel each uncollected charge document it raised, or credit it where its freeze level bars cancellation, with tax as the rule pack in force requires; refuse while any of its charges has been collected. [gap GP-C-014] |
 | Evidence | `01-046`, `01-069`, `01-072`, `01-388`, `02-037`, `11-013`, `11-043`, `11-051` |
 
 ### S32 Invoice series, fields, rounding and signature

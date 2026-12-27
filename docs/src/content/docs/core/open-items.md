@@ -195,7 +195,7 @@ A user with accounting configuration permission may change the setting; the chan
 | Due | Due strictly before the notice date [gap GP-A-022] |
 | Amount | Above zero and not above the current balance of the instalment; the rows of one invoice together not above its balance. Equal passes [gap GP-A-022] |
 
-- Each row must carry its reminder level: one plus the number of rows for the same invoice and instalment on other posted notices that were not cancelled, resolved ones included. A policy may select text, fee and escalation by level. [gap GP-A-023]
+- Each row must carry its reminder level: one plus the number of rows for the same invoice and instalment on notices posted earlier and not cancelled, resolved ones included. The level is fixed at posting. A policy may select text, fee and escalation by level. [gap GP-A-023]
 - Cancelling a notice must, in the same transaction, cancel each uncollected charge document it raised, or credit it where its [freeze level](/core/documents/#freeze-levels) bars cancellation, with tax as the rule pack in force requires. It must be refused while any of its charges has been collected, naming the receipt. [gap GP-C-014]
 
 ### Opening items

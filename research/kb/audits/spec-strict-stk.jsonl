@@ -1,0 +1,132 @@
+{"id":"STK-R-100","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-101","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-103","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-104","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-115","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-116","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-117","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-120","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-121","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-102","file":"inventory-documents-2.md","verdict":"minor","detail":"E-STK-RCPT-DLV-043: the batch filter on row links applies only while the inspection is not cancelled; page applied it unconditionally.","fixed":true}
+{"id":"STK-R-130","file":"inventory-documents-2.md","verdict":"minor","detail":"E-STK-RCPT-DLV-135: non-stock-entry, non-subcontracting sources use base (company currency) net rate and amount. E-STK-RCPT-DLV-107: draft-line check that the named receipt line exists on that source was cited but not stated.","fixed":true}
+{"id":"STK-R-131","file":"inventory-documents-2.md","verdict":"minor","detail":"E-STK-RCPT-DLV-119: in manual mode the non-zero basis sum at submission is the sum of the entered applicable charges.","fixed":true}
+{"id":"STK-R-132","file":"inventory-documents-2.md","verdict":"minor","detail":"E-STK-RCPT-DLV-127 compares the claim against invoice total less other claims, rounding each side; page rounded the sum of claims against the total.","fixed":true}
+{"id":"STK-R-133","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-140","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-141","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-150","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-151","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-152","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-154","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-157","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-162","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-153","file":"inventory-documents-2.md","verdict":"minor","detail":"E-STK-RCPT-DLV-949 (not cited): cancellation of a non-return note is refused for Closed as well as On Hold orders; page said only \"held\".","fixed":true}
+{"id":"STK-R-155","file":"inventory-documents-2.md","verdict":"wrong","detail":"E-STK-RCPT-DLV-230/232/233: the order pool is the amount invoiced against the order without a delivery link, from which the invoice-linked delivery lines (net of credits) are subtracted; page said direct invoice sums are subtracted and omitted that unlinked lines start at their direct billing. \"settlement\" was undefined (E-STK-RCPT-DLV-222).","fixed":true}
+{"id":"STK-R-160","file":"inventory-documents-2.md","verdict":"minor","detail":"E-STK-RCPT-DLV-284/948: the order same-rate check does not apply to returns or internal transfers; page omitted the exception.","fixed":true}
+{"id":"STK-R-161","file":"inventory-documents-2.md","verdict":"wrong","detail":"E-STK-RCPT-DLV-317: Completed, Return Issued and Return require a submitted receipt; page omitted it for Completed and Return Issued, so a zero-total draft would show Completed.","fixed":true}
+{"id":"STK-R-163","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-165","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-166","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-167","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-168","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-176","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-177","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-171","file":"inventory-documents-2.md","verdict":"minor","detail":"E-STK-RCPT-DLV-337: zero-denominator fallbacks of the amount method omitted (returns use the billed sum, else 1).","fixed":true}
+{"id":"STK-R-175","file":"inventory-documents-2.md","verdict":"minor","detail":"E-STK-RCPT-DLV-413: on an internal receipt the source-warehouse quantity includes rejected stock (unless the line has an accepted package and no rejected one); omitted.","fixed":true}
+{"id":"STK-R-178","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-180","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-182","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-184","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-190","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-191","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-192","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-195","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-196","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-197","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-183","file":"inventory-documents-2.md","verdict":"minor","detail":"E-STK-RCPT-DLV-976: the company rounding account is not split but is moved to the first allocation cost center; page said only \"not split\".","fixed":true}
+{"id":"STK-R-193","file":"inventory-documents-2.md","verdict":"minor","detail":"E-STK-RCPT-DLV-1036/1037: consumption and give-back of reservations apply to non-return notes only.","fixed":true}
+{"id":"STK-R-194","file":"inventory-documents-2.md","verdict":"minor","detail":"E-STK-RCPT-DLV-991: the serial location check on a changed package applies to external outward lines only.","fixed":true}
+{"id":"STK-R-198","file":"inventory-documents-2.md","verdict":"minor","detail":"E-STK-RCPT-DLV-277: when the split table replaces the lines, unplaced quantity (and lines with nothing placed) is dropped from the saved draft; omitted.","fixed":true}
+{"id":"STK-R-185","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-186","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-187","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-188","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-174","file":"inventory-documents-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-200","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-201","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-202","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-173","file":"inventory-documents-2.md","verdict":"minor","detail":"E-STK-RCPT-DLV-395: a value that cannot be converted also becomes zero; only null was stated.","fixed":true}
+{"id":"STK-R-213","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-203","file":"inventory-documents-3.md","verdict":"minor","detail":"E-STK-RCPT-DLV-276: on purchase receipts the line source warehouse is not actually excluded from candidate rules (only stock entry source is).","fixed":true}
+{"id":"STK-R-211","file":"inventory-documents-3.md","verdict":"wrong","detail":"E-STK-PLAN-037/411: the listed conditions are in priority order (Partially Ordered first); page listed them that way and then said the last matching rule wins, which would reverse the priority.","fixed":true}
+{"id":"STK-R-212","file":"inventory-documents-3.md","verdict":"minor","detail":"E-STK-PLAN-416: Material Requested also needs at least one positive material requirement.","fixed":true}
+{"id":"STK-R-214","file":"inventory-documents-3.md","verdict":"minor","detail":"E-STK-PLAN-052 (cited): creating purchase orders, quotation documents, stock entries or pick lists from a Stopped request is refused; not stated.","fixed":true}
+{"id":"STK-R-215","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-220","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-224","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-240","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-241","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-204","file":"inventory-documents-3.md","verdict":"minor","detail":"Stock-updating condition for purchase invoices was not supported by the cited rules (E-STK-PLAN-448 covers only sales invoices); added E-ACC-PINV-JE-325.","fixed":true}
+{"id":"STK-R-223","file":"inventory-documents-3.md","verdict":"wrong","detail":"E-STK-PLAN-113/114: the current list's own picked rows are added to the holds deducted from candidates; page mentioned only other pick lists, which would double-allocate already picked stock on reallocation.","fixed":true}
+{"id":"STK-R-242","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-245","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-246","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-247","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-248","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-249","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-261","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-262","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-263","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-264","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-265","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-267","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-268","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-269","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-301","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-243","file":"inventory-documents-3.md","verdict":"minor","detail":"The page never defined an unchanged row (E-STK-PLAN-176, not cited); added.","fixed":true}
+{"id":"STK-R-302","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-303","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-304","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-310","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-314","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-400","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-406","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-412","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-413","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-313","file":"inventory-documents-3.md","verdict":"minor","detail":"money tolerance boundary unclear (E-STK-REST-121: a difference of 1 or more is a problem); lot and outgoing-rate checks omit that the item is not valued by batch or serial number (E-STK-REST-124/125)","fixed":true}
+{"id":"STK-R-401","file":"inventory-documents-3.md","verdict":"minor","detail":"omitted that only rows whose item is the service item of the finished good active subcontracting BOM are recomputed (E-SUBCON-118)","fixed":true}
+{"id":"STK-R-405","file":"inventory-documents-3.md","verdict":"minor","detail":"project and duplicate/missing purchase row checks were listed before the warehouse and cost checks; they run in the previous-document step after values are computed (E-SUBCON-156, E-SUBCON-157)","fixed":true}
+{"id":"STK-R-407","file":"inventory-documents-3.md","verdict":"minor","detail":"Completed is received at least 100, not 100 (E-SUBCON-172); production plan reservation transfer applies only to lines with a sub assembly item and no stock entry source (E-SUBCON-180)","fixed":true}
+{"id":"STK-R-244","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-414","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-415","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-418","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-419","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-430","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-432","file":"inventory-documents-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-001","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-002","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-003","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-004","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-007","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-009","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-010","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-011","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-012","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-013","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-014","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-417","file":"inventory-documents-3.md","verdict":"minor","detail":"cancellation omitted the Closed order refusal for non-returns (E-SUBCON-207)","fixed":true}
+{"id":"STK-R-431","file":"inventory-documents-3.md","verdict":"minor","detail":"status thresholds are at least 100, not exactly 100 (E-SUBCON-132)","fixed":true}
+{"id":"STK-R-015","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-017","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-018","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-019","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-020","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-021","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-022","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-023","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-024","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-025","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-027","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-028","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-026","file":"inventory-documents.md","verdict":"minor","detail":"an empty earlier-operation pool does not refuse; the line is left unchanged without a message (E-STK-ENTRY-260)","fixed":true}

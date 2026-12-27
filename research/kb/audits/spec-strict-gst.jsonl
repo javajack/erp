@@ -1,0 +1,79 @@
+{"id":"GST-R-025","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-444","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-038","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-022","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-085","file":"research/kb/synthesis/gst-transactions-2.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-087","file":"research/kb/synthesis/gst-transactions-2.md","verdict":"wrong","detail":"Page said 4002 and 2148 both fall back to a direct bill; on 4002 the bill is fetched by IRN and only 2148 falls back (I-EINV-EWB-264).","fixed":true}
+{"id":"GST-R-070","file":"research/kb/synthesis/gst-transactions-2.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-094","file":"research/kb/synthesis/gst-transactions-2.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-047","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-024","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-026","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-018","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-093","file":"research/kb/synthesis/gst-transactions-2.md","verdict":"minor","detail":"The \"Sent\" list omitted bill number, vehicle, receipt number and date, mode and remaining distance (I-EINV-EWB-308).","fixed":true}
+{"id":"GST-R-099","file":"research/kb/synthesis/gst-transactions-2.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-098","file":"research/kb/synthesis/gst-transactions-2.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-068","file":"research/kb/synthesis/gst-transactions-2.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-054","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-003","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-062","file":"research/kb/synthesis/gst-transactions-2.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-016","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-017","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-060","file":"research/kb/synthesis/gst-transactions-2.md","verdict":"minor","detail":"Omitted that the login session key is decrypted with the Base64-decoded application key, giving a 24-byte key for the e-way bill login (I-EINV-EWB-022).","fixed":true}
+{"id":"GST-R-002","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-046","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-011","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-443","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-096","file":"research/kb/synthesis/gst-transactions-2.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-072","file":"research/kb/synthesis/gst-transactions-2.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-049","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-050","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-021","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-043","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-013","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-014","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-055","file":"research/kb/synthesis/gst-transactions-2.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-008","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-009","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-032","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-012","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-084","file":"research/kb/synthesis/gst-transactions-2.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-066","file":"research/kb/synthesis/gst-transactions-2.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-057","file":"research/kb/synthesis/gst-transactions-2.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-007","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-004","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-058","file":"research/kb/synthesis/gst-transactions-2.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-028","file":"research/kb/synthesis/gst-transactions.md","verdict":"minor","detail":"Wording read as \"sum allocated to the last line\"; I-TXN-106/107 take tax row total minus cumulative allocations of all lines and add the residual to the last taxed line.","fixed":true}
+{"id":"GST-R-077","file":"research/kb/synthesis/gst-transactions-2.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-073","file":"research/kb/synthesis/gst-transactions-2.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-052","file":"research/kb/synthesis/gst-transactions.md","verdict":"wrong","detail":"Page refused any address change with a live bill or IRN; I-TXN-120/121/122 watch only the customer or supplier address and place of supply.","fixed":true}
+{"id":"GST-R-041","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-006","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-029","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-010","file":"research/kb/synthesis/gst-transactions.md","verdict":"minor","detail":"Omitted the returns switches that I-CONST-SETUP-131 (cited) turns on at installation (reconciliation, keep login, GSTR-1 API, freeze, ISD).","fixed":true}
+{"id":"GST-R-090","file":"research/kb/synthesis/gst-transactions-2.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-040","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-086","file":"research/kb/synthesis/gst-transactions-2.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-097","file":"research/kb/synthesis/gst-transactions-2.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-030","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-071","file":"research/kb/synthesis/gst-transactions-2.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-001","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-079","file":"research/kb/synthesis/gst-transactions-2.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-089","file":"research/kb/synthesis/gst-transactions-2.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-067","file":"research/kb/synthesis/gst-transactions-2.md","verdict":"minor","detail":"Reclassification promotes only blank or Not Applicable invoices; other statuses survive (I-EINV-EWB-115).","fixed":true}
+{"id":"GST-R-074","file":"research/kb/synthesis/gst-transactions-2.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-027","file":"research/kb/synthesis/gst-transactions.md","verdict":"wrong","detail":"Page subtracted withholding when a GST reference row gives the charges; I-TXN-096 subtracts it only when there are no GST rows (formula wording ambiguous; confirmed by reading update_taxable_values in sources).","fixed":true}
+{"id":"GST-R-015","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-075","file":"research/kb/synthesis/gst-transactions-2.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-051","file":"research/kb/synthesis/gst-transactions.md","verdict":"wrong","detail":"Page said purchase order to stock mappings replace taxes with the output template; I-TXN-214 clears taxes on a mapped stock entry unless the source is a subcontracting order (output template only on PO to subcontracting order, I-TXN-211; target confirmed from the source hooks).","fixed":true}
+{"id":"GST-R-034","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-076","file":"research/kb/synthesis/gst-transactions-2.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-048","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-064","file":"research/kb/synthesis/gst-transactions-2.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-042","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-031","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-039","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-080","file":"research/kb/synthesis/gst-transactions-2.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-065","file":"research/kb/synthesis/gst-transactions-2.md","verdict":"minor","detail":"Sandbox shipping substitution applies only to a non-URP shipping address (I-EINV-EWB-249).","fixed":true}
+{"id":"GST-R-088","file":"research/kb/synthesis/gst-transactions-2.md","verdict":"faithful","detail":"matches cited rules","fixed":false}
+{"id":"GST-R-033","file":"research/kb/synthesis/gst-transactions.md","verdict":"faithful","detail":"matches cited rules","fixed":false}

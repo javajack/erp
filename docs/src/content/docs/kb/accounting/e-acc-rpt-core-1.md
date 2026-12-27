@@ -7,9 +7,9 @@ pagefind: true
 ---
 
 :::note[Where this comes from]
-Digested from `frappe/erpnext` at commit `3eb2a9435466` (7,244 lines of logic in 34 files). **307 rules**, each citing the code it describes.
+Digested from `frappe/erpnext` at commit `3eb2a9435466` (7,244 lines of logic in 34 files). **312 rules**, each citing the code it describes.
 
-Mechanical check: **pass**. Line-by-line re-read: **single pass**. Independent audit: **not run** for this package. Treat every rule as a claim to confirm against the linked code before relying on it.
+Mechanical check: **not passed**. Line-by-line re-read: **single pass**. Independent audit: **not run** for this package. Treat every rule as a claim to confirm against the linked code before relying on it.
 :::
 
 
@@ -48,7 +48,7 @@ The package defines no document type of its own. It reads these records.
 | Budget, Budget Distribution | Budget figures | [E-ACC-RPT-CORE-1-156](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-156), [E-ACC-RPT-CORE-1-157](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-157) |
 | Period Closing Voucher, Account Closing Balance | Starting point for history | [E-ACC-RPT-CORE-1-131](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-131), [E-ACC-RPT-CORE-1-220](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-220), [E-ACC-RPT-CORE-1-273](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-273) |
 | Currency Exchange | Conversion rates | [E-ACC-RPT-CORE-1-287](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-287) to [E-ACC-RPT-CORE-1-289](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-289) |
-| Fiscal Year, Cost Center, Accounting Dimension, Company | Filtering and periods | [E-ACC-RPT-CORE-1-100](/kb/rules/e-acc-rpt-core-1-1/#e-acc-rpt-core-1-100), [E-ACC-RPT-CORE-1-180](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-180), [E-ACC-RPT-CORE-1-257](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-257) |
+| Fiscal Year, Cost Center, Accounting Dimension, Company | Filtering and periods | E-ACC-RPT-CORE-1-100, [E-ACC-RPT-CORE-1-180](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-180), [E-ACC-RPT-CORE-1-257](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-257) |
 
 ## Lifecycle and states
 
@@ -103,7 +103,7 @@ Each company becomes a column (statements) or is merged by account name (trial b
 | Period values | debit - credit; accumulated or not; reset by fiscal year | [E-ACC-RPT-CORE-1-263](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-263), [E-ACC-RPT-CORE-1-265](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-265) to [E-ACC-RPT-CORE-1-267](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-267) |
 | Signs, rounding | Credit side negated; 3 decimals; zero cutoff of the currency | [E-ACC-RPT-CORE-1-268](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-268) to [E-ACC-RPT-CORE-1-270](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-270) |
 | Closing balance shortcut | Last period closing voucher plus later rows | [E-ACC-RPT-CORE-1-273](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-273) |
-| Provisional profit or loss | assets - (liabilities + equity) | [E-ACC-RPT-CORE-1-121](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-121), [E-ACC-RPT-CORE-1-122](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-122), [E-ACC-RPT-CORE-1-125](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-125) |
+| Provisional profit or loss | assets - (liabilities + equity) | [E-ACC-RPT-CORE-1-121](/kb/rules/e-acc-rpt-core-1-1/#e-acc-rpt-core-1-121), [E-ACC-RPT-CORE-1-122](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-122), [E-ACC-RPT-CORE-1-125](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-125) |
 | Unclosed earlier years | Difference of opening balances | [E-ACC-RPT-CORE-1-123](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-123) to [E-ACC-RPT-CORE-1-125](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-125) |
 | Growth and margin | Percent change from previous period; percent of income total | [E-ACC-RPT-CORE-1-282](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-282), [E-ACC-RPT-CORE-1-283](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-283) |
 | Dimension columns | Dimension values crossed with periods | [E-ACC-RPT-CORE-1-251](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-251) to [E-ACC-RPT-CORE-1-255](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-255) |
@@ -121,7 +121,7 @@ Each company becomes a column (statements) or is merged by account name (trial b
 | Topic | Rules |
 |---|---|
 | Conversion divides by the rate; equal currencies are 1; missing rate refuses | [E-ACC-RPT-CORE-1-287](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-287) to [E-ACC-RPT-CORE-1-289](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-289) |
-| Process-wide rate cache | [E-ACC-RPT-CORE-1-042](/kb/rules/e-acc-rpt-core-1-1/#e-acc-rpt-core-1-042), [E-ACC-RPT-CORE-1-288](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-288) |
+| Process-wide rate cache | [E-ACC-RPT-CORE-1-294](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-294), [E-ACC-RPT-CORE-1-288](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-288) |
 | Presentation currency for ledger rows; account currency shortcut | [E-ACC-RPT-CORE-1-286](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-286), [E-ACC-RPT-CORE-1-290](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-290), [E-ACC-RPT-CORE-1-291](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-291) |
 | Consolidated translation: transaction rate for profit and loss and equity, closing rate otherwise, reserve for the difference | [E-ACC-RPT-CORE-1-212](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-212) to [E-ACC-RPT-CORE-1-223](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-223), [E-ACC-RPT-CORE-1-231](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-231) |
 
@@ -132,7 +132,7 @@ Each company becomes a column (statements) or is merged by account name (trial b
 | Account Balance: period start depends on report type; only rows without a finance book | [E-ACC-RPT-CORE-1-044](/kb/rules/e-acc-rpt-core-1-1/#e-acc-rpt-core-1-044) to [E-ACC-RPT-CORE-1-046](/kb/rules/e-acc-rpt-core-1-1/#e-acc-rpt-core-1-046) |
 | Budget: distribution amount split evenly by month; actuals added per covering row; variance = budget - actual | [E-ACC-RPT-CORE-1-156](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-156) to [E-ACC-RPT-CORE-1-163](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-163) |
 | Consolidated cash flow amounts and conversion | [E-ACC-RPT-CORE-1-198](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-198) to [E-ACC-RPT-CORE-1-205](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-205) |
-| Trial balance merging, net values, reserve, presentation currency | [E-ACC-RPT-CORE-1-243](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-243) to [E-ACC-RPT-CORE-1-249](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-249) |
+| Trial balance merging, net values, reserve, presentation currency | [E-ACC-RPT-CORE-1-243](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-243) to [E-ACC-RPT-CORE-1-249](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-249) |
 | Register helpers: tax columns, advance taxes, payments with deductions, party opening balance | [E-ACC-RPT-CORE-1-293](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-293) to [E-ACC-RPT-CORE-1-305](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-305) |
 | Item gross margin | [E-ACC-RPT-CORE-1-292](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-292) |
 
@@ -149,8 +149,8 @@ None. No rule in this package records a ledger effect.
 | Financial statements | A ledger entry for an unknown account stops the report | [E-ACC-RPT-CORE-1-266](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-266) |
 | Budget Variance | Dimension type must be valid | [E-ACC-RPT-CORE-1-152](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-152) |
 | Tree filters | Named nodes must exist | [E-ACC-RPT-CORE-1-102](/kb/rules/e-acc-rpt-core-1-1/#e-acc-rpt-core-1-102) |
-| Currency | Rate must exist | [E-ACC-RPT-CORE-1-205](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-205), [E-ACC-RPT-CORE-1-242](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-242), [E-ACC-RPT-CORE-1-289](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-289) |
-| Consolidated Trial Balance | Fiscal year required; dates inside it; companies readable and in one tree | [E-ACC-RPT-CORE-1-237](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-237), [E-ACC-RPT-CORE-1-238](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-238) |
+| Currency | Rate must exist | [E-ACC-RPT-CORE-1-205](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-205), [E-ACC-RPT-CORE-1-242](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-242), [E-ACC-RPT-CORE-1-289](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-289) |
+| Consolidated Trial Balance | Fiscal year required; dates inside it; companies readable and in one tree | [E-ACC-RPT-CORE-1-236](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-236), [E-ACC-RPT-CORE-1-238](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-238) |
 | Account Balance | Read permission; fiscal year of today for future dates | [E-ACC-RPT-CORE-1-046](/kb/rules/e-acc-rpt-core-1-1/#e-acc-rpt-core-1-046) |
 | Party register | Read permission on party; accounts selectable or readable | [E-ACC-RPT-CORE-1-305](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-305), [E-ACC-RPT-CORE-1-306](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-306) |
 
@@ -208,11 +208,11 @@ None.
 - Both receivable ledger passes keep all rows in memory; a large ledger is a memory hot spot ([E-ACC-RPT-CORE-1-053](/kb/rules/e-acc-rpt-core-1-1/#e-acc-rpt-core-1-053)).
 - Ties in the ledger ordering come back in database order, and grouping relies on party-first order ([E-ACC-RPT-CORE-1-065](/kb/rules/e-acc-rpt-core-1-1/#e-acc-rpt-core-1-065), [E-ACC-RPT-CORE-1-088](/kb/rules/e-acc-rpt-core-1-1/#e-acc-rpt-core-1-088)). The delivery note list order is not stable ([E-ACC-RPT-CORE-1-068](/kb/rules/e-acc-rpt-core-1-1/#e-acc-rpt-core-1-068)).
 - Removing a due date edits the cached detail record ([E-ACC-RPT-CORE-1-067](/kb/rules/e-acc-rpt-core-1-1/#e-acc-rpt-core-1-067)).
-- The exchange rate cache is process wide and its key holds no site or company; scope it to a request or tenant ([E-ACC-RPT-CORE-1-042](/kb/rules/e-acc-rpt-core-1-1/#e-acc-rpt-core-1-042), [E-ACC-RPT-CORE-1-288](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-288)).
+- The exchange rate cache is process wide and its key holds no site or company; scope it to a request or tenant ([E-ACC-RPT-CORE-1-294](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-294), [E-ACC-RPT-CORE-1-288](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-288)).
 - Statements run one query per period and section, consolidated statements one per company and root account, and consolidated receivables scale with the company count ([E-ACC-RPT-CORE-1-134](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-134), [E-ACC-RPT-CORE-1-181](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-181), [E-ACC-RPT-CORE-1-230](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-230)).
 - Month names come from a database function and are matched with names formatted in the application ([E-ACC-RPT-CORE-1-159](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-159)).
 - Behaviour that looks faulty and needs a decision: Cash Flow repeats the net change row with balances and its chart drops the last two series whatever they are ([E-ACC-RPT-CORE-1-175](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-175), [E-ACC-RPT-CORE-1-179](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-179)); budget actuals are counted once per covering distribution row ([E-ACC-RPT-CORE-1-158](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-158)); the consolidated balance sheet does not recompute the provisional total ([E-ACC-RPT-CORE-1-191](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-191)); the growth view differs for a zero or negative previous value ([E-ACC-RPT-CORE-1-282](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-282)).
-- The bank statement and clearance reports choose invoice currency differently ([E-ACC-RPT-CORE-1-148](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-148)).
+- The bank statement and clearance reports choose invoice currency differently (E-ACC-RPT-CORE-1-148).
 
 ## Open questions
 
@@ -226,6 +226,6 @@ None.
 
 | Page | Rules |
 |---|---|
-| [Part 1](/kb/rules/e-acc-rpt-core-1-1/) | E-ACC-RPT-CORE-1-001 to E-ACC-RPT-CORE-1-120 |
-| [Part 2](/kb/rules/e-acc-rpt-core-1-2/) | E-ACC-RPT-CORE-1-121 to E-ACC-RPT-CORE-1-240 |
-| [Part 3](/kb/rules/e-acc-rpt-core-1-3/) | E-ACC-RPT-CORE-1-241 to E-ACC-RPT-CORE-1-307 |
+| [Part 1](/kb/rules/e-acc-rpt-core-1-1/) | E-ACC-RPT-CORE-1-001 to E-ACC-RPT-CORE-1-121 |
+| [Part 2](/kb/rules/e-acc-rpt-core-1-2/) | E-ACC-RPT-CORE-1-122 to E-ACC-RPT-CORE-1-244 |
+| [Part 3](/kb/rules/e-acc-rpt-core-1-3/) | E-ACC-RPT-CORE-1-245 to E-ACC-RPT-CORE-1-316 |

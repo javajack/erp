@@ -1,0 +1,414 @@
+[
+ {
+  "id": "MFG-R-029",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-014",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-009",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-066",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-110",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-013",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-103",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-048",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-002",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-020",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-068",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-087",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-081",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-005",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-046",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-113",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-104",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-011",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-064",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-042",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-036",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-043",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-031",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-015",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-099",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-090",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-056",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-074",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-037",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-058",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-060",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-078",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-096",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-025",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-067",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-040",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-089",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-094",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-088",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-084",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-091",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-092",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-041",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-054",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-004",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-075",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-019",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-065",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-033",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-114",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-018",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-050",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-044",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-027",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-007",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-057",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-021",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-085",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-024",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-008",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-052",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-028",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-034",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-017",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-082",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-079",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-023",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-003",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-102",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-112",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-073",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-022",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-098",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-051",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-053",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-109",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-061",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-059",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-010",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-030",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-032",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-106",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-071",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-001",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-086",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-093",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-101",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-072",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-097",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-077",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-105",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-111",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-047",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-039",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-062",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-045",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-006",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-100",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-108",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-069",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-016",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-107",
+  "hint": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-080",
+  "hint": "manufacturing.md"
+ }
+]

@@ -214,7 +214,7 @@ Each rule can carry open questions: points its author could not settle from the 
 
 | Rule | Subject | Open question |
 |---|---|---|
-| [E-ACC-RPT-CORE-1-292](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-292) | Item gross margin of an invoice | No caller of this function was found. |
+| [E-ACC-RPT-CORE-1-298](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-298) | Item gross margin of an invoice | No caller of this function was found. |
 
 ## Financial statements, ledgers and receivable or payable reports (part 2)
 

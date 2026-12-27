@@ -1,0 +1,402 @@
+[
+ {
+  "id": "AST-R-149",
+  "file": "assets-projects-4.md"
+ },
+ {
+  "id": "GST-R-044",
+  "file": "gst-transactions-3.md"
+ },
+ {
+  "id": "GSTR-R-624",
+  "file": "gst-returns-8.md"
+ },
+ {
+  "id": "STK-R-008",
+  "file": "inventory-documents-4.md"
+ },
+ {
+  "id": "STK-R-300",
+  "file": "inventory-documents-3.md"
+ },
+ {
+  "id": "AST-R-135",
+  "file": "assets-projects-5.md"
+ },
+ {
+  "id": "TRD-R-075",
+  "file": "trade-cycles.md"
+ },
+ {
+  "id": "GST-R-045",
+  "file": "gst-transactions.md"
+ },
+ {
+  "id": "AST-R-078",
+  "file": "assets-projects-5.md"
+ },
+ {
+  "id": "MFG-R-035",
+  "file": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-038",
+  "file": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-076",
+  "file": "manufacturing.md"
+ },
+ {
+  "id": "MFG-R-083",
+  "file": "manufacturing.md"
+ },
+ {
+  "id": "AST-R-051",
+  "file": "assets-projects-5.md"
+ },
+ {
+  "id": "GST-R-095",
+  "file": "gst-transactions-3.md"
+ },
+ {
+  "id": "STK-R-156",
+  "file": "inventory-documents-4.md"
+ },
+ {
+  "id": "TRD-R-062",
+  "file": "trade-cycles.md"
+ },
+ {
+  "id": "HR-R-341",
+  "file": "hr-4.md"
+ },
+ {
+  "id": "HR-R-347",
+  "file": "hr-4.md"
+ },
+ {
+  "id": "GST-R-023",
+  "file": "gst-transactions-3.md"
+ },
+ {
+  "id": "TRD-R-089",
+  "file": "trade-cycles.md"
+ },
+ {
+  "id": "AST-R-148",
+  "file": "assets-projects-5.md"
+ },
+ {
+  "id": "TRD-R-052",
+  "file": "trade-cycles.md"
+ },
+ {
+  "id": "STK-R-181",
+  "file": "inventory-documents-4.md"
+ },
+ {
+  "id": "MFG-R-063",
+  "file": "manufacturing.md"
+ },
+ {
+  "id": "STK-R-056",
+  "file": "inventory-documents-4.md"
+ },
+ {
+  "id": "AST-R-157",
+  "file": "assets-projects-5.md"
+ },
+ {
+  "id": "STK-R-266",
+  "file": "inventory-documents-3.md"
+ },
+ {
+  "id": "HR-R-310",
+  "file": "hr-4.md"
+ },
+ {
+  "id": "STK-R-225",
+  "file": "inventory-documents-4.md"
+ },
+ {
+  "id": "AST-R-016",
+  "file": "assets-projects.md"
+ },
+ {
+  "id": "GST-R-059",
+  "file": "gst-transactions-3.md"
+ },
+ {
+  "id": "MFG-R-070",
+  "file": "manufacturing.md"
+ },
+ {
+  "id": "STK-R-312",
+  "file": "inventory-documents-4.md"
+ },
+ {
+  "id": "AST-R-056",
+  "file": "assets-projects-2.md"
+ },
+ {
+  "id": "STK-R-222",
+  "file": "inventory-documents-4.md"
+ },
+ {
+  "id": "GST-R-037",
+  "file": "gst-transactions.md"
+ },
+ {
+  "id": "AST-R-050",
+  "file": "assets-projects-5.md"
+ },
+ {
+  "id": "AST-R-157",
+  "file": "assets-projects-4.md"
+ },
+ {
+  "id": "AST-R-015",
+  "file": "assets-projects.md"
+ },
+ {
+  "id": "TRD-R-081",
+  "file": "trade-cycles.md"
+ },
+ {
+  "id": "GST-R-092",
+  "file": "gst-transactions-2.md"
+ },
+ {
+  "id": "GST-R-100",
+  "file": "gst-transactions-2.md"
+ },
+ {
+  "id": "GST-R-036",
+  "file": "gst-transactions-3.md"
+ },
+ {
+  "id": "GST-R-035",
+  "file": "gst-transactions-3.md"
+ },
+ {
+  "id": "GST-R-056",
+  "file": "gst-transactions-3.md"
+ },
+ {
+  "id": "MFG-R-026",
+  "file": "manufacturing.md"
+ },
+ {
+  "id": "AST-R-038",
+  "file": "assets-projects-2.md"
+ },
+ {
+  "id": "GST-R-091",
+  "file": "gst-transactions-2.md"
+ },
+ {
+  "id": "GST-R-019",
+  "file": "gst-transactions-3.md"
+ },
+ {
+  "id": "AST-R-089",
+  "file": "assets-projects-3.md"
+ },
+ {
+  "id": "STK-R-074",
+  "file": "inventory-documents-4.md"
+ },
+ {
+  "id": "AST-R-050",
+  "file": "assets-projects-2.md"
+ },
+ {
+  "id": "AST-R-010",
+  "file": "assets-projects.md"
+ },
+ {
+  "id": "GST-R-005",
+  "file": "gst-transactions-3.md"
+ },
+ {
+  "id": "MFG-R-055",
+  "file": "manufacturing.md"
+ },
+ {
+  "id": "STK-R-170",
+  "file": "inventory-documents-4.md"
+ },
+ {
+  "id": "GST-R-036",
+  "file": "gst-transactions.md"
+ },
+ {
+  "id": "GST-R-083",
+  "file": "gst-transactions-2.md"
+ },
+ {
+  "id": "GST-R-063",
+  "file": "gst-transactions-3.md"
+ },
+ {
+  "id": "STK-R-016",
+  "file": "inventory-documents-4.md"
+ },
+ {
+  "id": "GST-R-020",
+  "file": "gst-transactions-3.md"
+ },
+ {
+  "id": "TRD-R-063",
+  "file": "trade-cycles.md"
+ },
+ {
+  "id": "STK-R-006",
+  "file": "inventory-documents-4.md"
+ },
+ {
+  "id": "STK-R-005",
+  "file": "inventory-documents-4.md"
+ },
+ {
+  "id": "STK-R-210",
+  "file": "inventory-documents-4.md"
+ },
+ {
+  "id": "TRD-R-100",
+  "file": "trade-cycles.md"
+ },
+ {
+  "id": "STK-R-172",
+  "file": "inventory-documents-4.md"
+ },
+ {
+  "id": "TRD-R-033",
+  "file": "trade-cycles.md"
+ },
+ {
+  "id": "AST-R-086",
+  "file": "assets-projects-3.md"
+ },
+ {
+  "id": "STK-R-067",
+  "file": "inventory-documents-4.md"
+ },
+ {
+  "id": "MFG-R-012",
+  "file": "manufacturing.md"
+ },
+ {
+  "id": "AST-R-132",
+  "file": "assets-projects-4.md"
+ },
+ {
+  "id": "AST-R-085",
+  "file": "assets-projects-3.md"
+ },
+ {
+  "id": "AST-R-097",
+  "file": "assets-projects-5.md"
+ },
+ {
+  "id": "STK-R-110",
+  "file": "inventory-documents-4.md"
+ },
+ {
+  "id": "GST-R-081",
+  "file": "gst-transactions-2.md"
+ },
+ {
+  "id": "STK-R-260",
+  "file": "inventory-documents-3.md"
+ },
+ {
+  "id": "MFG-R-095",
+  "file": "manufacturing.md"
+ },
+ {
+  "id": "TRD-R-104",
+  "file": "trade-cycles-2.md"
+ },
+ {
+  "id": "MFG-R-049",
+  "file": "manufacturing.md"
+ },
+ {
+  "id": "GST-R-082",
+  "file": "gst-transactions-2.md"
+ },
+ {
+  "id": "GST-R-061",
+  "file": "gst-transactions-3.md"
+ },
+ {
+  "id": "GST-R-069",
+  "file": "gst-transactions-2.md"
+ },
+ {
+  "id": "STK-R-420",
+  "file": "inventory-documents-3.md"
+ },
+ {
+  "id": "AST-R-046",
+  "file": "assets-projects-5.md"
+ },
+ {
+  "id": "STK-R-311",
+  "file": "inventory-documents-3.md"
+ },
+ {
+  "id": "AST-R-060",
+  "file": "assets-projects-3.md"
+ },
+ {
+  "id": "AST-R-068",
+  "file": "assets-projects-3.md"
+ },
+ {
+  "id": "AST-R-119",
+  "file": "assets-projects-5.md"
+ },
+ {
+  "id": "GST-R-053",
+  "file": "gst-transactions.md"
+ },
+ {
+  "id": "AST-R-116",
+  "file": "assets-projects-4.md"
+ },
+ {
+  "id": "STK-R-311",
+  "file": "inventory-documents-4.md"
+ },
+ {
+  "id": "STK-R-221",
+  "file": "inventory-documents-4.md"
+ },
+ {
+  "id": "AST-R-104",
+  "file": "assets-projects-4.md"
+ },
+ {
+  "id": "GST-R-078",
+  "file": "gst-transactions-3.md"
+ },
+ {
+  "id": "HR-R-312",
+  "file": "hr-4.md"
+ },
+ {
+  "id": "STK-R-410",
+  "file": "inventory-documents-4.md"
+ },
+ {
+  "id": "TRD-R-006",
+  "file": "trade-cycles.md"
+ },
+ {
+  "id": "STK-R-226",
+  "file": "inventory-documents-3.md"
+ }
+]

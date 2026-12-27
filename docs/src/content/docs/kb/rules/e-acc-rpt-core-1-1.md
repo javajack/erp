@@ -1,5 +1,5 @@
 ---
-title: "E-ACC-RPT-CORE-1: rules 001 to 120"
+title: "E-ACC-RPT-CORE-1: rules 001 to 121"
 description: "Rule catalogue for Financial statements, ledgers and receivable or payable reports (part 1), part 1 of 3."
 sidebar:
   hidden: true
@@ -16,7 +16,7 @@ Part 1 of 3 for [Financial statements, ledgers and receivable or payable reports
 
 `report` · trigger `client` · applies to Account Balance · confidence high
 
-Filters are `company` (user default), `report_date` (mandatory, today), an optional `root_type` among Asset, Liability, Income, Expense and Equity, and an optional `account_type` from a fixed list of account types including Bank, Cash, Receivable, Payable, Stock, Tax and Temporary.
+The Account Balance report has a `company` filter prefilled with the user default company, a mandatory `report_date` prefilled with today, an optional `root_type` and an optional `account_type`. The root type choices are Asset, Liability, Income, Expense and Equity. The account type choices are exactly: Accumulated Depreciation, Asset Received But Not Billed, Bank, Cash, Chargeable, Capital Work in Progress, Cost of Goods Sold, Depreciation, Equity, Expense Account, Expenses Included In Asset Valuation, Expenses Included In Valuation, Fixed Asset, Income Account, Payable, Receivable, Round Off, Stock, Stock Adjustment, Stock Received But Not Billed, Tax and Temporary.
 
 **Evidence** [account_balance.js L4–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/account_balance/account_balance.js#L4-L31) `<module>`; [account_balance.js L32–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/account_balance/account_balance.js#L32-L64) `<module>`
 
@@ -76,7 +76,7 @@ Ageing can be based on `Posting Date`, `Due Date` (default) or `Supplier Invoice
 
 `defaulting` · trigger `client` · applies to Accounts Receivable · confidence high
 
-The party type choices are the `Party Type` records whose `account_type` is `Receivable`, loaded asynchronously. Changing it clears `party` and shows the customer group filter only for `Customer`. The party list is offered only once a party type is chosen.
+The party type choices are the `Party Type` records whose `account_type` is `Receivable`, loaded asynchronously. Changing it clears `party` and shows the customer group filter only for `Customer`. The party list is offered only once a party type is chosen. The customer group filter is not hidden when the report first opens; it is only toggled when the party type changes.
 
 **Evidence** [accounts_receivable.js L50–76](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.js#L50-L76) `<module>`; [accounts_receivable.js L218–228](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.js#L218-L228) `<module>`
 
@@ -140,9 +140,9 @@ Filters are company (user default, not marked mandatory), report date (today), a
 
 `report` · trigger `client` · applies to Accounts Payable Summary · confidence high
 
-Filters are company (not marked mandatory), report date, ageing basis `Due Date` or `Posting Date`, age as on, range `30, 60, 90, 120`, finance book, cost centers, projects, party type and party, payment terms template and a supplier group list.
+Filters are company (not marked mandatory), report date, ageing basis `Due Date` or `Posting Date`, age as on, range `30, 60, 90, 120`, finance book, cost centers, projects, party type and party, payment terms template and a supplier group list. Unlike the detail report, the supplier group filter is visible when the summary opens and is only hidden after a party type other than `Supplier` is chosen; its value is not emptied.
 
-**Evidence** [accounts_payable_summary.js L5–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_payable_summary/accounts_payable_summary.js#L5-L66) `<module>`; [accounts_payable_summary.js L67–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_payable_summary/accounts_payable_summary.js#L67-L108) `<module>`
+**Evidence** [accounts_payable_summary.js L5–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_payable_summary/accounts_payable_summary.js#L5-L66) `<module>`; [accounts_payable_summary.js L67–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_payable_summary/accounts_payable_summary.js#L67-L108) `<module>`; [accounts_payable_summary.js L72–78](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_payable_summary/accounts_payable_summary.js#L72-L78) `<module>`
 
 ---
 
@@ -276,7 +276,7 @@ The report uses the shared financial statement filters and adds: group by dimens
 
 `report` · trigger `client` · applies to Balance Sheet, Cash Flow · confidence high
 
-The shared filters are mandatory `company`, finance book, mandatory `filter_based_on` (Fiscal Year default, or Date Range), period dates required only for Date Range, fiscal years required only for Fiscal Year and defaulting to the current one, mandatory `periodicity` (default Yearly), presentation currency (only without a template), cost centers and projects of the company.
+The shared filters are mandatory `company`, finance book, mandatory `filter_based_on` (Fiscal Year default, or Date Range), period dates required only for Date Range, fiscal years required only for Fiscal Year and defaulting to the current one, mandatory `periodicity` (default Yearly), presentation currency (only without a template), cost centers and projects of the company. Changing `filter_based_on` shows either the two fiscal year filters or the two period date filters, then refreshes the report unless the report is flagged not to refresh.
 
 **Evidence** [financial_statements.js L419–491](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/financial_statements.js#L419-L491) `<module>`; [financial_statements.js L492–551](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/financial_statements.js#L492-L551) `<module>`; [balance_sheet.js L6–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/balance_sheet/balance_sheet.js#L6-L6) `<module>`; [cash_flow.js L6–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/cash_flow/cash_flow.js#L6-L9) `<module>`
 
@@ -314,7 +314,11 @@ The group by dimension choices are blank, `Cost Center`, `Project` and the accou
 
 On load, when the period start or end date is empty, both are set from the current fiscal year. A menu links to Balance Sheet, Profit and Loss and Cash Flow carrying company, period filters, periodicity, cost center and project; the first two also carry presentation currency.
 
-**Evidence** [financial_statements.js L332–398](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/financial_statements.js#L332-L398) `<module>`; [balance_sheet.js L6–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/balance_sheet/balance_sheet.js#L6-L6) `<module>`; [cash_flow.js L6–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/cash_flow/cash_flow.js#L6-L9) `<module>`
+**Edge cases**
+
+- On load the shared filter list is rebuilt anew, so report scripts evaluated afterwards extend the rebuilt list.
+
+**Evidence** [financial_statements.js L332–398](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/financial_statements.js#L332-L398) `<module>`; [balance_sheet.js L6–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/balance_sheet/balance_sheet.js#L6-L6) `<module>`; [cash_flow.js L6–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/cash_flow/cash_flow.js#L6-L9) `<module>`; [financial_statements.js L332–334](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/financial_statements.js#L332-L334) `<module>`
 
 ---
 
@@ -324,7 +328,11 @@ On load, when the period start or end date is empty, both are set from the curre
 
 `integration` · trigger `client` · applies to Balance Sheet, Cash Flow, Consolidated Financial Statement · confidence high
 
-Clicking an account opens `General Ledger` with account, company, dates, project, cost center and any other set multi-select filters. When the account type is `Payable` or `Receivable` it opens Accounts Payable or Accounts Receivable instead, with `party_account` and `report_date` from the period end. A row without an account does nothing.
+Clicking a financial statement row that has an `account` or `accounts` value opens `General Ledger` with that value, the company, the dates (the row `from_date` and `to_date`, else its `year_start_date` and `year_end_date`), the `project` and `cost_center` filter values and every other multi-select filter that has a value. When the row `account_type` is `Payable` or `Receivable`, the target is Accounts Payable or Accounts Receivable instead, with `party_account` set to the row account and `report_date` set to the row `year_end_date`. A row with neither value does nothing.
+
+**Edge cases**
+
+- A row that carries only `to_date` and no `year_end_date` passes no report date to the receivable or payable report.
 
 **Evidence** [financial_statements.js L287–327](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/financial_statements.js#L287-L327) `<module>`; [balance_sheet.js L6–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/balance_sheet/balance_sheet.js#L6-L6) `<module>`; [cash_flow.js L6–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/cash_flow/cash_flow.js#L6-L9) `<module>`
 
@@ -336,9 +344,13 @@ Clicking an account opens `General Ledger` with account, company, dates, project
 
 `report` · trigger `client` · applies to Balance Sheet, Cash Flow, Consolidated Trial Balance · confidence high
 
-Blank rows show nothing. In the name column the section or account name is shown as a tree link to the ledger; top-level and group rows are bold, and a negative value in a row flagged `warn_if_negative` is red.
+On a statement without a report template, a row that has no account, account list, child accounts, account name, section name or segment values renders as empty cells. In the name column the section name or account name is shown as a tree cell, and it links to the ledger only when the row has `account` or `accounts`. A row is shown in bold when it has neither a parent account nor a parent section, or is flagged as a group (`is_group_account` or `is_group`). The red colour for a negative value in a row flagged `warn_if_negative` applies only to such bold rows.
 
-**Evidence** [financial_statements.js L17–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/financial_statements.js#L17-L39) `<module>`; [financial_statements.js L252–286](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/financial_statements.js#L252-L286) `<module>`; [balance_sheet.js L6–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/balance_sheet/balance_sheet.js#L6-L6) `<module>`; [cash_flow.js L6–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/cash_flow/cash_flow.js#L6-L9) `<module>`
+**Edge cases**
+
+- While a text filter of type contains is active and the name does not contain the text, the name column returns the plain name with no link or bold styling.
+
+**Evidence** [financial_statements.js L17–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/financial_statements.js#L17-L39) `<module>`; [financial_statements.js L252–286](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/financial_statements.js#L252-L286) `<module>`; [balance_sheet.js L6–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/balance_sheet/balance_sheet.js#L6-L6) `<module>`; [cash_flow.js L6–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/cash_flow/cash_flow.js#L6-L9) `<module>`; [financial_statements.js L3–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/financial_statements.js#L3-L6) `<module>`
 
 ---
 
@@ -348,9 +360,9 @@ Blank rows show nothing. In the name column the section or account name is shown
 
 `calculation` · trigger `client` · applies to Balance Sheet · confidence high
 
-In the Growth view, columns after the first of a period show percentages with a plus sign for non-negative values, red when negative and green otherwise; a missing value shows NA and an empty one nothing. With a report template only period columns of a segment after its first are treated so; without one, columns from index 3.
+In the Growth view, period cells show percentages, with a plus sign for non-negative values, red when negative and green otherwise; a missing value shows NA and an empty string shows nothing. The `total` column instead shows its number as it is, without sign, percent mark or colour. A column flagged as first in its dimension (`is_first_in_dimension`) keeps the normal amount format. Without a report template the treatment starts at column index 3; with one it applies only to the period columns of a segment other than the first, never to the account column.
 
-**Evidence** [financial_statements.js L41–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/financial_statements.js#L41-L70) `<module>`; [financial_statements.js L222–249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/financial_statements.js#L222-L249) `<module>`; [balance_sheet.js L6–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/balance_sheet/balance_sheet.js#L6-L6) `<module>`; [cash_flow.js L6–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/cash_flow/cash_flow.js#L6-L9) `<module>`
+**Evidence** [financial_statements.js L41–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/financial_statements.js#L41-L70) `<module>`; [financial_statements.js L222–249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/financial_statements.js#L222-L249) `<module>`; [balance_sheet.js L6–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/balance_sheet/balance_sheet.js#L6-L6) `<module>`; [cash_flow.js L6–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/cash_flow/cash_flow.js#L6-L9) `<module>`; [financial_statements.js L226–240](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/financial_statements.js#L226-L240) `<module>`
 
 ---
 
@@ -360,9 +372,14 @@ In the Growth view, columns after the first of a period show percentages with a 
 
 `report` · trigger `client` · applies to Balance Sheet, Cash Flow · confidence high
 
-With a report template, the account column shows section or account name, linked to the ledger for detail rows or rows with account filters and child accounts, prefixed with a bullet or configured prefix and indented by level. Value columns are empty on blank lines and may override the field type; bold, italic, colour and red-if-negative styles are applied.
+With a report template, the account column shows the section name, else the account name, else the segment account name, else the raw value, and is empty when none exists. It links to the ledger for detail rows, or for rows that have account filters and at least one child account; the link carries the child accounts (else the account or label), the row from and to dates or period dates, the account type and the company. Detail rows and rows with a `prefix` get that prefix or a bullet. A report with one segment uses a tree column; otherwise the label is indented by four non-breaking spaces per `indent` level. Value columns are empty on blank lines and may override the field type (a `Float` override drops the currency option). Bold and italic apply as configured, and a negative number in a `warn_if_negative` row is red in place of any configured colour.
 
-**Evidence** [financial_statements.js L122–171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/financial_statements.js#L122-L171) `<module>`; [financial_statements.js L173–219](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/financial_statements.js#L173-L219) `<module>`; [balance_sheet.js L6–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/balance_sheet/balance_sheet.js#L6-L6) `<module>`; [cash_flow.js L6–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/cash_flow/cash_flow.js#L6-L9) `<module>`
+**Edge cases**
+
+- Segment columns named with a `seg_` prefix take their formatting from the row `segment_values` entry of that segment.
+- The template drill-down passes no `year_end_date`, so a drill to the receivable or payable report gets no report date (see [E-ACC-RPT-CORE-1-026](/kb/rules/e-acc-rpt-core-1-1/#e-acc-rpt-core-1-026)).
+
+**Evidence** [financial_statements.js L122–171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/financial_statements.js#L122-L171) `<module>`; [financial_statements.js L173–219](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/financial_statements.js#L173-L219) `<module>`; [balance_sheet.js L6–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/balance_sheet/balance_sheet.js#L6-L6) `<module>`; [cash_flow.js L6–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/cash_flow/cash_flow.js#L6-L9) `<module>`; [financial_statements.js L97–120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/financial_statements.js#L97-L120) `<module>`; [financial_statements.js L299–326](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/financial_statements.js#L299-L326) `<module>`
 
 ---
 
@@ -372,7 +389,7 @@ With a report template, the account column shows section or account name, linked
 
 `report` · trigger `client` · applies to Consolidated Accounts Receivable, Consolidated Accounts Payable, Consolidated Accounts Receivable Summary, Consolidated Accounts Payable Summary · confidence high
 
-These four reports take a list of `companies` (with a note that totals are dropped when currencies differ), report date (today), ageing basis, age as on, range `30, 60, 90, 120`, party type and party. They have collapsible filters with check boxes shown separately.
+These four reports take a list of `companies` (with a note that totals are dropped when currencies differ), report date (today), ageing basis, age as on, range `30, 60, 90, 120`, party type and party. They have collapsible filters with check boxes shown separately. None of the four offers finance book, cost center, project or payment terms template filters, and `companies` is not marked mandatory.
 
 **Evidence** [consolidated_accounts_receivable.js L5–68](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/consolidated_accounts_receivable/consolidated_accounts_receivable.js#L5-L68) `<module>`; [consolidated_accounts_receivable.js L147–149](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/consolidated_accounts_receivable/consolidated_accounts_receivable.js#L147-L149) `<module>`; [consolidated_accounts_payable.js L5–68](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/consolidated_accounts_payable/consolidated_accounts_payable.js#L5-L68) `<module>`; [consolidated_accounts_payable_summary.js L5–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/consolidated_accounts_payable_summary/consolidated_accounts_payable_summary.js#L5-L41) `<module>`; [consolidated_accounts_receivable_summary.js L5–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/consolidated_accounts_receivable_summary/consolidated_accounts_receivable_summary.js#L5-L41) `<module>`
 
@@ -422,7 +439,7 @@ Payable variants add a single supplier group. The detail report also offers grou
 
 Party types are those with `account_type` `Receivable` or `Payable` according to the report. Changing the type clears `party` and shows the customer or supplier group filter only for `Customer` or `Supplier`. The party list needs a type.
 
-**Evidence** [consolidated_accounts_receivable.js L22–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/consolidated_accounts_receivable/consolidated_accounts_receivable.js#L22-L48) `<module>`; [consolidated_accounts_receivable.js L174–184](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/consolidated_accounts_receivable/consolidated_accounts_receivable.js#L174-L184) `<module>`; [consolidated_accounts_payable.js L22–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/consolidated_accounts_payable/consolidated_accounts_payable.js#L22-L48) `<module>`; [consolidated_accounts_payable.js L143–153](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/consolidated_accounts_payable/consolidated_accounts_payable.js#L143-L153) `<module>`
+**Evidence** [consolidated_accounts_receivable.js L22–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/consolidated_accounts_receivable/consolidated_accounts_receivable.js#L22-L48) `<module>`; [consolidated_accounts_receivable.js L174–184](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/consolidated_accounts_receivable/consolidated_accounts_receivable.js#L174-L184) `<module>`; [consolidated_accounts_payable.js L22–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/consolidated_accounts_payable/consolidated_accounts_payable.js#L22-L48) `<module>`; [consolidated_accounts_payable.js L143–153](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/consolidated_accounts_payable/consolidated_accounts_payable.js#L143-L153) `<module>`; [consolidated_accounts_receivable_summary.js L42–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/consolidated_accounts_receivable_summary/consolidated_accounts_receivable_summary.js#L42-L54) `<module>`; [consolidated_accounts_payable_summary.js L42–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/consolidated_accounts_payable_summary/consolidated_accounts_payable_summary.js#L42-L54) `<module>`; [consolidated_accounts_receivable_summary.js L149–159](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/consolidated_accounts_receivable_summary/consolidated_accounts_receivable_summary.js#L149-L159) `<module>`; [consolidated_accounts_payable_summary.js L123–133](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/consolidated_accounts_payable_summary/consolidated_accounts_payable_summary.js#L123-L133) `<module>`
 
 ---
 
@@ -472,7 +489,7 @@ Changing `filter_based_on` shows the fiscal year filters and hides the dates, or
 
 `report` · trigger `client` · applies to Consolidated Financial Statement · confidence high
 
-The account column shows the account name as a tree link to the ledger. Columns that ask for currency formatting take the currency of their `company_name`, and rows without a parent account are bold.
+The Consolidated Financial Statement account column shows the account name as a tree cell that opens the ledger drill-down of [E-ACC-RPT-CORE-1-026](/kb/rules/e-acc-rpt-core-1-1/#e-acc-rpt-core-1-026) when clicked. On a row that has an `account`, a column that asks for currency formatting takes the default currency of its `company_name`. Rows without a `parent_account` are bold.
 
 **Evidence** [consolidated_financial_statement.js L141–163](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/consolidated_financial_statement/consolidated_financial_statement.js#L141-L163) `<module>`
 
@@ -504,49 +521,33 @@ Check boxes on by default: period closing entry for opening, closing entry for t
 
 <a id="e-acc-rpt-core-1-041"></a>
 
-### E-ACC-RPT-CORE-1-041 · Cash flow other balance sheet row marker
+### E-ACC-RPT-CORE-1-041 · Shared statement tree layout and PDF format choice
 
-`data-model` · trigger `server, building the Cash Flow report` · applies to Cash Flow · confidence high
+`report` · trigger `client` · applies to Balance Sheet, Cash Flow · confidence high
 
-A pseudo account type named `Other Balance Sheet Accounts` marks the cash flow row that gathers balance sheet accounts not reported elsewhere; it matches accounts of root type Asset, Liability or Equity whose type is not mapped to another row and is not `Cash` or `Bank`.
+Financial statements built on the shared client settings are shown as a tree keyed by `account` under `parent_account`, expanded to depth 3; Cash Flow replaces the two keys (see [E-ACC-RPT-CORE-1-023](/kb/rules/e-acc-rpt-core-1-1/#e-acc-rpt-core-1-023)). When a report template is selected, no custom PDF format is used and the default PDF layout applies; otherwise the custom format passed in is used.
 
-**Evidence** [cash_flow.py L33–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/cash_flow/cash_flow.py#L33-L33) `<module>`; [cash_flow.py L225–245](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/cash_flow/cash_flow.py#L225-L245) `<module>`
+**Evidence** [financial_statements.js L12–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/financial_statements.js#L12-L15) `<module>`; [financial_statements.js L328–331](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/financial_statements.js#L328-L331) `<module>`; [balance_sheet.js L6–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/balance_sheet/balance_sheet.js#L6-L6) `<module>`; [cash_flow.js L6–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/cash_flow/cash_flow.js#L6-L9) `<module>`
 
 ---
 
 <a id="e-acc-rpt-core-1-042"></a>
 
-### E-ACC-RPT-CORE-1-042 · Exchange rates are cached for the life of the server process
-
-`data-model` · trigger `server, report currency conversion` · applies to Financial reports · confidence high
-
-Rates looked up for report currency conversion are kept in a module-level cache keyed by currency pair and date, shared by all later calls in the same process and never cleared here. A pair of equal currencies is 1 without lookup; a missing rate raises an error and is not cached.
-
-**Porting notes**
-
-- A re-implementation should decide whether a corrected rate must take effect without a restart.
-
-**Evidence** [utils.py L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L20-L20) `<module>`; [utils.py L107–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L107-L117) `<module>`
-
----
-
-<a id="e-acc-rpt-core-1-043"></a>
-
-### E-ACC-RPT-CORE-1-043 · Account Balance report: execution and account selection
+### E-ACC-RPT-CORE-1-042 · Account Balance report: execution and account selection
 
 `report` · trigger `report:Account Balance` · applies to Account Balance report · confidence high
 
-The report returns the columns account, a hidden currency and balance, followed by one row per account. The accounts are read through a permission-checked list, ordered by account name. Only the filters that are filled in narrow the list: account type (`account_type`), company and root type (`root_type`), each as an exact match; with none filled in every account the user may see is listed. Group accounts and ledger accounts are both included, and rows with a zero balance are kept.
+The report returns the columns account, a hidden currency and balance, followed by one row per account. The accounts are read through a permission-checked list, ordered by account name. Only the filters that are filled in narrow the list: account type (`account_type`), company and root type (`root_type`), each as an exact match; with none filled in every account the user may see is listed. Group accounts and ledger accounts are both included, and rows with a zero balance are kept. The balance column is formatted in the currency held in the hidden column of the same row.
 
-**Evidence** [account_balance.py L11–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/account_balance/account_balance.py#L11-L15) `execute`; [account_balance.py L47–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/account_balance/account_balance.py#L47-L59) `get_conditions`; [account_balance.py L62–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/account_balance/account_balance.py#L62-L86) `get_data`
+**Evidence** [account_balance.py L11–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/account_balance/account_balance.py#L11-L15) `execute`; [account_balance.py L47–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/account_balance/account_balance.py#L47-L59) `get_conditions`; [account_balance.py L62–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/account_balance/account_balance.py#L62-L86) `get_data`; [account_balance.py L18–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/account_balance/account_balance.py#L18-L44) `get_columns`
 
 **Tests cited** `TestAccountBalance.test_account_balance`, `TestAccountBalance.test_account_restrictions_are_applied`
 
 ---
 
-<a id="e-acc-rpt-core-1-044"></a>
+<a id="e-acc-rpt-core-1-043"></a>
 
-### E-ACC-RPT-CORE-1-044 · Account Balance report: period start of each balance
+### E-ACC-RPT-CORE-1-043 · Account Balance report: period start of each balance
 
 `calculation` · trigger `report:Account Balance` · applies to Account Balance report · confidence high
 
@@ -558,9 +559,9 @@ For each account the balance is taken as of the report date (`report_date`). Whe
 
 ---
 
-<a id="e-acc-rpt-core-1-045"></a>
+<a id="e-acc-rpt-core-1-044"></a>
 
-### E-ACC-RPT-CORE-1-045 · Ledger balance used by Account Balance
+### E-ACC-RPT-CORE-1-044 · Ledger balance used by Account Balance
 
 `calculation` · trigger `called-by:account_balance.get_data` · applies to Account Balance report, GL Entry · confidence high
 
@@ -579,9 +580,9 @@ balance = sum(round(debit, p)) - sum(round(credit, p)), in account currency or c
 
 ---
 
-<a id="e-acc-rpt-core-1-046"></a>
+<a id="e-acc-rpt-core-1-045"></a>
 
-### E-ACC-RPT-CORE-1-046 · Account Balance: permissions and dates outside any fiscal year
+### E-ACC-RPT-CORE-1-045 · Account Balance: permissions and dates outside any fiscal year
 
 `permission` · trigger `called-by:account_balance.get_data` · applies to Account Balance report, Account, GL Entry · confidence high
 
@@ -600,9 +601,9 @@ The balance lookup requires read permission on the account and, because the repo
 
 ---
 
-<a id="e-acc-rpt-core-1-047"></a>
+<a id="e-acc-rpt-core-1-046"></a>
 
-### E-ACC-RPT-CORE-1-047 · Accounts Receivable and Payable: two wrappers of one engine
+### E-ACC-RPT-CORE-1-046 · Accounts Receivable and Payable: two wrappers of one engine
 
 `report` · trigger `report:Accounts Receivable; report:Accounts Payable` · applies to Accounts Receivable report, Accounts Payable report · confidence high
 
@@ -617,9 +618,9 @@ Both reports run the same engine. Accounts Receivable passes the account type Re
 
 ---
 
-<a id="e-acc-rpt-core-1-048"></a>
+<a id="e-acc-rpt-core-1-047"></a>
 
-### E-ACC-RPT-CORE-1-048 · Report date, ageing date and ageing ranges
+### E-ACC-RPT-CORE-1-047 · Report date, ageing date and ageing ranges
 
 `defaulting` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Accounts Receivable report, Accounts Payable report · confidence high
 
@@ -633,9 +634,9 @@ A missing report date (`report_date`) is today. Ageing is measured to today when
 
 ---
 
-<a id="e-acc-rpt-core-1-049"></a>
+<a id="e-acc-rpt-core-1-048"></a>
 
-### E-ACC-RPT-CORE-1-049 · Ledger fetch method and advance document types
+### E-ACC-RPT-CORE-1-048 · Ledger fetch method and advance document types
 
 `defaulting` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Accounts Receivable report, Accounts Payable report · confidence high
 
@@ -649,9 +650,9 @@ The setting `receivable_payable_fetch_method` in Accounts Settings chooses how p
 
 ---
 
-<a id="e-acc-rpt-core-1-050"></a>
+<a id="e-acc-rpt-core-1-049"></a>
 
-### E-ACC-RPT-CORE-1-050 · Company, currency precision, debit side and party types
+### E-ACC-RPT-CORE-1-049 · Company, currency precision, debit side and party types
 
 `defaulting` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Accounts Receivable report, Accounts Payable report · confidence high
 
@@ -669,9 +670,9 @@ A missing company is taken from Global Defaults `default_company`. The company c
 
 ---
 
-<a id="e-acc-rpt-core-1-051"></a>
+<a id="e-acc-rpt-core-1-050"></a>
 
-### E-ACC-RPT-CORE-1-051 · When the automatic total row is suppressed
+### E-ACC-RPT-CORE-1-050 · When the automatic total row is suppressed
 
 `report` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Accounts Receivable report, Accounts Payable report · confidence high
 
@@ -687,9 +688,9 @@ By default the framework adds a total row. It is suppressed when rows are groupe
 
 ---
 
-<a id="e-acc-rpt-core-1-052"></a>
+<a id="e-acc-rpt-core-1-051"></a>
 
-### E-ACC-RPT-CORE-1-052 · Order of data preparation
+### E-ACC-RPT-CORE-1-051 · Order of data preparation
 
 `report` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Accounts Receivable report, Accounts Payable report · confidence high
 
@@ -703,9 +704,9 @@ The engine works in this order: resolve sales person restrictions, resolve sales
 
 ---
 
-<a id="e-acc-rpt-core-1-053"></a>
+<a id="e-acc-rpt-core-1-052"></a>
 
-### E-ACC-RPT-CORE-1-053 · Two passes over the payment ledger
+### E-ACC-RPT-CORE-1-052 · Two passes over the payment ledger
 
 `calculation` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Payment Ledger Entry · confidence high
 
@@ -719,9 +720,9 @@ The payment ledger rows are processed twice. The first pass creates one empty ba
 
 ---
 
-<a id="e-acc-rpt-core-1-054"></a>
+<a id="e-acc-rpt-core-1-053"></a>
 
-### E-ACC-RPT-CORE-1-054 · Voucher balance buckets
+### E-ACC-RPT-CORE-1-053 · Voucher balance buckets
 
 `calculation` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Payment Ledger Entry · confidence high
 
@@ -731,9 +732,9 @@ A balance bucket is identified by party account, voucher type, voucher number an
 
 ---
 
-<a id="e-acc-rpt-core-1-055"></a>
+<a id="e-acc-rpt-core-1-054"></a>
 
-### E-ACC-RPT-CORE-1-055 · Cost center and project of a bucket, and subtotal setup
+### E-ACC-RPT-CORE-1-054 · Cost center and project of a bucket, and subtotal setup
 
 `defaulting` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Payment Ledger Entry, Payment Entry, Journal Entry · confidence high
 
@@ -745,9 +746,9 @@ The bucket takes its cost center and project from a ledger row that refers to it
 
 ---
 
-<a id="e-acc-rpt-core-1-056"></a>
+<a id="e-acc-rpt-core-1-055"></a>
 
-### E-ACC-RPT-CORE-1-056 · Invoices remembered for delivery note lookup
+### E-ACC-RPT-CORE-1-055 · Invoices remembered for delivery note lookup
 
 `report` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Sales Invoice, Purchase Invoice · confidence high
 
@@ -757,9 +758,9 @@ Every Sales Invoice or Purchase Invoice voucher seen in the ledger is remembered
 
 ---
 
-<a id="e-acc-rpt-core-1-057"></a>
+<a id="e-acc-rpt-core-1-056"></a>
 
-### E-ACC-RPT-CORE-1-057 · Amounts summed per subtotal
+### E-ACC-RPT-CORE-1-056 · Amounts summed per subtotal
 
 `report` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Accounts Receivable report, Accounts Payable report · confidence high
 
@@ -771,9 +772,9 @@ A subtotal adds up invoiced, paid, credit note, outstanding, the future, draft p
 
 ---
 
-<a id="e-acc-rpt-core-1-058"></a>
+<a id="e-acc-rpt-core-1-057"></a>
 
-### E-ACC-RPT-CORE-1-058 · Ledger rows excluded by sales person or sales partner
+### E-ACC-RPT-CORE-1-057 · Ledger rows excluded by sales person or sales partner
 
 `report` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Accounts Receivable report, Accounts Payable report · confidence high
 
@@ -785,9 +786,9 @@ While amounts are accumulated, a ledger row is skipped under a sales person rest
 
 ---
 
-<a id="e-acc-rpt-core-1-059"></a>
+<a id="e-acc-rpt-core-1-058"></a>
 
-### E-ACC-RPT-CORE-1-059 · Which bucket a ledger row settles, including returns
+### E-ACC-RPT-CORE-1-058 · Which bucket a ledger row settles, including returns
 
 `calculation` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
 
@@ -799,9 +800,9 @@ A ledger row is applied to the bucket of the voucher it settles, identified by a
 
 ---
 
-<a id="e-acc-rpt-core-1-060"></a>
+<a id="e-acc-rpt-core-1-059"></a>
 
-### E-ACC-RPT-CORE-1-060 · Separate rows for payroll, employee advance and revaluation references
+### E-ACC-RPT-CORE-1-059 · Separate rows for payroll, employee advance and revaluation references
 
 `report` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Payroll Entry, Employee Advance, Exchange Rate Revaluation · confidence high
 
@@ -811,9 +812,9 @@ When no bucket exists for the referenced voucher, a new one is created under the
 
 ---
 
-<a id="e-acc-rpt-core-1-061"></a>
+<a id="e-acc-rpt-core-1-060"></a>
 
-### E-ACC-RPT-CORE-1-061 · Classifying a ledger amount as invoiced, paid or credit note
+### E-ACC-RPT-CORE-1-060 · Classifying a ledger amount as invoiced, paid or credit note
 
 `calculation` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Payment Ledger Entry · confidence high
 
@@ -822,20 +823,21 @@ The amount used is the account currency amount when amounts are shown in party c
 **Edge cases**
 
 - For a Payable report the same sign logic is used; the credit note column is labelled Debit Note.
+- Whether a row is a return is read from the invoice details loaded for the report (`is_return`). An invoice that is missing from those details, for example because the user cannot list it, is treated as not being a return.
 
 **Formula**
 
 outstanding = invoiced - paid - credit_note
 
-**Evidence** [accounts_receivable.py L298–333](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L298-L333) `ReceivablePayableReport.update_voucher_balance`; [accounts_receivable.py L1178–1180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L1178-L1180) `ReceivablePayableReport.is_invoice`; [accounts_receivable.py L1175–1176](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L1175-L1176) `ReceivablePayableReport.is_return`
+**Evidence** [accounts_receivable.py L298–333](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L298-L333) `ReceivablePayableReport.update_voucher_balance`; [accounts_receivable.py L1178–1180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L1178-L1180) `ReceivablePayableReport.is_invoice`; [accounts_receivable.py L1175–1176](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L1175-L1176) `ReceivablePayableReport.is_return`; [accounts_receivable.py L473–485](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L473-L485) `ReceivablePayableReport.get_invoice_details`
 
 **Tests cited** `TestAccountsReceivable.test_pos_receivable`, `TestAccountsReceivable.test_accounts_receivable_with_partial_payment`, `TestAccountsReceivable.test_partial_refunds_keep_the_rest_of_the_credit`
 
 ---
 
-<a id="e-acc-rpt-core-1-062"></a>
+<a id="e-acc-rpt-core-1-061"></a>
 
-### E-ACC-RPT-CORE-1-062 · Outstanding per voucher and its rounding
+### E-ACC-RPT-CORE-1-061 · Outstanding per voucher and its rounding
 
 `calculation` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Accounts Receivable report, Accounts Payable report · confidence high
 
@@ -849,9 +851,9 @@ outstanding = round(invoiced - paid - credit_note, p)
 
 ---
 
-<a id="e-acc-rpt-core-1-063"></a>
+<a id="e-acc-rpt-core-1-062"></a>
 
-### E-ACC-RPT-CORE-1-063 · Which vouchers are listed
+### E-ACC-RPT-CORE-1-062 · Which vouchers are listed
 
 `report` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Accounts Receivable report, Accounts Payable report · confidence high
 
@@ -863,9 +865,9 @@ A voucher is listed only when its outstanding is at least one unit of the curren
 
 ---
 
-<a id="e-acc-rpt-core-1-064"></a>
+<a id="e-acc-rpt-core-1-063"></a>
 
-### E-ACC-RPT-CORE-1-064 · Splitting an invoice row by payment terms
+### E-ACC-RPT-CORE-1-063 · Splitting an invoice row by payment terms
 
 `report` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Sales Invoice, Purchase Invoice · confidence high
 
@@ -875,9 +877,9 @@ With the `based_on_payment_terms` filter, a listed Sales Invoice or Purchase Inv
 
 ---
 
-<a id="e-acc-rpt-core-1-065"></a>
+<a id="e-acc-rpt-core-1-064"></a>
 
-### E-ACC-RPT-CORE-1-065 · Party subtotals and grand total rows
+### E-ACC-RPT-CORE-1-064 · Party subtotals and grand total rows
 
 `report` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Accounts Receivable report, Accounts Payable report · confidence high
 
@@ -893,9 +895,9 @@ When grouping by party, each row is added to its party subtotal, and when the pa
 
 ---
 
-<a id="e-acc-rpt-core-1-066"></a>
+<a id="e-acc-rpt-core-1-065"></a>
 
-### E-ACC-RPT-CORE-1-066 · Row completion order
+### E-ACC-RPT-CORE-1-065 · Row completion order
 
 `report` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Accounts Receivable report, Accounts Payable report · confidence high
 
@@ -905,25 +907,29 @@ Every row that is output, including a payment term row or an extra payment row, 
 
 ---
 
-<a id="e-acc-rpt-core-1-067"></a>
+<a id="e-acc-rpt-core-1-066"></a>
 
-### E-ACC-RPT-CORE-1-067 · Invoice details copied onto a row
+### E-ACC-RPT-CORE-1-066 · Invoice details copied onto a row
 
 `report` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Sales Invoice, Purchase Invoice, Journal Entry · confidence high
 
 The details held for the voucher number are copied onto the row. A row that already has a due date, such as a payment term row, keeps it instead of the invoice's due date. For a Sales Invoice row the delivery notes are added when `show_delivery_notes` is set, and when `show_sales_person` is set and the invoice has a sales team, the sales persons are joined into one comma separated text.
 
+**Edge cases**
+
+- The stored details are shared by all rows of a voucher, and a row that already has a due date removes `due_date` from them. An extra payment or credit row made after a shown payment term row therefore gets no due date, and under Due Date ageing it ages from its posting date.
+
 **Porting notes**
 
 - Removing the due date changes the cached detail record itself, so later uses of the same record no longer see it.
 
-**Evidence** [accounts_receivable.py L418–430](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L418-L430) `ReceivablePayableReport.set_invoice_details`
+**Evidence** [accounts_receivable.py L418–430](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L418-L430) `ReceivablePayableReport.set_invoice_details`; [accounts_receivable.py L666–680](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L666-L680) `ReceivablePayableReport.allocate_extra_payments_or_credits`; [accounts_receivable.py L837–841](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L837-L841) `ReceivablePayableReport.set_ageing`
 
 ---
 
-<a id="e-acc-rpt-core-1-068"></a>
+<a id="e-acc-rpt-core-1-067"></a>
 
-### E-ACC-RPT-CORE-1-068 · Delivery notes shown per sales invoice
+### E-ACC-RPT-CORE-1-067 · Delivery notes shown per sales invoice
 
 `report` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Sales Invoice, Delivery Note · confidence high
 
@@ -937,9 +943,9 @@ When delivery notes are requested and at least one invoice was remembered, the m
 
 ---
 
-<a id="e-acc-rpt-core-1-069"></a>
+<a id="e-acc-rpt-core-1-068"></a>
 
-### E-ACC-RPT-CORE-1-069 · Receivable invoice details and sales team
+### E-ACC-RPT-CORE-1-068 · Receivable invoice details and sales team
 
 `report` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Sales Invoice, Sales Team · confidence high
 
@@ -949,9 +955,9 @@ For a receivable report, the details are the due date, customer purchase order n
 
 ---
 
-<a id="e-acc-rpt-core-1-070"></a>
+<a id="e-acc-rpt-core-1-069"></a>
 
-### E-ACC-RPT-CORE-1-070 · Payable invoice details and journal entry bill details
+### E-ACC-RPT-CORE-1-069 · Payable invoice details and journal entry bill details
 
 `report` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Purchase Invoice, Journal Entry · confidence high
 
@@ -961,9 +967,9 @@ For a payable report, the details are the due date, supplier bill number (`bill_
 
 ---
 
-<a id="e-acc-rpt-core-1-071"></a>
+<a id="e-acc-rpt-core-1-070"></a>
 
-### E-ACC-RPT-CORE-1-071 · Party details and row currency
+### E-ACC-RPT-CORE-1-070 · Party details and row currency
 
 `report` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Accounts Receivable report, Accounts Payable report · confidence high
 
@@ -979,9 +985,9 @@ When the row has a party, a receivable report adds the customer name, territory,
 
 ---
 
-<a id="e-acc-rpt-core-1-072"></a>
+<a id="e-acc-rpt-core-1-071"></a>
 
-### E-ACC-RPT-CORE-1-072 · Payment term source rows and their order
+### E-ACC-RPT-CORE-1-071 · Payment term source rows and their order
 
 `calculation` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Sales Invoice, Purchase Invoice, Payment Schedule · confidence high
 
@@ -991,9 +997,9 @@ The terms are the payment schedule rows of the invoice, only if the invoice is n
 
 ---
 
-<a id="e-acc-rpt-core-1-073"></a>
+<a id="e-acc-rpt-core-1-072"></a>
 
-### E-ACC-RPT-CORE-1-073 · Removing the invoicing advance before term allocation
+### E-ACC-RPT-CORE-1-072 · Removing the invoicing advance before term allocation
 
 `calculation` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Sales Invoice, Purchase Invoice · confidence high
 
@@ -1005,21 +1011,21 @@ The advance allocated on the invoice (`total_advance`) is not recorded in the pa
 
 ---
 
-<a id="e-acc-rpt-core-1-074"></a>
+<a id="e-acc-rpt-core-1-073"></a>
 
-### E-ACC-RPT-CORE-1-074 · One or several payment terms
+### E-ACC-RPT-CORE-1-073 · One or several payment terms
 
 `report` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Payment Schedule · confidence high
 
-When the invoice has exactly one schedule row and that row names a payment term, one term row is made from a copy of the invoice row taken before the advance was removed. Otherwise one term row is made for each schedule row, again as a copy of that original invoice row.
+Payment term rows are built from copies of the invoice row taken before the advance was removed from its paid figure. An invoice with exactly one schedule row that names a payment term is handled by a separate shortcut that uses that saved copy directly and stops; otherwise a fresh copy is made for each schedule row. Both paths produce one term row per schedule row with the same amounts.
 
 **Evidence** [accounts_receivable.py L580–600](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L580-L600) `ReceivablePayableReport.get_payment_terms`
 
 ---
 
-<a id="e-acc-rpt-core-1-075"></a>
+<a id="e-acc-rpt-core-1-074"></a>
 
-### E-ACC-RPT-CORE-1-075 · Amounts of a payment term row
+### E-ACC-RPT-CORE-1-074 · Amounts of a payment term row
 
 `calculation` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Payment Schedule · confidence high
 
@@ -1038,9 +1044,9 @@ term outstanding = term invoiced - schedule paid - discount
 
 ---
 
-<a id="e-acc-rpt-core-1-076"></a>
+<a id="e-acc-rpt-core-1-075"></a>
 
-### E-ACC-RPT-CORE-1-076 · Past-date reports ignore schedule paid amounts
+### E-ACC-RPT-CORE-1-075 · Past-date reports ignore schedule paid amounts
 
 `calculation` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Payment Schedule · confidence high
 
@@ -1056,9 +1062,9 @@ When the report date is before today, the schedule's stored paid and discounted 
 
 ---
 
-<a id="e-acc-rpt-core-1-077"></a>
+<a id="e-acc-rpt-core-1-076"></a>
 
-### E-ACC-RPT-CORE-1-077 · Spreading remaining payments and credits over terms
+### E-ACC-RPT-CORE-1-076 · Spreading remaining payments and credits over terms
 
 `calculation` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Payment Schedule · confidence high
 
@@ -1078,9 +1084,9 @@ allocated = remaining if remaining &lt;= term outstanding else term outstanding
 
 ---
 
-<a id="e-acc-rpt-core-1-078"></a>
+<a id="e-acc-rpt-core-1-077"></a>
 
-### E-ACC-RPT-CORE-1-078 · Extra row for payments or credits beyond the terms
+### E-ACC-RPT-CORE-1-077 · Extra row for payments or credits beyond the terms
 
 `calculation` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Payment Schedule · confidence high
 
@@ -1098,9 +1104,9 @@ outstanding = -(paid) - credit_note
 
 ---
 
-<a id="e-acc-rpt-core-1-079"></a>
+<a id="e-acc-rpt-core-1-078"></a>
 
-### E-ACC-RPT-CORE-1-079 · Collecting future and draft payments
+### E-ACC-RPT-CORE-1-078 · Collecting future and draft payments
 
 `report` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Payment Entry, Journal Entry · confidence high
 
@@ -1112,9 +1118,9 @@ Only with `show_future_payments`: rows from payment entries and journal entries 
 
 ---
 
-<a id="e-acc-rpt-core-1-080"></a>
+<a id="e-acc-rpt-core-1-079"></a>
 
-### E-ACC-RPT-CORE-1-080 · Future and draft payment entries
+### E-ACC-RPT-CORE-1-079 · Future and draft payment entries
 
 `report` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Payment Entry · confidence high
 
@@ -1126,9 +1132,9 @@ A payment entry qualifies when it is submitted and posted after the report date,
 
 ---
 
-<a id="e-acc-rpt-core-1-081"></a>
+<a id="e-acc-rpt-core-1-080"></a>
 
-### E-ACC-RPT-CORE-1-081 · Future and draft journal entries
+### E-ACC-RPT-CORE-1-080 · Future and draft journal entries
 
 `report` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Journal Entry · confidence high
 
@@ -1144,9 +1150,9 @@ Journal account lines qualify under the same submitted-later or draft condition 
 
 ---
 
-<a id="e-acc-rpt-core-1-082"></a>
+<a id="e-acc-rpt-core-1-081"></a>
 
-### E-ACC-RPT-CORE-1-082 · Allocating future and draft payments to a row
+### E-ACC-RPT-CORE-1-081 · Allocating future and draft payments to a row
 
 `calculation` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Sales Invoice, Purchase Invoice, Journal Entry · confidence high
 
@@ -1162,21 +1168,25 @@ remaining_balance = outstanding - future_amount - draft_payment_amount
 
 ---
 
-<a id="e-acc-rpt-core-1-083"></a>
+<a id="e-acc-rpt-core-1-082"></a>
 
-### E-ACC-RPT-CORE-1-083 · Consuming payment amounts across rows
+### E-ACC-RPT-CORE-1-082 · Consuming payment amounts across rows
 
 `calculation` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Payment Entry, Journal Entry · confidence high
 
 Payments are used one after another: each gives the smaller of its unused amount and the balance still open (the larger of the two when the open balance is negative), and the amount used is removed from the payment so that a later row, such as the next payment term, only gets the rest. The account currency amount is used when `in_party_currency` is set and the company currency amount otherwise. The references of the payments used are listed as reference/date separated by commas, or nothing when none was used.
 
-**Evidence** [accounts_receivable.py L800–813](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L800-L813) `ReceivablePayableReport.allocate_payments`
+**Edge cases**
+
+- The choice of payment amount depends only on `in_party_currency`. With a `party_account` filter and party currency not requested, outstanding amounts are in account currency while the future and draft payment amounts are in company currency.
+
+**Evidence** [accounts_receivable.py L800–813](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L800-L813) `ReceivablePayableReport.allocate_payments`; [accounts_receivable.py L305–308](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L305-L308) `ReceivablePayableReport.update_voucher_balance`
 
 ---
 
-<a id="e-acc-rpt-core-1-084"></a>
+<a id="e-acc-rpt-core-1-083"></a>
 
-### E-ACC-RPT-CORE-1-084 · Return invoices folded onto their originals
+### E-ACC-RPT-CORE-1-083 · Return invoices folded onto their originals
 
 `calculation` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Sales Invoice, Purchase Invoice · confidence high
 
@@ -1188,9 +1198,9 @@ The return links are read from submitted return invoices of the company posted u
 
 ---
 
-<a id="e-acc-rpt-core-1-085"></a>
+<a id="e-acc-rpt-core-1-084"></a>
 
-### E-ACC-RPT-CORE-1-085 · Ageing basis date
+### E-ACC-RPT-CORE-1-084 · Ageing basis date
 
 `calculation` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Accounts Receivable report, Accounts Payable report · confidence high
 
@@ -1202,9 +1212,9 @@ With `ageing_based_on` equal to Due Date the row ages from its due date, or from
 
 ---
 
-<a id="e-acc-rpt-core-1-086"></a>
+<a id="e-acc-rpt-core-1-085"></a>
 
-### E-ACC-RPT-CORE-1-086 · Age in days and ageing bucket
+### E-ACC-RPT-CORE-1-085 · Age in days and ageing bucket
 
 `calculation` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports; called-by:payment_period_based_on_invoice_date.execute` · applies to Accounts Receivable report, Accounts Payable report, Payment Period Based On Invoice Date report · confidence high
 
@@ -1218,9 +1228,9 @@ age = ageing date - basis date in days; bucket = first i with age &lt;= boundary
 
 ---
 
-<a id="e-acc-rpt-core-1-087"></a>
+<a id="e-acc-rpt-core-1-086"></a>
 
-### E-ACC-RPT-CORE-1-087 · Not yet due amounts and total due
+### E-ACC-RPT-CORE-1-086 · Not yet due amounts and total due
 
 `calculation` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Accounts Receivable report, Accounts Payable report · confidence high
 
@@ -1232,9 +1242,9 @@ When the basis date is after the ageing date, the whole outstanding goes to the 
 
 ---
 
-<a id="e-acc-rpt-core-1-088"></a>
+<a id="e-acc-rpt-core-1-087"></a>
 
-### E-ACC-RPT-CORE-1-088 · Payment ledger query
+### E-ACC-RPT-CORE-1-087 · Payment ledger query
 
 `report` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Payment Ledger Entry · confidence high
 
@@ -1248,9 +1258,9 @@ The ledger rows read are those that are not delinked (`delinked` equal to 0), po
 
 ---
 
-<a id="e-acc-rpt-core-1-089"></a>
+<a id="e-acc-rpt-core-1-088"></a>
 
-### E-ACC-RPT-CORE-1-089 · Remarks in the ledger query
+### E-ACC-RPT-CORE-1-088 · Remarks in the ledger query
 
 `report` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Payment Ledger Entry · confidence high
 
@@ -1264,9 +1274,9 @@ Remarks are read only with `show_remarks`. When Accounts Settings `receivable_pa
 
 ---
 
-<a id="e-acc-rpt-core-1-090"></a>
+<a id="e-acc-rpt-core-1-089"></a>
 
-### E-ACC-RPT-CORE-1-090 · Restriction by sales person user permission
+### E-ACC-RPT-CORE-1-089 · Restriction by sales person user permission
 
 `permission` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Sales Person, Accounts Receivable report · confidence high
 
@@ -1276,9 +1286,9 @@ Only a receivable report applies sales person permissions. If the current user h
 
 ---
 
-<a id="e-acc-rpt-core-1-091"></a>
+<a id="e-acc-rpt-core-1-090"></a>
 
-### E-ACC-RPT-CORE-1-091 · Customers and invoices selected by sales person
+### E-ACC-RPT-CORE-1-090 · Customers and invoices selected by sales person
 
 `report` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Sales Person, Sales Team, Customer, Sales Invoice · confidence high
 
@@ -1290,9 +1300,9 @@ This runs when the `sales_person` filter is set or a permission restriction exis
 
 ---
 
-<a id="e-acc-rpt-core-1-092"></a>
+<a id="e-acc-rpt-core-1-091"></a>
 
-### E-ACC-RPT-CORE-1-092 · Sales invoices selected by sales partner
+### E-ACC-RPT-CORE-1-091 · Sales invoices selected by sales partner
 
 `report` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Sales Invoice · confidence high
 
@@ -1302,9 +1312,9 @@ With the `sales_partner` filter, the submitted sales invoices of the company tha
 
 ---
 
-<a id="e-acc-rpt-core-1-093"></a>
+<a id="e-acc-rpt-core-1-092"></a>
 
-### E-ACC-RPT-CORE-1-093 · Assembly of the ledger filters
+### E-ACC-RPT-CORE-1-092 · Assembly of the ledger filters
 
 `report` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Accounts Receivable report, Accounts Payable report · confidence high
 
@@ -1316,9 +1326,9 @@ For each party type of the report the common filters are added, then customer fi
 
 ---
 
-<a id="e-acc-rpt-core-1-094"></a>
+<a id="e-acc-rpt-core-1-093"></a>
 
-### E-ACC-RPT-CORE-1-094 · Company, finance book, party and account filters
+### E-ACC-RPT-CORE-1-093 · Company, finance book, party and account filters
 
 `report` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Accounts Receivable report, Accounts Payable report · confidence high
 
@@ -1334,13 +1344,17 @@ The query is limited to the company and, when given, to the exact finance book, 
 
 ---
 
-<a id="e-acc-rpt-core-1-095"></a>
+<a id="e-acc-rpt-core-1-094"></a>
 
-### E-ACC-RPT-CORE-1-095 · Customer group, territory and terms template filters
+### E-ACC-RPT-CORE-1-094 · Customer group, territory and terms template filters
 
 `report` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Customer, Sales Invoice · confidence high
 
 A customer group or territory filter limits parties to customers in the chosen groups or territories or anything below them. A payment terms template filter keeps a ledger row when its party is a customer whose default terms (`payment_terms`) equal the template, or when the voucher it settles is a sales invoice with that template.
+
+**Edge cases**
+
+- A customer group or territory that is empty or does not exist stops the report (see [E-ACC-RPT-CORE-1-102](/kb/rules/e-acc-rpt-core-1-1/#e-acc-rpt-core-1-102)).
 
 **Evidence** [accounts_receivable.py L1061–1094](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L1061-L1094) `ReceivablePayableReport.add_customer_filters`
 
@@ -1348,13 +1362,17 @@ A customer group or territory filter limits parties to customers in the chosen g
 
 ---
 
-<a id="e-acc-rpt-core-1-096"></a>
+<a id="e-acc-rpt-core-1-095"></a>
 
-### E-ACC-RPT-CORE-1-096 · Supplier group and terms template filters
+### E-ACC-RPT-CORE-1-095 · Supplier group and terms template filters
 
 `report` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Supplier, Purchase Invoice · confidence high
 
 A supplier group filter limits parties to suppliers in the chosen groups or below. A payment terms template filter keeps a ledger row when its party is a supplier whose default terms equal the template, or when the voucher it settles is a purchase invoice with that template.
+
+**Edge cases**
+
+- A supplier group that is empty or does not exist stops the report (see [E-ACC-RPT-CORE-1-102](/kb/rules/e-acc-rpt-core-1-1/#e-acc-rpt-core-1-102)).
 
 **Evidence** [accounts_receivable.py L1099–1120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L1099-L1120) `ReceivablePayableReport.add_supplier_filters`
 
@@ -1362,9 +1380,9 @@ A supplier group filter limits parties to suppliers in the chosen groups or belo
 
 ---
 
-<a id="e-acc-rpt-core-1-097"></a>
+<a id="e-acc-rpt-core-1-096"></a>
 
-### E-ACC-RPT-CORE-1-097 · Invoices matched by payment terms template
+### E-ACC-RPT-CORE-1-096 · Invoices matched by payment terms template
 
 `report` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Sales Invoice, Purchase Invoice · confidence high
 
@@ -1374,9 +1392,9 @@ The invoices with the template are limited to the company and further by the par
 
 ---
 
-<a id="e-acc-rpt-core-1-098"></a>
+<a id="e-acc-rpt-core-1-097"></a>
 
-### E-ACC-RPT-CORE-1-098 · Party user permissions
+### E-ACC-RPT-CORE-1-097 · Party user permissions
 
 `permission` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Customer, Supplier, Payment Ledger Entry · confidence high
 
@@ -1388,9 +1406,9 @@ Because the party of a ledger row is a dynamic link, the engine applies party pe
 
 ---
 
-<a id="e-acc-rpt-core-1-099"></a>
+<a id="e-acc-rpt-core-1-098"></a>
 
-### E-ACC-RPT-CORE-1-099 · Cost center filter
+### E-ACC-RPT-CORE-1-098 · Cost center filter
 
 `report` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Cost Center · confidence high
 
@@ -1406,9 +1424,9 @@ A cost center filter includes each chosen cost center and all cost centers below
 
 ---
 
-<a id="e-acc-rpt-core-1-100"></a>
+<a id="e-acc-rpt-core-1-099"></a>
 
-### E-ACC-RPT-CORE-1-100 · Accounting dimension filters
+### E-ACC-RPT-CORE-1-099 · Accounting dimension filters
 
 `report` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Accounting Dimension · confidence high
 
@@ -1453,7 +1471,7 @@ The values may be a list or comma separated text, which is split, trimmed and cl
 
 `report` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Accounts Receivable report, Accounts Payable report · confidence high
 
-The columns start with posting date, party type, party and the party account, labelled according to the report kind. A party name column is added when the naming rule is Naming Series, and a receivable report adds the customer contact. Then follow cost center, project, voucher type, voucher number and due date; a payable report adds bill number and bill date. The party column is pinned unless the naming rule is Naming Series or Auto Name.
+The columns start with posting date, party type, party and the party account, labelled according to the report kind. A party name column is added when the naming rule is Naming Series, and a receivable report adds the customer contact. Then follow cost center, project, voucher type, voucher number and due date; a payable report adds bill number and bill date. The party account column is always pinned, as is the party name column when present; the party column is pinned unless the naming rule is Naming Series or Auto Name.
 
 **Evidence** [accounts_receivable.py L1200–1273](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L1200-L1273) `ReceivablePayableReport.get_columns`
 
@@ -1465,7 +1483,7 @@ The columns start with posting date, party type, party and the party account, la
 
 `report` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Accounts Receivable report, Accounts Payable report · confidence high
 
-With payment terms a term column and the invoice grand total are added. Amount columns are invoiced, paid, credit or debit note, outstanding, age, the ageing buckets and currency. Future payments add the future reference and amount, draft reference and amount, and remaining balance. A receivable report adds the purchase order number, territory, customer group and, when asked, delivery notes, sales person and sales partner; a payable report adds the supplier group. Remarks are added when requested.
+With payment terms a term column and the invoice grand total are added. Amount columns are invoiced, paid, credit or debit note, outstanding, age, the ageing buckets and currency. Future payments add the future reference and amount, draft reference and amount, and remaining balance. A receivable report adds the purchase order number, territory, customer group and, when asked, delivery notes (with `show_delivery_notes`), sales person (with `show_sales_person`) and sales partner (with the `sales_partner` filter); a payable report adds the supplier group. Remarks are added when requested.
 
 **Evidence** [accounts_receivable.py L1275–1334](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L1275-L1334) `ReceivablePayableReport.get_columns`
 
@@ -1503,7 +1521,11 @@ The ageing columns are first one labelled "&lt;0" for amounts not yet aged, then
 
 The chart is a percentage chart with one dataset per row that is not bold, holding `range0` and every numbered bucket rounded to the system float precision (2 when unset). Subtotal rows are bold and left out; blank separator rows contribute zeros.
 
-**Evidence** [accounts_receivable.py L1372–1386](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L1372-L1386) `ReceivablePayableReport.get_chart_data`
+**Conditions**
+
+- For the consolidated receivable and payable reports the chart is returned only when the rows carry at most one currency; with mixed currencies no chart is returned.
+
+**Evidence** [accounts_receivable.py L1372–1386](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L1372-L1386) `ReceivablePayableReport.get_chart_data`; [consolidated_accounts_receivable.py L38–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/consolidated_accounts_receivable/consolidated_accounts_receivable.py#L38-L42) `ConsolidatedReceivablePayable.run`
 
 ---
 
@@ -1525,9 +1547,14 @@ The report collects the journal entries of the company posted up to the report d
 
 ### E-ACC-RPT-CORE-1-109 · Receivable and payable summaries: execution
 
-`report` · trigger `report:Accounts Receivable Summary; report:Accounts Payable Summary; called-by:ProcessStatementOfAccounts.set_ageing; called-by:customer_overview.reported_advances; called-by:consolidated summary reports` · applies to Accounts Receivable Summary report, Accounts Payable Summary report · confidence high
+`report` · trigger `report:Accounts Receivable Summary; report:Accounts Payable Summary; called-by:ProcessStatementOfAccounts.set_ageing; called-by:customer_overview.reported_advances; called-by:consolidated summary reports` · applies to Accounts Receivable Summary report, Accounts Payable Summary report, Supplier · confidence high
 
 The summary reports set the account type (Receivable or Payable), its party types and the naming rule (Selling Settings `cust_master_name` or Buying Settings `supp_master_name`), build the columns and then the data, and return only those two. The data is built by first running the full detail report with the same filters and using its rows.
+
+**Settings**
+
+- Selling Settings `cust_master_name` is the party naming rule of the receivable summary.
+- Buying Settings `supp_master_name` is the party naming rule used by the report.
 
 **Evidence** [accounts_receivable_summary.py L15–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py#L15-L21) `execute`; [accounts_payable_summary.py L10–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_payable_summary/accounts_payable_summary.py#L10-L15) `execute`; [accounts_receivable_summary.py L25–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py#L25-L31) `AccountsReceivableSummary.run`; [accounts_receivable_summary.py L33–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py#L33-L36) `AccountsReceivableSummary.get_data`
 
@@ -1546,8 +1573,9 @@ Detail rows are grouped by party only. For each party the invoiced, paid, credit
 **Edge cases**
 
 - The remaining balance and age are not summed here; the remaining balance is recomputed for the output row.
+- With `based_on_payment_terms`, the detail rows of an invoice with a schedule are only the terms with outstanding above 0 plus any extra payment row, so the invoiced and paid sums leave out fully settled terms.
 
-**Evidence** [accounts_receivable_summary.py L79–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py#L79-L90) `AccountsReceivableSummary.get_party_total`; [accounts_receivable_summary.py L106–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py#L106-L125) `AccountsReceivableSummary.init_party_total`
+**Evidence** [accounts_receivable_summary.py L79–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py#L79-L90) `AccountsReceivableSummary.get_party_total`; [accounts_receivable_summary.py L106–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py#L106-L125) `AccountsReceivableSummary.init_party_total`; [accounts_receivable.py L381–393](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L381-L393) `ReceivablePayableReport.build_data`
 
 ---
 
@@ -1575,7 +1603,7 @@ advance = sum over non-invoice rows of max(paid - invoiced, 0)
 
 `report` · trigger `report:Accounts Receivable Summary; report:Accounts Payable Summary; called-by:ProcessStatementOfAccounts.set_ageing; called-by:customer_overview.reported_advances; called-by:consolidated summary reports` · applies to Accounts Receivable Summary report, Accounts Payable Summary report · confidence high
 
-The party's currency, territory, customer group and supplier group are taken from its detail rows, a later non-empty value replacing an earlier one. Each non-empty sales person text is collected into a list, and with the `sales_partner` filter the sales partner is kept.
+The currency of a party summary row is overwritten by every detail row, so the last row decides it. Territory, customer group and supplier group are also taken from the detail rows, but only a non-empty value replaces an earlier one. Each non-empty sales person text is appended to a list, and with the `sales_partner` filter the last non-empty sales partner is kept.
 
 **Edge cases**
 
@@ -1611,11 +1639,15 @@ paid shown = total paid - advance
 
 With `show_gl_balance` the row shows the general ledger balance of the party and the difference, outstanding minus that balance, a missing balance counting as 0. With future payments the remaining balance is outstanding minus the future amount minus the draft amount.
 
+**Edge cases**
+
+- The detail report is run on a copy of the filters, so a company it fills in by default does not reach this report: with no `company` filter the ledger balance query matches no entries.
+
 **Formula**
 
 diff = outstanding - gl_balance
 
-**Evidence** [accounts_receivable_summary.py L40–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py#L40-L41) `AccountsReceivableSummary.get_data`; [accounts_receivable_summary.py L68–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py#L68-L75) `AccountsReceivableSummary.get_data`
+**Evidence** [accounts_receivable_summary.py L40–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py#L40-L41) `AccountsReceivableSummary.get_data`; [accounts_receivable_summary.py L68–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py#L68-L75) `AccountsReceivableSummary.get_data`; [accounts_receivable_summary.py L33–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py#L33-L35) `AccountsReceivableSummary.get_data`; [accounts_receivable_summary.py L218–222](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py#L218-L222) `AccountsReceivableSummary.get_gl_balance`; [accounts_receivable.py L52–53](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L52-L53) `ReceivablePayableReport.__init__`; [accounts_receivable.py L85–87](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L85-L87) `ReceivablePayableReport.set_defaults`
 
 **Tests cited** `TestAccountsPayableSummary.test_02_gl_balance_and_future_payment_columns`
 
@@ -1627,7 +1659,7 @@ diff = outstanding - gl_balance
 
 `report` · trigger `report:Accounts Receivable Summary; report:Accounts Payable Summary; called-by:ProcessStatementOfAccounts.set_ageing; called-by:customer_overview.reported_advances; called-by:consolidated summary reports` · applies to Accounts Receivable Summary report, Accounts Payable Summary report · confidence high
 
-The columns are party type, party, the party name when naming is by series, advance, invoiced, paid, credit or debit note and outstanding, then the general ledger balance and difference when requested, the ageing buckets and total due, the future payment columns when requested, then territory, customer group, sales person and sales partner for receivables or supplier group for payables, and currency.
+The columns are party type, party, the party name when naming is by series, advance, invoiced, paid, credit or debit note and outstanding, then the general ledger balance and difference with `show_gl_balance`, the ageing buckets and total due, and the future amount, draft amount and remaining balance with `show_future_payments`. Receivables then add territory and customer group, sales person with `show_sales_person` and sales partner with the `sales_partner` filter; payables add supplier group. Currency is last.
 
 **Evidence** [accounts_receivable_summary.py L139–209](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py#L139-L209) `AccountsReceivableSummary.get_columns`
 
@@ -1639,7 +1671,7 @@ The columns are party type, party, the party name when naming is by series, adva
 
 `calculation` · trigger `report:Accounts Receivable Summary; report:Accounts Payable Summary; called-by:ProcessStatementOfAccounts.set_ageing; called-by:customer_overview.reported_advances; called-by:consolidated summary reports` · applies to GL Entry · confidence high
 
-The balance sums general ledger entries of the company that are not cancelled, posted up to the report date, of the report's party types and on the party accounts, grouped by party. It is debit minus credit for receivables and credit minus debit for payables. A cost center filter includes child cost centers. No finance book, project, party or user permission filter is applied.
+The balance sums general ledger entries of the company that are not cancelled, posted up to the report date, of the report's party types and on the party accounts, grouped by party. It is debit minus credit for receivables and credit minus debit for payables. A cost center filter includes child cost centers. No finance book, project, accounting dimension, party or user permission filter is applied.
 
 **Evidence** [accounts_receivable_summary.py L211–231](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py#L211-L231) `AccountsReceivableSummary.get_gl_balance`
 
@@ -1655,7 +1687,11 @@ The balance sums general ledger entries of the company that are not cancelled, p
 
 The selected party account alone is used when given; otherwise all accounts of the company whose account type is Receivable or Payable, according to the report.
 
-**Evidence** [accounts_receivable_summary.py L233–241](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py#L233-L241) `AccountsReceivableSummary.get_party_accounts`
+**Edge cases**
+
+- If the company has no account of that type, the account list is empty and no ledger balance is found, unlike the detail report, which then applies no account restriction.
+
+**Evidence** [accounts_receivable_summary.py L233–241](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py#L233-L241) `AccountsReceivableSummary.get_party_accounts`; [accounts_receivable.py L1057–1059](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L1057-L1059) `ReceivablePayableReport.add_common_filters`
 
 ---
 
@@ -1694,5 +1730,25 @@ Amounts are in the presentation currency when chosen and the company default cur
 After the data, the period columns, the chart and the summary cards are produced. With the Growth view (`selected_view`) the data rows are turned into growth figures. The report returns columns, data, the opening balance message, chart, summary cards and a single headline figure.
 
 **Evidence** [balance_sheet.py L102–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/balance_sheet/balance_sheet.py#L102-L119) `execute`
+
+---
+
+<a id="e-acc-rpt-core-1-121"></a>
+
+### E-ACC-RPT-CORE-1-121 · Provisional profit or loss
+
+`calculation` · trigger `report:Balance Sheet; called-by:consolidated financial statement; called-by:get_provisional_profit_loss` · applies to Balance Sheet report · confidence high
+
+It is computed only when there are asset rows. For each period it is the asset total minus the liability total plus equity total, a section without a total row counting as 0. The total credit row holds, per period, the provisional figure plus liabilities and equity, which equals the asset total.
+
+**Edge cases**
+
+- In consolidated use the period itself is the column key.
+
+**Formula**
+
+provisional = total assets - (total liabilities + total equity)
+
+**Evidence** [balance_sheet.py L132–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/balance_sheet/balance_sheet.py#L132-L155) `get_provisional_profit_loss`
 
 ---

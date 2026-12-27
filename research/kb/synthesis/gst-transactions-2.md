@@ -78,7 +78,7 @@ In standard mode the system must log in only when no unexpired token and session
 
 - E-invoice login sends user name, password, application key and ForceRefreshAccessToken set to false. E-way bill login sends the access-token action with user name, password and application key. (I-EINV-EWB-026, I-EINV-EWB-035)
 - Login bodies are encrypted with the portal's public key (RSA, PKCS1 v1.5 padding); other bodies with the session key (AES, ECB mode, 16-byte block padding, Base64). The public key is taken from settings or downloaded. ECB is what the portal interface expects. (I-EINV-EWB-021)
-- Replies are decrypted with the response key or session key. A supplied digest (HMAC SHA-256) must match, else processing stops. (I-EINV-EWB-023)
+- The session key in the login reply is itself decrypted with the Base64-decoded application key; the e-way bill login sends the stored key unencoded, so the same decoding gives a shorter (24-byte) key there. Replies are decrypted with the response key or session key. A supplied digest (HMAC SHA-256) must match, else processing stops. (I-EINV-EWB-023)
 - An invalid-token reply (e-invoice 1005, e-way bill 238) makes the client log in again and repeat the request exactly once. (I-EINV-EWB-027, I-EINV-EWB-036)
 
 #### GST-R-061 Portal errors that are handled rather than raised [India]
@@ -149,7 +149,7 @@ Sandbox mode must send test identities instead of real ones, so that no real reg
 | E-invoice login | Test registration 02AMBPG7773M002 and fixed test account (I-EINV-EWB-025) |
 | E-way bill login | Test registration 05AAACG2115R1ZN (I-EINV-EWB-034) |
 | Document number | A random six-character value (leading zeros removed) replaces the name (I-EINV-EWB-246, I-EINV-EWB-328) |
-| E-invoice parties | Seller and dispatch become the test registration (state 02, PIN 171001); buyer a second test registration (36, 500055); shipping uses the seller's with PIN 173212; exports to other countries replace only seller and dispatch (I-EINV-EWB-249) |
+| E-invoice parties | Seller and dispatch become the test registration (state 02, PIN 171001); buyer a second test registration (36, 500055); a shipping address that is not URP uses the seller identity with PIN 173212; exports to other countries replace only seller and dispatch (I-EINV-EWB-249) |
 | Self-invoice | Buyer becomes 02AMBPG7773M002; for domestic reverse charge the seller state follows the tax type (I-EINV-EWB-250) |
 | E-way bill parties | 05AAACG2115R1ZN and 05AAACG2140A1ZL; SEZ counterparty 27AAJCS5738D1Z6; shipping 02AMBPG7773M002 for transaction types 2 and 4; URP kept (I-EINV-EWB-328, I-EINV-EWB-329) |
 | Reporting time limit | Purchase invoices exempt (I-EINV-EWB-178) |
@@ -182,7 +182,7 @@ The system must set the status during invoice validation and recompute it when t
 - Not enabled or not eligible: Not Applicable. Eligible, posted and without IRN: Pending. A draft gets no status. (I-EINV-EWB-201, I-EINV-EWB-202)
 - Eligible invoices must pass on save: a valid GST number for a self-invoice; the party address (supplier's for self-invoice, customer's for sales); classification codes of length 4, 6 or 8 whatever the validation switch says (refused on posted invoices, notices only on drafts); for an overseas supply to other countries or an overseas self-invoice, a two-letter country code for a non-Indian address. (I-EINV-EWB-202, I-EINV-EWB-438)
 - A submitted invoice whose party address or place of supply changes is reassessed, unless it has an IRN or a cancelled status; a Failed or Auto-Retry status is kept when the result would be Pending. (I-EINV-EWB-203, I-EINV-EWB-426)
-- Changing the enable switch, a start date or the company list reclassifies submitted invoices after commit: eligible ones on or after the start date without IRN become Pending; Pending ones before it, or with no date, or when disabled, become Not Applicable (in sandbox mode purchase invoices are promoted and demoted without regard to the date). (I-EINV-EWB-090, I-EINV-EWB-113, I-EINV-EWB-115, I-EINV-EWB-116)
+- Changing the enable switch, a start date or the company list reclassifies submitted invoices after commit: eligible ones with a blank or Not Applicable status, on or after the start date and without IRN, become Pending (other statuses are kept); Pending ones before it, or with no date, or when disabled, become Not Applicable (in sandbox mode purchase invoices are promoted and demoted without regard to the date). (I-EINV-EWB-090, I-EINV-EWB-113, I-EINV-EWB-115, I-EINV-EWB-116)
 - Design decision: a document that holds an IRN must keep its Generated status on revalidation; the source turns it into Not Applicable. (I-EINV-EWB-201)
 
 #### GST-R-068 Starting e-invoice generation [India]
@@ -336,7 +336,7 @@ The system must cancel an IRN only with cancel permission and only within 24 hou
 | Order Cancelled | 3 |
 | Others | 4 |
 
-- A failed IRN request keeps the IRN; the e-way bill stays cancelled. The system must show this partial state. (I-EINV-EWB-191)
+- A failed IRN request keeps the IRN; the e-way bill stays cancelled. Design decision: the system must show this partial state. (I-EINV-EWB-191)
 - The dialog preselects the configured reason (default Data Entry Mistake) and requires a remark. (I-EINV-EWB-190)
 
 #### GST-R-079 Cancelling an invoice that has portal documents [India]
@@ -435,7 +435,7 @@ The system must generate through the e-invoice service (from the IRN) only for a
 - Outage and slow-portal handling are as in GST-R-073, per portal. Auto-Retry applies only to sales invoices; other documents become Failed. (I-EINV-EWB-262, I-EINV-EWB-266)
 - From the form, supplied transport values are saved and committed before any check, then generation is strict; without values it is non-strict. The saved values stay even when generation then fails or is refused. (I-EINV-EWB-260)
 - A distance in the direct reply's alert replaces the distance. (I-EINV-EWB-039)
-- Errors 3028 and 3029 follow GST-R-076; 4002 and 2148 fall back from the IRN route to a direct bill. (I-EINV-EWB-263, I-EINV-EWB-264)
+- Errors 3028 and 3029 follow GST-R-076; On 4002 the existing bill is fetched by IRN; only 2148, returned at first or by that fetch, falls back from the IRN route to a direct bill. (I-EINV-EWB-263, I-EINV-EWB-264)
 - Failure statuses follow GST-R-077 with the e-way bill status. (I-EINV-EWB-267, I-EINV-EWB-268)
 
 #### GST-R-088 Recording, fetching and printing a bill [India]
@@ -469,7 +469,7 @@ The system must require submit permission, a linked, unexpired bill and the mode
 | Others | 3 |
 | First time | 4 |
 
-- Place is cut at 50 and remark at 100 characters. A remark is required for Others (form check). (I-EINV-EWB-306, I-EINV-EWB-484)
+- Place and remark are filtered and sent empty (null) when under 3 characters before or after filtering; place is cut at 50 and remark at 100 characters. A remark is required for Others (form check). (I-EINV-EWB-306, I-EINV-EWB-484)
 - After success, mark the log stale, store the new validity and record old and new values with the user. (I-EINV-EWB-275)
 - Design decision: change local fields only after the portal accepts; the source writes them first. (I-EINV-EWB-274)
 
@@ -488,7 +488,7 @@ An extension must satisfy, in order: (I-EINV-EWB-308, I-EINV-EWB-449, I-EINV-EWB
 5. In Transit needs a transit type (Road, Warehouse, Others); In Movement clears it. (I-EINV-EWB-452, I-EINV-EWB-453)
 6. A remaining distance, not above the original distance when that is non-zero. (I-EINV-EWB-454, I-EINV-EWB-455)
 
-- Sent: status M or T, transit code R, W or O, reason code (natural calamity 1, law and order 2, transshipment 4, accident 5, others 99), current place, postal code, state, remark (else the reason); In Transit adds three address lines and sends mode In Transit. Empty members are kept. (I-EINV-EWB-308, I-EINV-EWB-457, I-EINV-EWB-459, I-EINV-EWB-460, I-EINV-EWB-461)
+- Sent: bill number, vehicle, receipt number and date, mode, remaining distance, status M or T, transit code R, W or O, reason code (natural calamity 1, law and order 2, transshipment 4, accident 5, others 99), current place, postal code, state, remark (else the reason); In Transit adds three address lines and sends mode In Transit. Empty members are kept. (I-EINV-EWB-308, I-EINV-EWB-457, I-EINV-EWB-459, I-EINV-EWB-460, I-EINV-EWB-461)
 - After success store the new distance and validity, clear the schedule and record the change. (I-EINV-EWB-278, I-EINV-EWB-296)
 - Design decision: convert the distance to a number before comparing and require it to be positive. (I-EINV-EWB-455, I-EINV-EWB-316)
 

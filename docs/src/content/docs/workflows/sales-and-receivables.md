@@ -186,7 +186,7 @@ A separate **overdue-amount limit** may be set per customer or customer group. I
 - Each overdue charge must record the instalments and the days it covers, what has been collected and which later notice superseded it (see [reminder notices](/core/open-items/#reminder-notices)). The same instalment and days must never be charged twice [gap GD-A-012]
 - Overdue interest and fees are raised as a debit note, with their tax, and not booked only when collected; `J169` is used only for a fee approved and collected together, with no earlier accrual [gap GD-B-011]
 - An overdue-charge policy must name the annual interest rate, the fee, the income account, the cost centre and the letter texts. It may be set for the entity, a customer group or a customer (the customer's own first, then the group's, then the entity default), is effective-dated, and only one policy per entity is the default. [gap GP-A-021] An account or cost centre named must be an enabled leaf of the same entity, and the account an income account. A rate fixed by statute comes from the rule pack in force and is not typed. [gap GP-A-021]
-- Interest is simple and computed per instalment: balance × annual rate ÷ 100 ÷ day-count basis × days. The basis is a policy setting (default 365). [gap GP-C-011]
+- Interest is simple and computed per instalment: balance × annual rate ÷ 100 ÷ day-count basis × days. Statutory interest instead follows the method of the rule pack in force, which may compound, for example [monthly rests for micro and small enterprise dues](/reports/books-and-registers/). The basis is a policy setting (default 365). [gap GP-C-011]
 
 | Item | Rule |
 |---|---|
@@ -199,7 +199,7 @@ A separate **overdue-amount limit** may be set per customer or customer group. I
 
 ### Reminder texts
 
-- Reminder and notice texts must be held per language, at most one per language and one marked as default. They are rendered by a restricted template engine that can read only the notice's own data, and are checked when saved: a syntax error or a reference outside that data is refused. [gap GP-A-024]
+- Reminder and notice texts must be held per language, at most one per language and at most one of them marked as default. They are rendered by a restricted template engine that can read only the notice's own data, and are checked when saved: a syntax error or a reference outside that data is refused. [gap GP-A-024]
 - Where there is no text for the customer's language, the default language text is used; with neither, the send is stopped and reported, never sent blank. Text edited by hand on a notice must not be overwritten without confirmation. [gap GP-C-013]
 
 ### Bulk write-off
@@ -237,7 +237,7 @@ The closing balance, or the total of open items less unallocated credits, must e
 - Every figure on a statement, ageing included, must be as of the statement date (the end of the range for an activity statement) and use the same scope as its lines. Ages are never counted to the day of printing. [gap GP-C-016]
 - A statement must name its currency, the party's currency, and never net or add across currencies. [gap GP-C-018]
 - A customer with a non-zero opening or closing balance, or any movement in the range, must get a statement; the open-item statement is produced whenever anything is open. [gap GP-C-017]
-- Ageing bucket limits are named settings with inclusive upper bounds (default 30, 60, 90 and 120 days, then a last open bucket), with a separate not-due bucket, defined once and shared by statements and reports. Age is the as-of date less the due date (posting date if none) or the bill date, as chosen; on the due-date basis an instalment due on or after the as-of date is not due. Statutory ageing bands come from the rule pack and are not replaced by these. [gap GP-C-015]
+- Ageing bucket limits are named settings with inclusive upper bounds (default 30, 60, 90 and 180 days, then a last open bucket, as in the [outstanding ageing](/reports/books-and-registers/#ageing)), with a separate not-due bucket, defined once and shared by statements and reports. Age is the as-of date less the due date (posting date if none) or the bill date, as chosen; on the due-date basis an instalment due on or after the as-of date is not due. Statutory ageing bands come from the rule pack and are not replaced by these. [gap GP-C-015]
 - Customer-facing statements must leave out unrealised revaluation entries by default. Other internal entries may be left out only where their net effect in the statement currency is zero; the statement says which kinds were left out, and still closes to what the customer owes. [gap GP-A-027]
 - The open-item statement must be able to show post-dated and unposted receipts separately against the bills, with the amount that would remain. They never reduce the posted balance. [gap GP-A-028]
 

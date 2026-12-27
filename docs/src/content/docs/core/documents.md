@@ -227,7 +227,7 @@ Saving an agreement must be refused when any of these holds:
 
 | Refused when |
 |---|
-| The lines do not share one billing cycle (the same unit and count) [gap GP-A-009] |
+| A line states a billing cycle other than the agreement's (the same unit and count) [gap GP-A-009] |
 | The cycle count is below one [gap GP-A-009] |
 | The end date is on or before the last day of the first full cycle counted from the start date, even with calendar alignment [gap GP-A-009] |
 | A trial has only one of its two dates, ends before it starts, or starts after the agreement starts [gap GP-A-009] |
@@ -242,7 +242,7 @@ Each priced line uses one of the methods below. The price version used must be r
 | Price list | The price-list price in force on the document date for the item, unit, currency and party (a party's own price before a general one), times quantity [gap GP-C-007] |
 | Monthly rate | The agreed rate per month, times the months in the cycle (12 for each year), times quantity. It is refused for day and week cycles [gap GP-C-007] |
 
-Proration applies to the first and final part periods, in advance and in arrears. Line amount = full-period price × days of service billed ÷ days in the full period, both counted inclusively. The factor lies between zero and one, never depends on the day the run is made, and the line is rounded once, to the currency's precision. [gap GP-C-008] Proration is an entity setting, on by default; with it off, a part period is billed at the full price. [gap GP-C-008]
+Proration applies to the first and final part periods, in advance and in arrears. Line amount = full-period price × days of service billed ÷ days in the full period, both counted inclusively. The full period is the whole cycle that the part period belongs to: for a final part, the cycle as it would run without the end date; for a calendar-aligned first part, the cycle of whole months ending on the same day. The factor lies between zero and one, never depends on the day the run is made, and the line is rounded once, to the currency's precision. [gap GP-C-008] Proration is an entity setting, on by default; with it off, a part period is billed at the full price. [gap GP-C-008]
 
 ### Billing periods
 
@@ -253,12 +253,12 @@ Billing periods must be computed from a fixed anchor date and the period number,
 | Start of period n (counting from 0) | The anchor plus n times the cycle, always counted from the anchor [gap GP-A-010] |
 | Month and year cycles | Where the month lacks the anchor's day, the period starts on that month's last day; later periods return to the anchor day [gap GP-A-010] |
 | End of a period | The day before the next start: for days, start plus count less one; for weeks, start plus seven times count less one [gap GP-A-010] |
-| Calendar alignment (off by default) | The first period ends on the last day of the month reached by adding count less one months to the anchor; later periods start on the first of a month [gap GP-A-010] |
+| Calendar alignment (off by default) | The first period ends on the last day of the month reached by adding count less one months to the anchor. Period 1 starts the next day and later periods every count months after that, in place of the start rule above [gap GP-A-010] |
 | End date | No period runs past it; the last one is cut there [gap GP-A-010] |
 
-Each agreement must keep a schedule of its periods. A period falls due on its trigger date: the period start, the start less the set number of days, or the period end, according to the billing timing. [gap GP-A-011] A run must bill every unbilled period that has fallen due, oldest first, however long ago, and report each period it cannot bill with the reason. [gap GP-A-011]
+Each agreement must keep a schedule of its periods. A period falls due on its trigger date: the period start, the start less the set number of days, or the period end, according to the billing timing. [gap GP-A-011] A run must bill every unbilled period that has fallen due and is not recorded as skipped, oldest first, however long ago, and report each period it cannot bill with the reason. [gap GP-A-011]
 
-There must be at most one document per agreement and period, enforced by a unique constraint and an idempotency key made of both. A draft or proposal counts as billed. [gap GP-A-012] A cancelled or rejected document frees the period only on an explicit request to bill it again; the key then also carries the number of earlier such requests, so the new document posts its own journal. [gap GP-A-012]
+There must be at most one document per agreement and period, cancelled and rejected ones aside, enforced by a unique constraint and an idempotency key made of both. A draft or proposal counts as billed. [gap GP-A-012] A cancelled or rejected document frees the period only on an explicit request to bill it again; the key then also carries the number of earlier such requests, so the new document posts its own journal. [gap GP-A-012]
 
 A generated document carries the service from and to dates of its period and takes these dates: [gap GP-A-013]
 
@@ -275,7 +275,7 @@ A generated line for an item marked for deferred revenue (sales) or deferred exp
 ### Billing runs
 
 - Each billing run must be a record listing every agreement considered and its outcome: billed, not due, skipped, or failed with the reason. Each agreement [commits or rolls back on its own](/core/posting-engine/#runs-that-post-many-journals); any error, of whatever kind, is isolated to its agreement and raises a task. [gap GP-A-020]
-- Activating an agreement that starts today or earlier must first preview the periods already due. Only those the user confirms are raised, each as a proposal; the others are recorded as skipped with the reason. An import or migration bills nothing on activation. [gap GP-A-015]
+- Activating an agreement that starts today or earlier must first preview the periods already due. Only those the user confirms are raised, each as a proposal; the others are recorded as skipped with the reason. An import or migration bills nothing on activation and records the periods already due as skipped. A skipped period is billed only on an explicit request. [gap GP-A-015]
 - A trial, its end day included, creates no document by default. Where a zero-value document is required, it is an explicit choice on the agreement, with its tax treatment taken from the [tax engine](/core/tax-engine/). [gap GP-A-019]
 - A run requested by hand applies the same due tests as a scheduled one. Billing a period before its trigger date is a separate early-billing action, with its own posting date no later than today and the price of the period, not of the days elapsed. [gap GP-C-009]
 - Each agreement must state what happens while an earlier document of it is overdue: **continue** billing (default), **pause** until nothing is overdue, or **stop** until a user resumes it. A period not billed for this reason is recorded as skipped with the reason, and is billed later only on an explicit request. [gap GP-A-016] Neither pause nor stop may delay an invoice beyond the date by which the rule pack in force requires it, for example for [continuous services](/workflows/sales-scenarios/#s26-recurring-and-continuous-services). [gap GP-A-016]
@@ -286,7 +286,7 @@ An agreement must have a derived status, never typed. It is the first that appli
 
 | Order | Status | Applies when |
 |---|---|---|
-| 1 | Cancelled | It has been cancelled (stays until restarted) [gap GP-A-017] |
+| 1 | Cancelled | It has been cancelled and the cancellation's effective date has been reached (stays until restarted) [gap GP-A-017] |
 | 2 | Trial | Today is on or before the trial end date [gap GP-A-017] |
 | 3 | Completed | Today is after the end date and nothing is open [gap GP-A-017] |
 | 4 | Cancelled | A posted document is open and today is later than its due date plus the grace days, and the action after grace is cancel [gap GP-A-017] |
@@ -299,7 +299,7 @@ Grace days (default 1) and the action after grace (mark unpaid, the default, or 
 
 The status must be recomputed from open balances after every settlement, un-allocation, note, write-off, cancellation or reversal of the agreement's documents, by any route, and by a daily job for date changes. A document settled by a credit note or write-off is not open. A failed recomputation raises a task. [gap GP-C-010]
 
-Cancellation must state its effective date, immediate or at the end of the current period. A second cancellation is refused. [gap GP-A-018] It must bill exactly the unbilled service up to the effective date, prorated as above and whatever the status (trial days excepted), and propose a credit for unused advance billing for a person to accept. [gap GP-A-018] A restart is allowed only for a cancelled agreement. It opens a new period with a new anchor, on or after the day following the cancellation's effective date, and keeps all earlier history. [gap GP-A-018]
+Cancellation must state its effective date, immediate or at the end of the current period. A second cancellation is refused. [gap GP-A-018] It must bill exactly the unbilled service up to the effective date, prorated as above and whatever the status (trial days excepted, and periods recorded as skipped unless the user asks for them), and propose a credit for unused advance billing for a person to accept. [gap GP-A-018] A restart is allowed only for a cancelled agreement. It opens a new period with a new anchor, on or after the day following the cancellation's effective date, and keeps all earlier history. [gap GP-A-018]
 
 ## Requirements
 

@@ -87,6 +87,8 @@ Migration and coexistence are first-order features because the customer's CA ver
 
 Inventory, selling and buying, point of sale, manufacturing, payroll and asset work is done by the [first-party modules](/modules/module-contract/) or by an external system through a feed. Property management, restaurant, clinic, school, e-commerce and subscription billing systems remain outside, except for what a [sector pack](/sectors/) specifies. External systems connect through the four feed types in [external sub-ledgers](/core/external-subledgers/). Starter adapters target the systems the research found in use by each business type ([business types](/evidence/business-types/)).
 
+A [recurring agreement](/core/documents/#recurring-agreements) covers only billing that the platform itself raises. What an outside subscription billing system bills arrives as a feed, and no agreement may bill it again. [gap GP-A-008]
+
 ## Messaging
 
 | Channel | Use | Control |
