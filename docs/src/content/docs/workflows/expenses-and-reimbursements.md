@@ -69,7 +69,7 @@ Card feeds arrive as lines. Each line needs an owner and evidence. The platform 
 
 [review S3-36] Allow offline photo or voice capture with site, custodian, date, payee and device event ID. Sync once. Show remaining advance, cash handed over and missing evidence by age. A missing receipt warns. Split by personal, reimbursable, company-paid and client-recharge amounts. Check cash and withholding across channels by actual vendor and test recharge GST separately. Track a missing deduction on an already paid invoice separately from staff repayment.
 
-Reserve each approved net claim once across payroll, bank and petty cash. Link receipt, card movement and claim. Similar photos ask for a reason. A confirmed shared spend has one cost. On rejection release unused reservations and recover only confirmed overpayments.
+Reserve each approved net claim once across payroll, bank and petty cash. Link receipt, card movement and claim. Similar photos are a check at level warn by default: the claim goes on, and the pair is shown to the reviewer and on the [owner's daily exception list](/workflows/reporting/#daily-and-month-end-views). From 28 December 2026 this replaces the default level ask for a reason [decision OPUS-12]. The same claim, card movement or receipt is still never paid twice: a confirmed duplicate links to the first. A confirmed shared spend has one cost. On rejection release unused reservations and recover only confirmed overpayments.
 
 ## Where agents help
 

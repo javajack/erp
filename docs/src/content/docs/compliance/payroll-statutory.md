@@ -33,8 +33,8 @@ The same pay produces different bases for different purposes. The pack classifie
 | Purpose | Base | Note |
 |---|---|---|
 | Labour-code wages | Start with included remuneration, including basic, dearness and retaining allowance. Add the positive excess of exclusions (a) to (i) over the dated share of total remuneration, ordinarily half | Record both sets and avoid counting a component twice (`03-015`, `03-016`, `03-017`, `R-CMP-015`) [review S4-35] |
-| Provident fund and pension | Covered wages up to the statutory ceiling unless a higher base is opted | Screen continuing, newly covered and higher-base cases separately. Check pension membership independently. Use ₹15,000 through 16 September 2026 and ₹25,000 from 17 September as monthly ceilings. Calculate the two segments with their own service days within one September return (`R-CMP-012`, `03-078`) [review S4-36] |
-| State insurance | Wages by its definition, with its own coverage ceiling | From 21 November 2026 test entry against ₹21,000 monthly generally and ₹25,000 for the specified disability class (`R-CMP-013`). Track contribution continuity separately from the benefit period. Recheck on entry, wage changes and period rollover [review S4-37] |
+| Provident fund and pension | Covered wages up to the statutory ceiling unless a higher base is opted | Screen continuing, newly covered and higher-base cases separately. Check pension membership independently. Use ₹15,000 through 16 September 2026 and ₹25,000 from 17 September as monthly ceilings. Calculate the two segments with their own service days within one September return (`R-CMP-012`, `03-078`) [review S4-36]. The Gazette and the EPFO examples agree (`S-LIT-035`, `S-LIT-036`) [review L2-078]. Add the segments, then round each contribution to the nearest rupee (`S-LIT-034`) [review L2-079] |
+| State insurance | Wages by its definition, with its own coverage ceiling | From 21 November 2026 test entry against ₹21,000 monthly generally and ₹25,000 for the specified disability class (`R-CMP-013`). Track contribution continuity separately from the benefit period. Recheck on entry, wage changes and period rollover [review S4-37]. An employee whose wages cross the ceiling after a contribution period begins stays covered, on actual wages, to the end of that period (`S-LIT-031`, `S-LIT-032`) [review L2-074]. Round each share up to the next rupee (`S-LIT-030`) [review L2-075] |
 | Gratuity | Last drawn wages and qualifying service | Different formula for the accounting provision (actuarial) and the exit payment |
 | Bonus | Eligibility ceiling is one number; the calculation ceiling is another | Never collapse the two |
 | Income-tax salary | Annual projection under the chosen regime, with declarations, perquisites and previous-employer income | Deducted on payment; resets each tax year |
@@ -100,7 +100,7 @@ Every override of a check is recorded and shown on the exception list.
 ## Evidence
 
 - Commencement of the codes and state rule status: 03-001 to 03-014, 03-223 to 03-225.
-- Wage definition and half test in 03-015 to 03-022. The worked example in 03-308 uses ₹40,000 for the add-back but lists ₹56,000 in total allowances. Verify before use.
+- Wage definition and half test in 03-015 to 03-022. The worked example in 03-308 uses ₹40,000 for the add-back but lists ₹56,000 in total allowances. Do not use it as a test. The October 2026 Ministry compilation gives ₹20,000 basic pay, ₹40,000 allowances, a ₹10,000 add-back and wages of ₹30,000 (`S-LIT-037`). [review L2-081]
 - Provident fund, pension, insurance and administration: 03-047, 03-060 to 03-079, 03-186 to 03-194, 03-230.
 - State insurance: 03-080 to 03-091, 03-199 to 03-207.
 - Gratuity, bonus, leave, exit clocks: 03-027, 03-031 to 03-046, 03-098, 03-099, 03-141.
@@ -126,4 +126,6 @@ Every override of a check is recorded and shown on the exception list.
 
 ## Open questions from review
 
-[review S4-41] How should the inconsistent ₹40,000 and ₹56,000 figures in the earlier FAQ be reconciled with later Ministry guidance? Which remaining state schedules, ESI portal migration dates, above-ceiling contribution bases and circular PF calculations have authoritative examples? Can the September EPFO FAQ be cross-checked against the ceiling Gazette and later implementation circulars?
+[review S4-41] [review L2-083] Which State rules are final? A status table updated to 28 December 2026 lists nine States and Union Territories with all four sets and seventeen with none (`S-LIT-059`). It is a secondary source, so each State row needs its Gazette link. When did the ESI portal move to the new forms, and in what layout? This needs an employer login. [review L2-077] No official worked method was found for a circular PF basis. Show a solved figure as a suggestion and accept manual input. [review L2-082]
+
+Above the ceiling, EPFO shows ₹25,000 giving ₹3,000, ₹2,083 and ₹917. An employee on ₹35,000 who joined above the ceiling has no pension share, so the whole employer 12% on ₹25,000 goes to the fund (`S-LIT-036`). [review L2-080]

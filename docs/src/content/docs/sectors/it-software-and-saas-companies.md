@@ -249,7 +249,7 @@ At year end, any part not creditable against Indian tax moves to tax expense.
 | Foreign customer | ₹8,000 | |
 | Unrealised exchange gain | | ₹8,000 |
 
-**J14. Export money not received in time** on the ₹8,80,000 invoice of J4: integrated tax at 18% becomes payable with interest (`S-ITS-014`). Interest is computed from the parameter and is not shown here.
+**J14. Export money not received in time** on the ₹8,80,000 invoice of J4: integrated tax at 18% becomes payable with interest (`S-ITS-014`) (`S-LGS-036`). Interest runs at the section 50(1) rate, 18% a year in the parameter, by default from the invoice date, and is not shown here.
 
 | Account | Debit | Credit |
 |---|---|---|
@@ -286,7 +286,7 @@ At year end, any part not creditable against Indian tax moves to tax expense.
 
 | Supply | Rate on 27 December 2026 | Parameter |
 |---|---|---|
-| Professional, technical and business services, including IT services under heading 9983 | 18% total (`S-ITS-021`) | gst.rate by SAC and date |
+| Professional, technical and business services, including IT services under heading 9983 | 18% total (`S-ITS-021`); the November 2026 rate changes do not touch headings 9973 or 9983 (`S-LGS-021`) | gst.rate by SAC and date |
 | Transfer or permitted use of intellectual property in information technology software | 18% total (`S-ITS-020`) | gst.rate |
 | Packaged software sold as goods | Rate by HSN; not stated here | gst.rate by HSN |
 
@@ -295,19 +295,21 @@ The pack asks for the nature of each service item and proposes the code; classif
 ### Export of services
 
 - A supply is an export when the supplier is in India, the recipient and place of supply are outside India, payment is in convertible foreign exchange or permitted rupees, and the two are not establishments of one person (`S-ITS-001`, `S-ITS-002`). Exports and authorised supplies to a special economic zone are zero-rated (`S-ITS-006`).
-- The 57th GST Council recommended dropping the one-person condition (`S-ITS-003`) and the rule that places services on goods where performed (`S-ITS-004`). Both await law; the parameters stay as they are until then.
-- Intermediaries: the special rule was omitted with effect from 30 March 2026 (`S-ITS-013`), so intermediary services now follow the default rule.
+- The 57th GST Council recommended dropping the one-person condition (`S-ITS-003`) and the rule that places services on goods where performed (`S-ITS-004`). Parliament approved the amendment Bills on 28 December 2026, and these changes are to apply from 1 January 2027 (`S-LGS-058`). Assent and Gazette publication were not found, so both are held as pending dated values and switched on only when the Gazette text is loaded.
+- Intermediaries: the special rule was omitted with effect from 30 March 2026 (`S-ITS-013`) (`S-LGS-057`), so intermediary services now follow the default rule.
 - The default place of supply is the recipient's location, or the supplier's where that is not available (`S-ITS-008`).
 - Under LUT: furnish Form GST RFD-11 before the export (`S-ITS-015`); it is tendered for a financial year (`01-406`).
 - If payment has not come within one year of the invoice or the exchange control period with extensions, whichever is later, integrated tax with interest falls due fifteen days after (`S-ITS-014`).
 
 ### Refunds
 
-Unutilised credit can be refunded on zero-rated supplies under LUT (`S-ITS-007`). The maximum is zero-rated turnover multiplied by net input tax credit, divided by adjusted total turnover (`01-392`). Net credit in this formula covers inputs and input services. Apply within two years of the relevant date, which for services turns on the receipt or, after an advance, the invoice (`01-300`). Attach the statement of invoices with bank realisation or inward remittance certificates (`S-ITS-017`). The exchange rate for services is the accounting rate at the time of supply (`S-ITS-018`). The Council has recommended automatic provisional sanction of 90% and wider credit; neither is treated as law here (`S-ITS-005`).
+Unutilised credit can be refunded on zero-rated supplies under LUT (`S-ITS-007`). The maximum is zero-rated turnover multiplied by net input tax credit, divided by adjusted total turnover (`01-392`). Net credit in this formula covers inputs and input services. Apply within two years of the relevant date, which for services turns on the receipt or, after an advance, the invoice (`01-300`). Attach the statement of invoices with bank realisation or inward remittance certificates (`S-ITS-017`). The exchange rate for services is the accounting rate at the time of supply (`S-ITS-018`). From 1 November 2026 the portal generates the provisional refund order within three working days of the acknowledgement, after a risk check (`S-ITS-043`). Credit on capital goods enters the formula only where it was availed on or after 1 April 2027 (`S-ITS-044`). Both followed Council recommendations (`S-ITS-005`). The old restrictions in rules 89(4A), 89(4B) and 96(10) are treated as omitted for pending cases (`S-LGS-041`).
 
 ### Online services and registration
 
 OIDAR covers services delivered over the internet that cannot be supplied without information technology, including cloud and software (`S-ITS-010`). Its place of supply is the recipient's location, taken as India when any two of the listed indicators point to India (`S-ITS-009`). An unregistered Indian recipient, including one registered only to deduct tax, is a non-taxable online recipient (`S-ITS-011`); a foreign supplier to such a person pays the integrated tax itself (`S-ITS-012`). An Indian SaaS company selling to Indian consumers charges GST in the ordinary way.
+
+Exports count towards the registration limit. A small exporter of services may stay unregistered while all-India turnover is within ₹20 lakh, or ₹10 lakh in special category States (`S-ITS-046`), but then has no input credit or refund. The pack warns as the limit approaches.
 
 ### Reverse charge on imports
 
@@ -326,12 +328,12 @@ A credit note for churn or a service credit reduces output tax only if it is dec
 | Deduction by Indian customers | Section 393(1), table 6(iii) (old 194J): 2% for technical services and call centres, 10% for professional services and other royalty, threshold ₹50,000 (`02-040`) |
 | Sales through an e-commerce operator | 0.1% of gross by the operator (`02-046`) |
 | Software licences bought from Indian suppliers | Royalty under section 393(1), table 6(iii): 10% above ₹50,000, where the buyer is a person who must deduct (`S-ITS-041`, `02-040`). Parameters it.tds.royalty.rate and .threshold |
-| Payments to non-residents for royalty or technical fees | 20% plus surcharge and cess, or the lower treaty rate (`S-ITS-028`); a treaty rate needs a residency certificate and Form 41 (`S-ITS-029`) |
-| Software licences from abroad | The Supreme Court held certain end-user and distribution payments without copyright transfer not to be royalty under treaties (`S-ITS-030`); each payment needs a chargeability decision |
+| Payments to non-residents for royalty or technical fees | 20% plus surcharge and cess, or the lower treaty rate (`S-ITS-028`); a treaty rate needs a residency certificate and Form 41 (`S-ITS-029`) (`S-LIT-025`). Whether surcharge and cess are added to a treaty rate is unsettled law; the default adds none, with a check at level warn |
+| Software licences from abroad | The Supreme Court held certain end-user and distribution payments without copyright transfer not to be royalty under treaties (`S-ITS-030`); each payment needs a chargeability decision. Cloud access has no single ruling that covers every contract |
 | Remittance reporting | Forms 145 and 146 replace 15CA and 15CB (`S-ITS-031`) |
 | Foreign tax credit | Form 44 within twelve months of the tax year end where the return was timely (`S-ITS-034`); credit is the lower of Indian and foreign tax. An accountant verifies Form 44 for a company, and for others where the foreign tax is ₹1,00,000 or more (`S-ITS-035`) |
-| Transfer pricing | International transactions with AEs need an accountant's report in Form 48 (`05-125`, `05-126`). Documentation relief tests an aggregate of ₹1 crore (`05-049`). The safe harbour for IT services is a 15.5% margin up to ₹2,000 crore of operating revenue (`S-ITS-032`) |
-| Stock options of an eligible start-up | Tax on the perquisite can be deferred to fourteen days after the earliest of 60 months, sale or leaving (`S-ITS-033`). DPIIT recognition alone is not the test; see the open questions |
+| Transfer pricing | International transactions with AEs need an accountant's report in Form 48 (`05-125`, `05-126`). Documentation relief tests an aggregate of ₹1 crore (`05-049`). The safe harbour for IT services is a 15.5% margin up to ₹2,000 crore of operating revenue (`S-ITS-032`) (`S-LIT-029`) |
+| Stock options of an eligible start-up | Tax on the perquisite can be deferred to fourteen days after the earliest of 60 months from the end of the tax year, sale or leaving (`S-ITS-033`) (`S-LIT-051`). The employer must be a company or LLP incorporated from 1 April 2016 to before 1 April 2030, hold the Inter-Ministerial Board certificate and have turnover up to ₹300 crore (`S-ITS-045`). DPIIT recognition alone is not the test |
 
 Cash limits, tax audit and advance tax follow the core tax pack. Presumptive schemes for individuals and firms are in [services and professional firms](/sectors/services-and-professional-firms/); companies do not use them.
 
@@ -339,8 +341,8 @@ Cash limits, tax audit and advance tax follow the core tax pack. Presumptive sch
 
 | Item | What it changes in the software |
 |---|---|
-| Export declaration | From 1 October 2026 SOFTEX has ended and services exports are declared on the EDF (`08-116`, `11-065`). The EDF is deemed filed for a resident individual, and for others where the inward remittance for the service does not exceed ₹10 lakh (parameter fema.edf.threshold, `S-ITS-038`). Above that, a non-individual exporter files before the remittance is credited, export advances excepted (`S-ITS-023`), and within 30 days of the end of the invoice month for software (`08-117`); other services may instead file by receipt (`08-118`). For an advance the period runs from the invoice month (`08-119`). No EDF is needed for a service invoice dated before 1 October 2026 (`S-ITS-023`) |
-| Realisation period | For services, nine months from the invoice date, twelve where invoiced or settled in rupees (`S-ITS-024`). Proceeds more than a year overdue restrict further exports to advance or letter of credit (`S-ITS-025`) |
+| Export declaration | From 1 October 2026 SOFTEX has ended and services exports are declared on the EDF (`08-116`, `11-065`). The EDF is deemed filed for a resident individual, and for others where the inward remittance for the service does not exceed ₹10 lakh (parameter fema.edf.threshold, `S-ITS-038`). The test uses the value of the invoice, not each instalment received against it. Above that, a non-individual exporter files before the remittance is credited, export advances excepted (`S-ITS-023`), and within 30 days of the end of the invoice month for software (`08-117`); other services may instead file by receipt (`08-118`). For an advance the period runs from the invoice month (`08-119`). No EDF is needed for a service invoice dated before 1 October 2026 (`S-ITS-023`) |
+| Realisation period | For services, nine months from the invoice date, twelve where invoiced or settled in rupees (`S-ITS-024`) (`S-LGS-037`). For an invoice already open on 1 October 2026 the default keeps the old period and shows the nine-month date as an early reminder. Proceeds more than a year overdue restrict further exports to advance or letter of credit (`S-ITS-025`) |
 | Small entries | Banks may close entries up to ₹10 lakh per invoice by declaration (`S-ITS-026`) |
 | Bank certificate | DGFT issues the e-BRC (`S-ITS-022`) |
 | Payment aggregators | A PA-CB handles at most ₹25 lakh per transaction (`S-ITS-027`) |
@@ -380,19 +382,19 @@ Multiple forms: Indian branches in several States (separate GST registrations an
 
 | Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| IT and SaaS overlay | [core] | Chart overlay | Day one |
-| Contract and billing basis | [core] [module: trade] | Field definitions | Day one |
-| Deferred and unbilled schedules | [core] | Account bindings | Day one |
-| Export invoice and LUT | [core] | Document template | Day one |
-| Reverse charge on foreign spend | [core] | Account bindings | Day one |
-| Export realisation and EDF tracker | [core] | Register | Day one |
-| Dated rates and thresholds | [core] | Rule-pack parameter | Day one |
-| Refund working | [core] | Report | Next |
-| Withholding and foreign tax credit register | [core] | Register | Next |
-| Billing system, gateway and bank imports | [core] | File map | Next |
-| Stock option schedule | [module: payroll and HR] | Register | Later |
-| Transfer pricing margin monitor | [core] | Report | Later |
-| Agent skill: match payouts and foreign receipts | [core] | Job template | Next |
+| IT and SaaS overlay | [core] · sector configuration | Chart overlay | Day one |
+| Contract and billing basis | [core] [module: trade] · sector configuration | Field definitions | Day one |
+| Deferred and unbilled schedules | [core] · sector configuration | Account bindings | Day one |
+| Export invoice and LUT | [core] · India statutory pack | Document template | Day one |
+| Reverse charge on foreign spend | [core] · India statutory pack, sector configuration | Account bindings | Day one |
+| Export realisation and EDF tracker | [core] · sector configuration | Register | Day one |
+| Dated rates and thresholds | [core] · India statutory pack | Rule-pack parameter | Day one |
+| Refund working | [core] · sector configuration | Report | Next |
+| Withholding and foreign tax credit register | [core] · sector configuration | Register | Next |
+| Billing system, gateway and bank imports | [core] · sector configuration | File map | Next |
+| Stock option schedule | [module: payroll and HR] · sector configuration | Register | Later |
+| Transfer pricing margin monitor | [core] · sector configuration | Report | Later |
+| Agent skill: match payouts and foreign receipts | [core] · sector configuration | Job template | Next |
 
 ## Requirements
 
@@ -462,7 +464,7 @@ Checks use the levels of the [flexibility principle](/product/flexibility-princi
 | SEC-ITS-R-038 | AE customers and vendors must be flagged and their transactions listed for Form 48. [India] | `05-125`, `05-126` |
 | SEC-ITS-R-039 | For cost-plus contracts the margin on operating expense must be computed with a stated cost base, including group stock option cost, and compared with the parameter. [India] | `S-ITS-032` |
 | SEC-ITS-R-040 | The option schedule must charge expense over vesting, reverse forfeitures and hold value at grant. | `04-105` |
-| SEC-ITS-R-041 | A deferred perquisite tax must be stored per employee and allotment with its trigger dates; the earliest of the parameter months, sale or leaving must raise it in payroll, once. [India] | `S-ITS-033` |
+| SEC-ITS-R-041 | A deferred perquisite tax must be stored per employee and allotment with its trigger dates; the earliest of the parameter months, sale or leaving must raise it in payroll, once. Deferral is offered by default only when the incorporation date, the board certificate and the turnover are recorded and within the parameters; using it without them is a check at level ask for a reason. [India] | `S-ITS-033`, `S-LIT-051`, `S-ITS-045` |
 | SEC-ITS-R-042 | Capitalising development needs an approved project; a transfer without it is a check at level ask for a reason by default, and the entity may raise it to ask for approval. | `04-078`, `04-102` |
 
 ### Channels, currency and reports
@@ -489,36 +491,29 @@ Checks use the levels of the [flexibility principle](/product/flexibility-princi
 |---|---|---|
 | 1 | Customer pays USD 9,950 against USD 10,000; the bank abroad kept a fee | Post the fee as a bank charge in rupees and settle the invoice; show the shortfall against the realisation record for the bank to close |
 | 2 | Export unpaid at one year but the exchange control period was extended | The later date applies; record the extension (`S-ITS-014`) |
-| 3 | Payment arrives after integrated tax was paid under R-015 | Settle the invoice; the holding balance stays until the accountant decides on recovery, which is not verified |
+| 3 | Payment arrives after integrated tax was paid under R-015 | Settle the invoice. The tax paid stays in the holding account as a claim under review, never as income, and the system prompts a refund application. No text names a form for it, so recovery is the accountant's decision |
 | 4 | A foreign customer turns out to be the company's own branch | Not an export; re-classify with a credit note or amendment and tax it (`S-ITS-002`) |
 | 5 | A consumer abroad pays by an Indian card | Indicators conflict; keep them all and ask; do not decide by one |
 | 6 | Annual plan cancelled in month five with a partial refund | J15 for the unused part; any kept fee is revenue if the contract gives the right |
 | 7 | A multi-year prepayment spans a rate change | Tax by the time of supply at billing or receipt; revenue schedule is unaffected |
-| 8 | Cloud bill charged to a director's personal card | Record the reimbursement; reverse charge depends on who the recipient is, so ask |
-| 9 | Marketplace payout nets refunds from an earlier month | Credit notes first, then the payout; never net revenue silently |
+| 8 | Cloud bill charged to a director's personal card | Record the reimbursement; reverse charge depends on who the recipient is, so ask || 9 | Marketplace payout nets refunds from an earlier month | Credit notes first, then the payout; never net revenue silently |
 | 10 | Service invoice dated before 1 October 2026, money received after | No EDF is needed (`S-ITS-023`) |
 | 11 | Advance for a fixed-price project never started | Keep as advance; refund with a refund voucher and tax reversal under the return rules |
 | 12 | Customer disputes a milestone already recognised | Keep revenue if the right still exists; otherwise reverse to unbilled or deferred with a reason |
 | 13 | Employee leaves with unvested options | Reverse the charge on the unvested part (`04-105`) |
 | 14 | Treaty certificate arrives after tax was deducted at the higher rate | Keep the deduction as posted; record a correction only through the tax return process |
 | 15 | Rupee-invoiced export to a foreign customer paid from a non-resident rupee account | Use the twelve-month period (`S-ITS-024`); check the permitted basis (`S-ITS-001`) |
+| 16 | Staff seconded by a foreign group company, or hired through an employer of record abroad | Ask who controls and pays the person. By default draft a reverse charge line on the full charge, at level warn |
 
 ## Not verified and open questions
 
-- The exchange control amendments of 22 September and 2 November 2026 and the RBI FAQ were read from reproductions, not the RBI copies, which refused automated reading.
-- How the ₹10 lakh test applies to instalments against one larger invoice is not settled.
-- The exchange control amendment of 22 September 2026 (nine and twelve months) was read from a reproduction, not the RBI notification. Its treatment of invoices already open on 1 October 2026 is not settled.
-- The CGST Rules copy read is consolidated to September 2021. Rule 96A was separately checked against the 2024 amendment; later changes to rules 34, 46 and 89 were not checked. The 89(4) formula comes from an earlier research claim.
-- The IGST Act copy predates Finance Act 2026; only section 157 of that Act was read for IT-related change.
-- Whether later Finance Act or notification changes touched headings 9973 and 9983 beyond notification 15/2025 was not checked.
-- The non-resident 20% rate, the treaty document rule, the Supreme Court software ruling, the safe harbour margin, the option deferral and Form 44 timing rest on secondary sources. The Income-tax Rules 2026 were not opened for them.
-- The start-up eligibility conditions for option tax deferral (certificate, incorporation window, turnover cap) are not stated as requirements.
-- Interest on tax under rule 96A, and whether that tax is recoverable on later receipt, are not stated.
-- Software technology park and special economic zone reporting, and SEZ tax holidays, are not specified.
-- Registration thresholds and the position of a small exporter with no GST registration are left to the core tax pack.
-- Foreign tax in the customer's country on digital services (their VAT, sales tax) is outside this page.
-- Whether payroll reimbursements and employer-of-record arrangements create reverse charge is not covered.
-
+- Whether the ₹10 lakh declaration test looks at the invoice or at each instalment is not stated in terms; the default tests the invoice value. (needs adviser)
+- Whether the nine-month realisation period shortens invoices open on 1 October 2026 is not stated; the default keeps the old period with an early reminder, to be confirmed with the bank. (needs adviser)
+- How tax paid on an unrealised export is recovered when the money arrives has no named procedure; it stays as a claim under review with a prompt to apply for refund. (needs adviser)
+- Whether surcharge and cess are added to a treaty rate is disputed; the default adds none, with a warning. (unsettled law)
+- Whether a cloud subscription from abroad is royalty, a technical fee or neither depends on the contract and treaty; the payment stays unresolved until a person records the decision. (needs adviser)
+- Whether secondment and employer-of-record charges from abroad are a taxable service depends on who the employer is; the default drafts reverse charge with a warning. (needs adviser)
+- Reporting by software technology park and special economic zone units is not built in; a unit records its own due dates as tasks until its needs are studied. (needs user research)
 ## Verification
 
 Checked independently on 27 December 2026. Statutory claims (statute, rate, threshold, deadline, licence, register) re-opened: 37. Confirmed: 35. Corrected: 2. Unconfirmed: 0. The RBI site refused automated reading, so exchange control points rest on reproductions.
@@ -532,6 +527,8 @@ Corrections that changed a figure or a rule:
 - Outside the claim values: the restriction on overdue exporters covers every new export, not only exports to the late customer.
 
 Claims added: `S-ITS-038` to `S-ITS-042`. Requirements added: SEC-ITS-R-049 and SEC-ITS-R-050. All worked journals were added up and balance.
+
+On 28 December 2026 the open points were taken up again. The exchange control amendment was read on the Reserve Bank's mobile site, and rules 34, 46, 89, 91 and 96A in the CBIC text. The treaty document rule, safe harbour, option deferral and start-up conditions were read in the Gazette. Two points were replaced: provisional refund orders are now law, and the start-up turnover limit is ₹300 crore. The customer country's own tax on digital services, and tax holidays for special economic zones, are outside this page.
 
 ## Sources
 

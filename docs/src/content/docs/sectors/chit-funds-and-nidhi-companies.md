@@ -373,16 +373,16 @@ Context only.
 
 | Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Chit and Nidhi accounts | [core] | Chart overlay | Day one |
-| Group, ticket, member, deposit and loan masters | [core] | Field definitions, balance view | Day one |
-| Confirmed draw and distribution of discount | [core] [Pool allocation](/workflows/loans-and-capital/#pooled-entitlements) | Account bindings | Day one |
-| State parameters | [core] | Rule-pack parameter | Day one |
-| Limit checks (NOF, caps, ratios) | [core] | Account bindings | Day one |
-| Interest accrual, TDS | [core] | Account bindings | Day one |
-| GST on commission and charges | [core] | Account bindings | Day one |
-| Registers, pass book, receipts, minutes | [core] | Document template, register | Day one |
-| NDH and Registrar returns | [core] | Report | Next |
-| Collection app and bank feeds | [core] | File map | Next |
+| Chit and Nidhi accounts | [core] · sector configuration | Chart overlay | Day one |
+| Group, ticket, member, deposit and loan masters | [core] · sector configuration | Field definitions, balance view | Day one |
+| Confirmed draw and distribution of discount | [core] [Pool allocation](/workflows/loans-and-capital/#pooled-entitlements) · sector configuration | Account bindings | Day one |
+| State parameters | [core] · State content, sector configuration | Rule-pack parameter | Day one |
+| Limit checks (NOF, caps, ratios) | [core] · India statutory pack, sector configuration | Account bindings | Day one |
+| Interest accrual, TDS | [core] · India statutory pack, sector configuration | Account bindings | Day one |
+| GST on commission and charges | [core] · India statutory pack | Account bindings | Day one |
+| Registers, pass book, receipts, minutes | [core] · sector configuration | Document template, register | Day one |
+| NDH and Registrar returns | [core] · State content, sector configuration | Report | Next |
+| Collection app and bank feeds | [core] · sector configuration | File map | Next |
 | Default and limit-watch agent | [core] | Job template | Later |
 
 ## Requirements

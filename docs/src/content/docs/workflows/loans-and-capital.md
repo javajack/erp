@@ -94,7 +94,7 @@ Test interest, charges, partner remuneration, capital interest and dividends sep
 
 ## Pooled entitlements
 
-[core] Under LON-01 and [OPN-02](/core/open-items/), member finance, producer groups and clubs can allocate a confirmed pool by versioned shares. Capture the external award or authorised decision, period, participants, eligible weights, prior allocations and retained amounts as DOC-04 evidence. Warn on incomplete weights. Ask for a reason on subscriber exposure. Allocate the distributable balance by weight with residual rounding in stable participant order. Show unassigned shares separately. Preview matched dues and remaining obligations. Record one balanced [journal](/workflows/journals-and-adjustments/) through POS-01 and PRC-05 with linked participant items. Adjust by difference on revision. Draw execution stays external.
+[core] (LON-09) This is a core capability, because the same allocation serves several sectors and creates party balances. [decision OPUS-9] Under LON-01 and [OPN-02](/core/open-items/), member finance, producer groups and clubs can allocate a confirmed pool by versioned shares. Capture the external award or authorised decision, period, participants, eligible weights, prior allocations and retained amounts as DOC-04 evidence. Warn on incomplete weights. Ask for a reason on subscriber exposure. Allocate the distributable balance by weight with residual rounding in stable participant order. Show unassigned shares separately. Preview matched dues and remaining obligations. Record one balanced [journal](/workflows/journals-and-adjustments/) through POS-01 and PRC-05 with linked participant items. Adjust by difference on revision. Draw execution stays external.
 
 [pack] Supply share labels, statement columns, weights and due templates.
 
@@ -110,3 +110,4 @@ Test interest, charges, partner remuneration, capital interest and dividends sep
 | LON-06 | Share capital, securities premium and convertible instrument events | P1 |
 | LON-07 | Option expense schedule from external valuation | P2 |
 | LON-08 | Burn, runway and investor pack | P1 |
+| LON-09 | [core] Pooled entitlements: a confirmed pool divided among participants by versioned weights, with residual rounding, unassigned shares shown, one balanced journal and adjustment by difference on revision [decision OPUS-9] | P1 |

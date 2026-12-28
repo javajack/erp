@@ -2,7 +2,7 @@
 title: "Manufacturing and job work: deep dive"
 description: "Trace a challan from the gate through processing, returns, job cost, tax review and the closing stock reconciliation."
 sidebar:
-  order: 5
+  order: 7
 ---
 
 [pack] Start with a question the gate and the accountant can answer together. Of 100 kg sent out, how much is back, at another worker, converted, lost or still due? For the processor, how much belongs to each customer? Use the [sector pack](/sectors/manufacturing-and-job-work/) for classifications and forms. The same firm may play both roles on different orders.
@@ -36,13 +36,15 @@ sidebar:
 
 ## 2. Pain points validated
 
+A row marked "one account, not validated" rests on a single public account that no second independent account or trade body supports here. Treat it as something to test with pilot users, not as a proven pain. [decision OPUS-18]
+
 [pack] Evidence reviewed 28 December 2026. Forum accounts describe particular workflows. A manual establishes functionality. Neither establishes prevalence.
 
 | Evidence | Current handling and observed limit | Product answer |
 |---|---|---|
-| Textile worker rekeys mismatched stock, production and billing [IndiaBusiness](https://www.reddit.com/r/IndiaBusiness/comments/1r8rlo6/managing_too_many_software_and_excel_in_textile/) `D-MFG-001` | Separate programs plus Excel leave the worker comparing totals. No specific vendor defect established. | [core] One source per stream. [module: manufacturing] Drill from order to movement, invoice and unexplained difference. |
+| **One account, not validated.** Textile worker rekeys mismatched stock, production and billing [IndiaBusiness](https://www.reddit.com/r/IndiaBusiness/comments/1r8rlo6/managing_too_many_software_and_excel_in_textile/) `D-MFG-001` | Separate programs plus Excel leave the worker comparing totals. No specific vendor defect established. | [core] One source per stream. [module: manufacturing] Drill from order to movement, invoice and unexplained difference. |
 | Gold worker fears inflating closing stock [CAclubindia](https://www.caclubindia.com/forum/method-of-accounting-in-tally-prime-606155.asp) `D-MFG-002`. A butter processor asks the same valuation question [Frappe forum](https://discuss.frappe.io/t/handling-incoming-subcontracting/124507) `D-MFG-003`. | Legacy Tally shows outstanding quantities [TallyHelp](https://help.tallysolutions.com/article/Tally.ERP9/Job_Work/JI_Orders.htm) `D-MFG-007`. [ERPNext](https://docs.frappe.io/erpnext/subcontracting-inward) `D-MFG-006` supports inward processing but documents a mixed-stock FIFO risk without batch valuation. | [module: inventory] Partition owner before valuation, print both physical and owned balances. [module: manufacturing] Trace the conversion and separately bill the service. |
-| Filer cannot reconcile sent, returned and wasted units [CAclubindia](https://www.caclubindia.com/forum/query-related-to-itc-04-qty-send-and-received-back-from-job-worker-572202.asp) `D-MFG-004` | The [GST manual](https://tutorial.gst.gov.in/userguide/inputtaxcredit/Manual_itc04.htm) `D-MFG-005` distinguishes tables 5A, 5B and 5C and allows missing original details where one-to-one matching is impossible. Form fields alone do not establish lineage. | [module: manufacturing] Capture actual output, input equivalent and loss separately. [pack] Map same worker, other worker and direct supply separately, show inferred matches for review. |
+| **One account, not validated.** Filer cannot reconcile sent, returned and wasted units [CAclubindia](https://www.caclubindia.com/forum/query-related-to-itc-04-qty-send-and-received-back-from-job-worker-572202.asp) `D-MFG-004` | The [GST manual](https://tutorial.gst.gov.in/userguide/inputtaxcredit/Manual_itc04.htm) `D-MFG-005` distinguishes tables 5A, 5B and 5C and allows missing original details where one-to-one matching is impossible. Form fields alone do not establish lineage. | [module: manufacturing] Capture actual output, input equivalent and loss separately. [pack] Map same worker, other worker and direct supply separately, show inferred matches for review. |
 
 [pack] No prevalence or loss estimate is inferred for theft, missed recalls, underquoting, supplier delays or bank statement errors. Keep contractual controls for these cases. Test them with local data.
 
@@ -160,7 +162,7 @@ erDiagram
 
 [core] These are registry bindings for both transports under [API-01 to API-09](/ai/api-design/) and [MCP-01 to MCP-09](/ai/mcp-server/). Prefix routes with `/v1/entities/{entity}/`. Tenant comes from OAuth. Include entity, branch, registration where applicable, API version and business date. MCP carries the same scope explicitly. Inputs named for a record take its typed fields above, references take IDs and versions, money uses decimal strings and currency. Output includes typed result, currency, period, checks, evidence links, next action and trace. Apply field grants and intersection of user, agent and client rights. No implicit current company.
 
-[core] Every row uses one profile below. The layer at left owns **both** route and tool. These paths bind existing operations or specify proposed additions. They describe the contract to implement. GET reads use `as_known_on` and cursor, no key, dry run identical, no event. Other paths are POST. For each write send `Idempotency-Key` (MCP `idempotency_key`) from the intent tuple in the last column plus attempt ID, reused unchanged on retry. Pin source namespace, origin, line and effect independently forever, including feed session. Require If-Match on transitions. `dry_run=true` returns preview_id, lines, projected balances, checks, external request and unknowns without reservation or effect. Commit with a separate key, recheck the approved digest and rights under lock. A proposal emits only its draft event. Posting emits document.posted and the applicable domain effect in one commit. Cancellation emits document.cancelled and inverse effects. Signed delivery may repeat, deduplicate by event ID and check version gaps.
+[core] Every row uses one profile below. The layer at left owns **both** route and tool. Every route, tool and event name here comes from the [operation catalogue](/ai/operation-catalogue/), which is the single source for them. They describe the contract to implement. GET reads use `as_known_on` and cursor, no key, dry run identical, no event. Other paths are POST. For each write send `Idempotency-Key` (MCP `idempotency_key`) from the intent tuple in the last column plus attempt ID, reused unchanged on retry. Pin source namespace, origin, line and effect independently forever, including feed session. Require If-Match on transitions. `dry_run=true` returns preview_id, lines, projected balances, checks, external request and unknowns without reservation or effect. Commit with a separate key, recheck the approved digest and rights under lock. Saving a proposal emits only `document.proposed`. Posting emits `document.posted`, with `stock.moved` or `allocation.recorded` where they apply, in one commit. Reversing a posted document emits `document.reversed`. Withdrawing an unposted one emits `document.cancelled`. Signed delivery may repeat, deduplicate by event ID and check version gaps.
 
 | Profile [core] | Permission and result | Errors, in addition to common errors |
 |---|---|---|
@@ -173,42 +175,42 @@ erDiagram
 
 | Layer, profile, route and MCP tool | Purpose, input → result, specific check | Intent tuple, event |
 |---|---|---|
-| [module: manufacturing] D `boms` / `prepare_bom_revision` | BOM revision and proposed effective date → component and cost diff, W missing norm | product and revision intent, bom.proposed |
-| [module: assets and projects] D `tool-placements` / `prepare_tool_placement` | Tag, holder and confirmation → proposed custody change, R on owner conflict | placement event and tag, placement.proposed |
-| [core] D `payments` / `prepare_payment` | Use payments.prepare instead of books.draft. Supplier, due shares and beneficiary version → payment proposal and trusted link, W overdue | payment intent, payment.proposed |
-| [module: manufacturing] D `jobwork-orders` / `prepare_jobwork_order` | Open inward or outward order from order record → order and planned materials, W missing process | order origin, order.proposed |
-| [module: manufacturing] D `jobwork-moves` / `prepare_jobwork_move` | jobwork.move with movement and root fields → challan and holder delta, W unresolved conversion | ticket or movement origin and leg, move.proposed |
-| [module: manufacturing] D `jobwork-receipts` / `prepare_jobwork_receipt` | jobwork.receipt with movement, splits and fee, optional bill → proposed stock and accrual, W excess | return origin and share, receipt.proposed |
-| [module: manufacturing] D `production-orders` / `prepare_production_order` | production.order with order, BOM version and action create/stop/reopen/close → plan or residual, W unfinished | order intent and action, production.proposed |
-| [module: manufacturing] D `production-entries` / `prepare_production_entry` | Bind production.issue, production.card.log or production.receive by kind and card/outputs → quantity and WIP deltas, R loss override | operation occurrence and leg, production_entry.proposed |
-| [module: inventory] D `stock-counts` / `prepare_stock_count` | Count bucket and ticket → difference and affected later entries, W on stale cut-off | count session and bucket, count.proposed |
-| [module: trade] D `receipt-matches` / `prepare_receipt_match` | Receipt and bill line shares → accrual, clearing and variance preview, W rate drift | match origin and pair, match.proposed |
-| [core] D `purchase-bills` / `prepare_purchase_bill` | Supplier, number, date, lines, proofs → tax and payable, R lookalike | bill origin, bill.proposed |
-| [core] D `sales-invoices` / `prepare_sales_invoice` | Customer, order, movements, class, lines → service, goods or adjustment draft, W missing charge | sale origin and kind, invoice.proposed |
-| [core] D `receipts` / `prepare_receipt` | Advice, bank line, bill splits and dispute → applied and open amounts, W residual | settlement origin, receipt.proposed |
-| [core] T `returns` / `prepare_return` | Kind ITC04 or lapse working, period and root IDs → table rows or tax proposal, W unknown link | registration, period, kind and source snapshot, working.prepared |
-| [core] P `documents/{id}:post` / `post_document` | Approved revision and preview → posting receipt, W provisional mapping | revision and post, stock.moved, production.updated or settlement.applied as relevant |
-| [core] P `documents/{id}:cancel` / `reverse_document` | Revision, reason and dependent plan → linked inverse, R reported item | revision and cancel, document.cancelled plus affected stock or settlement inverse |
-| [module: manufacturing] Q `jobwork-statements` / `get_jobwork_statement` | Owner, holder, cut-off, optional root → holder totals, ageing and proof gaps, W unmatched | none, none |
-| [module: manufacturing] Q `production-margins` / `get_production_margin` | Order or lot and date → quote, actual bridge and cost per unit, W zero output | none, none |
-| [core] Q `reports/{id}` / `run_report` | Reconciliation, tools, open disputes or lender template, period and filters → totals, rows and drill IDs, W stale snapshot | none, none |
+| [module: manufacturing] D `boms` / `draft.prepare_bom` | BOM revision and proposed effective date → component and cost diff, W missing norm | product and revision intent, `document.proposed` |
+| [core] D `resource-assignments` / `draft.prepare_assignment` | Tag, holder and confirmation → proposed custody change, R on owner conflict | placement event and tag, `document.proposed` |
+| [core] D `payments` / `pay.prepare_payment` | Use payments.prepare instead of books.draft. Supplier, due shares and beneficiary version → payment proposal and trusted link, W overdue | payment intent, `document.proposed` |
+| [module: manufacturing] D `jobwork-orders` / `draft.prepare_jobwork_order` | Open inward or outward order from order record → order and planned materials, W missing process | order origin, `document.proposed` |
+| [module: manufacturing] D `jobwork-moves` / `draft.prepare_jobwork_move` | jobwork.move with movement and root fields → challan and holder delta, W unresolved conversion | ticket or movement origin and leg, `document.proposed` |
+| [module: manufacturing] D `jobwork-receipts` / `draft.prepare_jobwork_receipt` | jobwork.receipt with movement, splits and fee, optional bill → proposed stock and accrual, W excess | return origin and share, `document.proposed` |
+| [module: manufacturing] D `production-orders` / `draft.prepare_production_order` | production.order with order, BOM version and action create/stop/reopen/close → plan or residual, W unfinished | order intent and action, `document.proposed` |
+| [module: manufacturing] D `production-issues`, `job-card-logs`, `production-receipts` / `draft.prepare_production_issue`, `draft.prepare_job_card_log`, `draft.prepare_production_receipt` | Bind production.issue, production.card.log or production.receive by kind and card/outputs → quantity and WIP deltas, R loss override | operation occurrence and leg, `document.proposed` |
+| [module: inventory] D `stock/counts` / `draft.prepare_stock_count` | Count bucket and ticket → difference and affected later entries, W on stale cut-off | count session and bucket, `document.proposed` |
+| [module: trade] D `bill-matches` / `draft.prepare_bill_match` | Kind goods receipt. Receipt and bill line shares → accrual, clearing and variance preview, W rate drift | match origin and pair, `document.proposed` |
+| [core] D `purchase-bills` / `draft.prepare_purchase_bill` | Supplier, number, date, lines, proofs → tax and payable, R lookalike | bill origin, `document.proposed` |
+| [core] D `sales-invoices` / `draft.prepare_sales_invoice` | Customer, order, movements, class, lines → service, goods or adjustment draft, W missing charge | sale origin and kind, `document.proposed` |
+| [core] D `receipts` / `draft.prepare_receipt` | Advice, bank line, bill splits and dispute → applied and open amounts, W residual | settlement origin, `document.proposed` |
+| [core] T `returns` / `comply.prepare_return` | Kind ITC04 or lapse working, period and root IDs → table rows or tax proposal, W unknown link | registration, period, kind and source snapshot, `document.proposed` |
+| [core] P `documents/{id}:post` / `post.post_document` | Approved revision and preview → posting receipt, W provisional mapping | revision and post, `document.posted`, with `stock.moved` or `allocation.recorded` where they apply |
+| [core] P `documents/{id}:cancel` / `post.reverse_document` | Revision, reason and dependent plan → linked inverse, R reported item | revision and cancel, `document.reversed` if posted, `document.cancelled` if not |
+| [module: manufacturing] Q `jobwork-statements` / `analyse.run_report` | Owner, holder, cut-off, optional root → holder totals, ageing and proof gaps, W unmatched | none, none |
+| [module: manufacturing] Q `production-orders/margin` / `analyse.run_report` | Order or lot and date → quote, actual bridge and cost per unit, W zero output | none, none |
+| [core] Q `reports/{id}` / `analyse.run_report` | Reconciliation, tools, open disputes or lender template, period and filters → totals, rows and drill IDs, W stale snapshot | none, none |
 
-[core] For example `prepare_jobwork_receipt` for root C1 version 2, movement M7, A, equivalent 60 kg and gross bill INR 708.00 previews J155 and A remaining 10 kg. Accept the proposal to a draft and preview that revision again before post. The receipt and supplied bill share one effect. An independently uploaded copy resolves to the linked bill.
+[core] For example `draft.prepare_jobwork_receipt` for root C1 version 2, movement M7, A, equivalent 60 kg and gross bill INR 708.00 previews J155 and A remaining 10 kg. Accept the proposal to a draft and preview that revision again before post. The receipt and supplied bill share one effect. An independently uploaded copy resolves to the linked bill.
 
-[core] Shared transitions below reuse DOC-01 and DOC-06. D tools emit the listed proposal event for Proposed, or document.drafted for human Draft. On acceptance use the fresh draft version. P checks the underlying action grant in addition to books.post. State changes are separate from any payment release or external submission. Scope the retry slot to tenant, entity, client, actor chain, operation and key. Check the saved result before stale versions on a retry, subject to current grants. Include operation, object version, origin and evidence digest in the request fingerprint. Never expire unresolved work.
+[core] Shared transitions below reuse DOC-01 and DOC-06. D tools emit `document.proposed` for Proposed, or `document.drafted` for human Draft. On acceptance use the fresh draft version. P checks the underlying action grant in addition to books.post. State changes are separate from any payment release or external submission. Scope the retry slot to tenant, entity, client, actor chain, operation and key. Check the saved result before stale versions on a retry, subject to current grants. Include operation, object version, origin and evidence digest in the request fingerprint. Never expire unresolved work.
 
 | Layer, profile, route and MCP tool | Purpose, input → result and check | Intent tuple, event |
 |---|---|---|
-| [core] Q `documents/{id}/allowed-actions` / `list_allowed_actions` | Document ID → visible next actions and grants, hidden 404 | none, none |
-| [core] Q `documents/{id}/explain` / `explain_journal` | Document ID and revision → rule versions, links and journal lines, I if provisional | none, none |
-| [core] D `documents/{id}:preview` / `preview_posting` | Revision, intended action and overrides → simulation only, STALE_PREVIEW on drift | revision, action and simulation ID, no business event |
-| [core] D `documents/{id}:accept` / `accept_proposal` | Proposed revision and reviewer edits → new Draft, 412 on competing review. Acceptance is by a person; an agent cannot accept its own proposal | proposal and decision, document.drafted |
-| [core] D `documents/{id}:reject` / `reject_proposal` | Proposed revision and review note → Rejected, 412 on concurrent acceptance | proposal and decision, proposal.rejected |
-| [core] D `documents/{id}:submit` / `submit_for_review` | Draft revision and preview → review handle, 202 while awaiting human approval | revision and submission, approval.requested |
-| [core] Human review `documents/{id}:approve`, no MCP | Dedicated approval grant, revision and preview digest → signed decision, dry run checks effects only, 403 for maker conflict | revision, policy step and reviewer, document.approved |
-| [core] Q `operations/{operation}/result` / `get_operation_result` | Original key header and actor chain → receipt or status link, hidden 404 is inconclusive | lookup only, no new key or event |
+| [core] Q `documents/{id}/allowed-actions` / `context.list_allowed_actions` | Document ID → visible next actions and grants, hidden 404 | none, none |
+| [core] Q `documents/{id}/explain` / `analyse.explain_journal` | Document ID and revision → rule versions, links and journal lines, I if provisional | none, none |
+| [core] D `documents/{id}:preview` / `draft.preview_posting` | Revision, intended action and overrides → simulation only, STALE_PREVIEW on drift | revision, action and simulation ID, no business event |
+| [core] Human review `documents/{id}:accept`, no MCP | Proposed revision and reviewer edits → new Draft under the reviewer's own draft grant. An agent cannot accept a proposal. 412 on competing review | proposal and decision, `document.drafted` |
+| [core] D `documents/{id}:reject` / `draft.reject_proposal` | Proposed revision and review note → Rejected, 412 on concurrent acceptance | proposal and decision, `document.rejected` |
+| [core] D `documents/{id}:submit` / `draft.submit_for_review` | Draft revision and preview → review handle, 202 while awaiting human approval | revision and submission, `approval.requested` |
+| [core] Human review `documents/{id}:approve`, no MCP | Dedicated approval grant, revision and preview digest → signed decision, dry run checks effects only, 403 for maker conflict | revision, policy step and reviewer, `document.approved` |
+| [core] Q `operations/{operation}/result` / `find.get_operation_result` | Original key header and actor chain → receipt or status link, hidden 404 is inconclusive | lookup only, no new key or event |
 
-[core] Apply MCP-04 output schemas to each row. Document responses carry `id`, `state`, `version`, `checks[]`, `effect_ids[]` and optional `preview_id`. Reports carry `rows[]`, `watermark`, `coverage` and optional `next_cursor`. Pending work adds `job_id` and `status_url`. The original caller can poll `GET jobs/{id}` / `get_job` under the original operation grant and job visibility. Read only, no key, dry run identical, no event, hidden job 404. Polling never repeats the command.
+[core] Apply MCP-04 output schemas to each row. Document responses carry `id`, `state`, `version`, `checks[]`, `effect_ids[]` and optional `preview_id`. Reports carry `rows[]`, `watermark`, `coverage` and optional `next_cursor`. Pending work adds `job_id` and `status_url`. The original caller can poll `GET jobs/{id}` / `find.get_job` under the original operation grant and job visibility. Read only, no key, dry run identical, no event, hidden job 404. Polling never repeats the command.
 
 ## 7. Agents
 

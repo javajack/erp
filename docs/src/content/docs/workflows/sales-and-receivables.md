@@ -224,7 +224,7 @@ A payment request is a record against an order or invoice, behind a payment link
 
 | Aspect | Rule |
 |---|---|
-| Ceiling | Ask for a reason if the rounded new amount plus other live requests on this reference exceeds remaining dues or nothing is due. Offer a separate advance. Equal positive amounts pass [review S3-11] [gap GD-A-023] |
+| Ceiling | Warn if the rounded new amount plus other live requests on this reference exceeds remaining dues or nothing is due, and list it on the [owner's daily exception list](/workflows/reporting/#daily-and-month-end-views). The entity may raise the level. From 28 December 2026 this replaces the default level ask for a reason [decision OPUS-12]. Offer a separate advance. Equal positive amounts pass [review S3-11] [gap GD-A-023] |
 | States | Draft, requested, initiated, partly paid, paid, expired, cancelled, failed. A draft for the same reference is reused, not duplicated [gap GD-A-023] |
 | Expiry | Each request has an expiry date (configurable default) after which it can no longer be paid [gap GD-A-023] |
 | Partial payment | The request stays open for the rest and only the rest may be collected [gap GD-A-023] |
@@ -344,7 +344,7 @@ Points are kept in an append-only ledger per customer and programme: earn, redee
 - Each sale that earns points posts a liability at the entity's stated value per point: debit the loyalty deferral role, credit loyalty liability. The deferral role maps to a contra-revenue account (default) or an expense account [decision CORE-12]
 - A period-end adjustment for points expected to lapse is optional [decision CORE-12]
 - Redemption draws on unexpired points, earliest expiry first. Redeeming more points than are available is a check at level warn by default. The user may go on: the customer's points balance may then go negative and shows on the exception list. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. Dr loyalty liability for value released, Dr promotion expense for any uncovered grant and Cr customer for the total. When later earnings cover a deficit, Dr newly funded liability and Cr that expense up to the value advanced. Keep each lot and expiry adjustment linked [review S3-16] [gap GD-A-051] [decision CORE-12] [decision SWEEP-R4-4]
-- A linked return or its cancellation reverses the original earning and records it afresh. Cancelling a sale whose points have been redeemed is allowed, with a reason (level: ask for a reason). The customer's points balance may go negative and then shows on the exception list [gap GD-A-051] [decision POS-8]
+- A linked return or its cancellation reverses the original earning and records it afresh. Cancelling a sale whose points have been redeemed is allowed. The customer's points balance may go negative and then shows on the exception list [gap GD-A-051] [decision POS-8]. The level is warn by default, and a reason is optional [decision OPUS-12]
 - A redemption is tested as of its date and against every later use. For loyalty points, one that would leave a later redemption uncovered, such as a back-dated one, is the same check at level warn [decision SWEEP-R4-4]. The same test applies to every other expiring balance, such as vouchers, where uncovered value is the same check at level warn [decision SWEEP-WF-18] and becomes a separately funded concession. Recompute affected lots and post deltas only [review S3-16] [gap GD-C-024]
 
 ## Scenario catalogue

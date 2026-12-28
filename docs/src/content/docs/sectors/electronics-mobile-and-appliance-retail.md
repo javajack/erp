@@ -276,7 +276,7 @@ The release pattern is an accounting judgement; straight line is shown.
 | Goods | Rate on 27 December 2026 | Claim |
 |---|---|---|
 | Mobile and other phones (8517) | 18% | (`S-ELR-001`) |
-| Televisions, monitors, projectors (8528), computers (8471) | 18% | (`S-ELR-003`) |
+| Televisions, monitors, projectors (8528), computers (8471); televisions of any screen size | 18% | (`S-ELR-003`) `S-LGS-111` |
 | Air-conditioners, refrigerators, washing machines | 18% | (`S-ELR-002`) |
 | Accumulators (8507) | 18% | (`S-ELR-004`) |
 | Air-conditioners, dishwashers, and televisions and monitors larger than 32 inches, before 22 September 2025 | 28% | (`S-ELR-005`) |
@@ -292,8 +292,12 @@ The rate comes from parameter `gst.rate` by HSN and date. A return of goods sold
 | Used goods resold as such or after minor processing that does not change their nature, no input credit taken | Margin scheme: selling price less purchase price, negative ignored (`S-ELR-007`) |
 | Old goods bought from unregistered sellers by a margin-scheme dealer | Exempt from tax under section 9(4) (`S-ELR-008`) |
 | Discount shown on the invoice | Outside value `01-047` |
-| Discount after sale, supplies before 1 November 2026 | Outside value only if agreed at or before supply, linked to invoices, and the recipient reverses credit `01-047` |
-| Discount after sale, from 1 November 2026 | Outside value only with a supplier's GST credit note and the recipient's credit reversal (`S-ELR-020`) (`S-ELR-021`) |
+| Discount after sale, credit note issued before 1 November 2026 | Outside value only if agreed at or before supply, linked to invoices, and the recipient reverses credit `01-047` |
+| Discount after sale, credit note issued from 1 November 2026 | Outside value only with a supplier's GST credit note and the recipient's credit reversal (`S-ELR-020`) (`S-ELR-021`) `S-LGS-001` `S-LGS-003` |
+| The same, where the supply itself was before 1 November 2026 | No transition rule was found in the amending sections or the notification that started them `S-LGS-004`. The pack applies the law in force on the date of the note and warns where the older supply had no agreement linked to the invoice. This is a default, not settled law |
+| Margin-scheme sale to a business | The invoice shows tax on the margin only, and the buyer's credit cannot exceed the tax charged. The bar on credit reaches the used item, not rent, repairs or marketing: a circular on used vehicles says so, and the pack reads it the same way for used devices `S-LGS-069` |
+| Telecom recharge and SIM sales | Set on the operator master. As agent, the dealer bills commission at 18%; as principal, tax is already in the operator's price and the dealer's margin is not billed again. The agreement decides, and an adviser should confirm it |
+| Dealer or brand money paid to a financier to lower the customer's interest | Follows the financier's invoice: a fee with tax carries credit, interest is exempt. The dealer's own price cut on the bill is an ordinary discount |
 | Financial or commercial credit note | Supplier's tax unchanged; no reversal by the recipient (`S-ELR-016`) |
 | Brand discount to dealer, no agreement with customer | Not consideration for the dealer's sale (`S-ELR-017`) |
 | Brand has agreed a price with the end customer and credits the dealer | Credit is added to the dealer's value (`S-ELR-018`) |
@@ -318,7 +322,7 @@ The rate comes from parameter `gst.rate` by HSN and date. A return of goods sold
 
 - Credit is blocked for goods lost, stolen, destroyed or written off, and for gifts and samples `01-217`. A write-off of a stolen or damaged unit therefore reverses its credit.
 - A free disposal of a business asset on which credit was taken is a supply; gifts to an employee up to ₹50,000 a year are not (`S-ELR-032`). One disposal gets one treatment: output tax with credit kept, or credit reversal with no output tax. Never both.
-- A demo unit used in business is not a gift. When a capital good on which credit was taken is sold, tax is the higher of the reduced credit and tax on the price (`S-ELR-024`). The reduction comes from parameter `gst.capital_goods.reduction`: rule 40(2) states 5 points per quarter or part, and rule 44(6) points to a months-based computation (`S-ELR-033`).
+- A demo unit used in business is not a gift. When a capital good on which credit was taken is sold, tax is the higher of the reduced credit and tax on the price (`S-ELR-024`). The reduction comes from parameter `gst.capital_goods.reduction`: rule 40(2) states 5 points per quarter or part, and rule 44(6) points to a months-based computation (`S-ELR-033`) `S-LGS-083` `S-LGS-084`. Both stand and neither is given priority. The pack uses rule 40(2), the rule written for a supply of capital goods, and shows the other figure beside it.
 - A credit note is declared by 30 November after the year or the annual return, if earlier `01-070`. It reduces output tax only if a registered recipient has reversed the credit, or, for others, the tax was not passed on (`S-ELR-031`).
 - Reverse charge on old goods bought from consumers does not apply to an ordinary retailer; the unregistered-vendor charge is limited to notified classes `11-025`.
 - Consumer sales go to the consolidated table in GSTR-1; inter-State consumer invoices above ₹1 lakh are reported one by one `01-151`. Online or home-delivery sales to another State are inter-State.
@@ -332,7 +336,8 @@ The rate comes from parameter `gst.rate` by HSN and date. A return of goods sold
 | Electronic payment facility | Required where business turnover exceeds ₹50 crore `02-279` |
 | Commission paid or received | Section 393 (old 194H): 2% above ₹20,000 `02-025` |
 | Benefits from brands (trips, gifts, free goods) | Section 393 (old 194R): 10% of value above ₹20,000 `02-045` |
-| Tax collected at source on notified goods | 1% where consideration exceeds ₹10 lakh `02-081`; home theatre systems were on the notified list under the old Act `02-296` |
+| Tax collected at source on notified goods | 1% where consideration exceeds ₹10 lakh `02-081`; home theatre systems are on the April 2025 list `02-296`, which continues under the 2025 Act because no new list was found `S-LIT-002` |
+| Customer's PAN | Quoted on a sale or purchase of goods or services above ₹2,00,000 in one transaction; a person without PAN, other than a company or firm, gives Form 97 `S-LIT-028` |
 | Presumptive income | Section 58 limits `02-126`; a dealer with commission income should check the exclusions |
 | Tax audit | Section 63 thresholds `02-130` |
 
@@ -346,7 +351,7 @@ The rate comes from parameter `gst.rate` by HSN and date. A return of goods sold
 | Serial register | Unit history from purchase to sale, return, demo and write-off |
 | Old-goods purchase register | Seller, device, value, IMEI check |
 | GST accounts and records | Stock account including losses and gifts; retention as under GST |
-| Finance offers | The current rule for zero-interest finance on consumer goods is not verified; see the open questions. How lenders structure no-cost EMI is not confirmed. A commentary describes it as a discount funded by seller or brand (`S-ELR-026`) |
+| Finance offers | The 2008 instruction asking banks to refrain from zero-interest consumer loans (`S-ELR-025`) was repealed with the earlier circulars in 2025 and no replacement ban was found, so the software does not object to such an offer. A card instalment plan that carries interest may not be called zero-interest or no-cost (`S-LIT-058`), so the bill and the offer text use the lender's own wording and show any part borne by the seller or brand. A commentary describes it as a discount funded by seller or brand (`S-ELR-026`) |
 
 ## Branches, chains and franchises
 
@@ -387,19 +392,19 @@ See [organisation patterns](/multi-entity/patterns/).
 
 | Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Serial and IMEI capture at purchase, sale and return | [module: inventory] | Field definitions | Day one |
+| Serial and IMEI capture at purchase, sale and return | [module: inventory] · sector configuration | Field definitions | Day one |
 | Billing with serial, warranty and exchange | [core] [module: point of sale] | Document template | Day one |
-| Finance and card EMI settlement | [core] | Account bindings, file map | Day one |
-| Brand schemes, price protection, claims | [core] [module: trade] | Register, account bindings | Day one |
-| Post-sale discount and offer valuation rules | [core] | Rule-pack parameter | Day one |
-| Cash receipt check | [core] | Rule-pack parameter | Day one |
-| Old goods and margin scheme | [core] | Account bindings, register | Next |
-| Protection plans, agent and principal | [module: trade] | Account bindings | Next |
-| Warranty, DOA and demo movements | [module: inventory] | Register, account bindings | Next |
-| Activation commission reconciliation | [core] | File map, report | Next |
-| Record of the IMEI database check before purchase and sale | [core] | Register | Day one |
-| IMEI database check by integration | [core] | File map | Later |
-| Agent skills: raise claims, match settlements, find stock exposed to a price cut | [core] | Job template | Next |
+| Finance and card EMI settlement | [core] · sector configuration | Account bindings, file map | Day one |
+| Brand schemes, price protection, claims | [core] [module: trade] · sector configuration | Register, account bindings | Day one |
+| Post-sale discount and offer valuation rules | [core] · India statutory pack | Rule-pack parameter | Day one |
+| Cash receipt check | [core] · India statutory pack | Rule-pack parameter | Day one |
+| Old goods and margin scheme | [core] · sector configuration | Account bindings, register | Next |
+| Protection plans, agent and principal | [module: trade] · sector configuration | Account bindings | Next |
+| Warranty, DOA and demo movements | [module: inventory] · sector configuration | Register, account bindings | Next |
+| Activation commission reconciliation | [core] · sector configuration | File map, report | Next |
+| Record of the IMEI database check before purchase and sale | [core] · sector configuration | Register | Day one |
+| IMEI database check by integration | [core] · sector configuration | File map | Later |
+| Agent skills: raise claims, match settlements, find stock exposed to a price cut | [core] · sector configuration | Job template | Next |
 
 ## Requirements
 
@@ -425,7 +430,7 @@ See [organisation patterns](/multi-entity/patterns/).
 | SEC-ELR-R-009 | A scheme must record brand, models, dates, basis (purchase, sell-out, activation, target), rate and settlement route. | Design decision |
 | SEC-ELR-R-010 | Claims must be computed from eligible serials and keep claimed, accepted, short and rejected amounts. A serial must count once for the same scheme and period (firm point: an event is counted once). | Design decision: brands settle by serial |
 | SEC-ELR-R-011 | A brand credit must be classified as GST credit note or financial credit note, and tax and credit effects derived from the class. A credit that settles an accrued claim must clear the claim receivable and not post income or a cost reduction again. [India] | `S-ELR-016` `S-ELR-020` |
-| SEC-ELR-R-012 | For a GST credit note for a post-sale discount the system must compute the recipient's credit reversal and hold it as reversal due until reversed. The reversal must post once, whether raised from the note, a task or a portal import. [India] | `S-ELR-020` `S-ELR-021` |
+| SEC-ELR-R-012 | For a GST credit note for a post-sale discount the system must compute the recipient's credit reversal and hold it as reversal due until reversed. The reversal must post once, whether raised from the note, a task or a portal import. The rule applied is the one in force on the date of the note; a note issued from 1 November 2026 for an earlier supply with no prior linked agreement is a check at level warn, and the choice made is recorded. [India] | `S-ELR-020` `S-ELR-021` `S-LGS-001` |
 | SEC-ELR-R-013 | Each offer must say whether the brand has agreed the price with the end customer. If yes, the brand's share must be added to the taxable value of the sale. [India] | `S-ELR-017` `S-ELR-018` |
 | SEC-ELR-R-014 | A dealer incentive stated as payment for named activities must be billed as a service, and the brand's credit for it must settle that bill, not post as a discount as well. [India] | `S-ELR-019` |
 | SEC-ELR-R-015 | On a price change the system must list unsold units by serial and draft the price-protection claim. | Design decision |
@@ -444,6 +449,7 @@ See [organisation patterns](/multi-entity/patterns/).
 | SEC-ELR-R-023 | Splitting one purchase across bills or instalments must count towards the same transaction for that check. [India] | `02-137` |
 | SEC-ELR-R-024 | Cash receipts reportable in Form 165 must be listed for the year where the entity is under tax audit. [India] | `02-144` |
 | SEC-ELR-R-025 | Notified goods above the collection-at-source limit must raise a check at level warn and compute the tax from parameters. [India] | `02-081` |
+| SEC-ELR-R-052 | A sale or purchase above `it.pan_quote.limit` (₹2,00,000 in one transaction) with no PAN and no Form 97 on record must be a check at level warn; the bill still posts. [India] | `S-LIT-028` |
 
 ### Exchange and used goods
 
@@ -469,13 +475,13 @@ See [organisation patterns](/multi-entity/patterns/).
 | SEC-ELR-R-038 | An own plan must defer revenue and release it over the cover period by the entity's chosen pattern. | Design decision: the obligation runs over time |
 | SEC-ELR-R-039 | A protection plan's cover must be recorded against the serial and end on return of the goods. | Design decision |
 | SEC-ELR-R-040 | Own warranty must be able to carry a provision from a rate by item group. | Design decision: accountant sets the estimate |
-| SEC-ELR-R-041 | A demo unit must be movable out of saleable stock, as asset or inventory by policy, and its later sale must apply the higher-tax rule where it is a capital good. [India] | `S-ELR-024` |
+| SEC-ELR-R-041 | A demo unit must be movable out of saleable stock, as asset or inventory by policy, and its later sale must apply the higher-tax rule where it is a capital good. The credit to compare is worked by rule 40(2) by default, the rule 44(6) figure is shown beside it, and a larger rule 44(6) figure is a check at level warn. [India] | `S-ELR-024` `S-LGS-082` `S-LGS-083` `S-LGS-084` |
 
 ### Commissions and returns
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-ELR-R-042 | Operator statements must be matched to activations by number or serial, with clawbacks posted as negative commission. | Design decision |
+| SEC-ELR-R-042 | Operator statements must be matched to activations by number or serial, with clawbacks posted as negative commission. The operator master holds whether recharge and SIM sales are made as agent or as principal, and posting follows it; the default is agent, marked for the adviser. | Design decision |
 | SEC-ELR-R-043 | Tax deducted on commission and benefits must be recorded and matched to certificates. [India] | `02-025` `02-045` |
 | SEC-ELR-R-044 | A brand benefit in kind must be recorded at value with the deduction. [India] | `02-045` |
 | SEC-ELR-R-045 | A return must use the tax rate and value of the original invoice. [India] | `S-ELR-005` |
@@ -508,18 +514,13 @@ See [organisation patterns](/multi-entity/patterns/).
 
 ## Not verified and open questions
 
-- RBI's 2008 master circular asked banks to refrain from zero-interest consumer durable advances (`S-ELR-025`). That circular has since been replaced; whether any current direction restricts such finance, and the rules on no-cost EMI, are not confirmed.
-- Which discount conditions apply to a credit note issued after 1 November 2026 for an earlier supply.
-- The television size line in the Council press release renders unclearly and was read with the 2019 rate cut for smaller sets.
-- GST treatment of subvention borne by a dealer or brand and paid to a financier; no current ruling or circular was opened.
-- Battery and e-waste rules were read through an FAQ and a reproduction; amendments after 2022 were not checked in the gazette.
-- The IMEI verification duty rests on legal news coverage of the 2025 amendment; the gazette text, fee amount and interface were not opened.
-- Which of rules 40(2) and 44(6) governs the credit reduction on disposal of capital goods, and later amendments to either.
-- Legal metrology (MRP and declarations on packaged appliances) beyond what the retail pack states.
-- Requirement to quote PAN on high-value purchases under the 2026 Rules.
-- Which notified goods under section 394 of the 2025 Act include home theatre systems.
-- What a margin-scheme invoice shows and whether the buyer may claim credit.
-- Telecom recharge and SIM sales: principal or agent treatment.
+- Which conditions apply to a credit note issued from 1 November 2026 for an earlier supply is not stated in the amending law (needs adviser).
+- Whether money a dealer or brand pays a financier to lower the customer's interest is exempt interest or a taxable service has no circular (needs adviser).
+- Amendments to the battery and e-waste rules after 2022 were not read in the Gazette (needs live access).
+- The Gazette text, fee and interface of the IMEI check were not opened, so the fee is a parameter and the check asks for a reason (needs live access).
+- Whether rule 40(2) or rule 44(6) fixes the credit reduction when capital goods are sold is not settled, since both stand (unsettled law).
+- State metrology enforcement on packaged appliances beyond the central packer declarations comes from the State overlay (State-specific).
+- Whether a dealer sells recharge and SIM cards as agent or as principal turns on each distributor agreement (needs adviser).
 
 ## Verification
 
@@ -529,7 +530,8 @@ Independently checked on 27 December 2026. 29 statutory claims were re-opened: 2
 - IMEI check: before purchase as well as sale, with a fee.
 - Margin scheme: only goods sold as such or after minor processing.
 - Gifts: where Schedule I makes a disposal a supply, output tax applies and credit is kept.
-- Zero-interest finance: the 2008 RBI restriction is moved to open questions.
+- Zero-interest finance: the 2008 RBI restriction was moved to open questions, and closed on 28 December 2026 as repealed.
+- Television sizes: the Council press release renders unclearly, so the size line was read with the 2019 rate cut for smaller sets; the September 2025 entry has no size test.
 
 ## Sources
 

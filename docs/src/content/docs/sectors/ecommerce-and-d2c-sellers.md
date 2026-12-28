@@ -388,17 +388,17 @@ Context only.
 
 | Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Channel master and clearing accounts | [core] | Field definitions, chart overlay | Day one |
-| Order and invoice import per operator | [core] [module: trade] | Sector file maps | Day one |
-| Settlement parser and matching | [core] | File map, account bindings | Day one |
-| TCS, TDS credit tracking | [core] | Register, report | Day one |
-| GSTR-1 table 14 and B2C mapping | [core] | Rule-pack parameter | Day one |
+| Channel master and clearing accounts | [core] · sector configuration | Field definitions, chart overlay | Day one |
+| Order and invoice import per operator | [core] [module: trade] · sector configuration | Sector file maps | Day one |
+| Settlement parser and matching | [core] · sector configuration | File map, account bindings | Day one |
+| TCS, TDS credit tracking | [core] · India statutory pack | Register, report | Day one |
+| GSTR-1 table 14 and B2C mapping | [core] · India statutory pack | Rule-pack parameter | Day one |
 | Returns, RTO and credit notes | [module: trade] [module: inventory] | Account bindings | Day one |
 | Multi-registration stock transfers | [module: inventory] | Document template | Day one |
-| COD and gateway matching | [core] | Sector formats and report | Day one |
-| Fee audit and claims | [core] | Sector report and templates | Next |
-| Quick-commerce purchase-order flow | [module: trade] | Document template, file map | Next |
-| Registration watch and rule 14B checks | [core] | Job template | Next |
+| COD and gateway matching | [core] · sector configuration | Sector formats and report | Day one |
+| Fee audit and claims | [core] · sector configuration | Sector report and templates | Next |
+| Quick-commerce purchase-order flow | [module: trade] · sector configuration | Document template, file map | Next |
+| Registration watch and rule 14B checks | [core] · India statutory pack | Job template | Next |
 | Expected-return provision | [core] | Account bindings | Later |
 
 Feeds follow the [external sub-ledger contract](/core/external-subledgers/).
@@ -422,7 +422,7 @@ A check defaults to warn unless another level is stated. Checks protecting outsi
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-ECM-R-007 | A settlement whose lines do not add to its net to the paisa is kept unposted with the difference shown. A user may post it with the difference on the unassigned postings account, with a reason; an API caller may ask for the same. The [feed inbox](/core/external-subledgers/) retains control mismatches at warn and offers the same balancing choices. [decision SWEEP-SEC1-3] | Design decision: control totals |
+| SEC-ECM-R-007 | A settlement whose lines do not add to its net to the paisa is kept unposted with the difference shown. A user may post it with the difference on the unassigned postings account, with a reason; an API caller may ask for the same. A feed message whose parts do not add up to its own control totals is kept as evidence and is not posted until it is corrected, by a new version from the source or by a person's correction, as for every [feed](/core/external-subledgers/#the-contract) [decision OPUS-15]. [decision SWEEP-SEC1-3] | Design decision: control totals |
 | SEC-ECM-R-008 | Every deduction code must map to an account and tax treatment. A line with an unknown code posts to the unassigned postings account, with tax marked undetermined and an exception asking for the mapping. [decision SWEEP-SEC1-4] | Design decision: no silent expense |
 | SEC-ECM-R-009 | The system must show delivered orders with no settlement after the channel's cycle | Design decision: finds unpaid orders |
 | SEC-ECM-R-010 | Reserves held and released must be tracked separately from fees | `S-ECM-015` |

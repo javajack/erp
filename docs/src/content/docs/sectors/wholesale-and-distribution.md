@@ -183,7 +183,7 @@ On the financial route the tax stays unchanged: Dr Discounts allowed ₹4,200, C
 | Discounts allowed | ₹25,000 | |
 | Customer | | ₹25,000 |
 
-**J7. Scheme claim accrued and settled.** The distributor gave ₹30,000 of principal-funded discount. The principal settles by a financial credit note. Raising a claim tracks it by default, with no journal. This example assumes an evidenced accrual under the [claim policy](/core/documents/) and a recovery of a selling discount.
+**J7. Scheme claim accrued and settled.** The distributor gave ₹30,000 of principal-funded discount. The principal settles by a financial credit note. Raising a claim tracks it by default, with no journal. This example assumes an evidenced accrual under the [claim policy](/core/documents/#principal-and-supplier-claims) and a recovery of a selling discount. Dated note, 28 December 2026: the first version posted the claim on raising it, Dr Supplier claims receivable 30,000, Cr Scheme claim income 30,000. An entity may still map the credit to an income account [decision OPUS-5].
 
 | Event and account | Debit | Credit |
 |---|---|---|
@@ -426,20 +426,20 @@ See [organisation patterns](/multi-entity/patterns/).
 
 | Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Trading and distribution accounts | [core] | Chart overlay | Day one |
-| Price lists by customer class, invoice discounts, schemes | [core] [module: trade] | Field definitions, account bindings | Day one |
-| Beats, salesman orders, van stock and trip settlement | [core] [module: trade] [module: inventory] | Sector route formats and registers | Day one |
+| Trading and distribution accounts | [core] · sector configuration | Chart overlay | Day one |
+| Price lists by customer class, invoice discounts, schemes | [core] [module: trade] · sector configuration | Field definitions, account bindings | Day one |
+| Beats, salesman orders, van stock and trip settlement | [core] [module: trade] [module: inventory] · sector configuration | Sector route formats and registers | Day one |
 | Credit limits, bill-wise collection, cheques | [core] | Account bindings, register | Day one |
-| Claims on principals | [core] | Sector terms, evidence template and report | Day one |
-| Credit note routes and IMS tracking | [core] | Rule-pack parameter, file map | Day one |
-| E-invoice and e-way bill, consolidated | [core] | File map | Day one |
-| Purchase TDS and other withholding | [core] | Rule-pack parameter | Day one |
-| MSME payment watch | [core] [module: trade] | Report | Day one |
+| Claims on principals | [core] · sector configuration | Sector terms, evidence template and report | Day one |
+| Credit note routes and IMS tracking | [core] · India statutory pack | Rule-pack parameter, file map | Day one |
+| E-invoice and e-way bill, consolidated | [core] · India statutory pack | File map | Day one |
+| Purchase TDS and other withholding | [core] · India statutory pack | Rule-pack parameter | Day one |
+| MSME payment watch | [core] [module: trade] · India statutory pack | Report | Day one |
 | Import landed cost and foreign currency | [module: trade] [module: inventory] | Account bindings, document template | Next |
-| Agency and consignment | [core] [module: trade] | Sector chart and statement templates | Next |
-| Overdue interest | [core] | Sector terms template | Next |
-| Agent skills: draft claims, chase dues, match credit notes | [core] | Job template | Next |
-| Mandi trades | [core] | Register, document template | Later |
+| Agency and consignment | [core] [module: trade] · sector configuration | Sector chart and statement templates | Next |
+| Overdue interest | [core] · sector configuration | Sector terms template | Next |
+| Agent skills: draft claims, chase dues, match credit notes | [core] · sector configuration | Job template | Next |
+| Mandi trades | [core] · State content | Register, document template | Later |
 
 Module detail is in [selling, buying and pricing](/modules/trade/), [inventory](/modules/inventory/) and [external sub-ledgers](/core/external-subledgers/).
 
@@ -464,7 +464,7 @@ Module detail is in [selling, buying and pricing](/modules/trade/), [inventory](
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-WHL-R-008 | A van load must move stock to a vehicle location with a delivery challan when no invoice exists at removal, and every sale from it must raise an invoice. [India] | `S-WHL-011`, `S-WHL-012` |
-| SEC-WHL-R-009 | Closing a trip while opening load is not equal to invoiced, returned, damaged and closing quantities is a check at level ask for a reason [decision SWEEP-SEC4-18]. Keep cash still held with the collector. Record a confirmed shortage once. Assign a recovery to the salesperson on evidence with a reason; the entity may set ask for approval. [decision SWEEP-SEC4-1] | `S-WHL-036` |
+| SEC-WHL-R-009 | Closing a trip while opening load is not equal to invoiced, returned, damaged and closing quantities is a check at level ask for a reason [decision SWEEP-SEC4-18]. A shortage posts to the salesman with a reason; the entity may set ask for approval. [decision SWEEP-SEC4-1] From 28 December 2026: the default level is warn and the trip appears on the owner's daily exception list [decision OPUS-12]. Cash not yet handed over stays in the collector's custody, and a confirmed shortage posts once as a shortage. It is charged to the salesman only on evidence and with a reason [decision OPUS-5] | `S-WHL-036` |
 | SEC-WHL-R-010 | Van invoices of a covered taxpayer must obtain the invoice reference number. One without it warns, posts and stays at e-invoice status pending with an exception until the portal gives the number. [India] [decision SWEEP-SEC4-9] | `07-130` |
 | SEC-WHL-R-011 | The system must test each consignment against `ewb.value_threshold` by state and movement type, using tax-inclusive value less exempt value. [India] | `01-110`, `01-111` |
 | SEC-WHL-R-012 | A vehicle with several consignments must be able to produce a consolidated e-way bill listing each number; invoices must never be merged to make one. [India] | `S-WHL-013` |
@@ -481,7 +481,7 @@ Module detail is in [selling, buying and pricing](/modules/trade/), [inventory](
 | SEC-WHL-R-018 | The dishonour register must compute presentation validity, notice date and payment window from parameters and raise tasks; it must not send a legal notice itself. [India] | `S-WHL-027`, `S-WHL-028` |
 | SEC-WHL-R-019 | Overdue interest must be computed only where terms are recorded, shown as proposed, and taxed only when received. [India] | `S-WHL-007`, `11-051` |
 | SEC-WHL-R-020 | Cash received against one person, transaction or occasion at or above `it.cash_receipt_limit` must raise a check at level warn that shows the bar. [India] [decision SWEEP-SEC4-5] | `02-137` |
-| SEC-WHL-R-021 | Salesman cash in hand has a limit, and going over it is a check at level warn. It is reconciled at day close; starting the next trip unreconciled is a check at level ask for a reason. [decision SWEEP-SEC4-45] | Design decision: cash custody |
+| SEC-WHL-R-021 | Salesman cash in hand has a limit, and going over it is a check at level warn. It is reconciled at day close; starting the next trip unreconciled is a check at level warn and appears on the owner's daily exception list [decision OPUS-12]. From 28 December 2026 this replaces the level ask for a reason of [decision SWEEP-SEC4-45]. | Design decision: cash custody |
 
 ### Credit notes, discounts and claims
 
@@ -537,7 +537,8 @@ The levels named here are defaults. The entity may raise or lower them.
 | No. | Situation | Treatment |
 |---|---|---|
 | 1 | Retailer returns expired biscuits after month end, batch expired, value ₹525 including 5% | Credit note: Dr Sales returns 500, Dr Output CGST 12.50, Dr Output SGST 12.50, Cr Customer 525. Destroyed stock: write off cost and reverse credit |
-| 2 | Customer rejects the tax credit note in IMS | If ₹200 relief was taken and the commercial concession stands, Dr Discounts allowed 200, Cr Output CGST 100 and Output SGST 100. If relief was only proposed, flag it with no tax entry. Reverse the whole credit only on separate cancellation |
+| 2 | Customer rejects the tax credit note in IMS | Restore output tax: Dr Customer 4,200, Cr Discounts allowed 4,000, Cr Output CGST 100, Cr Output SGST 100; or convert to a financial note |
+| 2, follow-up of 28 December 2026 | The same rejection, where the commercial concession stands [decision OPUS-5] | Only the tax relief is reversed: Dr Discounts allowed 200, Cr Output CGST 100, Cr Output SGST 100. The discount itself stays. If the relief was only proposed, flag it and post no tax entry. The full entry in the row above applies only when the whole credit is cancelled |
 | 3 | Discount agreed for March supplies, credit note issued in December after the year end | Past the cut-off: financial note by default; a tax note is a check at level warn [decision SWEEP-SEC4-15] |
 | 4 | Credit note issued in November 2026 for an October 2026 supply | No express transition rule found; flag for accountant, default to the rule in force on the note date |
 | 5 | Vehicle carries 30 invoices each below ₹50,000 but together above it | E-way obligation depends on each consignment value and the state rule. The rule that would make the transporter raise a bill on the total value carried was not brought into force (`S-WHL-042`), so do not demand one on the total alone; warn and let the user generate voluntarily |
@@ -549,7 +550,8 @@ The levels named here are defaults. The entity may raise or lower them.
 | 11 | Freight bill for an import arrives after half the goods are sold | Half to stock, half to cost of goods sold |
 | 12 | Trader supplier with Udyam certificate, unpaid 90 days | No 45-day disallowance; the 180-day credit rule still applies later |
 | 13 | Goods on approval not returned after six months | Raise the invoice at the six-month date |
-| 14 | Salesman collects but does not deposit | The trip may close with a reason (level: ask for a reason); carry cash in custody until confirmed handover or shortage. For an evidenced recoverable shortfall, Dr Shortage, Cr Salesman cash, then Dr Staff receivable, Cr Shortage with a reason. The entity may require approval [decision SWEEP-SEC4-18] |
+| 14 | Salesman collects but does not deposit | The trip may close with a reason (level: ask for a reason); Dr Salesman advance, Cr Salesman cash; approval if the entity sets it [decision SWEEP-SEC4-18] |
+| 14, follow-up of 28 December 2026 | The same case, now [decision OPUS-5] | The trip closes at level warn and appears on the owner's daily exception list [decision OPUS-12]. The cash stays in the salesman's custody until a handover or a shortage is confirmed. For a confirmed shortage, Dr Shortage, Cr Salesman cash. If recovery is decided on evidence, Dr Staff receivable, Cr Shortage, with a reason |
 | 15 | Purchase return refunded after tax was deducted on purchase | Adjust deduction against the next purchase from that seller |
 
 ## Not verified and open questions

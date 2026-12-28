@@ -364,17 +364,17 @@ The gaps targeted here are apportionment by several bases in one bill, fund back
 | Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
 | Ledger, open items, banking, close, reports | [core] | Standard settings | Day one |
-| Accounts and funds overlay | [core] | Chart overlay | Day one |
-| Unit, member and charge-head masters | [core] | Field definitions | Day one |
-| Bill run and interest | [core] | Account bindings | Day one |
-| Bill, receipt, statement | [core] | Document template | Day one |
-| State rates and caps | [core] | Rule-pack parameter | Day one |
-| GST limit and turnover watch | [core] | Rule references, report | Day one |
-| I, J, nomination and fund registers | [core] | Register | Next |
-| Annual statements and general body pack | [core] | Report | Next |
-| UPI and virtual account collection | [core] | File map | Next |
+| Accounts and funds overlay | [core] · sector configuration | Chart overlay | Day one |
+| Unit, member and charge-head masters | [core] · sector configuration | Field definitions | Day one |
+| Bill run and interest | [core] · sector configuration | Account bindings | Day one |
+| Bill, receipt, statement | [core] · sector configuration | Document template | Day one |
+| State rates and caps | [core] · State content, sector configuration | Rule-pack parameter | Day one |
+| GST limit and turnover watch | [core] · India statutory pack, sector configuration | Rule references, report | Day one |
+| I, J, nomination and fund registers | [core] · sector configuration | Register | Next |
+| Annual statements and general body pack | [core] · sector configuration | Report | Next |
+| UPI and virtual account collection | [core] · sector configuration | File map | Next |
 | Club point of sale and rooms | [module: point of sale] | Standard settings | Next |
-| Recovery follow-up agent | [core] | Job template | Later |
+| Recovery follow-up agent | [core] · sector configuration | Job template | Later |
 
 ## Requirements
 

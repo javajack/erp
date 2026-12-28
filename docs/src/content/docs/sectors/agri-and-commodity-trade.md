@@ -124,7 +124,7 @@ Rates and charges below are illustrative.
 | Market fee payable | 4,000 | |
 | Bank | | 4,000 |
 
-**J4. Own purchase with quality deduction.** 100 quintal at ₹2,400; 2 quintal moisture (₹4,800) and bag charge ₹200 are deducted. Paid by bank, since the amount exceeds the cash receipt bar for the farmer `S-AGR-026`.
+**J4. Own purchase with quality deduction.** 100 quintal at ₹2,400; 2 quintal moisture (₹4,800) and bag charge ₹200 are deducted. Paid by bank, since the amount exceeds the cash receipt bar for the farmer `S-AGR-026`. The bag charge is netted into purchases here; an entity that keeps bag recoveries apart maps that deduction to its own account [decision OPUS-20].
 
 | Account | Dr ₹ | Cr ₹ |
 |---|---|---|
@@ -301,16 +301,16 @@ Haryana's government forms show that dealers keep hand-numbered sale vouchers an
 | Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
 | Ledgers, documents, tax | [core] | Configuration | Day one |
-| Agency accounting and settlement | [core] | Account bindings and voucher templates | Day one |
-| Lot, weighment and deductions | [module: inventory] | Extensions and register | Day one |
-| Farmer advances and interest | [core] | Statement and parameters | Day one |
-| RCM and cash-limit checks | [core] | Parameters | Day one |
-| State market fee and forms | [core] | Parameters and templates | Next |
-| Milk collection and rate chart | [core] | Register and File map | Next |
-| Storage billing and warehouse receipts | [core] [module: inventory] | Register | Next |
-| Input dealer registers and PoS | [core] | Registers and File map | Next |
-| Mill job work and yield | [module: manufacturing] | BOM and registers | Later |
-| Agent skill for settlement and reminders | [core] | Job template | Later |
+| Agency accounting and settlement | [core] · sector configuration | Account bindings and voucher templates | Day one |
+| Lot, weighment and deductions | [module: inventory] · sector configuration | Extensions and register | Day one |
+| Farmer advances and interest | [core] · sector configuration | Statement and parameters | Day one |
+| RCM and cash-limit checks | [core] · India statutory pack, sector configuration | Parameters | Day one |
+| State market fee and forms | [core] · State content | Parameters and templates | Next |
+| Milk collection and rate chart | [core] · sector configuration | Register and File map | Next |
+| Storage billing and warehouse receipts | [core] [module: inventory] · sector configuration | Register | Next |
+| Input dealer registers and PoS | [core] · sector configuration | Registers and File map | Next |
+| Mill job work and yield | [module: manufacturing] · sector configuration | BOM and registers | Later |
+| Agent skill for settlement and reminders | [core] · sector configuration | Job template | Later |
 
 See [pack architecture](/compliance/pack-architecture/) and [external sub-ledgers](/core/external-subledgers/).
 

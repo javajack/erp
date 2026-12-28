@@ -139,4 +139,4 @@ A [recurring agreement](/core/documents/#recurring-agreements) covers only billi
 
 ## Open questions from review
 
-[review S5-39] How should a self-invoice spanning the transition be reported? Which live providers support safe reference lookup across IRPs, current filing and cancellation schemas, authorised bank evidence feeds and consented downstream processing? Which principal systems offer stable line ids and documented delta APIs? Confirm with contracts and sandbox traces.
+[review S5-39] A self-invoice is reported by its own document date: voluntary from 15 to 31 December 2026 (`S-LGS-059`) and required from 1 January 2027 (`S-LGS-005`) [review L1-004]. Which live providers support safe reference lookup across IRPs, current filing and cancellation schemas, authorised bank evidence feeds and consented downstream processing? Which principal systems offer stable line ids and documented delta APIs? Confirm with contracts and sandbox traces.

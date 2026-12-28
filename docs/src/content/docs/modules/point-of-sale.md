@@ -46,7 +46,8 @@ flowchart LR
 | Record owned by the module | Source behaviour |
 |---|---|
 | Counter profile (location, price list, tenders, permissions) and cashier assignment | (E-ACC-SINV-010), (E-ACC-SINV-025) |
-| Billing device and its number series | New |
+| Billing device (desktop, tablet or phone) and its number series [decision OPUS-4] | New |
+| Station ticket and its line actions, for counters that prepare goods (MOD-POS-R-021) [decision OPUS-4] | New |
 | Shift with opening float and closing count | (E-ACC-SINV-023), (E-ACC-SINV-574) |
 | Till movement (paid in, paid out, cash drop) | New |
 | Synchronisation batch and exception | New |
@@ -79,17 +80,17 @@ All documents follow the [core lifecycle](/core/documents/#lifecycle). A counter
 3. At close the cashier counts each tender. Expected per tender is the float plus receipts and paid-ins, less change, refunds, paid-outs and drops. Change comes from cash (E-ACC-SINV-048).
 4. Closing checks that every bill of the shift has reached the platform, matched by device sequence range, count and tender totals (E-ACC-SINV-038). A gap is a check at level warn: the shift can close, and the override is recorded (who, when, what the check said, any reason) and shown on the exception list. A late bill enters a supplement under K5 on its intended date when authorised, otherwise on the first open date linked to the bill date. [decision SWEEP-R1-9]
 5. A cash difference posts as short or over. A difference on card or UPI is not posted: it stays in clearing and is investigated against the settlement.
-6. A cash short or over above a set amount is a check at level ask for a reason by default. The entity may require approval by a person other than the cashier. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. [decision SWEEP-R1-12]
+6. A cash short or over above a set amount is a check at level warn by default, because it protects only the business itself. The close goes on, the difference posts, and it appears on the [owner's daily exception list](/workflows/reporting/#daily-and-month-end-views) with who, when, what the check said and any reason typed. The entity may raise the level to ask for a reason or ask for approval by a person other than the cashier. [decision OPUS-12] From 28 December 2026 this replaces the default level ask for a reason set by [decision SWEEP-R1-12]; the approval option it gave stays.
 
 [review S2-23] Pin blind counts and custody handoffs to a drawer cutoff, including device ranges, void numbers and confirmed bags. Restrict expected figures and variance previews to authorised reviewers until count submission, including MCP. Reconcile late pre-count transactions against that count. Post only the change in cumulative short or over. If a missing 100 sale first created an overage of 100, post the sale and debit overage 100, credit till 100. Cash after cutoff belongs to the next custody interval.
 
-[review S2-23] Show the owner a daily mobile list by cashier and device of missing sequences, discounts, voids, cancellations after payment, reprints, no-bill returns, drawer differences and unbanked drops with original amount, actor, time, reason and evidence. Match independent appointments, occupancy, orders or meter readings where supplied. Show coverage gaps where unavailable.
+[review S2-23] (MOD-POS-R-024) Show the owner a daily mobile list by cashier and device of missing sequences, discounts, voids, cancellations after payment, reprints, no-bill returns, drawer differences and unbanked drops with original amount, actor, time, reason and evidence. Match independent appointments, occupancy, orders or meter readings where supplied. Show coverage gaps where unavailable.
 
 ### The counter bill
 
 - Prices may include tax. The tax engine back-calculates the net value and posts any residue as a rounding line ([tax-inclusive back-calculation](/core/tax-engine/#tax-inclusive-back-calculation)). Stored tax lines are what is printed and reported (C7).
 - Several tenders pay one bill. Their sum less change equals the amount collected. Any unpaid part needs the right to sell on credit, which stays a permission, and passes the credit check (E-ACC-SINV-245). Where the bill names no customer, the unpaid part posts to the entity's walk-in customer account and an exception asks for the customer. [decision SWEEP-R1-14]
-- A posted bill is not edited. While its shift is open and its [freeze level](/core/documents/#freeze-levels) allows, it may be cancelled with a reason, which reverses its entries. Cancellation is a check at level ask for a reason. No approval is needed unless the entity asks for it. The override is recorded (who, when, what the check said, the reason) and shown on the exception list [decision POS-8]. A bill whose loyalty points have already been spent may also be cancelled in this way. The customer's points balance may then go negative, and a negative balance shows on the exception list [decision POS-8]. After that window it is corrected by a return.
+- A posted bill is not edited. While its shift is open and its [freeze level](/core/documents/#freeze-levels) allows, it may be cancelled, which reverses its entries. Cancellation, including after payment, is a check at level warn: the user may type a reason, goes on, and the cancellation appears on the owner's daily exception list with who, when and what the check said. The entity may raise the level. [decision OPUS-12] From 28 December 2026 this replaces the default level ask for a reason set by [decision POS-8]. As before, no approval is needed unless the entity asks for it [decision POS-8]. A bill whose loyalty points have already been spent may also be cancelled in this way. The customer's points balance may then go negative, and a negative balance shows on the exception list [decision POS-8]. After that window it is corrected by a return.
 
 ### Returns and exchanges
 
@@ -179,14 +180,14 @@ sequenceDiagram
 | Electronic tenders | Track initiated, unknown, confirmed, failed, refunded and settled separately. Unknown receipts use pending tender clearing with a warning. Match provider, merchant, amount and transaction reference once. On failure restore the outstanding balance. A screenshot is evidence only [review S2-25] |
 | Stock | The goods have left, so a synced bill is not refused for stock. A counter needs no special negative stock setting to bill offline. With negative stock at warn, an offline bill syncs in one commit, posting per bill or reserving its effects for summary posting [review S2-63], and any shortfall shows as an exception [decision POS-3]. If an entity raises negative stock to stop, that applies to entry made online; an offline bill still follows the selected posting mode and raises an exception [review S2-63] [decision INV-1]. Serial-tracked items can be sold offline and follow the same rule; a serial not on hand is marked "not yet received" [decision INV-1]. A serial that the records show as already sold and not returned is not "not yet received". The same unit is never counted as sold twice: the bill still goes through with the serial left to be confirmed, and an exception asks someone to correct it. [decision SWEEP-SEC4-7]. The engine adjusts cost later (C3) |
 | Order | Sync bills individually in device sequence. Record gaps and continue after failures. [review S2-63] Link an out-of-order return provisionally by original reference and reconcile on arrival without another refund [review S2-25] |
-| Locks | Locking a period, or moving a stock lock date, past a shift that is not closed is a check at level ask for a reason. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. An entity may ask for approval instead [decision SWEEP-R1-12]. Under [K5](/core/ledger-kernel/#period-locks-k5) unattended sync without backdating rights posts a late bill on the first open date with a link and note. An actor authorised for that lock can post on the intended date. It keeps its printed date. No approval is needed by default. Those allowed may reopen the period instead. The tax return period follows the pack [decision POS-5] |
+| Locks | Locking a period, or moving a stock lock date, past a shift that is not closed is a check at level ask for a reason. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. An entity may ask for approval instead [decision SWEEP-R1-12]. If a bill still arrives for a locked date, it posts on the first open date, linked to the bill date, with a note. It keeps its printed date. No approval is needed by default. Those allowed may reopen the period instead. The tax return period follows the pack [decision POS-5]. From 28 December 2026, under [K5](/core/ledger-kernel/#period-locks-k5), an actor with the right to post in the locked period may also post it on the bill date; an ordinary sync has no such right [decision OPUS-5] |
 | Limits | After a set time or value without synchronising, the device warns and billing goes on. This is a check at level warn by default; an entity may raise it up to stop. An override is recorded (who, when, what the check said, any reason) and shown on the exception list [decision F2] |
 
 [review S2-25] Check offline grants scoped to device, role, actions and expiry. Without a valid grant capture a draft for authorised completion. Recheck access at sync. Keep the local bill, number, tender attempts and sequence durably in one commit before printing. Reprint the same identity after a crash. Record voids and gaps. With an exhausted block issue a labelled provisional reference and warn. A conflicting printed number stays evidence linked to a corrected identity. Never silently renumber an issued document. Recover lost-device entries by original identity before accepting later sync.
 
 ### Loyalty points and gift vouchers
 
-Loyalty rules belong to the core and work with or without the counter, so points also apply to core invoices raised outside it [decision POS-7]. Points and vouchers are both liabilities until used or expired ([revenue timing](/workflows/sales-and-receivables/#revenue-timing)). Balances come from append-only ledgers. Redemption draws the earliest expiry first and is serialised per customer and programme, or per voucher (TRD-R-131). An offline redemption is checked at sync, and a shortfall shows as an exception. [decision SWEEP-R1-10] A return reverses the points its bill earned and restores what it redeemed. A bill whose points have been spent may still be cancelled, with a reason. The customer's points balance may go negative, and a negative balance shows on the exception list [decision POS-8]. The tax engine decides the effect of a redemption or a voucher sale on taxable value and time of supply.
+Loyalty rules belong to the core and work with or without the counter, so points also apply to core invoices raised outside it [decision POS-7]. Points and vouchers are both liabilities until used or expired ([revenue timing](/workflows/sales-and-receivables/#revenue-timing)). Balances come from append-only ledgers. Redemption draws the earliest expiry first and is serialised per customer and programme, or per voucher (TRD-R-131). An offline redemption is checked at sync, and a shortfall shows as an exception. [decision SWEEP-R1-10] A return reverses the points its bill earned and restores what it redeemed. A bill whose points have been spent may still be cancelled, at level warn [decision OPUS-12]. The customer's points balance may go negative, and a negative balance shows on the exception list [decision POS-8]. The tax engine decides the effect of a redemption or a voucher sale on taxable value and time of supply.
 
 ### Additions to the posting catalogue
 
@@ -262,13 +263,13 @@ The ranges below are rule ids of the sales invoice package, not requirement ids.
 | Cashier may change rate or discount; maximum discount | Counter, role | Off |
 | Partial payment and credit sale at counter | Counter | Off |
 | Blind count at close | Entity | On |
-| Short or over above a set amount: check level; approval by a second person is an option [decision SWEEP-R1-12] | Entity, counter | Ask for a reason; amount 0 |
+| Short or over above a set amount: check level [decision OPUS-12]; approval by a second person is an option [decision SWEEP-R1-12] | Entity, counter | Warn and list for the owner; amount 0 |
 | Offline credit sales, redemption of points, vouchers and limited coupons, and returns of bills the device does not hold [decision SWEEP-R1-10] | Entity | Allowed with a warning |
 | Offline billing (in the product from the first release [decision POS-2]); maximum hours and value unsynchronised | Counter | Off; set on enabling |
 | Check when the maximum hours or value is passed; stop stays available [decision F2] | Counter | Warn |
 | Ledger posting: per bill, or per-shift summary [decision POS-1] | Entity | Per bill |
-| Cancel a bill within an open shift [decision POS-8] | Entity | Ask for a reason; approval only if the entity asks |
-| Late bill for a locked date [decision POS-5] | Entity | First open date with a note for ordinary sync. Authorised backdating or reopening under K5 |
+| Cancel a bill within an open shift [decision POS-8] | Entity | Warn and list for the owner [decision OPUS-12]; approval only if the entity asks |
+| Late bill for a locked date [decision POS-5] | Entity | Post on the first open date with a note; no approval by default. Those allowed may reopen the period, or post on the bill date under K5 [decision OPUS-5] |
 | Refund without original bill [decision POS-6] | Entity | Ask for a reason; cash allowed. May be limited to a voucher or set to ask for approval |
 | Voucher validity; loyalty collection and conversion factors, expiry; account for the loyalty deferral role (contra revenue or expense) [decision CORE-12] | Entity, programme | Contra revenue |
 | Print on completion | Counter | On |
@@ -293,13 +294,18 @@ The ranges below are rule ids of the sales invoice package, not requirement ids.
 | `pos.reconcile` | query | Till, clearing and liability ties |
 | `pos.shift.open.preview`, `.commit` | preview, commit | Open with float |
 | `pos.bill.preview`, `.commit` | preview, commit | Price, tax, tenders, stock and journal of a bill |
-| `pos.bill.cancel.preview`, `.commit` | preview, commit | Cancel within the open shift, with a reason [decision POS-8] |
+| `document.cancel.preview`, `.commit` ([core]) | preview, commit | Cancel a counter bill within the open shift [decision POS-8]; the reason is optional unless the entity raises the level [decision OPUS-12]. Named `pos.bill.cancel` until 28 December 2026 |
 | `pos.return.preview`, `.commit` | preview, commit | Return or exchange |
 | `pos.till_movement.preview`, `.commit` | preview, commit | Paid in, paid out, cash drop |
 | `pos.shift.close.preview`, `.commit` | preview, commit | Count, difference and close |
 | `pos.sync.preview`, `.commit` | preview, commit | Submit offline bills; preview lists what would fail |
+| `pos.ticket.search` | query | Tickets by station, shift, parent bill and state, with lines not yet sent or fulfilled [decision OPUS-4] |
+| `pos.ticket.preview`, `.commit` | preview, commit | Create or revise a ticket from an order or bill, and send each line to its station [decision OPUS-4] |
+| `pos.ticket.action.preview`, `.commit` | preview, commit | Acknowledge, fulfil, void or reprint named lines, with the expected ticket revision [decision OPUS-4] |
 | `voucher.issue.preview`, `.commit` | preview, commit | Issue a voucher |
 | `loyalty.expire.preview`, `.commit` | preview, commit | Expiry run, also without the counter [decision POS-7] |
+
+Routes, MCP tools, permissions, retry rules and events of these operations are in the [operation catalogue](/ai/operation-catalogue/), which is the single source for names. A marked copy of a counter bill is logged by `pos.ticket.action`, like a ticket reprint.
 
 ## Working beside an external feed
 
@@ -313,13 +319,31 @@ The stream here is counter sales. For each entity and business date its source i
 | Moving from feed to module | On any date (inside a period: a check at level ask for a reason) [decision SWEEP-R1-6]: reconcile tender clearing and voucher and loyalty liabilities to the outside system, bring voucher and point balances as opening ledger entries, start new number series |
 | Moving from module to feed | On any date. Close and synchronise every shift, hand over liability balances, then accept the feed. A shift or balance left over is a check at level ask for a reason; its documents stay readable and are finished or cancelled in the core [decision SWEEP-R1-6] |
 
+## Phone counter
+
+[module: point of sale] A phone is a supported billing device, with the same shift, number series, tax engine and posting rules as a desktop or tablet counter (MOD-POS-R-020). The screens are described under [mobile](/ai/human-experience/#mobile). [decision OPUS-4]
+
+| Works on a phone | Online | Offline |
+|---|---|---|
+| Open a shift, count the float, close with a blind count | Yes | Yes, for an assignment already on the device; the close is checked at sync |
+| Add items by camera scan, paired scanner or search | Yes | Yes, from the item and price copy on the device |
+| Bill with several tenders, change and price-inclusive tax | Yes | Yes, numbered from the device's own series |
+| Print on a paired printer, or share a receipt | Yes | Printing yes; a shared copy waits until the phone is connected |
+| Credit sales, redemption of points and vouchers | Yes | Yes where the entity allows it, with a warning, and checked at sync |
+| Return against a bill | Yes | Yes if the bill is on the device; otherwise as a refund without the original bill |
+| Card and UPI | Yes | Recorded as unknown until the provider confirms; a screenshot is evidence only |
+| Station tickets | Yes | Yes, to a printer the phone can reach; other stations receive them when connected |
+| Portal registration and approvals by another person | Yes | No. The bill is printed as pending and the request is sent when connected |
+
+A phone does not run price-list, tax-pack or counter set-up while offline, and it does not store the full books: it holds the items, prices, tax pack, number block and customers its counter needs. Losing the phone is handled as a [lost device](#offline-billing-and-synchronisation).
+
 ## Station tickets
 
 [module: point of sale] MOD-POS-R-002 and MOD-POS-R-010 extend [DOC-05](/core/documents/#numbering) for restaurants, bakeries and service counters. A ticket records station, order origin, parent line, split quantity, device sequence, revision, print attempt and outcome. Route, acknowledge, fulfil, void and reprint by line. A reprint references the same ticket. Split or merged bills consume fulfilled shares once.
 
-[module: point of sale] Reconcile offline and manual rescue orders to later channel aliases before sealing. Link late supplements to their shift. Send paid-out receipt, cashier, beneficiary and proof to [core] [cash custody](/core/open-items/#cash-and-field-custody) under J054.1, J068 or J108.1. Exclude those effects from J003. Warn on missing tickets or unknown print status. Ask for a reason on disputed cash.
+[module: point of sale] Reconcile offline and manual rescue orders to later channel aliases before sealing. Link late supplements to their shift. Send paid-out receipt, cashier, beneficiary and proof to [core] [cash custody](/core/open-items/#cash-and-field-custody) under J054.1, J068 or J108.1. Exclude those effects from J003. Warn on missing tickets or unknown print status. Warn on a cash difference and list it for the owner [decision OPUS-12]. Ask for a reason where a handover is disputed between two people or the cash belongs to someone else.
 
-[module: point of sale] A ticket posts nothing to either ledger. Each ticket action is a registered operation with preview and structured errors (MOD-POS-R-019).
+[module: point of sale] A ticket posts nothing to either ledger. Each ticket action is a registered operation with preview and structured errors (MOD-POS-R-019): `pos.ticket.search`, `pos.ticket.preview`, `.commit` and `pos.ticket.action.preview`, `.commit`. The requirements are MOD-POS-R-021 to MOD-POS-R-023. Voiding a line already sent, or reprinting a ticket, is a check at level warn and appears on the owner's daily exception list. [decision OPUS-4] [decision OPUS-12]
 
 [pack] Set station names, routing table values, ticket layout and delay thresholds.
 
@@ -340,12 +364,17 @@ The stream here is counter sales. For each entity and business date its source i
 | MOD-POS-R-011 | Offline tax is computed by the tax engine under a recorded pack version and verified on sync | C7, C10 |
 | MOD-POS-R-012 | A sync failure is held as an exception with the printed document; nothing is dropped. A synced bill is not refused for stock, even where the entity has set negative stock to stop [decision INV-1] | C1, Design decision: the sale has happened |
 | MOD-POS-R-013 | A period or stock lock date that passes an unclosed shift is a check at level ask for a reason; an entity may require approval [decision SWEEP-R1-12] | C3, K5 |
-| MOD-POS-R-014 | Points and voucher balances come from append-only ledgers and each available unit is applied once. Warn on insufficient balance and offer another tender or separately authorised concession. Record an offline shortfall against a separate concession or recoverable balance, never as another debit of spent value. [review S2-26] An offline redemption is checked at sync, and a shortfall shows as an exception [decision SWEEP-R1-10]. Cancelling a bill whose points have been spent is allowed with a reason; the points balance may go negative and shows on the exception list [decision POS-8] | C2, TRD-R-131 |
+| MOD-POS-R-014 | Points and voucher balances come from append-only ledgers and each available unit is applied once. Warn on insufficient balance and offer another tender or separately authorised concession. Record an offline shortfall against a separate concession or recoverable balance, never as another debit of spent value. [review S2-26] An offline redemption is checked at sync, and a shortfall shows as an exception [decision SWEEP-R1-10]. Cancelling a bill whose points have been spent is allowed at level warn [decision OPUS-12]; the points balance may go negative and shows on the exception list [decision POS-8] | C2, TRD-R-131 |
 | MOD-POS-R-015 | Loyalty and voucher liabilities tie to control accounts | C4 |
 | MOD-POS-R-016 | Counter fields extend core masters by the same identifier | C5 |
 | MOD-POS-R-017 | Statutory limits and bill requirements come from the rule pack | C10 |
 | MOD-POS-R-018 | The module and the daily sales feed cannot both post for one entity, branch and business date [decision SWEEP-R1-6] [decision MC-4]. A cut-over changes the owner, preserving event keys [review S2-26] [decision SWEEP-R1-5] | C8 |
 | MOD-POS-R-019 | Every action is a registered operation with preview and structured errors | C9 |
+| MOD-POS-R-020 | A phone is a supported billing device. It opens and closes a shift, scans, bills with several tenders, prints and takes returns, online and offline, within the limits stated under [phone counter](#phone-counter) [decision OPUS-4] | C6, [HUX-06](/ai/human-experience/#requirements), Design decision: small counters bill on a phone |
+| MOD-POS-R-021 | A station ticket records station, order origin, parent line, split quantity, device sequence, revision, print attempt and outcome. It posts nothing to either ledger [decision OPUS-4] | C4, Design decision: goods are prepared before the bill |
+| MOD-POS-R-022 | Ticket lines are sent, acknowledged, fulfilled, voided and reprinted by line. A reprint names the same ticket, and a fulfilled share is billed once however bills are split or merged [decision OPUS-4] | C1, C9 |
+| MOD-POS-R-023 | Shift close lists tickets not billed and tickets whose print outcome is unknown, at level warn, and carries them to the owner's daily exception list [decision OPUS-4] [decision OPUS-12] | C4 |
+| MOD-POS-R-024 | The module supplies counter events to the core [owner's daily exception list](/workflows/reporting/#daily-and-month-end-views) (REP-11): missing sequences, discounts, voids, cancellations after payment, reprints, returns without a bill, drawer differences and drops not banked, by cashier and device [decision OPUS-9] | C4 |
 
 ## Decisions taken
 
@@ -367,7 +396,9 @@ The stream here is counter sales. For each entity and business date its source i
 
 5. A late bill is for a locked period. Post on the first open date, or reopen?
 
-   Decision (27 December 2026): Apply K5. Without locked-period authority post on the first open date with a link and note. With authority post on the bill date. No approval is needed by default. Reopening the period stays available to those allowed. The tax return period follows the pack. [decision POS-5]
+   Decision (27 December 2026): Post on the first open date, linked to the bill date, with a note. No approval is needed by default. Reopening the period stays available to those allowed. The tax return period follows the pack. [decision POS-5]
+
+   Follow-up (28 December 2026): [K5](/core/ledger-kernel/#period-locks-k5) also applies. An actor with the right to post in the locked period may post the bill on its own date. An ordinary sync has no such right and uses the first open date. [decision OPUS-5]
 
 6. Is a cash refund allowed without the original bill?
 
@@ -380,3 +411,5 @@ The stream here is counter sales. For each entity and business date its source i
 8. Cancel a bill within an open shift, or allow returns only?
 
    Decision (27 December 2026): Cancellation is allowed with a reason. Approval is needed only if the entity asks for it. This also holds for a bill whose loyalty points have been spent. The customer's points balance may go negative, and a negative balance shows on the exception list. [decision POS-8]
+
+   Follow-up (28 December 2026): The default level is now warn, and each cancellation appears on the owner's daily exception list. A reason may be typed but is not required. The entity may set ask for a reason or ask for approval. [decision OPUS-12]

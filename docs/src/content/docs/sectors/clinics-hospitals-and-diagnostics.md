@@ -360,20 +360,20 @@ See /multi-entity/patterns/. Each branch has its own tariffs, licences, cash cou
 | Capability | Operation owner | [pack] Configuration | Priority |
 | --- | --- | --- | --- |
 | Ledger, GST engine, TDS, vouchers | [core] | Standard settings | Day one |
-| Patient, episode, tariff and package masters | [core] | Master fields | Day one |
-| Deposit and refund posting | [core] | Account bindings | Day one |
-| Exempt and taxable rules, room threshold | [core] | Rule references | Day one |
-| Rule 42 and 43 working | [core] | Report | Day one |
-| Claims and settlement | [core] [Settlement matching](/core/external-subledgers/#settlement-matching) | Register and Review template | Day one |
+| Patient, episode, tariff and package masters | [core] · sector configuration | Master fields | Day one |
+| Deposit and refund posting | [core] · sector configuration | Account bindings | Day one |
+| Exempt and taxable rules, room threshold | [core] · India statutory pack, sector configuration | Rule references | Day one |
+| Rule 42 and 43 working | [core] · India statutory pack, sector configuration | Report | Day one |
+| Claims and settlement | [core] [Settlement matching](/core/external-subledgers/#settlement-matching) · sector configuration | Register and Review template | Day one |
 | Pharmacy and consumables stock | [module: inventory] | Configuration | Day one |
-| Consultant share and TDS | [core] [module: payroll and HR] | Account bindings and report | Next |
-| Outsourced test matching | [core] | Report | Next |
-| Licence register and alerts | [core] | Register | Next |
+| Consultant share and TDS | [core] [module: payroll and HR] · sector configuration | Account bindings and report | Next |
+| Outsourced test matching | [core] · sector configuration | Report | Next |
+| Licence register and alerts | [core] · sector configuration | Register | Next |
 | Trust fund tagging | [core] | Dimension and report | Next |
-| NHCX and clinical system integration | [core] | File map | Later |
-| Agent skill to chase claims and explain disallowances | [core] | Job template | Later |
+| NHCX and clinical system integration | [core] · sector configuration | File map | Later |
+| Agent skill to chase claims and explain disallowances | [core] · sector configuration | Job template | Later |
 
-Clinical records themselves (orders, notes, results) belong to a clinical system; [core] the document service takes billable events from it (see /core/external-subledgers/).
+Clinical records themselves (orders, notes, results) belong to a clinical system; [core] the [feed inbox](/core/external-subledgers/) receives billable events from it, and the document service raises the bills [decision OPUS-17].
 
 ## Requirements
 
@@ -413,8 +413,8 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-HLT-R-017 | [India] The system must check at level warn a cash receipt that takes receipts from one person in a day, on a single transaction, or for one admission or event to the cash limit parameter (currently ₹2,00,000 or more), counting all counters and branches of the entity. The warning shows the consequence in law. [decision SWEEP-SEC2-1] | `02-137` |
 | SEC-HLT-R-018 | [India] A cash deposit or refund at or above the cash loan and deposit limit parameter (currently ₹20,000) is a check at level warn. It posts as a patient deposit or its refund, and an exception asks the accountant to classify it. [decision SWEEP-SEC2-6] | `02-138` and Design decision: whether a patient deposit is a specified sum or advance needs a CA view |
 | SEC-HLT-R-019 | A refund must refer to the original receipt and print a voucher. Above an entity-set amount it is a check at level ask for a reason; approval by a second user is an option the entity may set. [decision SWEEP-SEC2-7] | Design decision: refunds are a common leak |
-| SEC-HLT-R-020 | Daily cash, card and UPI collections must be reconciled per counter and shift. Closing the day before that is a check at level ask for a reason. [decision SWEEP-SEC2-8] | Design decision: standard cash control |
-| SEC-HLT-R-056 | A discount or concession on a bill, and a credit note or cancellation of a bill against which money was already received, is a check at level ask for a reason, with a reason code and the name of the person who authorised it. Approval by a second user above an entity-set amount or percentage is an option the entity may set. A daily report must list discounts, cancellations, credit notes and refunds by user, counter and authoriser, next to the cash collected by that user. | Design decision: a bill discounted or cancelled after cash is taken is the usual way counter cash is stolen |
+| SEC-HLT-R-020 | Daily cash, card and UPI collections must be reconciled per counter and shift. Closing the day before that is a check at level warn and appears on the owner's daily exception list [decision OPUS-12]. From 28 December 2026 this replaces the default level ask for a reason of [decision SWEEP-SEC2-8]. | Design decision: standard cash control |
+| SEC-HLT-R-056 | A discount or concession on a bill, and a credit note or cancellation of a bill against which money was already received, is a check at level warn by default, with room for a reason code and the name of the person who authorised it, and appears on the owner's daily exception list [decision OPUS-12]. From 28 December 2026 this replaces the default level ask for a reason. Approval by a second user above an entity-set amount or percentage is an option the entity may set. A daily report must list discounts, cancellations, credit notes and refunds by user, counter and authoriser, next to the cash collected by that user. | Design decision: a bill discounted or cancelled after cash is taken is the usual way counter cash is stolen |
 
 ### Insurance, TPA and scheme claims
 

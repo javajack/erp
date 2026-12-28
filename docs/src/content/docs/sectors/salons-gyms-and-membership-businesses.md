@@ -246,7 +246,7 @@ Commercial rent from an unregistered person to a registered regular taxpayer is 
 | Output CGST | | 1,350.00 |
 | Output SGST | | 1,350.00 |
 
-The 18% used here follows the commercial renting rate (`S-MEM-042`). Whether a chair arrangement is renting is not verified.
+The 18% used here follows the commercial renting rate (`S-MEM-042`). Letting a chair with common facilities is read as renting or as a support service; both carry 18%, so the entry is the same. In a revenue share the party named on the customer's bill is treated as the supplier to the customer, and the contract and the bill must say the same thing. This is a reading for an adviser to confirm.
 
 **9. Commission on a ₹4,000 service and ₹1,000 product sold by one stylist, at 10% and 5%**
 
@@ -291,10 +291,12 @@ Royalty is shown with 18% GST (`01-276`) and 10% deduction (`02-040`). The examp
 
 | Supply | Parameter and current value | Claim |
 |---|---|---|
-| Beauty and physical well-being, including salons, gyms, fitness centres and yoga (group 99972) | gst.rate = 5% without input tax credit from 22 September 2025; 18% with credit before | `S-MEM-015`, `S-MEM-043` |
-| Gym and fitness: limited same-line input credit | Not in force: recommended by the 57th GST Council on 8 October 2026, not notified | `S-MEM-055` |
+| Beauty and physical well-being, including salons, gyms, fitness centres and yoga (group 99972) | gst.rate = 5% without input tax credit from 22 September 2025; 18% with credit before. The 5% rate is mandatory: there is no choice of 18% with credit | `S-MEM-015`, `S-MEM-043`, `S-LGS-017` |
+| Gym and fitness: limited same-line input credit | Not in force. The 57th GST Council recommended it on 8 October 2026, but notification 06/2026, in force from 1 November 2026, gives the credit to hotels, restaurants, catering and electric vehicle services and does not touch group 99972. The credit setting stays off | `S-MEM-055`, `S-LGS-021` |
 | Hair oil, shampoo, toilet soap bars | gst.rate = 5% | `S-MEM-046` |
-| Other retail products | gst.rate by HSN and date from the rate table | Design decision: no single rate for cosmetics |
+| Talcum powder, face powder and shaving goods | gst.rate = 5% | `S-LGS-112` |
+| Other make-up and skin-care preparations | gst.rate = 18% | `S-LGS-112` |
+| Kajal, kumkum, bindi and any other retail product | gst.rate by HSN and date from the rate table | `S-LGS-112`; the rate comes from the item's own heading |
 | Co-working seats and cabins (commercial renting) | gst.rate = 18% | `S-MEM-042` |
 | Intellectual property use, such as franchise royalty | gst.rate = 18% | `01-276` |
 
@@ -310,17 +312,22 @@ The 5% rate is without credit, so credit on inputs used for those services is no
 - A late fee or interest for delayed payment is taxed when it is received, not when it is charged (`S-MEM-052`).
 - A refundable deposit is not payment for a supply until the business applies it as consideration (`S-MEM-053`).
 - When a rate changes, a plan both invoiced and paid before the change keeps the old rate, even for later sessions. If only the invoice or only the payment came before the change, the later event fixes the time of supply and so the rate (`S-MEM-054`).
+- An instalment plan is tested instalment by instalment on three dates: service, invoice and payment (`S-LGS-119`). Service given before the change keeps the old rate if either its invoice or its payment was also before the change. Service given after the change takes the new rate unless both were before it.
 
 ### Vouchers, packages and gift cards
 
 | Instrument | GST treatment |
 |---|---|
-| Stored-value gift card | Sale is not a supply; tax on the redemption at the rate of what is bought (`S-MEM-016`) |
+| Stored-value gift card | Sale is not a supply; tax on the redemption at the rate of what is bought (`S-MEM-016`), on the money value redeemed (`S-LGS-086`). The separate voucher time rule was omitted from 1 October 2025 (`S-LGS-064`), so the money taken for the card fixes no tax date |
 | Gift card sold through a reseller on own account | The reseller's margin is not taxed (`S-MEM-017`) |
 | Gift card sold by an agent for commission | The agent pays GST on the commission (`S-MEM-017`) |
 | Unused card balance | No GST (`S-MEM-018`) |
-| Prepaid package of named services | Treated by the pack as an advance for those services, taxed at sale (design decision; see Not verified) |
+| Prepaid package of named services | Treated by the pack as an advance for those services, taxed at sale (a reading that needs an adviser; see Not verified) |
 | Membership | Advance or continuous supply, taxed on receipt or invoice (`S-MEM-004`, `S-MEM-006`) |
+
+### Credit held on 22 September 2025
+
+A salon or gym whose services moved from 18% with credit to 5% without credit may have held consumables and capital goods on which it had taken credit. Credit used only for the 5% service must not be kept, and common credit is reversed as if that service were exempt (`S-LGS-018`). The reversal for businesses moving to composition or to wholly exempt supplies (`S-LGS-019`) is a different rule and is not the reason used here. No circular fixes the working for opening stock, and the official questions and answers speak only of supplies that became exempt (`S-LGS-020`), so SEC-MEM-R-060 prepares a proposal and an adviser approves the figure.
 
 ### Composition and registration
 
@@ -364,7 +371,7 @@ A composition taxpayer files CMP-08 quarterly and GSTR-4 yearly (`01-169`, `01-1
 | Commission to an agent or referrer | section 393(1), Table 1(ii) (old 194H) | 2% above ₹20,000 (`02-025`) |
 | Contract work, such as housekeeping or manpower | section 393(1), Table 6(i) (old 194C) | 1% or 2%; ₹30,000 single, ₹1 lakh total (`02-038`) |
 | Professional fees and royalty | section 393(1), Table 6(iii) (old 194J) | 10% for professional fees and most royalties, above ₹50,000 (`02-040`) |
-| Rent paid by specified payers | section 393(1), Table 2(ii) (old 194I) | 10% on building, ₹50,000 a month (`02-027`) |
+| Rent paid by specified payers | section 393(1), Table 2(ii) (old 194I) | 10% on building, ₹50,000 a month (`02-027`). Worked on the rent without GST where the GST is shown separately (`S-LIT-004`, `S-LIT-002`). A co-working fee defaults to rent of a building; the user may choose contract work, with a reason, where services outweigh the space |
 | Rent paid by other individuals and HUFs | section 393(1), Table 2(i) (old 194IB) | 2% above ₹50,000 a month (`02-026`) |
 | Sales through a booking or marketplace platform, deducted by the platform | section 393(1), Table 8(v) (old 194O) | 0.1% of gross; nil for an individual or HUF with PAN or Aadhaar and annual gross up to ₹5 lakh (`02-046`) |
 
@@ -386,7 +393,7 @@ The test for which individuals and HUFs must deduct is in `02-021`.
 | Refunds for deficient service | Refusing to withdraw and refund within the stated period, or 30 days if none, is an unfair trade practice (`S-MEM-030`) |
 | Online subscriptions | Cancellation must not be made impossible, hidden or complex (`S-MEM-032`) |
 | Card and UPI mandates | RBI e-mandate framework (`S-MEM-024` to `S-MEM-027`) |
-| Own gift cards | A closed system instrument needs no RBI authorisation but cannot pay for third-party services (`S-MEM-028`) |
+| Own gift cards | A closed system instrument needs no RBI authorisation but cannot pay for third-party services (`S-MEM-028`). The Reserve Bank describes the class as not permitting cash withdrawal (`S-LGS-053`), so a card that can be cashed may fall outside it. As of 28 December 2026 the Reserve Bank's draft 2026 directions were not found in final form; the text in force is the one cited |
 | State registrations (shops and establishments, trade licence) | Store number, expiry and renewal reminder; contents differ by State |
 
 ### Recurring collection
@@ -442,17 +449,17 @@ Where the selling and serving outlets are different legal persons, a brand-wide 
 | Retail and consumable stock | [module: inventory] | Standard settings | Day one |
 | Counter billing and split payment | [core] [module: point of sale] | Standard settings | Day one |
 | Payroll for employed staff | [module: payroll and HR] | Standard settings | Next |
-| Accounts overlay | [core] | Chart overlay | Day one |
-| Plans, packages, gift cards | [core] | Field definitions | Day one |
-| Deferred revenue schedule and redemption | [core] | Account bindings, register | Day one |
-| Receipt, refund, credit note, gift receipt, contract | [core] | Document template | Day one |
-| Rates and thresholds | [core] | Rule-pack parameter | Day one |
-| Freeze, transfer, upgrade, cancel | [core] | Account bindings, review settings | Day one |
-| Mandates and failed debits | [core] | File map | Next |
-| Commission, revenue share, chair rent | [core] | Account bindings, report | Next |
-| Franchise royalty and inter-outlet settlement | [core] | Account bindings | Next |
-| Appointment or access-control app feed | [core] | File map | Later |
-| Liability and renewal agent | [core] | Job template | Later |
+| Accounts overlay | [core] · sector configuration | Chart overlay | Day one |
+| Plans, packages, gift cards | [core] · sector configuration | Field definitions | Day one |
+| Deferred revenue schedule and redemption | [core] · sector configuration | Account bindings, register | Day one |
+| Receipt, refund, credit note, gift receipt, contract | [core] · sector configuration | Document template | Day one |
+| Rates and thresholds | [core] · India statutory pack, sector configuration | Rule-pack parameter | Day one |
+| Freeze, transfer, upgrade, cancel | [core] · sector configuration | Account bindings, review settings | Day one |
+| Mandates and failed debits | [core] · sector configuration | File map | Next |
+| Commission, revenue share, chair rent | [core] · sector configuration | Account bindings, report | Next |
+| Franchise royalty and inter-outlet settlement | [core] · sector configuration | Account bindings | Next |
+| Appointment or access-control app feed | [core] · sector configuration | File map | Later |
+| Liability and renewal agent | [core] · sector configuration | Job template | Later |
 
 ## Requirements
 
@@ -492,7 +499,7 @@ Checks named here are at the default level and the entity may raise them. When a
 | SEC-MEM-R-018 [India] | Redemption must tax the underlying service or product at the rate on the redemption date. | `S-MEM-016` |
 | SEC-MEM-R-019 | A redemption that would take a card balance below zero is a check at level warn, and the negative balance shows on the exception list; the same redemption is never counted twice; a part-payment by card must be one tender in a split payment. [decision SWEEP-SEC4-31] | Design decision: overspending must be visible |
 | SEC-MEM-R-020 [India] | Cards are for the issuing legal entity by default; allowing other sellers with no recorded legal approval is a check at level warn that shows the consequence. [decision SWEEP-SEC4-36] | `S-MEM-028` |
-| SEC-MEM-R-021 | Redeeming a card for cash where the terms do not allow it asks for a reason (level: ask for a reason); the entity may set ask for approval. [decision SWEEP-SEC4-1] | Design decision: fraud control |
+| SEC-MEM-R-021 | Redeeming a card for cash where the terms do not allow it asks for a reason (level: ask for a reason); the entity may set ask for approval. [decision SWEEP-SEC4-1] The message says that cashing out may take the card outside the closed-system class. Sending money back to the payment source for a cancelled purchase is a refund, not cash redemption, and raises no check. | Design decision: fraud control; `S-LGS-053`, `S-LGS-054` |
 | SEC-MEM-R-022 [India] | Commission paid to a card reseller acting as agent must be booked as a purchase of service; a principal-to-principal sale at discount must book the discount, not a service. | `S-MEM-017` |
 
 ### GST determination
@@ -518,7 +525,7 @@ Checks named here are at the default level and the entity may raise them. When a
 | SEC-MEM-R-034 | An upgrade must credit the unserved value of the old plan against the new one and invoice only the difference. | Design decision: avoids double tax and double revenue |
 | SEC-MEM-R-035 [India] | A refund after invoice must issue a credit note; before invoice, a refund voucher. | `S-MEM-019`, `S-MEM-020` |
 | SEC-MEM-R-036 [India] | After the credit note time limit, the software refunds by default without reducing GST and says so before the user confirms; reducing GST is a check at level warn. [decision SWEEP-SEC4-15] | `S-MEM-012` |
-| SEC-MEM-R-037 [India] | Cancellation and late fees must be taxed at the rate of the plan, with tax on a late fee falling due only on receipt; a cheque dishonour penalty must be booked without GST. | `S-MEM-021`, `S-MEM-022`, `S-MEM-023`, `S-MEM-052` |
+| SEC-MEM-R-037 [India] | Cancellation and late fees must be taxed at the rate of the plan, with tax on a late fee falling due only on receipt; a cheque dishonour penalty must be booked without GST. A bounce charge on a failed card, UPI or bank mandate is booked the same way by default, with a note that the circular names cheques only; the entity may choose to tax it. | `S-MEM-021`, `S-MEM-022`, `S-MEM-023`, `S-MEM-052`, `S-LGS-070` |
 | SEC-MEM-R-038 | Every refund must show a computation (paid, used, fees, tax, net). Above a set limit it asks for a reason (level: ask for a reason); the entity may set ask for approval. [decision SWEEP-SEC4-1] | Design decision: dispute evidence |
 | SEC-MEM-R-039 [India] | An online-sold plan must be cancellable online. | `S-MEM-032` |
 
@@ -567,7 +574,8 @@ Added in audit as the reviewer's judgement of what the owner of such a business 
 |---|---|---|
 | SEC-MEM-R-056 [India] | A platform settlement must record gross, commission, GST collected at source and income tax deducted at source separately, and match the two tax amounts to the portal statements. | `01-191`, `02-046` |
 | SEC-MEM-R-057 [India] | A refundable deposit must carry no GST until an authorised adjustment applies it to a charge; that adjustment must call the tax engine. | `S-MEM-053` |
-| SEC-MEM-R-058 [India] | On a rate change the tax engine must fix each plan's rate from the invoice date and payment date, and must not recompute a plan that was invoiced and paid before the change. | `S-MEM-054` |
+| SEC-MEM-R-058 [India] | On a rate change the tax engine must fix each plan's rate from the invoice date and payment date, and must not recompute a plan that was invoiced and paid before the change. For an instalment plan the test runs on each instalment and the three dates are kept with the invoice. | `S-MEM-054`, `S-LGS-119` |
+| SEC-MEM-R-060 [India] | Opening balances of a salon, gym or other 5% no-credit business must include a step that lists the consumables and capital goods held on 22 September 2025 with the credit taken on each. It proposes a reversal for stock later used for the 5% service, and for capital goods the share for the remaining months under the capital goods rule. The proposal posts only when a person accepts it; loading without it is a check at level warn. The working is marked for the adviser. | `S-LGS-017`, `S-LGS-018` |
 
 ## Edge cases and scenarios
 
@@ -594,25 +602,17 @@ The levels named here are defaults; the entity may raise them.
 
 ## Not verified and open questions
 
-- Gym and fitness input credit: the 57th GST Council recommended limited same-line credit, but no notification was found (`S-MEM-055`). The official gazette text of Notification 06/2026 was not opened. Keep the credit parameter off until the group 99972 entry is amended.
-- A salon or gym that held input credit, stock of consumables or capital goods on 22 September 2025, when its services moved from 18% with credit to 5% without credit: whether and how much credit had to be reversed on that day was not researched. Found in audit; a CA must confirm before the opening balances of such a business are loaded.
-- Whether a prepaid package of named services is a voucher or an advance for GST. [core] The tax engine treats it as an advance. A CA must confirm.
-- Instalment plans that straddle 22 September 2025: how section 14 applies to each periodic invoice of a continuous supply should be confirmed by a CA.
-- With the voucher time-of-supply rule omitted, whether money taken on a stored-value card can itself fix the time of supply before redemption. The pack taxes on redemption.
-- Whether chair rental is renting of immovable property or a support service, its rate, and the tax treatment of revenue-share arrangements (which party supplies the customer).
-- Whether a bounce charge on a failed card, UPI or NACH debit is treated like a cheque dishonour penalty. Circular 178 speaks of cheque dishonour (`S-MEM-023`).
-- NPCI rules for e-NACH limits, retries and return codes.
-- The RBI's draft 2026 prepaid instrument directions were not found in final form; re-check the closed system text.
-- GST rates for make-up, skin care and other cosmetics; read the rate table by HSN.
-- Whether tax is deducted on rent excluding GST, and how this applies to co-working fees (rent or contract).
-- Whether the central bank's rules for closed-system prepaid instruments allow a card to be redeemed for cash has not been verified. Review the level of the check in SEC-MEM-R-021 once it is.
-- Treatment of tips in GST value where they appear on the bill.
-- State licences for salons, spas and gyms, police or municipal rules, and music licences.
-- The Ind AS 115 text was read from a copy; the MCA site refused automated access. The Payment and Settlement Systems Act text is a PRS India copy.
+- How much credit on stock and capital goods held on 22 September 2025 must be reversed when a service moved to 5% without credit is not worked out in any circular (needs adviser).
+- A prepaid package of named services is taxed on receipt as an advance, and that it is not a voucher is a reading no circular confirms (needs adviser).
+- Who supplies the customer in a stylist revenue share, and whether a chair is let or a support service given, depends on the contract; the rate is 18% either way (needs adviser).
+- Whether a bounce charge on a failed card, UPI or bank mandate is outside GST like a cheque dishonour penalty is not stated in the circular, which names cheques only (needs adviser).
+- NPCI limits, retry rules and return codes for bank-account mandates are held as parameters until the member circulars are read (needs live access).
+- A voluntary tip shown on the bill and passed on in full is kept out of the taxable value, a reading that no official text confirms (needs adviser).
+- Licences for salons, spas and gyms, police or municipal rules and music licences are loaded from the State overlay (State-specific).
 
 ## Verification
 
-Checked on 27 December 2026. 46 statutory claims of the first draft were re-opened at source: 44 confirmed, 2 corrected, 0 unconfirmed. Four claims were added (`S-MEM-052` to `S-MEM-055`). The draft had missed the 57th GST Council recommendation on gym input credit.
+Checked on 27 December 2026. 46 statutory claims of the first draft were re-opened at source: 44 confirmed, 2 corrected, 0 unconfirmed. Four claims were added (`S-MEM-052` to `S-MEM-055`). The draft had missed the 57th GST Council recommendation on gym input credit. The Ind AS 115 text was read from a copy because the ministry site refused automated access, and the payment systems Act from a PRS India copy.
 
 - `S-MEM-001`: composition under section 10(2A) has five disqualifications, not two.
 - `S-MEM-033`: the electronic-transfer offence needs a legally enforceable debt, notice within 30 days and non-payment within 15 days.

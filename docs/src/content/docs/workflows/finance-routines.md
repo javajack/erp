@@ -163,7 +163,7 @@ Routines triggered by events, not dates.
 | New employee or contractor | Decide salary or contract; set withholding | Party type drives the tax engine |
 | New branch, state or registration | Register, set up numbering, decide transfer pricing between registrations | Organisation model; guided setup |
 | Turnover nears a threshold | Prepare for registration, e-invoicing, audit or a change of filing frequency | Threshold facts with early warning |
-| Fixed asset bought or sold | Capitalise, tag, start book depreciation when available for use (`04-063`); tax on sale | Asset register with tax depreciation |
+| Fixed asset bought or sold | Capitalise, tag, start book depreciation when available for use (`04-063`); tax on sale | Asset register with tax depreciation, in the [assets module](/modules/assets-and-projects/) or outside it [decision OPUS-13] |
 | Loan drawn or repaid | Schedule, interest, lender reporting | Loan schedules |
 | Customer disputes or returns | Credit note within the legal window; adjust tax | Lineage to the original invoice; time-limit warning |
 | Supplier invoice wrong or missing on the portal | Chase missing invoices. For visible errors, reject or hold pending where allowed and within time (`01-158`, `01-159`, `01-349`); hold credit | Supplier-compliance agent |
@@ -213,6 +213,8 @@ flowchart LR
 | Race | In a stable key order serialize affected balances, identities and period versions. Recheck under lock and commit document, balanced journal, allocations, audit and outbox together. Never use a nonpositive exchange rate. Use bounded batches, stable cursors and per-item results. A resumed job skips successes. |
 | Delivery | Deduplicate event IDs, compare aggregate versions and fetch missing history on gaps. For uncertain external outcomes retain the intent and reconcile by provider reference before retry. Never infer success from a timeout, a file or a screenshot. Only the issuer supplies an acknowledgement. |
 | Error | Return [problem details](/ai/api-design/#errors) with `code`, `field`, `rule`, `fix_hints`, `retryable`, `retry_after` and `trace_id`. MCP carries the same structured result. Redact inaccessible objects even on replay. Test simultaneous UI and agent submission, a crash after commit, revoked access and out-of-order callbacks. Each event has one effect. |
+
+A listed exception or override is assigned or closed with `task.review` (POST `exceptions/{id}:review` / `draft.review_task`). It needs the review grant, changes only the task, and emits `exception.reviewed`. A correction is a separate operation. An agent may assign a task or add evidence. A person records the final disposition of an override. Names are in the [operation catalogue](/ai/operation-catalogue/).
 
 ## Requirements
 

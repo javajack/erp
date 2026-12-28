@@ -423,20 +423,20 @@ Printing groups often run a factory, a city booking office and a second unit, so
 
 | Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Ledger, parties, open items, GST returns | [core] | Standard settings | Day one |
-| Goods, service and job work classification on order lines | [core] [module: trade] | Classification parameters | Day one |
-| Estimate, order, advance and job card | [core] [module: trade] [module: manufacturing] | Order and job templates | Day one |
-| Paper, board and film attributes and reel stock | [module: inventory] | Master fields | Day one |
+| Ledger, parties, open items, GST returns | [core] · India statutory pack | Standard settings | Day one |
+| Goods, service and job work classification on order lines | [core] [module: trade] · India statutory pack, sector configuration | Classification parameters | Day one |
+| Estimate, order, advance and job card | [core] [module: trade] [module: manufacturing] · sector configuration | Order and job templates | Day one |
+| Paper, board and film attributes and reel stock | [module: inventory] · sector configuration | Master fields | Day one |
 | Customer material and job worker registers | [module: manufacturing] | Stock locations, reports | Day one |
-| Exempt and common credit reversal | [core] | Rule references | Day one |
-| MSME due date and interest | [core] | Rule references, report | Day one |
-| Wastage norms and abnormal loss | [core] | Parameters, account bindings | Next |
-| Inverted duty refund working | [core] | Report | Next |
-| Publishing: titles, returns and royalty | [core] [module: trade] | Master fields, parameters, templates | Next |
-| Election and statutory print registers | [core] | Register, checklist | Next |
-| Plastic packaging quantity capture | [core] | Item attributes, report | Next |
-| Area-based flex estimating and site work | [core] | Pricing parameters | Later |
-| Print on demand order integration | [core] | File map | Later |
+| Exempt and common credit reversal | [core] · India statutory pack | Rule references | Day one |
+| MSME due date and interest | [core] · India statutory pack | Rule references, report | Day one |
+| Wastage norms and abnormal loss | [core] · sector configuration | Parameters, account bindings | Next |
+| Inverted duty refund working | [core] · India statutory pack | Report | Next |
+| Publishing: titles, returns and royalty | [core] [module: trade] · sector configuration | Master fields, parameters, templates | Next |
+| Election and statutory print registers | [core] · sector configuration | Register, checklist | Next |
+| Plastic packaging quantity capture | [core] · sector configuration | Item attributes, report | Next |
+| Area-based flex estimating and site work | [core] · sector configuration | Pricing parameters | Later |
+| Print on demand order integration | [core] · sector configuration | File map | Later |
 
 The pack builds on the [posting engine](/core/posting-engine/), [external subledgers](/core/external-subledgers/), [pack architecture](/compliance/pack-architecture/) and [rule packs](/adaptability/rule-packs/).
 

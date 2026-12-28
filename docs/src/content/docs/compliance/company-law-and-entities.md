@@ -61,7 +61,7 @@ For each filing snapshot rebuild open amounts at the reporting date from invoice
 |---|---|---|
 | Accounting Standards with small-entity reliefs | Most small and medium companies and non-company entities | Default ledger layer; reliefs recorded as dated elections |
 | Ind AS | By entity class, listing venue, qualifying net worth and specified group links, with an SME exchange carve-out (`04-254`, `02-304`) | Additional treatments (leases on balance sheet, revenue by performance obligation, expected credit loss); Division II for ordinary Ind AS companies and Division III for covered Ind AS NBFCs (`R-CMP-048`, `02-162`). If a specialist format is unavailable, flag the gap and offer a mapped trial balance for professional completion. Supported through the tax-or-statutory **layer** mechanism where a group member needs both [review S4-83] |
-| Tax computation standards | Earlier guidance covers qualifying mercantile taxpayers. Confirm current scope before use (`12-017`) | Tax layer adjustments |
+| Tax computation standards | The 2025 Act lets the Government notify the classes covered (`S-LIT-018`). The earlier notification continues (`S-LIT-002`): taxpayers on the mercantile system, except individuals and Hindu undivided families not liable to tax audit (`12-017`). No newer notification was found [review L2-052] | Tax layer adjustments |
 
 The classification tests for "small company", "small and medium company" for accounting reliefs, the professional body's MSME versus Large classification for non-company entities (`02-227`), and "micro or small enterprise" for supplier payments are **four different tests** with different thresholds. The platform keeps four separate facts and never derives one from another.
 
@@ -69,12 +69,12 @@ The classification tests for "small company", "small and medium company" for acc
 
 | Step | Model |
 |---|---|
-| Supplier status | Registration number and category with evidence and date; status as at each transaction |
+| Supplier status | Registration number and category with evidence and date; status as at each transaction. By default a supplier registered only for trade is outside the tax disallowance, with a warning, because the Ministry limits traders' benefits to priority sector lending and no court or tax board text decides the point [review L2-041]. A supplier that also makes goods or gives services is covered by default [review L2-042]. Protection starts from the registration date by default; the Supreme Court has referred earlier supplies to a larger bench, so show those as a warning [review L2-043]. High Courts differ on works contracts, so warn and use contract interest [review L2-044] |
 | Clock | Start per accepted quantity or service milestone from delivery or performance, adjusted for the timely written objection below. Without written terms pay within 15 days. With them use the earlier of the agreed date and acceptance plus 45 days (`R-CMP-007`). A late invoice does not reset either date. Show missing evidence and a provisional earliest exposure [review S4-30] |
 | Alerts | Due-soon and overdue lists per supplier; payment proposals prioritise them |
-| Interest | From the appointed day without written terms or the day after the applicable agreed deadline, apply three times the RBI Bank Rate with monthly rests (`R-CMP-007`). Split at rate changes and partial settlements. Show base, days, rate source and accrued interest separately. Debit delayed-payment interest expense and credit interest payable for the new accrual only [review S4-31] |
+| Interest | From the appointed day without written terms or the day after the applicable agreed deadline, apply three times the RBI Bank Rate with monthly rests (`R-CMP-007`). Count months from the appointed day, with simple daily interest in the last part month. The part-month method is our convention, since the Act is silent [review L2-046]. Split at rate changes and partial settlements. Show base, days, rate source and accrued interest separately. Debit delayed-payment interest expense and credit interest payable for the new accrual only [review S4-31] |
 | Tax effect | Track each otherwise deductible principal slice through its deadline, even after close. A March balance due in April paid on time has no delay adjustment. If late, defer to the actual payment year even if paid before the return deadline. Release each prior disallowance once. Track disallowed statutory interest separately, without release on payment (`R-CMP-007`, `R-CMP-008`, `02-220`). Keep tax adjustments outside supplier principal [review S4-32] |
-| Reporting | For specified companies test pending amounts over 45 days from acceptance or deemed acceptance (`02-221`). Include the form's paid-late amounts too (`R-CMP-009`). Separately reconcile Schedule III and audited buyer disclosures of principal, delayed payments, paid, accrued and continuing interest (`02-216`) [review S4-31] |
+| Reporting | For specified companies test pending amounts over 45 days from acceptance or deemed acceptance (`02-221`). Include the form's paid-late amounts too (`R-CMP-009`). The return is due by 31 October for April to September and by 30 April for October to March (`S-LIT-039`) [review L2-047]. Separately reconcile Schedule III and audited buyer disclosures of principal, delayed payments, paid, accrued and continuing interest (`02-216`) [review S4-31] |
 | Disputes | A written objection within 15 days shifts acceptance to the date the supplier removes the objection (`02-213`); the evidence is kept |
 
 Late payment by buyers and the 45-day rule are among the best-evidenced pains on both sides of the ledger ([pain points](/evidence/pain-points/)).
@@ -97,7 +97,11 @@ The obligation generator produces the entity's cycle: board and general meetings
 - Audit trail, India backups and retention: 02-151 to 02-157, 02-300, 02-320, 02-321; 09-224 to 09-227.
 - Framework gates and reliefs: 04-240 to 04-256; 02-169 to 02-173, 02-192, 02-193, 02-209 to 02-211.
 - Small-supplier payment rules and reporting: 02-213 to 02-223.
-- Open points (LLP audit trigger where only one limit is exceeded, final formats for non-company statements, some registrar relief notices) are under [verify before build](/roadmap/verify-before-build/).
+- LLP audit where only one limit is exceeded: the rule exempts an LLP when turnover does not exceed ₹40 lakh or contribution does not exceed ₹25 lakh (`S-LIT-042`). Practice requires audit when either is crossed. Default to audit and show the rule's words. [review L2-087]
+- Developers outside Ind AS: use percentage of completion where the sale has the substance of a construction contract, after approvals, 25% of construction cost, 25% of saleable area sold and 10% of each agreement received (`S-LIT-044`, `S-LIT-045`). Other sales follow the revenue standard. [review L2-090]
+- Doubtful debts outside Ind AS stay under AS 4, with a group estimate allowed (`S-LIT-046`). Expected credit loss belongs to the Ind AS layer only. [review L2-091]
+- A Hindu undivided family's return is verified by the karta, or by another adult member if the karta is abroad or incapacitated (`S-LIT-019`). [review L2-053]
+- Open points (final formats for non-company statements, some registrar relief notices) are under [verify before build](/roadmap/verify-before-build/).
 
 ## Requirements
 
@@ -119,4 +123,4 @@ The obligation generator produces the entity's cycle: board and general meetings
 
 ## Open questions from review
 
-[review S4-34] Which single-limit LLP audit cases, non-company statement versions, registrar relief notices, DIN cohorts and precise half-yearly MSME filing deadlines are confirmed? How should disputed trader eligibility, registration after supply, excessive written terms and part-month interest day counts be treated in each applicable jurisdiction?
+[review S4-34] Which non-company statement versions and registrar relief notices are confirmed? [review L2-041] Trader eligibility, registration after supply, works contracts and the single-limit LLP audit are settled as defaults with warnings above, but the law itself is still disputed. The half-yearly filing dates are settled. Written terms beyond 45 days are cut to 45 days (`R-CMP-007`).

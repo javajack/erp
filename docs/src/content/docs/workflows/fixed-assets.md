@@ -1,6 +1,6 @@
 ---
 title: "Fixed assets"
-description: "Asset register, capitalisation, depreciation under company law and tax law, transfers and disposal."
+description: "Capitalisation and asset journals, with the register owned by the assets module, depreciation under company law and tax law, transfers and disposal."
 sidebar:
   order: 5
 ---
@@ -90,9 +90,11 @@ A holder of the permission [change accounting configuration](/multi-entity/acces
 
 ## Requirements
 
+The register records and depreciation schedules behind these requirements belong to the [assets module](/modules/assets-and-projects/). The core keeps capitalisation and the journals. With the module off, values come from an outside register or a supported journal. [decision OPUS-13]
+
 | ID | Requirement | Priority |
 |---|---|---|
-| FA-01 | Asset register with cost components, location, custodian and dimensions | P1 |
+| FA-01 | [module: assets and projects] Asset register with cost components, location, custodian and dimensions | P1 |
 | FA-02 | Capital work in progress and capitalisation | P1 |
 | FA-03 | Depreciation runs per layer with pro-rata rules from pack tables | P1 |
 | FA-04 | Tax-law block computation alongside asset-wise statutory depreciation | P1 |

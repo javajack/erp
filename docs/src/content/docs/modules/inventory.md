@@ -30,7 +30,7 @@ The module tells a business what stock it has, where it is, which batch or seria
 flowchart LR
   CORE["Core masters, documents, posting and tax engines"] --> INV["Inventory"]
   SL[("Stock ledger")] --> INV
-  INV --> MFG["Manufacturing (requires)"]
+  INV -.-> MFG["Manufacturing (uses, recommended)"]
   INV -.-> TRD["Selling and buying (uses)"]
   INV -.-> POS["Point of sale (uses)"]
   INV -.-> AST["Fixed assets and projects (uses)"]
@@ -40,7 +40,7 @@ flowchart LR
 | Rule | Detail |
 |---|---|
 | Requires | The core only |
-| Required by | Manufacturing |
+| Required by | No module. Manufacturing uses it, and it is recommended there [decision OPUS-7] |
 | Enable | On any date; a date other than a period start is a check at level ask for a reason. Needs inventory accounts, a goods received not billed account, a stock adjustment account, at least one location, opening stock and a tie-out; an unmet need is a check at the same level [decision SWEEP-R1-6]. From that date the source of stock for any branch that uses the module is the module, not a feed [decision MC-4] |
 | Presentation | The entity chooses perpetual accounting (stock events post to inventory accounts as they happen; the default) or periodic accounting (purchases are expensed and closing stock is entered at period end by the period-end stock entry, [`J227`](/core/posting-rule-catalogue/#periodic-stock-accounting)). Quantities are tracked either way [decision INV-7] |
 | Disable | On any date. A date other than a period boundary, manufacturing still enabled, an open stock document or reservation, or stock neither zero nor handed to a feed at an equal value is a check at level ask for a reason. Open documents stay readable and are finished or cancelled in the core. Balances move by the cut-over entry on that date [decision SWEEP-R1-6] |
@@ -94,13 +94,7 @@ Without selling and buying, inventory's plain receipt and issue documents do the
 
 Packing slips are enough for dispatch. Transporter and vehicle details are free fields on the dispatch. Trips and carriers can be added later. [decision INV-6]
 
-### Cycle counts and custody
-
-[review S2-9] Schedule rotating blind counts by bin, lot and risk. Accept mobile scans, tag readers, scale readings (gross, tare, unit and precision) and manual counts. Deduplicate device events. Pin a cutoff sequence, roll intervening movements to the observation time and distinguish uncounted from counted zero. Show expected and actual pieces, weight and cost on review. Warn on variances and offer recount or linked adjustment.
-
-Separate owned, consigned, customer-owned, quarantined and transit quantities. Third-party goods in custody stay out of owned value. Produce a holder confirmation with opening, dispatches, receipts, accepted loss, balance, ageing, disputes and signed evidence. Ask for a reason on client property differences.
-
-Serialize reserve, release and pick against the same availability version. Subtract outstanding reservations once, retire consumed holds atomically and show any overcommitment separately with a warning. A retry cannot release or consume a hold twice.
+Counting, custody and physical evidence are in one section: [physical evidence and counts](#physical-evidence-and-counts). [decision OPUS-6]
 
 ## Negative stock
 
@@ -308,7 +302,7 @@ Settings are declared in the registry, dated and audited.
 | `stock.availability` | query | On hand, reserved, ordered, projected |
 | `stock.reconcile` | query | Tie to control accounts with differences |
 | `stock.movement.preview`, `stock.movement.commit` | preview, commit | Issue, receipt, transfer, repack; preview shows adjustments |
-| `stock.document.cancel.preview`, `.commit` | preview, commit | Reversal and the resulting adjustments |
+| `document.cancel.preview`, `.commit` ([core]) | preview, commit | Reversal of a stock document and the resulting adjustments. Named `stock.document.cancel` until 28 December 2026 |
 | `stock.count.preview`, `stock.count.commit` | preview, commit | Post a count |
 | `stock.opening.preview`, `.commit` | preview, commit | Opening stock and tie-out |
 | `stock.standard_cost.preview`, `.commit` | preview, commit | Set a cost and revalue |
@@ -318,6 +312,8 @@ Settings are declared in the registry, dated and audited.
 | `stock.inspection.preview`, `.commit` | preview, commit | Record a result |
 | `stock.item.preview`, `.commit` | preview, commit | Stock fields of an item |
 | `stock.location.lock.preview`, `.commit` | preview, commit | Move a stock lock date (administrative) |
+
+Routes, MCP tools, permissions, retry rules and events of these operations are in the [operation catalogue](/ai/operation-catalogue/), which is the single source for names.
 
 ## Working beside an external feed
 
@@ -334,14 +330,27 @@ Settings are declared in the registry, dated and audited.
 
 ## Physical evidence and counts
 
-[module: inventory] MOD-INV-R-003, MOD-INV-R-005, MOD-INV-R-010 and MOD-INV-R-020 extend [kernel stock entries](/modules/module-contract/#the-stock-ledger) and [J183, J185 and J186](/core/posting-rule-catalogue/). Use these records for mobile distribution, retail, textiles, cable, kitchens, commodities and site stores.
+[module: inventory] One section covers counting, custody and the evidence behind them. MOD-INV-R-003, MOD-INV-R-005, MOD-INV-R-010 and MOD-INV-R-020 extend [kernel stock entries](/modules/module-contract/#the-stock-ledger) and [J183, J185 and J186](/core/posting-rule-catalogue/). Use it for mobile distribution, retail, textiles, cable, kitchens, commodities and site stores. It replaces the separate section on cycle counts and custody from 28 December 2026. [decision OPUS-6]
 
-- [module: inventory] Key each scale reading by device, epoch, session and sequence. Keep raw gross, tare, net, unit, precision and stability. Link a manual superseding ticket to the reading. Warn on instability, implausible tare and changed readings. Never count retransmission as another load.
-- [module: inventory] Extend STK-R-120 packing with parent label, measured cuts, child and remainder labels, bale membership history, loss and return grade. Reconcile measured parent to children plus remaining and loss under the original conversion. Packaging itself changes no value.
-- [module: inventory] `stock.inspection.commit` preserves expected and scanned serial, owner evidence and grade separately. Record unknown goods in unvalued custody pending identification. Ask for a reason on ownership conflicts. Link later acceptance or release to the same physical units.
-- [module: inventory] `stock.count` splits opening, load, issues, returns, transfers, physical closing and variance by session, shift, vehicle or location, owner and ingredient. Distinguish still aboard from lost. Late evidence replays the count and posts linked differences. One fulfilled share takes one dated kit revision and issue or an existing manufactured output. Suggested counts remain proposals.
+### Counting
 
-[pack] Supply scale columns, piece and bale labels, grading terms, kit ratios, tolerances and count sheets. Warn on unexplained differences.
+- [module: inventory] (MOD-INV-R-024) Schedule rotating blind counts by location, bin, lot and risk. Suggested counts stay proposals. Accept mobile scans, tag readers, scale readings and manual counts, and count each device event once. [review S2-9]
+- [module: inventory] (MOD-INV-R-025) Pin a cutoff sequence, roll intervening movements to the observation time, and keep uncounted apart from counted zero. `stock.count` splits opening, load, issues, returns, transfers, physical closing and variance by session, shift, vehicle or location, owner and ingredient. Distinguish goods still aboard from goods lost. Late evidence replays the count and posts linked differences. [review S2-9]
+- [module: inventory] (MOD-INV-R-026) On review show expected and actual pieces, weight and cost. A variance in the business's own stock is a check at level warn, offers a recount or a linked adjustment, and appears on the [owner's daily exception list](/workflows/reporting/#daily-and-month-end-views). A variance in goods that belong to someone else is a check at level ask for a reason. [review S2-9] [decision OPUS-12]
+
+### Custody
+
+- [module: inventory] (MOD-INV-R-027) Separate owned, consigned, customer-owned, quarantined and transit quantities. Third-party goods stay out of owned value. The holder confirmation shows opening, dispatches, receipts, accepted loss, balance, ageing, disputes and signed evidence. [review S2-9]
+- [module: inventory] (MOD-INV-R-028) `stock.inspection.commit` keeps expected and scanned serial, owner evidence and grade separately. Record unknown goods in unvalued custody pending identification. Ask for a reason on ownership conflicts. Link later acceptance or release to the same physical units.
+- [module: inventory] (MOD-INV-R-029) Serialize reserve, release and pick against the same availability version. Subtract outstanding reservations once, retire consumed holds atomically and show any overcommitment separately with a warning. A retry cannot release or consume a hold twice. [review S2-9]
+
+### Weights, packs and kits
+
+- [module: inventory] (MOD-INV-R-030) Key each scale reading by device, epoch, session and sequence. Keep raw gross, tare, net, unit, precision and stability. Link a manual superseding ticket to the reading. Warn on instability, implausible tare and changed readings. Never count retransmission as another load.
+- [module: inventory] (MOD-INV-R-031) Extend STK-R-120 packing with parent label, measured cuts, child and remainder labels, bale membership history, loss and return grade. Reconcile measured parent to children plus remaining and loss under the original conversion. Packaging itself changes no value.
+- [module: inventory] (MOD-INV-R-032) One fulfilled share takes one dated kit revision and issue, or an existing manufactured output, never both.
+
+[pack] Supply scale columns, piece and bale labels, grading terms, kit ratios, tolerances and count sheets.
 
 ## Requirements
 
@@ -370,6 +379,15 @@ Settings are declared in the registry, dated and audited.
 | MOD-INV-R-021 | Every write has a preview showing stock entries, adjustments and journal | C9 |
 | MOD-INV-R-022 | Statutory treatment of stock events is read from packs | C10 |
 | MOD-INV-R-023 | When selling and buying is off, inventory's plain receipt and issue documents do the job of goods receipt and delivery [decision INV-5] | C8 |
+| MOD-INV-R-024 | Rotating blind counts are scheduled by location, bin, lot and risk; suggestions are proposals and each device event is counted once [decision OPUS-6] | C6, STK-R-240 |
+| MOD-INV-R-025 | A count has a pinned cutoff, separates uncounted from counted zero, and takes late evidence as a linked difference [decision OPUS-6] | C2, C3 |
+| MOD-INV-R-026 | A variance in own stock warns and goes to the owner's daily exception list; a variance in goods of someone else asks for a reason [decision OPUS-6] [decision OPUS-12] | C4 |
+| MOD-INV-R-027 | Owned, consigned, customer-owned, quarantined and transit quantities stay separate, and third-party goods carry no owned value [decision OPUS-6] | C4 |
+| MOD-INV-R-028 | Expected and scanned identity, owner evidence and grade are kept apart; unknown goods sit in unvalued custody [decision OPUS-6] | C2 |
+| MOD-INV-R-029 | Reserve, release and pick are serialised against one availability version, and a hold is used once [decision OPUS-6] | C1, STK-R-260 |
+| MOD-INV-R-030 | A scale reading has one device identity and keeps its raw values; a resend is not another load [decision OPUS-6] | C1 |
+| MOD-INV-R-031 | Measured cuts, remainders and loss reconcile to the parent pack without changing value [decision OPUS-6] | C2, STK-R-120 |
+| MOD-INV-R-032 | A fulfilled kit share uses one dated kit revision or one manufactured output [decision OPUS-6] | C1 |
 
 ## Decisions taken
 

@@ -77,7 +77,7 @@ A company that is also registered under GST follows all the rows that apply to i
 | Person | Income from business or profession over | Or turnover over | Test |
 |---|---:|---:|---|
 | Individual or HUF (non-specified) | 2,50,000 | 25,00,000 | Either limit, in any one of three preceding tax years; likely figure if newly set up. Show both tests and their evidence. The reading that both must be crossed is listed in the open questions (`R-BK-009`, `R-SW-042`) [review S2-52] |
-| Others (non-specified) | 1,20,000 | 10,00,000 | Same. The Gazette and the department's section extract give ₹1,20,000 (`R-SW-040`, `R-SW-042`). One searchable copy of the amended Act displays 12,00,000, which is above the turnover limit and is read here as a transcription error; see the open questions [review S2-52] |
+| Others (non-specified) | 1,20,000 | 10,00,000 | Same. The Gazette and the department's section extract give ₹1,20,000 (`R-SW-040`, `R-SW-042`). One searchable copy of the amended Act displays 12,00,000, which is a transcription error. The 2026 amendments did not change the figure (`S-LIT-016`) [review S2-52] [review L2-048] |
 | Specified professions | No limit in the Act | No limit | Rule 46 gives a ₹1,50,000 receipts exception for its named list (`02-317`) |
 
 The list in rule 46(2) is not the same as the specified professions of section 62(4). It names authorised representatives and film artists, and does not name information technology or company secretaries (`R-BK-010`, `R-BK-012`). A medical practitioner on the list also keeps a daily case register and an inventory of drugs and consumables (`R-BK-083`).
@@ -477,6 +477,8 @@ The view by bill groups the settlements of one bill under it. Payables use the s
 
 ### Daily collections and settlement workbench
 
+[core] The four views belong to the core, not to a module or a pack; a pack only sets labels and groupings. Collections is RPT-R-276, field cash RPT-R-277, settlement RPT-R-278 and funding RPT-R-279. [decision OPUS-9]
+
 [review S2-54] Offer the following as saved report definitions and scoped MCP and API queries. Drill right from a phone to the outstanding bill and next action.
 
 | View | Rows and actions |
@@ -614,13 +616,15 @@ The five MSMED disclosures (`R-BK-032`) print as a note under the statements:
 ~~~yaml
 report: msme_payables
 parameters: { view: watch_list | schedule_iii | disclosures }
-rows: supplier_transactions_by_view  # [review S2-56]
+rows: supplier_transactions_by_view  # [review S2-56] [decision OPUS-8]
 scope: { watch_list: eligible_paid_and_open, disclosures: eligible_paid_and_open, schedule_iii: all_trade_balances }
 columns: [supplier, registration, bill, accepted_on, agreed_date, lawful_date, pending, days_late, act_interest]
 measures: [pending, act_interest]
 filters: { entity: param, as_on: param }
 drill: settlements
 ~~~
+
+The row source and the scope values are defined in the [definition grammar](/workflows/reporting/#definition-grammar). The watch list and the disclosures keep paid bills in scope, because interest on a late payment stays reportable. The Schedule III view takes every open trade payable. [decision OPUS-8]
 
 ## Sales and purchase summaries for GST
 
@@ -696,13 +700,15 @@ The books also keep the advance register that rule 56 asks for (`R-BK-020`): dat
 ~~~yaml
 report: tax_summary
 parameters: { side: outward | inward, view: rate | b2b_b2c | hsn | advances | documents }
-rows: document_tax_bases_with_component_totals  # [review S2-57]
+rows: document_tax_bases_with_component_totals  # [review S2-57] [decision OPUS-8]
 columns: [rate, kind, hsn, uqc, quantity, taxable, igst, cgst, sgst, utgst, cess, total]
 measures: [taxable_sum, tax_sum, count]
 filters: { entity: param, registration: param, period: param }
 checks: [agrees_with_tax_ledgers, hsn_equals_rate_total]
 drill: voucher
 ~~~
+
+The row source is defined in the [definition grammar](/workflows/reporting/#definition-grammar): one row per document line and tax treatment, so the taxable base is counted once. No `scope` is stated, because the registration, period and side already fix the population. [decision OPUS-8]
 
 ## Tax deduction and collection register
 
@@ -813,6 +819,10 @@ drill: stock_ledger
 | RPT-R-273 | Ageing must run by bill date or due date with user-set buckets | `R-BK-063` |
 | RPT-R-274 | An item must fall in the first bucket whose upper limit is not below its age; by due date, items not past due must show as Not due | (E-ACC-RPT-CORE-1-085, E-ACC-RPT-CORE-1-086); [open items](/core/open-items/#instalments-and-overdue); Design decision: an item due on the as-on date is Not due, where the source ERP ages it in the first bucket |
 | RPT-R-275 | The outstanding total must equal the control accounts; a difference must be shown | Design decision: [open items proof](/core/ledger-kernel/#projections-and-integrity-checks) |
+| RPT-R-276 | [core] The collections view must group open instalments by collector and by any dimension, with promise, contact, proof, dispute, retention and genuine collectible remainder. A promise settles nothing [decision OPUS-9] | Design decision: one list to collect from |
+| RPT-R-277 | [core] The field cash view must roll custody forward by holder, from receipts issued through hand-ins and counted differences to bank deposits, and show late hand-ins and drops not banked [decision OPUS-9] | Design decision: [cash and field custody](/core/open-items/#cash-and-field-custody) |
+| RPT-R-278 | [core] The settlement view must allocate each payer's advice by source line, show deductions by kind and link the statement and the bank line to one settlement, so a re-import changes nothing [decision OPUS-9] | Design decision: an event is counted once |
+| RPT-R-279 | [core] The funding view must project daily cash from expected collections and dated payments, show the earliest shortfall and keep financing apart from collection [decision OPUS-9] | Design decision: [forecasts](/workflows/budgets-and-forecasts/) |
 | RPT-R-280 | Overdue interest must be simple interest by days on the overdue principal, sliced at each settlement, with rate, grace and day count stored | `R-BK-066`, `R-BK-067`, `R-BK-068` |
 | RPT-R-281 | The interest report must post nothing; a charge must be a debit note with tax decided by the tax engine | `R-BK-027`, `R-BK-028` |
 | RPT-R-290 | Small-supplier reports must compute the lawful date from acceptance, the agreed date and the 45-day cap, using the supplier's status on the transaction date | `R-BK-029`, `R-BK-030` |
@@ -850,23 +860,21 @@ Each claim id on this page is recorded with its source and locator in the resear
 
 ## Open questions from review
 
-[review S2-60] Section 62(2)(a) shows ₹1,20,000 in the Gazette and department extract but ₹12,00,000 in the searchable amended Act. The table above uses ₹1,20,000 and reads the extra zero as a transcription error. Confirm against the operative text and resolve the individual and HUF single-limit question before certifying coverage. `R-SW-040` `R-SW-041` `R-SW-042`
+[review S2-60] The ₹1,20,000 figure is confirmed. [review L2-048] Does the word "and" in section 62(2)(d) mean an individual or HUF must cross both limits (`S-LIT-017`)? No ruling was found. The page keeps the either-limit test as the safer reading, with a warning. [review L2-049] `R-SW-040` `R-SW-041` `R-SW-042`
 
-[review S2-60] Confirm the current GST portal validation severity, complete 2026 rate and corrigendum chain, annual form utility fields, the section-by-section commencement of the MSMED Amendment Act (secondary reports give 15 October 2026 for the penalty and disclosure provisions, 15 December 2026 for the council provision, and no date yet for mediation and recovery), monthly interest rest convention and transitional deductions. The register examples are test data.
+[review S2-60] Confirm the current GST portal validation severity, complete 2026 rate and corrigendum chain, and annual form utility fields. The register examples are test data. The Gazette settles the MSMED Amendment Act: sections 2 to 7, 11 and 13 to 17 from 15 October 2026 and section 12 from 15 December 2026. Sections 8 to 10 have no date (`S-LIT-038`). [review L2-045]
 
 ### Not verified and open questions
 
-- The CGST Act copy read is as amended to 1 January 2022 and the Rules copy is the 2021 consolidation. Later amendments to sections 12, 13, 15, 35, 36 or rules 56 and 57 were not excluded. The rule 14B records provisions were checked against the Gazette. [review S2-53]
-- The amended department text and the Gazette give conflicting searchable figures for section 62. See the discrepancy above. [review S2-52]
-- Rule 46(2) does not name information technology or company secretaries, which section 62(4) treats as specified professions. Whether rule 46 retention reaches them needs a tax professional's view.
-- Companies (Accounts) Rules rule 3 rests on secondary-source claims already recorded. No later amendment was found, but the official text was not opened in this session.
-- The section 37(2)(g) effect needs a tax professional's check for bills that straddle 1 April 2026.
-- Some sections of the MSMED Amendment Act, 2026 (mediation, recovery and pre-deposit) were reported as not yet in force.
+- The CGST Act copy read is as amended to 1 January 2022 and the Rules copy is the 2021 consolidation. The current consolidated text was then compared. The voucher clauses of sections 12 and 13 ended on 1 October 2025 (`S-LGS-064`), section 15(3)(b) changed on 1 November 2026 (`S-LGS-001`), and section 36 still asks for seventy-two months (`S-LGS-107`). Rules 56 and 57 read as before [review L1-123]. The rule 14B records provisions were checked against the Gazette. [review S2-53]
+- Rule 46(2) does not name information technology or company secretaries, which section 62(4) treats as specified professions. The general duty in section 62 applies to them. Hold their books for the same seven years by default (`S-LIT-024`). [review L2-050]
+- The daily backup rule for company books was read in the Gazette (`S-RSF-023`, `R-CMP-049`). No later amendment was found. [review L2-109]
+- For supplier bills that straddle 1 April 2026, carry each amount disallowed at 31 March 2026 as an opening item and release it once on payment. Section 37(2)(g) and its exclusion from the return-date relief are confirmed (`S-LIT-015`). The tax auditor should confirm the first year. [review L2-040]
 - Section 62(2)(d) raises the limits for individuals and HUFs. This page reads it as keeping the "either limit" test; some commentary reads that both must be crossed. The interaction between its wording and the alternatives in (a) and (b) needs confirmation. [review S2-52]
 - Day book columns rest on a training explainer. Tally prints its footer balances under the debit and credit columns as far as the help text goes; column positions were not confirmed. The exact screen layouts of Tally, BUSY and Zoho Books were not seen; their help text rarely lists columns. Marg documentation was not reached.
 - "To" and "By", "(as per details)" and "(C)" are familiar usage adopted as design, not sourced.
 - Whether on-account money should be netted against the same party's receivable in the Schedule III ageing, or shown as an advance, needs an accountant's decision.
 - Whether Schedule III ageing applies unchanged to LLP and non-corporate formats was not examined.
-- Whether GST is due on overdue interest when the debit note is raised or only on receipt: the Act gives receipt as the time of supply; the accounting entry and the invoice document need a tax review.
-- Monthly rests for Act interest (calendar month or monthly from the appointed day) are not defined here.
-- Whether GSTN's Table 12 value checks still only warn was not confirmed.
+- GST on overdue interest falls due when the supplier receives it, not when the debit note is raised (`S-LGS-063`) [review L1-031]. The accounting entry still needs a tax review.
+- Monthly rests for Act interest run from the appointed day, with simple daily interest in the last part month. The part-month method is our convention. [review L2-046]
+- Whether GSTN's Table 12 value checks still only warn can be seen only in a live account. Test before release [review L1-122].

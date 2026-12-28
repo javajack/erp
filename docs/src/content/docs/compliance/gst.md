@@ -151,6 +151,28 @@ Issue distinct registration and cancellation intents. Reconcile timeouts, duplic
 | Notified waste and scrap | From 1 November 2026 test used cooking oil 1518, plastic 3915, tyres 4004 and electronic scrap 8549 for central RCM from unregistered to registered and GST deduction from registered to registered. Include metal scrap chapters 72 to 81 in the deduction list (`R-CMP-019`, `R-CMP-020`). Retain existing metal RCM tests | Check contract, location and exceptions before deduction. Link each deduction to its invoice, GSTR-7 and supplier cash ledger evidence separately from income tax (`01-346`, `01-187`) [review S4-53] |
 | Franchise networks | Royalty classification by contract (`01-203`, `12-031`), advertising funds tracked separately, transfers between own registrations (`05-118`) | Check related-party valuation |
 
+## Rules settled by the second legal review
+
+These points were open questions. Each row is a default at level warn that the entity may change. Where the law is disputed the row says so.
+
+| Point | Rule and default |
+|---|---|
+| Discount after supply, straddling 1 November 2026 | No transition rule was found (`S-LGS-001`, `S-LGS-002`, `S-LGS-003`). Default to section 34 as in force on the note date. Warn when the supply is older and no prior agreement is linked, and record the adviser's choice [review L1-001] |
+| Recipient self-invoice IRN | The document date decides. Before 15 December 2026 it cannot be reported, from 15 to 31 December it may be (`S-LGS-059`), and from 1 January 2027 it must be (`S-LGS-005`) [review L1-004]. The self-invoice is due within thirty days of receipt (`S-LGS-060`) and its date fixes the year for the credit limit (`S-LGS-075`) [review L1-018] |
+| Movement within 50 km | Exactly 50 km is inside the relief from vehicle details. It covers only the leg to or from the transporter, and Part A is still needed (`S-LGS-052`) [review L1-007] |
+| Movement limits by State | Delhi: none up to ₹1 lakh within Delhi (`S-LGS-062`). Tamil Nadu: secondary copies give ₹1 lakh, so keep the limit unverified until the official text is loaded [review L1-011] |
+| Longer movement numbers | Accept 12 to 14 digits for e-way bills and 10 to 11 for consolidated bills. Closure and compulsory ship-to GSTIN stay on hold (`S-LGS-061`) [review L1-006] |
+| Move to a 5% rate without credit on 22 September 2025 | The rate is conditional on no credit for that service (`S-LGS-018`). List stock and capital goods held that day, reverse credit on stock later used for the 5% service and apply rule 43 to the remaining months of capital goods. No circular fixes the working, so an adviser approves it [review L1-020] |
+| Same-line credit from 1 November 2026 | It covers hotel accommodation, restaurant service and outdoor catering bought from the same line (`S-LGS-021`) [review L1-023]. It does not cover salons and gyms [review L1-022]. Where a supplier charges 18%, cap central tax credit for hotel and catering inputs at 2.5% of value, worked at the recipient registration [review L1-024] |
+| Input service distributor | There may be more than one distributor registration in a State (`S-LGS-092`). From 1 November 2026 a same-State registration may pass on credit attributable to one or more distinct persons (`S-LGS-051`) [review L1-025] |
+| Exempt-only business receiving reverse charge supplies | Disputed. Section 23(1) frees it from registration (`S-LGS-025`) and section 24(iii) asks for registration (`S-LGS-026`). Default to no reverse charge posting, show the amount at stake and ask for an adviser's decision once [review L1-026] |
+| Vouchers | The special time of supply for vouchers ended on 1 October 2025 (`S-LGS-064`). Tax the goods or services when they are supplied, under the ordinary rule [review L1-035] |
+| Fifty per cent credit option | Only a person supplying deposit, loan or advance services may use section 17(4) (`S-LGS-094`) [review L1-075] |
+| Development rights and landowner flats | Tax falls due on the completion certificate or first occupation (`S-LGS-023`). Value the landowner's flats at the price of similar flats sold nearest the transfer date, less land (`S-LGS-022`) [review L1-039] |
+| Compensation cess | Ended on 22 September 2025 except for tobacco goods and pan masala. All entries are nil from 1 February 2026 (`S-LGS-066`) [review L1-076] |
+| Commission from a foreign principal | The intermediary place rule ended on 30 March 2026 (`S-LGS-057`). The place is now the recipient's location [review L1-092] |
+| Bills approved on 28 December 2026 | Integrated tax changes are proposed from 1 January 2027 and central tax changes from 1 April 2027 (`S-LGS-058`). Assent was not found. Keep them inactive until the gazette text is loaded [review L1-092] [review L1-093] |
+
 ## What the agents do
 
 | Agent | GST work |
@@ -224,4 +246,4 @@ The top-ranked user pains this pack answers: visibility of supplier-filing statu
 
 ## Open questions from review
 
-[review S4-55] Which current state movement exemptions and limits have primary texts, especially Delhi and Tamil Nadu? Which production endpoints accept the longer e-way identifiers and Metro, and which 3B cells remain editable by period? How will each IRP handle January recipient reporting and transactions straddling commencement? Confirm product-level cess mapping and any additional ISD transition before automation. Which version of the post-supply discount rule governs a supply made before 1 November 2026 whose discount is given after it? No transitional provision was found, so until it is clarified show both treatments and send the line to review.
+[review S4-55] State movement limits other than Delhi still need their own primary texts, Tamil Nadu first [review L1-011]. Three points need a live account: which production endpoints accept the longer e-way identifiers and Metro, which 3B cells remain editable by period, and what each IRP accepts for recipient self-invoices in January [review L1-006] [review L1-122]. The discount transition, cess mapping, distributor and self-invoice date questions are answered in [the section above](#rules-settled-by-the-second-legal-review).

@@ -590,17 +590,17 @@ Independent check on 27 December 2026. Claims for this page and its companion (`
 
 ## Open questions from review
 
-[review S2-45] Confirm the treatment of current deposits and medium enterprise ageing, the complete consolidated and regulator-specific disclosures and any superseding notifications affecting reliefs. Confirm the start-up exemption text against the Gazette before relying on the secondary copy.
+[review S2-45] Confirm the complete consolidated and regulator-specific disclosures and any superseding notifications affecting reliefs. Confirm the start-up exemption text against the Gazette before relying on the secondary copy.
 
 ### Not verified and open questions
 
 - The India Code text read is dated 22 October 2026 and shows no Schedule III amendment after March 2021. The Gazette was not searched notification by notification.
 - G.S.R. 880(E) was checked in the Gazette. The start-up proviso still rests on a secondary copy of G.S.R. 583(E). [review S2-45] The ceilings in the Act (₹10 crore, ₹100 crore) were read in the India Code text.
-- The Accounting Standards test for a small and medium sized company was read from publisher and ICAI study copies, not the Gazette.
+- The test for a small and medium sized company was read in a hosted copy of the 2021 Rules: unlisted, not a bank, financial institution or insurer, turnover up to ₹250 crore, borrowings up to ₹50 crore, and not a holding or subsidiary of a larger company. [review L2-094]
 - The notification number of the ITR-3 form for AY 2026-27 rests on one secondary report (`R-FS-090`).
-- Whether security deposits that are current belong under other current assets or short-term loans and advances needs a reviewer's view; the Schedule names them only under other non-current assets.
+- Security deposits that are current go to other current assets by default, matching the only head the Schedule names, which is other non-current assets (`R-FS-103`). The guidance leaves a choice, so a reviewer may move them and the note states the basis. [review L2-093]
 - The ICAI Division I guidance read is the January 2022 revision; a later revision was not found, and none is ruled out.
-- Whether medium enterprise dues belong in the payables ageing "MSME" row, given that the face line and the MSME note differ in wording.
+- Medium enterprise dues go to the "Others" ageing row by default, because the face line covers micro and small enterprises only. No official text says so for the row, so the note states the basis. [review L2-093]
 - Signature and attestation wording for auditors, including any identifier ICAI requires, was not researched.
 - Consolidated statements are not specified here beyond the next point.
 - [core] Reconcile each consolidated note to the same [group run and elimination bridge](/multi-entity/consolidation/#reporting-on-the-result). Show member amount, policy and currency adjustments, elimination IDs and remaining group figure by period. Warn on unmapped differences. Specialist disclosures still need review. [review S2-43]

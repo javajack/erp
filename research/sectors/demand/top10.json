@@ -1,17 +1,6 @@
 [
   {
     "rank": 1,
-    "slug": "ecommerce-and-d2c-sellers",
-    "title": "E-commerce and direct-to-consumer sellers",
-    "why": "A multi-marketplace merchant can check the result against bank cash in one payout cycle. The same matching work carries into food delivery.",
-    "wedge": "Replay one payout from each of two portals. Join order, fee, tax, return and bank lines. Draft the split and show how long each item has been open.",
-    "top_pains": [
-      "Net payouts obscure fees and tax credits.",
-      "A debit for a return can survive a disputed parcel."
-    ]
-  },
-  {
-    "rank": 2,
     "slug": "wholesale-and-distribution",
     "title": "Wholesale trade and distribution",
     "why": "A distributor has to decide whether to supply the next order while the last one is still part-paid. Every collection visit can make the balance harder to explain.",
@@ -19,6 +8,17 @@
     "top_pains": [
       "Retailer debt rolls forward between visits.",
       "Stock returns and balances can stay unsettled when a principal exits."
+    ]
+  },
+  {
+    "rank": 2,
+    "slug": "ecommerce-and-d2c-sellers",
+    "title": "E-commerce and direct-to-consumer sellers",
+    "why": "A multi-marketplace merchant can check the result against bank cash in one payout cycle. The same matching work carries into food delivery.",
+    "wedge": "Replay one payout from each of two portals. Join order, fee, tax, return and bank lines. Draft the split and show how long each item has been open.",
+    "top_pains": [
+      "Net payouts obscure fees and tax credits.",
+      "A debit for a return can survive a disputed parcel."
     ]
   },
   {
@@ -45,17 +45,6 @@
   },
   {
     "rank": 5,
-    "slug": "manufacturing-and-job-work",
-    "title": "Manufacturing and job work",
-    "why": "The finance error starts when the shop cannot distinguish its own inputs from a customer’s material. This is a narrower first sale than replacing production planning.",
-    "wedge": "Read inward and outward challans. Maintain owner, location and quantity through partial returns. Compare physical and financial stock before estimating job margin.",
-    "top_pains": [
-      "Production, stock and invoices diverge.",
-      "Customer material risks being counted in owned stock."
-    ]
-  },
-  {
-    "rank": 6,
     "slug": "construction-and-real-estate",
     "title": "Construction, contractors and real estate",
     "why": "Multiple live jobs make the cost of late site records visible before the next quote. A specific contractor asks for this report and a second prospective user discusses paying for support.",
@@ -66,7 +55,7 @@
     ]
   },
   {
-    "rank": 7,
+    "rank": 6,
     "slug": "importers-and-import-traders",
     "title": "Importers and traders of imported goods",
     "why": "One late broker bill can change many item margins. An importer with regular shipments can reuse the export document work and check the result at its next close.",
@@ -74,6 +63,17 @@
     "top_pains": [
       "Broker charges are hard to classify.",
       "Stock valuation and tax records can disagree with import paperwork."
+    ]
+  },
+  {
+    "rank": 7,
+    "slug": "manufacturing-and-job-work",
+    "title": "Manufacturing and job work",
+    "why": "The finance error starts when the shop cannot distinguish its own inputs from a customer’s material. This is a narrower first sale than replacing production planning.",
+    "wedge": "Read inward and outward challans. Maintain owner, location and quantity through partial returns. Compare physical and financial stock before estimating job margin.",
+    "top_pains": [
+      "Production, stock and invoices diverge.",
+      "Customer material risks being counted in owned stock."
     ]
   },
   {

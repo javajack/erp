@@ -9,7 +9,7 @@ sidebar:
 
 [Build guide and acceptance tests](/sectors/deep-dives/government-contractors-and-suppliers/)
 
-This page specifies the sector pack for businesses whose customer is the government. A sector pack is configuration over optional modules and the shared finance core: it never changes the kernel. The law is stated as on 27 December 2026. Statutory numbers are rule-pack parameters; the values shown are the current ones with their claim ids. A government contract is also a contract: where the tender or agreement says something different from the model clauses quoted here, the contract terms are what the [core] document records.
+This page specifies the sector pack for businesses whose customer is the government. A sector pack is configuration over optional modules and the shared finance core: it never changes the kernel. The law is stated as on 28 December 2026. Statutory numbers are rule-pack parameters; the values shown are the current ones with their claim ids. A government contract is also a contract: where the tender or agreement says something different from the model clauses quoted here, the contract terms are what the [core] document records.
 
 Terms used on this page:
 
@@ -249,14 +249,16 @@ If no certificate is produced and the department remits the amount, debit Royalt
 | Contract receivables | | ₹5,90,000 |
 | **Total** | **₹5,90,000** | **₹5,90,000** |
 
-**J12. Delayed payment interest received** of ₹4,000, recorded when received (design decision: an unagreed claim is not booked as income).
+**J12. Delayed payment interest of ₹4,000 received with GST at 18%**, recorded when received (design decision: an unagreed claim is not booked as income). GST on the interest falls due on the date it is received `S-LGS-063`, at the rate of the works that were paid late, on a debit note. If the payer adds no tax, the pack proposes to treat the sum as including it.
 
 | Account | Debit | Credit |
 |---|---|---|
-| Bank | ₹4,000 | |
+| Bank | ₹4,720 | |
 | Delayed payment interest received | | ₹4,000 |
+| Output CGST | | ₹360 |
+| Output SGST | | ₹360 |
 
-**J13. Bid security forfeited.**
+**J13. Bid security forfeited.** No GST arises, because forfeited earnest money is not payment for a supply `S-LGS-070`.
 
 | Account | Debit | Credit |
 |---|---|---|
@@ -274,7 +276,7 @@ If no certificate is produced and the department remits the amount, debit Royalt
 
 ### Classification and rates
 
-| Supply | Treatment on 27 December 2026 | Parameter |
+| Supply | Treatment on 28 December 2026 | Parameter |
 |---|---|---|
 | Composite works contract | Service; 18% total (`11-017`, `11-018`, `S-GVC-039`) | gst.rate by SAC and date |
 | Government earthwork, its sub-contracts and specified offshore works | 18% from 22 September 2025 (`S-GVC-038`) | gst.rate |
@@ -282,9 +284,9 @@ If no certificate is produced and the department remits the amount, debit Royalt
 | Composite supply to them for those functions with goods not above 25% of value | Exempt (`S-GVC-041`) | gst.exemption.goods_share_max |
 | Goods | Rate by HSN | gst.rate by HSN and date |
 
-The exemption entries as read name governments and local authorities. A public sector undertaking is not one of them, so the pack does not apply these exemptions to an undertaking without the user's decision.
+The exemption entries as read name governments and local authorities. A governmental authority or government entity has been outside them as a buyer since 1 January 2022 `S-LGS-110`; entry 3B later restored a short list of services to a governmental authority, which the pack loads as a dated row. A public sector undertaking is not in the entries, so the pack does not apply these exemptions to an undertaking without the user's decision.
 
-Composition: whether a particular contractor or supplier may use the composition scheme is not verified on this page.
+Composition: a works contract is a service. A service supplier outside the main scheme may use the composition option only with turnover up to ₹50 lakh, no inter-State supply and no supply through a tax-collecting operator `S-LGS-103`. The pack shows this test when a small contractor's registration is set up.
 
 ### Time of supply and invoices
 
@@ -299,7 +301,9 @@ A government body registered only to deduct tax is a registered person, so a sup
 - The deductor files GSTR-7 by the 10th of the next month (`S-GVC-036`), now with invoice-level detail (`01-345`).
 - The supplier accepts or rejects each record. The cash ledger is credited only after the statement is filed (`S-GVC-033`, `S-GVC-035`). A rejected record goes back to the deductor (`S-GVC-035`).
 
-Section 51 reaches government departments, local authorities, government agencies and other persons as notified (`S-GVC-031`), which includes public sector undertakings (`S-GVC-037`). [core] The tax engine takes deductor status from the customer master and the payment advice, not from the customer's name.
+Section 51 reaches government departments, local authorities, government agencies and other persons as notified (`S-GVC-031`, `S-GVC-066`), which includes public sector undertakings (`S-GVC-037`). [core] The tax engine takes deductor status from the customer master and the payment advice, not from the customer's name. Since 10 October 2024 a registered buyer of listed scrap from a registered seller also deducts, and the list grew on 1 November 2026 `S-LGS-007`; this matters to a contractor that sells site scrap.
+
+Tax on a bill stays due by the return date even if the department's GST TDS has not yet reached the cash ledger. The pack shows the shortfall to be paid in cash and warns that late payment carries interest `S-GVC-065`.
 
 ### Input credit, returns and price changes
 
@@ -315,7 +319,9 @@ Section 51 reaches government departments, local authorities, government agencie
 |---|---|
 | Tax deducted on works and labour contracts | Section 393(1), table 6(i) (old 194C): 1% for an individual or Hindu undivided family contractor, 2% for others, above ₹30,000 for one sum or ₹1,00,000 in the year (`02-038`). Parameters it.tds.contract.rate and .threshold |
 | Professional or technical services | Table 6(iii) (old 194J), 2% or 10% by nature, threshold ₹50,000 (`02-040`) |
-| GST shown separately | Department guidance under the old law excluded it from the base (`11-064`); confirm the position under the new Act |
+| GST shown separately | Left out of the base for services (`11-064`, `S-LIT-004`). That circular continues under the 2025 Act so far as it is not inconsistent (`S-LIT-002`). A bill that does not show GST separately is deducted on the whole amount |
+| Retention | Tax is deducted when the full bill is credited, even to a retention account (`S-LIT-012`), and not again on release. The retained sum is part of contract revenue under the percentage of completion method, whatever its release date (`S-LIT-001`) |
+| Delayed payment interest | Business income in the default mapping. When a disputed claim becomes taxable is for the accountant; the pack books it on receipt and warns at year end if a claim is agreed but unpaid |
 | Purchase of goods by a large business buyer | 0.1% above ₹50 lakh (`02-043`) may apply to some buyers |
 | Credit for tax deducted | Matched to Form 168 for tax year 2026-27 onwards (`02-009`) |
 | Presumptive taxation | Section 58 (old 44AD) is open to resident individuals, Hindu undivided families and firms other than limited liability partnerships, up to ₹2 crore, or ₹3 crore with cash receipts not above 5% (`02-126`) |
@@ -331,17 +337,22 @@ Section 51 reaches government departments, local authorities, government agencie
 | Item | What it changes in the software |
 |---|---|
 | Labour licence, provident fund, state insurance and welfare board registrations | Under the CPWD clause no running bill is paid until the applicable ones are submitted (`S-GVC-023`) |
+| Contract labour licence | Needed where fifty or more contract workers were engaged on any day of the preceding twelve months (`S-SVC-024`, `S-SVC-025`). It lasts five years for a stated number of workers, and more workers need an amendment and further deposit (`S-MPW-022`). The pack holds number, worker limit, deposit and expiry, and warns as the head-count nears fifty or the limit |
 | Construction cess forms | Form XV within 60 days of starting work and Form XVIII within 60 days of completion, where the business is the employer (`S-GVC-057`) |
 | Measurement book | Contract register of quantities; corrections are by new entries (`S-GVC-022`) |
 | Udyam registration | Unlocks MSE benefits and the delayed payment remedy; verify on the official portal (`02-212`) |
 | Security instrument register | Expiry, extension and release of every guarantee and deposit |
 | Contract register | Completion, extension of time, DLP and release dates |
 
-**Bid and performance security.** Central rules put bid security for goods at 2% to 5% of estimated value (`S-GVC-001`), exempt micro and small enterprises and recognised start-ups (`S-GVC-002`), allow a declaration instead (`S-GVC-004`), and want unsuccessful bidders refunded by the 30th day after award (`S-GVC-003`). Performance security is 3% to 5% for goods and services (`S-GVC-005`), and performance security plus retention is 3% to 10% for works (`S-GVC-006`). On GeM the recommended bid security is 1%, within 0.5% to 5% (`S-GVC-009`); micro and small enterprises that make the product or provide the service may claim exemption (`S-GVC-010`); performance security is up to 5% (`S-GVC-011`), payment waits for it (`S-GVC-012`) and it is returned within 30 days of completion of obligations (`S-GVC-013`). The central procurement policy also gives registered micro and small enterprises free tender documents and exemption from earnest money for goods and services. Traders, distributors, sole agents and works contracts are outside that policy (`S-GVC-017`), so a works contractor or trader must not rely on the MSE exemption unless the tender itself grants one. The policy gives no exemption from performance security (`S-GVC-017`). On GeM the performance security is due within 15 days of award (`S-GVC-056`). State buyers may follow their own rules.
+**Bid and performance security.** Central rules put bid security for goods at 2% to 5% of estimated value (`S-GVC-001`), exempt micro and small enterprises and recognised start-ups (`S-GVC-002`), allow a declaration instead (`S-GVC-004`), and want unsuccessful bidders refunded by the 30th day after award (`S-GVC-003`). Performance security is 3% to 5% for goods and services (`S-GVC-005`), and performance security plus retention is 3% to 10% for works (`S-GVC-006`). On GeM the recommended bid security is 1%, within 0.5% to 5% (`S-GVC-009`); micro and small enterprises that make the product or provide the service may claim exemption (`S-GVC-010`); performance security is up to 5% (`S-GVC-011`), payment waits for it (`S-GVC-012`) and it is returned within 30 days of completion of obligations (`S-GVC-013`). The central procurement policy also gives registered micro and small enterprises free tender documents and exemption from earnest money for goods and services. Traders, distributors, sole agents and works contracts are outside that policy (`S-GVC-017`), and one High Court has held the same for works contracts (`S-GVC-064`), so a works contractor or trader must not rely on the MSE exemption unless the tender itself grants one. The policy gives no exemption from performance security (`S-GVC-017`). On GeM the performance security is due within 15 days of award (`S-GVC-056`). State buyers may follow their own rules.
 
 **CPWD model terms**, used as the works template: performance guarantee 5% (`S-GVC-018`); security deposit 2.5% from each bill (`S-GVC-019`); no interim payment on works up to ₹20 lakh (`S-GVC-020`); at least 75% of a bill within 10 working days and the rest within 28, with 5% interest after 45 days (`S-GVC-021`); final bill within three months of completion or one month of the certificate (`S-GVC-024`); deposit held for twelve months after completion, six for small works other than roads (`S-GVC-025`); mobilisation advance at 8% interest (`S-GVC-026`) recovered between 10% and 80% of work (`S-GVC-027`); price adjustment both ways under clause 10CC (`S-GVC-028`), or for statutory changes under clause 10C (`S-GVC-029`).
 
-**Delayed payment.** A buyer must pay a micro or small supplier by the agreed date, not beyond 45 days from acceptance (`S-GVC-048`); with no agreement, the appointed day follows 15 days after acceptance (`S-GVC-052`). Late payment carries compound interest with monthly rests at three times the bank rate (`S-GVC-049`). The supplier may go to the Facilitation Council, which is to decide within ninety days (`S-GVC-050`); a buyer challenging the award deposits 75% first (`S-GVC-051`). Retail and wholesale traders may register on Udyam only for priority sector lending, so the pack does not treat a trading supply as carrying these remedies (`S-GVC-058`). Central public sector enterprises must settle invoices of micro, small and medium enterprises, medium included, through TReDS (`02-299`, `08-268`), and States may notify their own bodies (`S-GVC-053`). The 2026 amendment is in force in stages (`S-GVC-054`). TReDS platforms must confirm that the seller is an MSME (`S-GVC-055`).
+**Delayed payment.** A buyer must pay a micro or small supplier by the agreed date, not beyond 45 days from acceptance (`S-GVC-048`); with no agreement, the appointed day follows 15 days after acceptance (`S-GVC-052`). Late payment carries compound interest with monthly rests at three times the bank rate (`S-GVC-049`). The supplier may go to the Facilitation Council, which is to decide within ninety days (`S-GVC-050`); a buyer challenging the award deposits 75% first (`S-GVC-051`). Retail and wholesale traders may register on Udyam only for priority sector lending, so the pack does not treat a trading supply as carrying these remedies (`S-GVC-058`).
+
+**Works contracts are disputed.** High Courts differ on whether the MSMED remedy covers a composite works contract, and the Supreme Court has not settled it (`S-GVC-062`, `S-GVC-063`). For a works contract the pack therefore computes interest on the contract's own terms by default. A user may ask for the statutory working as well, and it is printed with a warning that the claim is disputed.
+
+Central public sector enterprises must settle invoices of micro, small and medium enterprises, medium included, through TReDS (`02-299`, `08-268`), and States may notify their own bodies (`S-GVC-053`). The 2026 amendment is in force in stages (`S-GVC-054`). TReDS platforms must confirm that the seller is an MSME (`S-GVC-055`).
 
 ## Branches, chains and franchises
 
@@ -373,18 +384,18 @@ There is no franchise model. The multi-location forms are branch registrations i
 
 | Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Government contract overlay | [core] | Chart overlay | Day one |
-| Contract, instrument and office masters | [core] | Field definitions | Day one |
-| RA bill from measurements | [module: assets and projects] | Document template | Day one |
-| Payment advice with deductions | [core] | Deduction mapping | Day one |
-| GST TDS and income tax credit matching | [core] | Report | Day one |
-| Security, deposit and retention tracking | [core] | Register | Day one |
-| Deductor, cess and rate values | [core] | Rule-pack parameter | Day one |
-| Delayed payment dates and interest working | [core] | Report | Next |
-| Price variation calculator | [core] | Report | Next |
-| Tender register and reminders | [core] | Register | Next |
-| GeM, TReDS and portal imports | [core] | File map | Later |
-| Agent skill: read a payment advice and propose the entry | [core] | Job template | Next |
+| Government contract overlay | [core] · sector configuration | Chart overlay | Day one |
+| Contract, instrument and office masters | [core] · sector configuration | Field definitions | Day one |
+| RA bill from measurements | [module: assets and projects] · sector configuration | Document template | Day one |
+| Payment advice with deductions | [core] · sector configuration | Deduction mapping | Day one |
+| GST TDS and income tax credit matching | [core] · India statutory pack, sector configuration | Report | Day one |
+| Security, deposit and retention tracking | [core] · sector configuration | Register | Day one |
+| Deductor, cess and rate values | [core] · India statutory pack | Rule-pack parameter | Day one |
+| Delayed payment dates and interest working | [core] · sector configuration | Report | Next |
+| Price variation calculator | [core] · sector configuration | Report | Next |
+| Tender register and reminders | [core] · sector configuration | Register | Next |
+| GeM, TReDS and portal imports | [core] · sector configuration | File map | Later |
+| Agent skill: read a payment advice and propose the entry | [core] · sector configuration | Job template | Next |
 
 ## Requirements
 
@@ -450,9 +461,9 @@ Checks use the levels of the [flexibility principle](/product/flexibility-princi
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-GVC-R-037 | For a micro or small supplier, other than on a retail or wholesale trading supply, each invoice must show the acceptance date, any written objection date, the agreed date and the statutory latest date, which an agreed date cannot push beyond the parameter days from acceptance. [India] | `S-GVC-048`, `S-GVC-052`, `S-GVC-058` |
-| SEC-GVC-R-038 | The interest working must compound monthly at the parameter multiple of the dated bank rate and be produced as a claim statement, not posted as income. [India] | `S-GVC-049`; Design decision: collection is uncertain |
-| SEC-GVC-R-039 | [core] The report service must prepare the Facilitation Council file: contract, invoice, delivery and acceptance proof, reminders and working. It must not claim to file it. [India] | `S-GVC-050` |
+| SEC-GVC-R-037 | For a micro or small supplier, other than on a retail or wholesale trading supply, each invoice must show the acceptance date, any written objection date, the agreed date and the statutory latest date, which an agreed date cannot push beyond the parameter days from acceptance. On a works contract the statutory date is shown as disputed. [India] | `S-GVC-048`, `S-GVC-052`, `S-GVC-058`, `S-GVC-063` |
+| SEC-GVC-R-038 | The interest working must compound monthly at the parameter multiple of the dated bank rate and be produced as a claim statement, not posted as income. For a works contract the default working uses the contract's interest term, and the statutory working is optional and carries a warning that courts differ. [India] | `S-GVC-049`, `S-GVC-062`, `S-GVC-063`; Design decision: collection is uncertain |
+| SEC-GVC-R-039 | [core] The report service must prepare the Facilitation Council file: contract, invoice, delivery and acceptance proof, reminders and working. It must not claim to file it. A file for a works contract opens with the warning that the Council's power over such contracts is disputed. [India] | `S-GVC-050`, `S-GVC-063` |
 | SEC-GVC-R-040 | Financing on TReDS without recourse must close the receivable and post the charge; financing with recourse elsewhere must keep it open with a loan. | `10-209`; Design decision: recourse decides derecognition |
 | SEC-GVC-R-041 | A micro, small or medium supplier's invoice on a central public sector customer that is not routed to TReDS must be marked for follow-up. [India] | `02-299`, `08-268`, `S-GVC-058` |
 
@@ -495,20 +506,13 @@ Checks use the levels of the [flexibility principle](/product/flexibility-princi
 
 ## Not verified and open questions
 
-- The CGST Act copy used for section 51 is the text as enacted with later footnotes only where shown; later notifications on who must deduct were not reviewed.
-- The CPWD 2023 terms were read from a copy inside another body's tender file. Later CPWD amendments, the works procurement manual and State works codes were not reviewed.
-- The notification fixing the 1% cess was not opened in the Gazette; the figure rests on secondary sources. Cess returns, registration and assessment under the new rules are not specified.
-- The exclusion of works contracts and traders from the micro and small enterprise policy rests on the Ministry's FAQ, not the 2012 Order, which was not opened. A tender or a State policy may grant the exemption anyway.
-- Whether a works contractor can use the delayed payment remedy under the MSMED Act was not checked.
-- The Social Security (Central) Rules, 2026 were read from a reproduction of the Gazette text, not the Gazette copy.
-- Exemption entries under notification 12/2017 were read from a consolidated copy; amendments after its date were not checked.
-- The exact base of income tax deduction on GST-inclusive bills under the new Act, and of cess and security deposit under a given contract, must be confirmed per contract.
-- GST treatment of forfeited bid security, and interest on delayed tax where TDS credit is late, are not stated.
-- The current bank rate is a parameter; no value is stated here.
-- Income tax treatment of retention money and of delayed payment interest (timing of taxability) is not stated.
-- The TReDS Directions of 2026 were read through a secondary note; the recourse claim comes from the earlier direction text.
-- Contract labour licensing under the new labour codes is not specified.
-- Common practice, not sourced: the sizes, staffing, and how much cash is locked in deductions.
+- High Courts disagree on whether a works contractor may use the MSMED delayed payment remedy, and the Supreme Court has not decided (unsettled law).
+- Later amendments to the CPWD 2023 terms, the works procurement manual and State works codes were not read, so the signed contract's own clauses are entered as contract terms (needs adviser).
+- A tender or a State policy may still give works contractors or traders an exemption from earnest money, and the pack accepts it when the user records the clause (State-specific).
+- Registration, returns and assessment for the construction worker cess follow each State welfare board's practice, and the pack posts the deduction the department's bill shows (State-specific).
+- The base for the cess and the security deposit differs by contract, so each is a contract parameter that defaults to the value before GST (needs adviser).
+- When delayed payment interest that a buyer disputes becomes taxable income is left to the accountant (needs adviser).
+- The current RBI bank rate is a dated parameter to be loaded from the RBI site, and no interest working is produced until it is loaded (needs live access).
 
 ## Verification
 
@@ -526,10 +530,15 @@ Corrections that changed a figure or a rule:
 
 Claims added: `S-GVC-056` to `S-GVC-061`. Requirements added: SEC-GVC-R-049 and SEC-GVC-R-050. All worked journals were added up and balance.
 
+Reviewed on 28 December 2026: five claims added (`S-GVC-062` to `S-GVC-066`), section 51 re-read in the India Code text of the CGST Act, and J12 changed to carry GST on the interest. Source quality to keep in mind: the CPWD terms come from another body's tender file; the 1% cess notification was read in secondary sources; the Social Security (Central) Rules, 2026 in a reproduction; the TReDS Directions of 2026 in a professional note; the 2012 procurement Order through the Ministry FAQ and a court report; entry 3B of the exemption notification was not opened. The sizes, staffing and share of cash locked in deductions are common practice, not sourced.
+
 ## Sources
 
 ### Primary
 
+- [CGST Act, 2017, India Code](https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content)
+- [Orissa High Court on works contracts and the MSMED Act, October 2025](https://www.livelaw.in/pdf_upload/wpc-no20210-of-2025-indian-oil-corporation-ltd-626339.pdf)
+- [Note on the High Court split over works contracts](https://legalogic.com/post/applicability-of-the-msmed-act-2006-to-works-contracts-a-critical-analysis-of-judicial-divergence)
 - [General Financial Rules, updated to January 2026](https://doe.gov.in/files/acts_rules_documents/GFRupdatedupto31012026.pdf)
 - [GeM General Terms and Conditions, version 1.29](https://fulfilment.gem.gov.in/contract/slafds?fileDownloadPath=SLA_UPLOAD_PATH%2F2026%2FAug%2FGEM_2026_B_7914811%2FCLM0014%2FGTC_MCC_2bae61ca-13cd-448a-88eb1787657776256_ONGCGVK113.pdf)
 - [CPWD General Conditions of Contract 2023, tender copy](https://iitk.ac.in/iwd/file/2025/04-AC-EE-2025/GCC2023.pdf)

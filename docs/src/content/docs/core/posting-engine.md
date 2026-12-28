@@ -204,7 +204,7 @@ Before the balance test the engine must normalise the lines in this order, so th
 2. Move a negative amount to the opposite side.
 3. Merge lines with an equal merge key, adding their functional, transaction and account amounts. The merged line keeps the position of the first, the explanation of each and the link to each document line [decision CORE-5].
 4. Net debit against credit only where the posting rule asks for it: lines that differ only in side leave the difference on the larger side, and equal amounts cancel.
-5. [review S1-24] Move zero-functional detail to the linked source and currency register. Net only if all currency signs are compatible and every amount and allocation can be recovered. Include both rates, asset, lot, settlement and split IDs in the merge comparison. Preserve contributing amounts and explanations even for offsets.
+5. [review S1-24] Move zero-functional detail to the source document and the [linked currency register](/core/ledger-kernel/#linked-currency-register). Net only if all currency signs are compatible and every amount and allocation can be recovered. Include both rates, asset, lot, settlement and split IDs in the merge comparison. Preserve contributing amounts and explanations even for offsets.
 
 The merge key is side, account, party, branch, registration, every enabled dimension (including cost centre and project), open item or settlement reference, due date, tax reference, line role, transaction currency, account currency, rate and source document line. A missing value matches only a missing value. A rule line may opt out of merging [gap GL-C-023]
 

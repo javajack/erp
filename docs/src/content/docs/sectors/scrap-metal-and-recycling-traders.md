@@ -7,7 +7,7 @@ sidebar:
 
 [pack] SEC-SCR requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. See [operation owners](#what-the-pack-contains) for [module: inventory], [module: manufacturing]. Apply the [layer map](/product/layer-map/) across channels.
 
-This page specifies the scrap and recycling sector pack. A sector pack is configuration on the shared finance core: it never changes the kernel. The law is stated as on 27 December 2026. Statutory numbers are rule-pack parameters; the values shown are the current ones with their claim ids.
+This page specifies the scrap and recycling sector pack. A sector pack is configuration on the shared finance core: it never changes the kernel. The law is stated as on 28 December 2026. Statutory numbers are rule-pack parameters; the values shown are the current ones with their claim ids.
 
 GST on this trade changed on 1 November 2026. Reverse charge, registration and tax deduction at source now reach used cooking oil, plastic, tyre and electronic waste as well as metal scrap (`S-SCR-001`, `S-SCR-002`, `S-SCR-003`). Every rule that reads these must be dated.
 
@@ -124,7 +124,7 @@ The pack starts from the trading chart in [chart of accounts](/core/chart-of-acc
 
 - Stock is carried at the lower of cost and net realisable value (`04-052`), by first-in first-out or weighted average where lots are interchangeable (`04-054`). Falling rates make the month-end write-down a real entry, not a formality.
 - A mixed lot's cost is shared across sorted grades. Design default: in proportion to the sale value of each grade at the day's rate. The entity may choose weight instead.
-- Normal process loss is absorbed into the good output. Abnormal loss is an expense. The normal percentage is set per grade and plant.
+- Normal process loss is absorbed into the good output. Abnormal loss is an expense. By default input credit stays on normal loss, because the blocking words name goods lost, stolen, destroyed or written off (`S-LGS-106`) and not loss inherent in the process; credit on abnormal loss is reversed. The accountant can change this setting. The normal percentage is set per grade and plant.
 - Design default: revenue is recorded on dispatch at the invoiced weight, and a buyer's later weight or grade claim adjusts it. An entity selling on the buyer's weighment may instead hold the sale at delivery challan until the buyer confirms.
 
 Dimensions: yard, weighbridge, grade, lot, vehicle and, for recyclers, waste category.
@@ -144,37 +144,37 @@ The figures are illustrative. GST at 18% is the current rate for metal, plastic 
 | CGST reverse charge payable | | ₹9,000 |
 | SGST reverse charge payable | | ₹9,000 |
 
-**J2. Purchase of ₹5,00,000 scrap from a registered seller, same State, contract above the TDS threshold. The seller charges TCS at 2% (`04-365`, `02-268`).** The example computes TCS on the value before GST. The base is the parameter `it.tcs.scrap_base` and was not confirmed: secondary commentary mostly reads it as including GST, which would make the TCS here ₹11,800.
+**J2. Purchase of ₹5,00,000 scrap from a registered seller, same State, contract above the TDS threshold. The seller charges TCS at 2% (`04-365`, `02-268`).** TCS is computed here on ₹5,90,000, the amount including GST. The law is not settled. Section 394(1) speaks of the amount payable by the buyer (`S-LIT-007`), so the parameter `it.tcs.scrap_base` defaults to including GST. Many practitioners leave GST out, which would make the TCS ₹10,000; the setting allows that with a warning.
 
 | Account | Debit | Credit |
 |---|---|---|
 | Unsorted scrap stock | ₹5,00,000 | |
 | Input CGST | ₹45,000 | |
 | Input SGST | ₹45,000 | |
-| TCS receivable | ₹10,000 | |
-| Supplier | | ₹6,00,000 |
+| TCS receivable | ₹11,800 | |
+| Supplier | | ₹6,01,800 |
 
 **J3. Payment of J2 with GST TDS of 2% on ₹5,00,000 (`S-SCR-007`, `S-SCR-009`).**
 
 | Account | Debit | Credit |
 |---|---|---|
-| Supplier | ₹6,00,000 | |
+| Supplier | ₹6,01,800 | |
 | CGST TDS payable | | ₹5,000 |
 | SGST TDS payable | | ₹5,000 |
-| Bank | | ₹5,90,000 |
+| Bank | | ₹5,91,800 |
 
 **J4. The same sale in the seller's books, then receipt.**
 
 | Account | Debit | Credit |
 |---|---|---|
-| Customer | ₹6,00,000 | |
+| Customer | ₹6,01,800 | |
 | Sales of scrap | | ₹5,00,000 |
 | Output CGST | | ₹45,000 |
 | Output SGST | | ₹45,000 |
-| TCS payable | | ₹10,000 |
-| Bank | ₹5,90,000 | |
+| TCS payable | | ₹11,800 |
+| Bank | ₹5,91,800 | |
 | GST TDS recoverable | ₹10,000 | |
-| Customer | | ₹6,00,000 |
+| Customer | | ₹6,01,800 |
 
 **J5. Weight shortage. 10,000 kg billed at ₹35, 9,850 kg received, supplier issues a credit note for 150 kg.**
 
@@ -203,15 +203,15 @@ The figures are illustrative. GST at 18% is the current rate for metal, plastic 
 | Input CGST | | ₹900 |
 | Input SGST | | ₹900 |
 
-**J8. Final price fixed after dispatch. 20,000 kg was invoiced at ₹40; the agreed final rate is ₹41. Debit note with GST and TCS.**
+**J8. Final price fixed after dispatch. 20,000 kg was invoiced at ₹40; the agreed final rate is ₹41. Debit note with GST and TCS.** TCS is 2% of ₹23,600, on the same default base as J2.
 
 | Account | Debit | Credit |
 |---|---|---|
-| Customer | ₹24,000 | |
+| Customer | ₹24,072 | |
 | Sales of scrap | | ₹20,000 |
 | Output CGST | | ₹1,800 |
 | Output SGST | | ₹1,800 |
-| TCS payable | | ₹400 |
+| TCS payable | | ₹472 |
 
 **J9. Rule 37A reversal of ₹90,000 credit on a supplier who has not filed (`S-SCR-021`).**
 
@@ -229,12 +229,14 @@ The figures are illustrative. GST at 18% is the current rate for metal, plastic 
 | SGST TDS payable | ₹5,000 | |
 | Bank | | ₹10,000 |
 
-**J11. A recycler sells EPR certificates for ₹50,000.** The GST treatment of this sale was not verified; the tax line comes from a parameter and is left out here.
+**J11. A recycler sells EPR certificates for ₹50,000 plus GST, same State.** No circular fixing the classification or rate was found. The parameter defaults to 18%, with a prompt to have the accountant confirm it.
 
 | Account | Debit | Credit |
 |---|---|---|
-| Producer (customer) | ₹50,000 | |
+| Producer (customer) | ₹59,000 | |
 | EPR certificate income | | ₹50,000 |
+| Output CGST | | ₹4,500 |
+| Output SGST | | ₹4,500 |
 
 **J12. Advance of ₹2,00,000 to a supplier by bank transfer.**
 
@@ -276,14 +278,15 @@ The rate comes from parameter `gst.rate` by HSN and date. Secondary publications
 
 ### Registration and composition
 
-Suppliers of the five waste categories cannot use the exemption for persons who make only reverse charge supplies (`S-SCR-002`). A composition taxpayer cannot collect tax or take credit, and is barred from inter-State outward supply (`01-015`).
+Suppliers of the five waste categories cannot use the exemption for persons who make only reverse charge supplies (`S-SCR-002`, `S-LGS-010`). For a reverse charge purchase the credit time limit runs from the year in which the buyer issues the self-invoice (`S-LGS-075`), which is due within thirty days of receipt (`S-LGS-060`). A composition taxpayer cannot collect tax or take credit, and is barred from inter-State outward supply (`01-015`).
 
 ### Tax deducted at source under section 51
 
 | Point | Rule |
 |---|---|
 | Who deducts | A registered buyer receiving the five categories from a registered supplier (`S-SCR-001`); metal scrap since 10 October 2024 (`01-183`) |
-| Threshold | Value under one contract above ₹2,50,000 (`S-SCR-006`) |
+| Threshold | Value under one contract above ₹2,50,000 (`S-SCR-006`, `S-LGS-009`). A contract with a stated value above that is covered from the start. For a running order with no stated total, the pack deducts from the bill that crosses the limit and warns about earlier bills; neither the Act nor a circular says whether earlier payments are caught up |
+| Older contracts | For the goods added on 1 November 2026 the pack deducts on payments and credits from that date even if the contract is older, as no saving was found (`S-LGS-007`). A default for the accountant to confirm |
 | Rate | 1% CGST and 1% SGST (`S-SCR-007`); 2% IGST between States |
 | Base | Value without GST and cess (`S-SCR-009`) |
 | Exception | Supplier and place of supply both in a State other than the buyer's State of registration (`S-SCR-008`) |
@@ -307,7 +310,7 @@ This is the largest tax risk in the trade.
 
 ### E-invoice and e-way bill
 
-E-invoicing applies to business supplies above the turnover parameter, ₹5 crore on this date (`07-130`). From 1 January 2027 a taxpayer covered by e-invoicing must also report to the portal the self-invoice for a reverse charge purchase from an unregistered person, and for import of services (`S-SCR-038`, `07-161`). This matters in scrap, where such purchases are frequent. An e-way bill is needed where the consignment value, including tax and leaving out exempt goods on a mixed invoice (`S-SCR-017`), is above ₹50,000, including an inward supply from an unregistered person, where the buyer generates it (`S-SCR-016`). States may set other limits for movement within the State; those were not researched.
+E-invoicing applies to business supplies above the turnover parameter, ₹5 crore on this date (`07-130`). From 1 January 2027 a taxpayer covered by e-invoicing must also report to the portal the self-invoice for a reverse charge purchase from an unregistered person, and for import of services (`S-SCR-038`, `07-161`). This matters in scrap, where such purchases are frequent. An e-way bill is needed where the consignment value, including tax and leaving out exempt goods on a mixed invoice (`S-SCR-017`), is above ₹50,000, including an inward supply from an unregistered person, where the buyer generates it (`S-SCR-016`). States may set other limits for movement within the State. Delhi needs none up to ₹1,00,000 within Delhi (`S-LGS-062`); every other State runs at ₹50,000 until its own text is loaded in the State table.
 
 ### Place of supply traps
 
@@ -322,7 +325,7 @@ E-invoicing applies to business supplies above the turnover parameter, ₹5 cror
 | GSTR-3B | Reverse charge liability and the matching credit; reversals and reclaims shown separately |
 | GSTR-7 | Each deduction by supplier |
 
-The 57th Council has also recommended return changes and amendments to the Act. Which return changes have since been notified was not checked. The amending Bill passed Lok Sabha on 24 December 2026 but is not yet law (`S-SCR-037`).
+The 57th Council has also recommended return changes and amendments to the Act. Which return changes have since been notified was not checked. The amending Bill passed Lok Sabha on 24 December 2026 (`S-SCR-037`) and Parliament approved it on 28 December 2026. Assent was not found, so it is not yet law; the central Act changes are proposed from 1 April 2027 (`S-LGS-058`).
 
 ## Income tax and other levies
 
@@ -339,7 +342,7 @@ The 57th Council has also recommended return changes and amendments to the Act. 
 | Loans and deposits | ₹20,000 and above by banking modes (`02-138`) | 269SS, 269T |
 | Tax audit | Turnover above ₹1 crore, raised to ₹10 crore when cash is within 5% both ways (`02-130`) | 44AB |
 
-Whether a pure trader, who did not generate the scrap, must collect TCS has been disputed. The pack therefore makes it a setting on the entity, with the accountant's decision recorded.
+Whether a pure trader, who did not generate the scrap, must collect TCS is not settled. Tribunals conflict, and the definition speaks of waste from manufacture or mechanical working without saying whose (`S-LIT-008`). The pack defaults to collecting. A trader may record the contrary position with a reason and is warned of the exposure. An individual or Hindu undivided family collects only if turnover exceeded ₹1 crore in the preceding year (`S-SCR-045`).
 
 Professional tax, trade licences, market or entry levies and pollution consent fees are State matters and were not researched.
 
@@ -350,7 +353,7 @@ Professional tax, trade licences, market or entry levies and pollution consent f
 | E-waste | Registration on the portal; no dealing with unregistered entities in the chain (`S-SCR-027`); recycler returns quarterly and annual by the end of the following month (`S-SCR-028`); certificates valid two years (`S-SCR-029`) within a price band (`S-SCR-030`) |
 | Battery waste | Recycler quarterly returns by the end of the month after the quarter (`S-SCR-032`); category-wise certificates carrying GST data, limited by installed capacity (`S-SCR-033`) |
 | Plastic waste | Processor registration and annual category-wise return by 30 April (`S-SCR-031`); 2026 amendment details not verified |
-| Non-ferrous metal scrap | From 1 April 2026: portal registration, half-yearly and annual returns, tradable certificates (`S-SCR-034`); covers aluminium, copper and zinc (`S-SCR-035`). A dealer who collects such scrap falls within the definition of collection agent. Collection agents, recyclers and others covered must register before carrying on business, and registered ones must not deal with unregistered covered entities (`S-SCR-040`). Half-yearly return by 31 October, annual by 30 June (`S-SCR-041`). An importer of the scrap counts as a producer (`S-SCR-040`) |
+| Non-ferrous metal scrap | From 1 April 2026: portal registration, half-yearly and annual returns, tradable certificates (`S-SCR-034`); covers aluminium, copper and zinc (`S-SCR-035`). The definition of collection agent is wide enough to reach a dealer who collects such scrap; whether every ordinary trader is caught is open, so the pack warns and does not block. Collection agents, recyclers and others covered must register before carrying on business, and registered ones must not deal with unregistered covered entities (`S-SCR-040`). Half-yearly return by 31 October, annual by 30 June (`S-SCR-041`). An importer of the scrap counts as a producer (`S-SCR-040`) |
 | Weighbridge | Verification certificate with a valid-to date. Re-verification period from parameter `lm.reverify_months`, currently 12 months for this class, and again after repair or re-installation (`S-SCR-036`) |
 | GST | Separate registration as deductor (`S-SCR-012`, `S-SCR-024`) |
 
@@ -390,19 +393,19 @@ Common forms are several yards under one registration, yards in different States
 
 | Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Scrap chart accounts | [core] | Chart overlay | Day one |
-| Grade, supplier, vehicle and weighbridge fields | [core] | Field definitions | Day one |
-| Weighment slip and weighbridge feed | [core] [module: inventory] | Document template, file map | Day one |
-| Daily rate card | [core] | Register | Day one |
-| Reverse charge, self-invoice, payment voucher | [core] | Account bindings, rule-pack parameter | Day one |
-| GST TDS both sides and GSTR-7 | [core] | Account bindings, register | Day one |
-| TCS and declarations | [core] | Account bindings, register | Day one |
+| Scrap chart accounts | [core] · sector configuration | Chart overlay | Day one |
+| Grade, supplier, vehicle and weighbridge fields | [core] · sector configuration | Field definitions | Day one |
+| Weighment slip and weighbridge feed | [core] [module: inventory] · sector configuration | Document template, file map | Day one |
+| Daily rate card | [core] · sector configuration | Register | Day one |
+| Reverse charge, self-invoice, payment voucher | [core] · India statutory pack | Account bindings, rule-pack parameter | Day one |
+| GST TDS both sides and GSTR-7 | [core] · India statutory pack, sector configuration | Account bindings, register | Day one |
+| TCS and declarations | [core] · India statutory pack, sector configuration | Account bindings, register | Day one |
 | Supplier compliance checks and IMS matching | [core] | Report, job template | Day one |
 | Segregation and yield | [module: inventory] [module: manufacturing] | Account bindings, report | Next |
-| Buyer claim handling | [core] | Register, account bindings | Next |
-| EPR quantity and certificate ledger | [core] | Register, report | Next |
-| Portal return preparation for waste rules | [core] | Report | Later |
-| Weighbridge capture from scale hardware | [module: inventory] | File map | Next |
+| Buyer claim handling | [core] · sector configuration | Register, account bindings | Next |
+| EPR quantity and certificate ledger | [core] · India statutory pack, sector configuration | Register, report | Next |
+| Portal return preparation for waste rules | [core] · India statutory pack, sector configuration | Report | Later |
+| Weighbridge capture from scale hardware | [module: inventory] · sector configuration | File map | Next |
 
 ## Requirements
 
@@ -446,7 +449,7 @@ Common forms are several yards under one registration, yards in different States
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-SCR-R-018 | The system must track value by contract (order, agreement or, where none, invoice) and apply deduction when the value passes `gst.tds.contract_threshold`, including on amounts already paid on that contract as the adviser's setting directs. [India] | `S-SCR-006`; Design decision: catch-up treatment is an entity setting |
+| SEC-SCR-R-018 | The system must track value by contract (order, agreement or, where none, invoice) and apply deduction when the value passes `gst.tds.contract_threshold`. A stated value above the limit is covered from the first bill; a running order is covered from the bill that crosses, with a warning listing earlier bills, unless the adviser's setting catches them up. [India] | `S-SCR-006`, `S-LGS-009`; Design decision: catch-up treatment is an entity setting |
 | SEC-SCR-R-019 | Deduction must be computed on value excluding GST and cess, at `gst.tds.rate`, split by the place of supply. [India] | `S-SCR-007`, `S-SCR-009` |
 | SEC-SCR-R-020 | The three-State exception must be computed and shown with the reason for no deduction. [India] | `S-SCR-008` |
 | SEC-SCR-R-021 | A payment to a covered supplier without the due deduction must warn, showing the amount and the deposit date. [India] | `S-SCR-001`, `S-SCR-010` |
@@ -458,7 +461,7 @@ Common forms are several yards under one registration, yards in different States
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-SCR-R-025 | TCS must be computed at `it.tcs.scrap_rate` by date on items flagged as scrap for income-tax, on the base in `it.tcs.scrap_base`. [India] | `04-365`, `02-268`, `02-288` |
+| SEC-SCR-R-025 | TCS must be computed at `it.tcs.scrap_rate` by date on items flagged as scrap for income-tax, on the base in `it.tcs.scrap_base`, which defaults to the amount including GST. Changing the base, or switching collection off for a trader, is a check at level warn that says the law is not settled. [India] | `04-365`, `02-268`, `02-288`, `S-LIT-007`, `S-LIT-008` |
 | SEC-SCR-R-026 | A valid buyer declaration (resident buyer, use in manufacture, processing or power, not trading) must suppress TCS, be dated and held, and appear on the forwarding list due by `it.tcs.declaration_forward_day`. Where TCS is suppressed, the purchase TDS test of R-027 must be run again for that buyer. [India] | `02-085`, `S-SCR-023` |
 | SEC-SCR-R-027 | A line must not carry both purchase TDS and TCS on the same value; the system must choose by `02-043` and show the choice. [India] | `02-043` |
 | SEC-SCR-R-028 | For a buyer without a valid PAN the tax engine must compute TCS at the higher rate in `it.tcs.no_pan_rule`, and the missing PAN must raise a warn check. [India] | `02-113` |
@@ -484,7 +487,7 @@ Common forms are several yards under one registration, yards in different States
 |---|---|---|
 | SEC-SCR-R-039 | A segregation entry must consume an input lot and produce graded lots and loss; input weight must equal output plus loss. | Design decision: material balance |
 | SEC-SCR-R-040 | Cost must be shared by the chosen basis; the shares must add to the input cost exactly, with the rounding difference on the largest share. | Design decision: firm point, the journal balances |
-| SEC-SCR-R-041 | Loss above `scrap.normal_loss_pct` must be proposed as abnormal loss with an input credit reversal working for review. [India] | Design decision: reversal on lost or destroyed goods needs the accountant's judgement |
+| SEC-SCR-R-041 | Loss above `scrap.normal_loss_pct` must be proposed as abnormal loss with an input credit reversal working for review. No reversal is proposed on loss within the norm. [India] | `S-LGS-106`; Design decision: reversal on lost or destroyed goods needs the accountant's judgement |
 | SEC-SCR-R-042 | Month-end valuation must compute stock at the lower of cost and net realisable value by grade from the rate card and propose the write-down; closing without it must ask for a reason. | `04-052` |
 
 ### Sales and documents
@@ -540,18 +543,15 @@ Common forms are several yards under one registration, yards in different States
 
 ## Not verified and open questions
 
-- The TCS base for scrap (with or without GST) and whether a pure trader must collect it. Both are settings.
-- Whether the section 51 threshold catch-up applies to amounts paid before the contract crossed ₹2,50,000, and how running purchase orders count.
-- Whether an ordinary scrap trader (not only a yard that collects end-of-life scrap) is a "collection agent" for non-ferrous metals. The definition is wide (`S-SCR-040`).
-- Office memoranda extending plastic and other waste returns for 2025-26 were reported by secondary sites only; current extended dates were not confirmed.
-- State enforcement rules on weighbridge verification.
-- Whether contracts entered before 1 November 2026 for the newly covered goods need deduction on later supplies. No circular was found.
-- GST on the sale of EPR certificates and its classification.
-- GST credit reversal on normal melting or segregation loss. No general circular was checked.
-- Plastic waste rules as amended in 2026, and non-ferrous EPR conversion factors.
-- The notifications of 27 October 2026 were read as copies hosted by a third party, not from the Gazette.
-- The CGST Act text read is the 31 August 2021 compilation; later amendments to sections 16, 24 and 31 were not re-read in full.
-- State e-way bill limits, State levies, and import duty on scrap for rolling mills (see [importers](/sectors/importers-and-import-traders/)).
+- Whether the TCS base for scrap includes GST is not settled, and the pack defaults to including it (unsettled law).
+- Whether a trader who did not generate the scrap must collect TCS is not settled, and the pack defaults to collecting (unsettled law).
+- Whether GST deduction reaches back to payments made before a running order crossed ₹2,50,000, and how contracts older than 1 November 2026 are treated, is not stated in any text found (needs adviser).
+- Whether an ordinary non-ferrous trader is a "collection agent" that must register is open on the wide definition (needs adviser).
+- The GST classification and rate for a sale of EPR certificates has no circular behind it, and the default is 18% (needs adviser).
+- Keeping input credit on normal melting or segregation loss is a reading of the Act, not a circular (needs adviser).
+- Return dates for 2025-26 under the plastic, battery and other waste rules were extended more than once according to secondary reports, so each date must be checked on the central portal (needs live access).
+- The 2026 plastic waste amendments and the non-ferrous conversion factors were not read in an official text and are loaded as dated values (needs live access).
+- Weighbridge enforcement practice, State e-way bill limits other than Delhi's and State levies are State parameters (State-specific).
 
 ## Verification
 
@@ -562,6 +562,8 @@ Corrections that changed a figure or status:
 - GSTR-7 due-date rule: effective 1 November 2024, not 8 October 2024 (`S-SCR-011`).
 - E-waste certificate price band: effective 8 March 2024, not 1 March 2024 (`S-SCR-030`).
 - CGST (Amendment) Bill, 2026: passed Lok Sabha on 24 December 2026, not merely introduced (`S-SCR-037`).
+
+Reviewed on 28 December 2026: J2, J3, J4 and J8 were recomputed with TCS on the amount including GST, and J11 now carries GST. The official notifications of 27 October 2026 were read for the five waste categories, so the earlier reliance on third-party copies is closed. One claim was added (`S-SCR-045`). Import duty on scrap is taken from the bill of entry, not from a rate on this page.
 
 ## Sources
 

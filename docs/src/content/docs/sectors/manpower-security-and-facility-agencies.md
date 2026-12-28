@@ -97,7 +97,7 @@ A security agency's statutory register holds managers, guards and supervisors wi
 | Photo identity card | Guard on duty | Agency name, employee number, validity (`S-MPW-059`) |
 | Uniform and equipment issue slip | Issue and return | Worker, item, value, returnable or not |
 
-Statement of the reverse-charge wording and whether licence numbers must print on invoices: see "Not verified".
+The invoice states whether tax is payable on reverse charge (`S-MPW-069`). No GST rule asks for a labour or security licence number on it; the pack offers one as an optional print field, because some contracts ask for it.
 
 ## Accounting treatment
 
@@ -143,7 +143,7 @@ Amounts are illustrations. Where two entries deal with the same invoice (J4 and 
 | Net wages payable | | ₹1,74,500 |
 | **Total** | **₹2,32,500** | **₹2,32,500** |
 
-**J2. Monthly bonus and gratuity accrual.** Bonus at 8.33% (`S-MPW-041`) on ₹10,000 each. Gratuity approximated as 15/26 of a month's wages per year of service `03-033`, spread over twelve months. The accountant may replace this with an actuarial figure.
+**J2. Monthly bonus and gratuity accrual.** Bonus at 8.33% (`S-MPW-041`) on ₹10,000 each. Gratuity approximated as 15/26 of a month's wages per year of service `03-033`, spread over twelve months. The accountant may replace this with an actuarial figure. A company following the Accounting Standards must value gratuity by the Projected Unit Credit Method at the reporting date, even when it is a small company (`S-MPW-072`), so this accrual is only the monthly estimate.
 
 | Account | Debit | Credit |
 |---|---|---|
@@ -252,7 +252,7 @@ Amounts are illustrations. Where two entries deal with the same invoice (J4 and 
 | Client receivable | | ₹16,225 |
 | **Total** | **₹16,225** | **₹16,225** |
 
-**J13. Common input credit reversed** by an agency with both forward-charge and reverse-charge sales. Common credit ₹18,000, reverse-charge share of turnover 60%. The prescribed formula is not verified; this shows only the direction of the entry (`S-MPW-013`).
+**J13. Common input credit reversed** by an agency with both forward-charge and reverse-charge sales. Common credit ₹18,000, reverse-charge share of turnover 60%. The rule 42 share is exempt turnover divided by total turnover in the State, times common credit (`S-MPW-068`): 60% × ₹18,000 = ₹10,800. Reverse-charge turnover counts as exempt here (`S-MPW-013`).
 
 | Account | Debit | Credit |
 |---|---|---|
@@ -272,7 +272,7 @@ Amounts are illustrations. Where two entries deal with the same invoice (J4 and 
 | Housekeeping through an e-commerce operator, supplier not liable to register | 2.5% CGST without credit (`S-MPW-006`) | same |
 | Service codes | 998513 to 998519 staffing and labour supply, 998525 guards, 998533 general cleaning (`S-MPW-007`) | item master |
 
-The consolidated rate notification read here predates September 2025. Notification 15/2025-Central Tax (Rate), in force from 22 September 2025, amends other serial numbers and not serial 23, under which these services fall (`S-MPW-005`).
+The consolidated rate notification read here predates September 2025. Notification 15/2025-Central Tax (Rate), in force from 22 September 2025, amends other serial numbers and not serial 23, under which these services fall (`S-MPW-005`). The rate changes of 1 November 2026 also leave serial 23 alone (`S-LGS-021`), so 18% stands.
 
 ### Value of supply
 
@@ -286,8 +286,12 @@ The value includes what the supplier charges for anything done in respect of the
 | Which supplier | Any person other than a body corporate, as the Companies Act defines it (`S-MPW-001`) (`S-MPW-002`) |
 | Which recipient | A registered person (`S-MPW-001`) |
 | Excluded recipients | Government departments, local authorities and governmental agencies registered only to deduct tax; composition taxpayers (`S-MPW-003`) |
-| Manpower and housekeeping supply | No reverse-charge entry for these was found in the consolidated notification read (to 01.04.2019); the agency charges GST |
-| LLP as supplier | The notification treats an LLP as a firm (`S-MPW-004`). Whether an LLP security agency is outside "body corporate" needs the accountant's decision |
+| Manpower and housekeeping supply | No reverse-charge entry for these was found in the consolidated notification read; the agency charges GST. The security entry itself reads the same in the text seen to 2026 (`S-LGS-012`) |
+| LLP as supplier | The law is unsettled. An LLP is a body corporate under its own Act, but the notification says an LLP is also to be considered a firm (`S-MPW-004`) (`S-LGS-013`). The pack default is forward charge at 18% on the LLP's invoice, with a check at level warn to supplier and client, and the agreed treatment is stored on the contract |
+
+### Recoveries from workers
+
+Notice pay, bond amounts and recovery for lost equipment are not consideration, so no GST is charged on them (`S-LGS-070`). Goods sold to workers at a price raise a check at level warn, because that is a sale.
 
 ### Effects on the agency's credit and registration
 
@@ -299,8 +303,9 @@ The value includes what the supplier charges for anything done in respect of the
 | Supply | Condition |
 |---|---|
 | Security, cleaning or housekeeping performed in an educational institution | Only institutions providing pre-school to higher secondary education (`S-MPW-015`) |
-| Pure services to Central or State Government, Union territory or local authority | Only activity relating to a Panchayat or Municipality function (`S-MPW-016`) |
+| Pure services to Central or State Government, Union territory or local authority | Only activity relating to a Panchayat or Municipality function (`S-MPW-016`). A governmental authority or government entity has been outside this entry since 1 January 2022 (`S-LGS-110`) |
 | Composite supply of services with goods to the same recipients | Same function test, and goods not above 25% of the value (`S-MPW-062`) |
+| Listed services to a governmental authority | Water supply, public health, sanitation conservancy, solid waste management and slum improvement only (`S-MPW-073`) |
 
 Exemption depends on who the client is and what the work is, so the contract records the entry relied on and the evidence.
 
@@ -326,11 +331,11 @@ For a registered client the place of supply is normally the client's location (`
 
 | Topic | Rule on 27 December 2026 |
 |---|---|
-| Tax deducted by clients | Section 393(1), table 6(i) (old 194C): 1% where the agency is an individual or HUF, 2% otherwise, above ₹30,000 for one payment or ₹1,00,000 in the year `02-038` `03-221` |
+| Tax deducted by clients | Section 393(1), table 6(i) (old 194C): 1% where the agency is an individual or HUF, 2% otherwise, above ₹30,000 for one payment or ₹1,00,000 in the year `02-038` `03-221`. Labour supplied to work under the client's supervision, control or direction is in this row, not professional fees (`S-LIT-052`) |
 | GST in the deduction base | GST shown separately is left out `11-064` |
 | Lower deduction certificate | Assessing Officer's certificate under section 395 applies until it expires `02-112` |
-| Additional employee deduction | Section 146 (old 80JJAA): for an assessee under tax audit (section 63), 30% of additional employee cost for three tax years, for new employees with emoluments up to ₹25,000 a month who work 240 days, join a recognised provident fund and are paid by account payee or electronic mode; an accountant's report is needed (`S-MPW-018`). Secondary source |
-| Employee PF and ESI contributions | From tax year 2026-27, deductible if credited by the return due date (`S-MPW-019`). Secondary source. Labour-law due dates and charges still apply |
+| Additional employee deduction | Section 146 (old 80JJAA): for an assessee under tax audit (section 63), 30% of additional employee cost for three tax years, for new employees with emoluments up to ₹25,000 a month who work 240 days, join a recognised provident fund and are paid by account payee or electronic mode; an accountant's report is needed (`S-MPW-018`) (`S-LIT-053`) |
+| Employee PF and ESI contributions | From tax year 2026-27, deductible if credited by the return due date (`S-MPW-019`) (`S-MPW-070`). Labour-law due dates and charges still apply |
 | Late payments to micro and small suppliers | Disallowance under section 37(2)(g) (old 43B(h)) `02-134` `02-218` |
 | Tax audit | Section 63 thresholds `02-366` |
 | Professional tax and labour welfare fund | State parameters, handled by the State content of the India pack |
@@ -343,7 +348,7 @@ For a registered client the place of supply is normally the client's location (`
 |---|---|---|---|
 | Wages, monthly | Electronic payment with intimation to the principal employer (`S-MPW-026`) | Before the 7th day of the next month | `03-026` |
 | PF | 12% employee; employer 3.67% PF and 8.33% pension; 0.50% EDLI and 0.50% administration; wage ceiling ₹25,000 from 17 September 2026 | Within 15 days of month end | (`S-MPW-049`) (`S-MPW-050`) (`S-MPW-048`) |
-| ESI | 3.25% employer, 0.75% employee; coverage ceiling ₹21,000, or ₹25,000 for a person with disability | Within 15 days from the end of the month in which due | `03-082` `03-085` (`S-MPW-051`) (`S-MPW-067`) |
+| ESI | 3.25% employer, 0.75% employee; coverage ceiling ₹21,000, or ₹25,000 for a person with disability | Within 15 days from the end of the month in which due | `03-082` `03-085` (`S-MPW-051`) (`S-LIT-032`) (`S-LIT-033`) |
 | Bonus | Minimum 8.33%; eligibility wage up to ₹21,000; calculation wage the higher of ₹7,000 and the minimum wage | Within 8 months of year end | (`S-MPW-041`) `03-141` `03-098` `03-046` |
 | Gratuity | 15/26 of last monthly wage per completed year; one year's service for fixed-term | Within 30 days of entitlement | `03-033` `03-036` `03-034` |
 | PF arrears | 12% a year interest, and monthly damages | On default | `03-072` `03-071` |
@@ -428,27 +433,27 @@ See [organisation patterns](/multi-entity/patterns/).
 
 - Disputes arise when attendance and billing records are kept apart, a vendor says (`S-MPW-060`).
 - Agency products combine attendance, duty roster, invoicing and payroll with uniform deductions (`S-MPW-061`). These are vendor statements, not measured usage.
-- Where the agency is a registered micro or small enterprise, the buyer must pay by the agreed date, at most 45 days from acceptance `02-214`, with compound interest at three times the bank rate after that `02-215`. Whether a particular agency qualifies depends on its Udyam registration and activity.
+- Where the agency is a registered micro or small enterprise, the buyer must pay by the agreed date, at most 45 days from acceptance `02-214`, with compound interest at three times the bank rate after that `02-215`. A service business is an enterprise under the Act, so staffing, security and cleaning work qualifies once the agency is registered as micro or small (`S-MPW-071`).
 
 ## What the pack contains
 
 | Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Agency chart of accounts | [core] | Chart overlay | Day one |
-| Contract, site, post and rate masters | [core] | Field definitions | Day one |
-| Site attendance and client sign-off | [module: payroll and HR] | Field definitions, file map | Day one |
-| Payroll of deployed staff with statutory dues | [core] [module: payroll and HR] | Account bindings, register | Day one |
-| Attendance-based billing with annexure | [core] [module: trade] | Document template, account bindings | Day one |
-| Reverse charge, exemption and value rules for services | [core] | Rule-pack parameter | Day one |
-| Minimum wage table by State and category | [core] | Rule-pack parameter | Day one |
+| Agency chart of accounts | [core] · sector configuration | Chart overlay | Day one |
+| Contract, site, post and rate masters | [core] · sector configuration | Field definitions | Day one |
+| Site attendance and client sign-off | [module: payroll and HR] · sector configuration | Field definitions, file map | Day one |
+| Payroll of deployed staff with statutory dues | [core] [module: payroll and HR] · India statutory pack | Account bindings, register | Day one |
+| Attendance-based billing with annexure | [core] [module: trade] · sector configuration | Document template, account bindings | Day one |
+| Reverse charge, exemption and value rules for services | [core] · India statutory pack | Rule-pack parameter | Day one |
+| Minimum wage table by State and category | [core] · India statutory pack, State content | Rule-pack parameter | Day one |
 | Deductions, retention and collection matching | [core] | Account bindings, report | Day one |
-| Site profitability | [core] | Report | Day one |
-| Statutory registers, wage slips, client compliance pack | [core] | Register, report | Day one |
-| Licence, guard document and due-date register | [core] | Register | Next |
+| Site profitability | [core] · sector configuration | Report | Day one |
+| Statutory registers, wage slips, client compliance pack | [core] · sector configuration | Register, report | Day one |
+| Licence, guard document and due-date register | [core] · sector configuration | Register | Next |
 | Bonus and gratuity provisioning | [module: payroll and HR] | Account bindings | Next |
-| Uniform and kit issue and recovery | [module: inventory] | Field definitions, register | Next |
-| Agent skills: build the bill from attendance, chase sign-off, chase collections, assemble compliance pack | [core] [module: trade] | Job template | Next |
-| Sub-contractor compliance tracking | [core] | Register, report | Later |
+| Uniform and kit issue and recovery | [module: inventory] · sector configuration | Field definitions, register | Next |
+| Agent skills: build the bill from attendance, chase sign-off, chase collections, assemble compliance pack | [core] [module: trade] · sector configuration | Job template | Next |
+| Sub-contractor compliance tracking | [core] · sector configuration | Register, report | Later |
 
 ## Requirements
 
@@ -472,7 +477,7 @@ See [organisation patterns](/multi-entity/patterns/).
 |---|---|---|
 | SEC-MPW-R-008 | The minimum wage must come from parameter `wage.minimum` by State, area, skill category, work type and date. Paying below it must be a check at level ask for a reason that states the shortfall per worker. [India] | `S-MPW-042` `S-MPW-043` `S-MPW-044` `03-030` |
 | SEC-MPW-R-009 | A minimum wage revision dated in the past must list affected workers and sites, compute arrears and offer a supplementary bill where the contract passes wages through. Arrears for one worker and period must be paid once and billed once (firm point). [India] | Design decision: variable dearness allowance changes on fixed dates |
-| SEC-MPW-R-010 | PF, pension, EDLI, administration and ESI must be computed from parameters for rate, ceiling and rounding, with a split month where a ceiling changes inside it. [India] | `S-MPW-049` `S-MPW-050` `03-078` `03-082` |
+| SEC-MPW-R-010 | PF, pension, EDLI, administration and ESI must be computed from parameters for rate, ceiling and rounding, with a split month where a ceiling changes inside it. Each side of ESI is rounded up to the next rupee per worker and wage period. A worker whose wages cross the ESI ceiling during a contribution period (April to September, October to March) stays covered, with both contributions on actual wages, until that period ends. [India] | `S-MPW-049` `S-MPW-050` `03-078` `03-082` `S-LIT-030` `S-LIT-031` |
 | SEC-MPW-R-011 | The wage base must apply the labour-code definition of wages from parameters, and show the computation per worker. [India] | `03-015` `03-017` |
 | SEC-MPW-R-012 | Wage, PF and ESI due dates must show on a due list. An unpaid amount past its date must stay flagged, with interest and damages shown as estimates from parameters. [India] | `03-026` `S-MPW-048` `S-MPW-051` `03-072` `03-071` |
 | SEC-MPW-R-013 | Wage payment in cash or by an untraced mode must be a check at level ask for a reason that states that the law requires bank or electronic payment and intimation to the principal employer, save where impracticable and as prescribed. [India] | `S-MPW-026` |
@@ -521,13 +526,13 @@ See [organisation patterns](/multi-entity/patterns/).
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-MPW-R-037 | The value for GST must default to the whole charge including wages and statutory costs. Excluding a cost as pure agent must require the three conditions to be ticked with evidence, and be a check at level ask for approval. [India] | `S-MPW-008` `S-MPW-009` `S-MPW-010` |
+| SEC-MPW-R-037 | The value for GST must default to the whole charge including wages and statutory costs. Excluding a cost as pure agent shows the three conditions to tick, asks for the evidence and is a check at level ask for a reason by default; approval is an option the entity may set. From 28 December 2026 this replaces the default level ask for approval [decision OPUS-20]. [India] | `S-MPW-008` `S-MPW-009` `S-MPW-010` |
 | SEC-MPW-R-038 | The tax engine must derive reverse charge from service type, agency legal form, client registration and excluded-client flags on the invoice date; it is never typed. A user who disagrees must record a tax position for the engine, at level ask for a reason, showing who bears the tax if the position is wrong. [India] | `S-MPW-001` `S-MPW-002` `S-MPW-003` |
-| SEC-MPW-R-039 | For an LLP agency the entity must choose the treatment; until it does, the invoice must raise an exception and follow the parameter default. [India] | `S-MPW-004` |
+| SEC-MPW-R-039 | For an LLP agency the entity must choose the treatment; until it does, the invoice must raise an exception at level warn and follow the parameter default, which is forward charge at 18%. The message must say that the law is unsettled and that the notification can also support reverse charge, and the choice must be stored on the contract. [India] | `S-MPW-004` `S-LGS-013` |
 | SEC-MPW-R-040 | A change of the agency's legal form must take effect from a date and leave earlier invoices unchanged. [India] | Design decision: conversion to a company changes who pays tax |
 | SEC-MPW-R-041 | A reverse-charge invoice must show no tax, carry the reverse-charge statement and go to the reverse-charge line of GSTR-1. [India] | `11-044` |
 | SEC-MPW-R-042 | Exemption must be chosen per contract line with the entry relied on and evidence. With no entry recorded the engine must treat the line as taxable; an exemption without evidence, or one whose conditions are not met, must be a check at level ask for a reason that shows the tax at risk. [India] | `S-MPW-015` `S-MPW-016` (`S-MPW-062`) |
-| SEC-MPW-R-043 | The credit attributable to reverse-charge and exempt supplies must be computed for each registration and period, with its working. The reversed amount must be moved from input credit to cost once, so it is never both claimed and expensed; a recomputation posts only the difference. [India] | `S-MPW-013` |
+| SEC-MPW-R-043 | The credit attributable to reverse-charge and exempt supplies must be computed for each registration and period, with its working. The reversed amount must be moved from input credit to cost once, so it is never both claimed and expensed; a recomputation posts only the difference. The year must be recalculated before the return for September after it. [India] | `S-MPW-013` `S-MPW-068` `S-LGS-099` |
 | SEC-MPW-R-044 | The place of supply rule must be set on the contract, defaulting to the client's location for a registered client. [India] | `S-MPW-011` `S-MPW-012` |
 | SEC-MPW-R-045 | An entity whose supplies are all under reverse charge must be able to run unregistered. A first forward-charge supply must end that exemption and test aggregate turnover against `gst.registration.threshold`, with a check at level warn that states when registration is required. [India] | `S-MPW-014` (`S-MPW-064`) |
 
@@ -567,32 +572,21 @@ See [organisation patterns](/multi-entity/patterns/).
 | 9 | Client disallows 6 vacant post-days four months after year end, past the credit note date | Financial credit note only: Dr Deductions from billing, Cr Client receivable; output tax stays (`S-MPW-017`). If the client's receipt already booked the deduction, link the note to that line and do not post it again |
 | 10 | Worker leaves without returning a uniform and has no dues left | No deduction possible. If the kit was expensed on issue (as in J9), record a memorandum only and post nothing; if it is still carried in stock, Dr Uniform expense, Cr Uniform stock |
 | 11 | Guard works a second shift as reliever at another client | Two shifts recorded, overtime computed across sites, cost allocated to the second site, warning on hours |
-| 12 | Worker's wages cross the ESI ceiling in mid contribution period | Keep coverage as the parameter rule for the period says; the September 2026 style split applies to PF ceiling changes `03-078` |
+| 12 | Worker's wages cross the ESI ceiling in mid contribution period | The worker stays covered to the end of that period, and both contributions continue on actual wages (`S-LIT-031`). From the next period coverage ends if wages are still above the ceiling. The September 2026 style split applies to PF ceiling changes `03-078` |
 | 13 | Client is bankrupt with three months unpaid | Wages and dues still payable; provide for the receivable: Dr Loss allowance expense, Cr Loss allowance; the GST credit note route is not available for a bad debt |
 | 14 | Contract labour licence limit 100, 104 deployed for an event | Check at ask for a reason; record the override; raise licence amendment task |
 | 15 | Biometric feed re-sends the month | Recognised as the same records and not counted again |
 
-In case 12 the ESI contribution-period rule is not verified. In case 13 the statement that no GST credit note is available for a bad debt follows the grounds for a credit note, which are excess value or tax, return or deficiency `01-069`.
+In case 13 the statement that no GST credit note is available for a bad debt follows the grounds for a credit note, which are excess value or tax, return or deficiency `01-069`.
+
+On 28 December 2026 the open points were taken up again. The rate, reverse-charge, credit reversal, invoice wording, ESI and income tax points were read in official text or its Gazette copy and corrected above. Two sources remain weaker: the model-rule Forms X and XI were read in a reproduction, and the advance ruling on salary in the value of supply was read only as reported.
 
 ## Not verified and open questions
 
-- Rate and exemption notifications of 2026 were not opened for heading 9985. Exemption entries 3, 3A and 66 and the housekeeping rate were read in a consolidated print made before September 2025.
-- Whether any notification after April 2019 changed reverse-charge entry 14 was not checked against a later consolidated text.
-- LLP status for the security reverse charge.
-- The exact invoice wording for reverse charge and whether PSARA or contractor licence numbers must print on invoices.
-- The formula for reversing common credit (rules 42 and 43).
-- Section 146 and section 29(1)(e) of the Income-tax Act, 2025 were read only in secondary sources.
-- State OSH, wage and social security rules were not opened. The central OSH rules were read in a gazette copy.
-- The central model rules for security agencies (Form X, Form XI) were read only in a reproduction; the gazette copy did not respond.
-- The text of the advance ruling on salary in the value of supply was not opened.
-- The ESI (General) Regulations, 2026 were read only in a secondary summary, including the due date, late damages and interest. The disability wage ceiling also rests on it.
-- ESI contribution-period continuation when wages cross the ceiling.
-- Which State wage rates apply for each category; [core] rule packs carry State notifications.
-- Professional tax and labour welfare fund by State.
-- GST on recoveries from employees, such as uniform or canteen charges.
-- Bonus and gratuity treatment for a company under Ind AS or AS beyond the formula shown.
-- Whether manpower supply by a particular agency counts as a service of a micro or small enterprise for delayed-payment remedies.
-
+- Whether an LLP security agency is a "body corporate" outside the reverse charge is not decided; the default is forward charge with a warning to both sides. (unsettled law)
+- State rules under the four labour codes are held as one dated row per State and code with a Gazette link, and a State without a link stays marked unverified (`S-LIT-059`). (State-specific)
+- Minimum wage rates by State, area and category come from dated State notifications in the [core] rule packs, and a missing rate raises a warning without stopping the pay run. (State-specific)
+- Professional tax and labour welfare fund rates and due dates are dated State parameters that the accountant confirms before use. (State-specific)
 ## Verification
 
 Independently checked on 27 December 2026. 59 statutory claims were re-opened: 56 confirmed, 3 corrected, 0 unconfirmed. 6 claims were added (`S-MPW-062` to `S-MPW-067`). Some confirmations rest on secondary sources only (the advance ruling, the model-rule forms, section 29). Claims cited from the shared research files (ids such as `02-038`) were not re-opened. All worked journals balance. No worked amount changed.

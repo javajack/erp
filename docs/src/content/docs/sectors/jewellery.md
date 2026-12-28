@@ -140,7 +140,7 @@ Rates used: jewellery and metal 3% `S-JWL-001` and job work 5% `S-JWL-005`, spli
 
 The amount exceeds the PAN limit, so PAN or Form 97 is asked for when the invoice is posted. Posting without it warns and raises an exception. [decision SWEEP-SEC5-45]
 
-**J2. Exchange: old gold against J1, balance by UPI.** The old gold is a separate purchase. It does not reduce the taxable value of the new article.
+**J2. Exchange: old gold against J1, balance by UPI.** The old gold is a separate purchase. It does not reduce the taxable value of the new article: the valuation rule taxes goods given partly in exchange at their full open market value `S-JWL-061`.
 
 | Account | Debit | Credit |
 |---|---:|---:|
@@ -191,7 +191,7 @@ Where a scheme runs across a balance sheet date, the bonus earned up to that dat
 | Output CGST | | ₹900 |
 | Output SGST | | ₹900 |
 
-Treating the bonus as a payment keeps GST on the full value. Showing it as an invoice discount would lower the taxable value; which is right depends on the scheme terms (see Not verified).
+Treating the bonus as a payment keeps GST on the full value. Showing it as an invoice discount would lower the taxable value; which is right depends on the scheme terms, so the accountant decides it once per scheme (see "Not verified and open questions").
 
 **J8. Issue of 100 g fine gold to a karigar**, cost ₹9,000 a gram.
 
@@ -273,8 +273,9 @@ Rates are read from parameter `gst.rate` by HSN and date. On 27 December 2026:
 | Rough diamonds; unmounted precious and semi-precious stones; synthetic stones other than diamonds; unworked synthetic diamonds | 7102, 7103, 7104 | 0.25% `S-JWL-004` |
 | Job work on Chapter 71 goods other than diamonds | SAC 9988 | 5% `S-JWL-005` |
 | Job work on diamonds | SAC 9988 | 1.5% `S-JWL-006` |
+| Making or repair on gold owned by an unregistered customer | SAC 9988 | 18% `S-JWL-060`, because job work means work on goods of a registered person `S-LGS-033` |
 
-A making charge on a sale of jewellery is not billed at the job work rate. The State FAQ says the jewellery rate applies to the whole transaction value whether or not making is shown separately `S-JWL-007`, also recorded in earlier research (`12-030`). The same FAQ says a registered job worker charges GST on the job charges only `S-JWL-008`.
+A making charge on a sale of jewellery is not billed at the job work rate. The State FAQ says the jewellery rate applies to the whole transaction value whether or not making is shown separately `S-JWL-007`, also recorded in earlier research (`12-030`). The FAQ is a 2017 State copy. The September 2025 rate entry for job work covers only work on another person's goods `S-LGS-032`, so making on the jeweller's own gold stays in the price at 3%. The same FAQ says a registered job worker charges GST on the job charges only `S-JWL-008`.
 
 A stone or diamond sold loose takes its own rate; the same stone set in an ornament is part of the jewellery (Common practice, not sourced).
 
@@ -293,7 +294,7 @@ A stone or diamond sold loose takes its own rate; the same stone set in an ornam
 ### Special documents and movement
 
 - E-invoicing applies to business-to-business supplies above the notified turnover (`07-130`, parameter `gst.einvoice_threshold`). Retail counter sales are not reported.
-- Chapter 71 goods other than imitation jewellery are outside the mandatory e-way bill, and the optional facility to raise one was withdrawn `S-JWL-015`.
+- Chapter 71 goods other than imitation jewellery are outside the mandatory e-way bill, and the optional facility to raise one was withdrawn `S-JWL-015`. The annexure to rule 138 confirms the exclusion `S-LGS-101`.
 - A State may require Part A of an e-way bill for movement of gold and precious stones within the State, above a value it notifies that is not below ₹2 lakh, including purchases from unregistered persons `S-JWL-016`; Part B is not needed `S-JWL-017`.
 - Kerala does so for consignments of ₹10 lakh and above `S-JWL-018`. A counter sale ending at the shop is excluded, while job work and hallmarking movements are covered `S-JWL-019`.
 - Andhra Pradesh does so from 21 November 2026 for consignments above ₹10 lakh; a counter sale the buyer carries away is excluded `S-JWL-059`. The threshold wording differs from Kerala (above, not at or above).
@@ -301,7 +302,7 @@ A stone or diamond sold loose takes its own rate; the same stone set in an ornam
 
 ### Place of supply
 
-For goods sold to an unregistered person, the place of supply is the address recorded on the invoice; a State name is enough. With no address it is the supplier's location `S-JWL-020`. Jewellery bills often carry a customer address for PAN and due diligence. If that address is in another State, the statute points to integrated tax even for a counter sale. The pack must show this to the cashier before posting.
+For goods sold to an unregistered person, the place of supply is the address recorded on the invoice; a State name is enough. With no address it is the supplier's location `S-JWL-020`. Jewellery bills often carry a customer address for PAN and due diligence. If that address is in another State, the statute points to integrated tax even for a counter sale. The pack must show this to the cashier before posting. The buyer's State is written on the invoice only when the buyer gives it, since the State name alone moves the place of supply `S-LGS-065`.
 
 ### Input credit
 
@@ -317,18 +318,18 @@ Input credit is blocked on goods given as gifts or free samples, and on goods lo
 
 | Matter | Rule | Parameter and current value |
 |---|---|---|
-| PAN on sale or purchase of goods | Quote PAN above the limit per transaction `S-JWL-021`; otherwise Form 97 for persons other than companies and firms `S-JWL-022` | `pan.goods_sale_threshold`: above ₹2,00,000 |
+| PAN on sale or purchase of goods | Quote PAN above the limit per transaction `S-JWL-021`; otherwise Form 97 for persons other than companies and firms `S-JWL-022`, `S-LIT-028` | `pan.goods_sale_threshold`: above ₹2,00,000 |
 | Records and statement | Record PAN or Form 97 against the transaction `S-JWL-023`; covered audit cases file Form 98 and retain Form 97 `S-JWL-024` | six years |
 | Cash receipt limit | No receipt of the limit or more from a person in a day, per transaction or per event `S-JWL-025` (old section 269ST, `11-093`); penalty up to the sum `S-JWL-026` | `cash.receipt_limit`: ₹2,00,000 |
 | Cash payment | Not deductible above the limit per person per day `S-JWL-027` (old section 40A(3)); old gold is not among the exceptions `S-JWL-028` | `cash.payment_limit`: ₹10,000 |
 | Accepted electronic modes | Cards, UPI, bank transfers and others (`02-324`) | list |
-| Tax collected at source | 1% above ₹10 lakh applies to motor vehicles and notified goods `S-JWL-029`. The list notified in April 2025 includes collectibles such as coins and does not name jewellery or bullion `S-JWL-030` | `tcs.notified_goods` |
+| Tax collected at source | 1% above ₹10 lakh applies to motor vehicles and notified goods `S-JWL-029`. The list notified in April 2025 includes collectibles such as coins and does not name jewellery or bullion `S-JWL-030`. No new list under the 2025 Act was found; the old one continues where it is not inconsistent `S-LIT-002`. Gold coins sold by weight are outside by default, with a check at level warn above ₹10 lakh, because no official text says whether they are collectibles. The base is `tcs.base`, amount payable including GST by default; that point is unsettled law `S-LIT-007` | `tcs.notified_goods` |
 | Tax deducted on labour | Karigar and hallmarking contracts, where the jeweller is a designated person `S-JWL-031` (old section 194C) | 1% or 2%; ₹30,000 or ₹1,00,000 |
 | Tax deducted on bullion bought | Large buyers deduct on purchases above the limit `S-JWL-032` (old section 194Q) | 0.1% above ₹50,00,000; buyer turnover above ₹10 crore |
 | Presumptive income | Small resident businesses may declare deemed profit `S-JWL-033` | 6% or 8%; ₹2 crore or ₹3 crore |
 | Annual reporting of cash sales | Audit cases report large cash receipts (`02-144`) | above ₹2,00,000 |
 
-The general collection of tax on sale of goods ended from April 2025 (see `02-147`). Professional tax, labour welfare fund and shop registrations follow the State and are handled by the payroll pack. Customs duty on imported gold is part of the cost of imported stock; no rate is stated here.
+The general collection of tax on sale of goods ended from April 2025 (see `02-147`). Professional tax, labour welfare fund and shop registrations follow the State and are handled by the payroll pack. Customs duty on imported gold is part of the cost of imported stock. The amount comes from the bill of entry, and no fixed rate is loaded.
 
 ## Licences, registers and regulators
 
@@ -356,7 +357,7 @@ The cash receipt limit under income tax is far lower than the reporting threshol
 
 - A company's advance for goods is not a deposit if appropriated within 365 days `S-JWL-049`.
 - The ban on unregulated deposit schemes excludes advances for goods that are repayable if the goods are not supplied `S-JWL-050`.
-- The pack must therefore set the scheme tenure limit and redemption in goods as the defaults, and make a longer tenure or a cash redemption with return a check at level ask for a reason by default. The screen states in plain words the consequence in law. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC5-44] Firms and proprietors need legal review of their scheme terms.
+- The pack must therefore set the scheme tenure limit and redemption in goods as the defaults, and make a longer tenure or a cash redemption with return a check at level ask for a reason by default. The screen states in plain words the consequence in law. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC5-44] Firms and proprietors need legal review of their scheme terms. Until then a firm's scheme starts from the same defaults: tenure under 365 days, redemption in goods, and a check at level warn on a bonus payable in cash.
 
 ### Gold metal loans
 
@@ -397,21 +398,21 @@ Nominated banks lend gold to jewellers. The December 2025 amendments, effective 
 
 | Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Metal and purity masters, fine-weight arithmetic | [core] [module: inventory] | Field definitions | Day one |
-| Daily rate master with optional approval | [core] | Field definitions | Day one |
-| Weight-based billing | [core] [module: point of sale] | Document template, account bindings | Day one |
-| Tag-level stock | [module: inventory] | Field definitions | Day one |
-| Old gold purchase and exchange | [core] | Document template, account bindings, register | Day one |
-| Advances and rate booking | [core] | Account bindings, register | Day one |
-| Savings schemes | [core] | Document template, register, report | Next |
-| Karigar metal accounts | [module: manufacturing] | Register, account bindings | Next |
-| Margin scheme | [core] | Rule-pack parameter | Next |
-| PAN, cash limits, AML registers | [core] | Validation, report | Day one |
-| Hallmarking fields and district flag | [core] | Field definitions, parameter | Day one |
-| State e-way bill for gold | [core] | Rule-pack parameter, file map | Next |
-| Gold metal loan | [core] | Account bindings, report | Later |
-| Scale and tag printer integration | [core] [module: inventory] | File map | Next |
-| Agent skills: daily metal tally, karigar loss review, AML draft | [core] | Job template | Later |
+| Metal and purity masters, fine-weight arithmetic | [core] [module: inventory] · sector configuration | Field definitions | Day one |
+| Daily rate master with optional approval | [core] · sector configuration | Field definitions | Day one |
+| Weight-based billing | [core] [module: point of sale] · sector configuration | Document template, account bindings | Day one |
+| Tag-level stock | [module: inventory] · sector configuration | Field definitions | Day one |
+| Old gold purchase and exchange | [core] · sector configuration | Document template, account bindings, register | Day one |
+| Advances and rate booking | [core] · sector configuration | Account bindings, register | Day one |
+| Savings schemes | [core] · sector configuration | Document template, register, report | Next |
+| Karigar metal accounts | [module: manufacturing] · sector configuration | Register, account bindings | Next |
+| Margin scheme | [core] · India statutory pack, sector configuration | Rule-pack parameter | Next |
+| PAN, cash limits, AML registers | [core] · India statutory pack, sector configuration | Validation, report | Day one |
+| Hallmarking fields and district flag | [core] · India statutory pack, sector configuration | Field definitions, parameter | Day one |
+| State e-way bill for gold | [core] · India statutory pack, State content, sector configuration | Rule-pack parameter, file map | Next |
+| Gold metal loan | [core] · sector configuration | Account bindings, report | Later |
+| Scale and tag printer integration | [core] [module: inventory] · sector configuration | File map | Next |
+| Agent skills: daily metal tally, karigar loss review, AML draft | [core] · sector configuration | Job template | Later |
 
 ## Requirements
 
@@ -461,14 +462,14 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-JWL-R-023 | A scheme must define instalment, number of instalments, maturity, bonus and whether it accumulates money or grams, and the version a member joined must be frozen. | `S-JWL-053`; Design decision: terms must not move |
 | SEC-JWL-R-024 | For a company, a scheme whose tenure would exceed the statutory appropriation period from any instalment date is a check at level ask for a reason by default. The screen states in plain words the consequence in law. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC5-44] | `S-JWL-049` [India] |
 | SEC-JWL-R-025 | Scheme balances are by default redeemed against goods. A cash payout with any return above the money paid is a check at level ask for a reason by default. The screen states in plain words what the law says about such a payout. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. A refund of principal asks for a reason; approval is an option the entity may set. [decision SWEEP-SEC5-44] [decision SWEEP-SEC5-35] | `S-JWL-050` [India]; Design decision: conservative pending legal review |
-| SEC-JWL-R-026 | A scheme instalment in cash must count towards the cash receipt limit for that person and transaction. | `S-JWL-025` [India]; Design decision: aggregate across the scheme |
+| SEC-JWL-R-026 | A scheme instalment in cash must count towards the cash receipt limit for that person and transaction. When a member's cash instalments reach ₹20,000 in total, a check at level warn suggests a banking mode, because it is not settled whether instalments are deposits. | `S-JWL-025` [India]; Design decision: aggregate across the scheme |
 
 ### Identity, cash and reporting
 
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-JWL-R-027 | A bill or purchase above the PAN limit without a verified PAN or a Form 97 declaration is a check at level warn that shows what the law expects. It can post and stays on the exception list until captured. The limit and the persons who may use Form 97 come from parameters. [decision SWEEP-SEC5-45] | `S-JWL-021`, `S-JWL-022`, `S-JWL-023` [India] |
-| SEC-JWL-R-028 | The test of the PAN limit must use the value of the transaction including tax, before netting old gold. | Design decision: conservative reading of rule 159; see Not verified |
+| SEC-JWL-R-028 | The test of the PAN limit must use the value of the transaction including tax, before netting old gold. | `S-JWL-062`; Design decision: the rule tests the value of the transaction and does not mention tax, so tax is included as the careful reading |
 | SEC-JWL-R-029 | A cash receipt that would reach the cash receipt limit from one person in a day, for one transaction or for linked bills of one event, is a check at level warn that shows the consequence in law. [decision SWEEP-SEC5-16] | `S-JWL-025` [India] |
 | SEC-JWL-R-030 | Cash receipts must be totalled across branches and across persons linked by PAN or mobile number. [decision SWEEP-SEC5-16] | `S-JWL-025`, `S-JWL-026`; Design decision: splitting across counters is still counted |
 | SEC-JWL-R-031 | A cash payment for old gold above the cash payment limit per person per day is a check at level warn that says the cost is not deductible. The entity may require an owner to approve it. [decision SWEEP-SEC5-16] | `S-JWL-027`, `S-JWL-028` [India] |
@@ -488,7 +489,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-JWL-R-040 | Customer-owned metal must be held in a memorandum register in grams and excluded from stock value. | Design decision: not the jeweller’s asset |
 | SEC-JWL-R-041 | Job work must be tracked against the statutory return period with alerts before expiry, and ITC-04 data must be produced at the entity’s frequency. | `01-195`, `01-193` [India] |
 | SEC-JWL-R-042 | Karigar payments must apply contractor tax deduction by payee type, single-payment and yearly aggregate limits, only where the tenant is flagged as a designated person for that deduction. | `S-JWL-031` [India] |
-| SEC-JWL-R-043 | Job work bills from karigars must carry the job work rate, separate for diamonds and other goods. | `S-JWL-005`, `S-JWL-006` [India] |
+| SEC-JWL-R-043 | Job work bills from karigars must carry the job work rate, separate for diamonds and other goods. When the shop itself works on a customer's gold, the default rate follows the owner's registration: job work rate for a registered owner, 18% for an unregistered one. | `S-JWL-005`, `S-JWL-006`, `S-JWL-060`, `S-LGS-033` [India] |
 
 ### Movement, returns and accounting
 
@@ -504,7 +505,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-JWL-R-051 | Gold metal loans must be held in grams and rupees and revalued at each period end. A tenor beyond the parameter for the borrower type (domestic or exporter) is a check at level warn. [decision SWEEP-SEC5-49] | `S-JWL-054`; Design decision: exposure is in metal |
 | SEC-JWL-R-052 | The GML register must show permitted use of the drawn metal. | `S-JWL-055` [India] |
 | SEC-JWL-R-053 | A counter or branch count must be taken by scanning tags, with the weight read from the scale where one is connected. The count must list missing tags, tags found that are not in that stock and weight differences beyond a tolerance the entity sets. Each difference stays on the exception list until it is explained; a write-off follows edge case 11. | Design decision: auditor judgement, not researched; the daily tally is the main guard against theft |
-| SEC-JWL-R-054 | Bullion taken from a supplier with the rate not yet fixed must be held in grams with a provisional value. Fixing the rate, in whole or in part, posts the difference by the entity's policy, to the cost of that lot while it is in stock or to metal price gain or loss, and leaves the unfixed grams open. The metal position report must add own stock, metal with karigars, unfixed purchases, metal loans and rate-fixed customer orders into one net figure in fine grams. | Design decision: auditor judgement, not researched; unfixed buying is common and the exposure is in metal |
+| SEC-JWL-R-054 | Bullion taken from a supplier with the rate not yet fixed must be held in grams with a provisional value. By default the invoice is expected on delivery at that provisional value, and a debit or credit note follows when the rate is fixed. Fixing the rate, in whole or in part, posts the difference by the entity's policy, to the cost of that lot while it is in stock or to metal price gain or loss, and leaves the unfixed grams open. The metal position report must add own stock, metal with karigars, unfixed purchases, metal loans and rate-fixed customer orders into one net figure in fine grams. | Design decision: auditor judgement, not researched; unfixed buying is common and the exposure is in metal |
 
 ## Edge cases and scenarios
 
@@ -512,17 +513,17 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 |---|---|---|
 | 1 | Customer pays ₹1,50,000 cash today and ₹80,000 cash tomorrow on one bill | Warn on the second receipt: one transaction cannot reach the limit `S-JWL-025`. Offer bank; if the user goes on, the receipt saves [decision SWEEP-SEC5-16] |
 | 2 | Wedding family buys on three bills in three days, all cash, each below the limit | Treat as one event when flagged; warn on the receipt that reaches the limit `S-JWL-025` [decision SWEEP-SEC5-16] |
-| 3 | Sale of ₹2,47,200 settled mostly by old gold | PAN or Form 97 still required (J1); the exchange does not reduce the value |
+| 3 | Sale of ₹2,47,200 settled mostly by old gold | PAN or Form 97 still required (J1), because the limit is on the value of the transaction `S-JWL-062`; the exchange does not reduce it |
 | 4 | Customer refuses PAN and Form 97 | Warn that the law requires one `S-JWL-021`; the bill can post and stays on the exception list until captured [decision SWEEP-SEC5-45] |
-| 5 | Rate was booked at ₹10,000 and the market fell | Bill at the booked rate unless the order says otherwise. Any concession is a discount on the invoice and asks for a reason; approval is an option the entity may set [decision SWEEP-SEC5-35] |
-| 6 | Booking cancelled and advance refunded less a charge | Dr Customer advances, Cr Bank and Cr Cancellation income; tax on the charge is reviewed (not verified) |
+| 5 | Rate was booked at ₹10,000 and the market fell | Bill at the booked rate unless the order says otherwise. Any concession is a discount on the invoice, at level warn, and appears on the owner's daily exception list [decision OPUS-12]; approval is an option the entity may set. From 28 December 2026 the level replaces the ask for a reason of [decision SWEEP-SEC5-35] |
+| 6 | Booking cancelled and advance refunded less a charge | Dr Customer advances, Cr Bank and Cr Cancellation income; by default no GST on a sum kept only as a penalty for backing out, following the circular on forfeited earnest money `S-LGS-070`, with a check at level warn. A charge for something done for the customer is taxed |
 | 7 | Sale return in a later month within the credit note limit | Credit note: Dr Sales returns ₹50,000, Dr Output CGST ₹750, Dr Output SGST ₹750, Cr Customer ₹51,500. Tag returns to stock at its old cost |
 | 8 | Same return after the statutory limit | Dr Sales returns ₹51,500, Cr Customer ₹51,500; no tax adjustment (`01-070`) |
 | 9 | Karigar returns articles heavier than issued after adding own alloy | Fine weight is compared, not gross; alloy added is recorded. Karigar's own gold, if any, is bought on a separate line |
 | 10 | Karigar loss exceeds the permitted percentage | Excess goes to recoverable or abnormal waste; input credit review for lost goods (`01-217`) |
-| 11 | Tag missing at stock count | Hold as suspected theft; on write-off, which asks for a reason (approval is an option), Dr Loss, Cr Finished jewellery at cost, with input credit reversal review [decision SWEEP-SEC5-32] |
+| 11 | Tag missing at stock count | Hold as suspected theft; on write-off, which is a check at level warn and appears on the owner's daily exception list [decision OPUS-12] (approval is an option), Dr Loss, Cr Finished jewellery at cost, with input credit reversal review. From 28 December 2026 the level replaces the ask for a reason of [decision SWEEP-SEC5-32] |
 | 12 | Old gold tests lower at the refiner than at the counter | Post the shortfall to purity variance; do not restate the seller's voucher |
-| 13 | Jeweller receives a customer's own gold to make bangles | Memorandum register only. Where the owner of the gold is a registered person, bill the making as job work at the job work rate `S-JWL-005`. Where the owner is an unregistered customer, the work is not job work as the Act defines it, and most guidance puts it at the residual rate for work on another person's goods, 18% and not 5%. [core] The tax engine takes the rate from gst.rate by service class and the owner's registration status and flags the bill for review (see Not verified) |
+| 13 | Jeweller receives a customer's own gold to make bangles | Memorandum register only. Where the owner of the gold is a registered person, bill the making as job work at the job work rate `S-JWL-005`. Where the owner is an unregistered customer, the work is not job work as the Act defines it `S-LGS-033`, and it takes the rate for work on another person's goods, 18% and not 5% `S-JWL-060`. [core] The tax engine takes the rate from gst.rate by service class and the owner's registration status. Choosing 5% for an unregistered owner is a check at level warn |
 | 14 | Company scheme member stops paying at month seven | Balance stays a liability; apply by the redemption date or refund; forfeiting without terms and review is a check at level ask for a reason by default `S-JWL-049`; the screen states in plain words that no terms and review are recorded for the forfeiture. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC5-44] |
 | 15 | Silver article sold without HUID | Allowed, silver hallmarking is voluntary `S-JWL-048` |
 | 16 | District is added to mandatory hallmarking with old stock on the shelf | On the effective date list every unmarked tag in that branch; selling one before it is marked or exempt warns [decision SWEEP-SEC5-39] |
@@ -531,21 +532,15 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 
 ## Not verified and open questions
 
-- The official text of the making-charge and job-work FAQ answers dates from 2017 and is a State department's copy. No CBIC statement after September 2025 was opened.
-- Whether the April 2025 list of goods for collection at source was re-notified under section 394 of the 2025 Act, and whether gold coins above ₹10 lakh are "collectibles", was not confirmed.
-- The district count of 398 rests on a secondary report of the Fourth Amendment order; the gazette was not opened. Some 2025 reports said 9 carat was mandatory; the March 2026 report says it is voluntary, and the Indian Standard text was not opened.
-- Whether States other than Kerala and Andhra Pradesh have notified the intra-State gold e-way bill was not checked State by State. The Andhra Pradesh notification itself was not opened.
-- The text of rule 138(14) and its Annexure was not opened from an official host; the exclusion rests on the reproduced GSTN advisory.
-- Whether place of supply moves to another State for a counter sale merely because that State's address is on the bill has no specific clarification; the circular deals with delivery addresses.
-- Treatment of a scheme bonus (discount or payment), GST on cancellation charges, and whether cash scheme instalments are loans or deposits under section 185 of the 2025 Act.
-- Whether scheme terms of a firm or proprietor fall within the unregulated deposit ban.
-- Value of supply for exchange under the valuation rules (rule 27) was not opened; the design taxes the full price of the new article.
-- Gold metal loan directions were not opened from the Reserve Bank; GST timing on unfixed bullion was seen only in the 2017 FAQ.
-- How PAN thresholds treat a transaction partly settled in kind.
-- Purity of old gold and allowed karigar loss are trade parameters with no statutory figure found.
-- Customs duty on gold was not researched.
-- The GST rate on making charges where an unregistered customer supplies the gold. Job work is defined as work on goods of another registered person, and CBIC Circular 126/45/2019 applied that reading to the general job-work entry. Secondary guidance seen on 28 December 2026 mostly says 18% and some says 5%; no ruling specific to Chapter 71 was opened.
-
+- Whether a gold coin above ₹10 lakh is a "collectible" for collection of tax at source has no official answer; coins sold by weight are outside by default with a warning. (needs adviser)
+- Whether tax collected at source is worked on the amount with or without GST is not decided; the default includes GST and the setting can be changed. (unsettled law)
+- The current list of hallmarking districts and the voluntary status of 9 carat come from reports and must be checked against the Gazette order and the bureau's site; both are dated data. (needs live access)
+- Which States besides Kerala and Andhra Pradesh require a gold e-way bill within the State is held as a dated State setting with value and source. (State-specific)
+- Whether a scheme bonus is a discount or a payment depends on the scheme terms; the default is a payment, which keeps GST on the full value. (needs adviser)
+- Whether cash scheme instalments are loans or deposits is not settled by any ruling found; the pack warns at ₹20,000 of total cash. (needs adviser)
+- Whether a firm's or proprietor's scheme falls within the unregulated deposit ban depends on its terms; the careful defaults above apply until a lawyer has reviewed them. (needs adviser)
+- When GST falls due on bullion delivered with the rate unfixed rests on a 2017 FAQ; the default is an invoice on delivery at a provisional value, adjusted by note. (needs adviser)
+- Purity of old gold and allowed karigar loss are trade settings with no statutory figure, entered by each shop. (needs user research)
 ## Verification
 
 Independently checked on 27 December 2026. 53 statutory claims were re-opened: 49 confirmed, 4 corrected, 0 unconfirmed. Three claims were added (`S-JWL-057` to `S-JWL-059`).
@@ -555,6 +550,8 @@ Independently checked on 27 December 2026. 53 statutory claims were re-opened: 4
 - Contractor deduction at 1% or 2%: applies only where the payer is a designated person.
 - Gold metal loan 270 days: does not govern exporters, who follow the Foreign Trade Policy.
 - Added: Andhra Pradesh e-way bill for gold above ₹10 lakh from 21 November 2026.
+
+On 28 December 2026 the open points were taken up again. The job-work entry, rule 27, the rule 138 annexure and rule 159 were read in official text, and the 18% rate for work on an unregistered customer's gold was added. The gold metal loan amendments and the Andhra Pradesh notification were read in reproductions only.
 
 ## Sources
 

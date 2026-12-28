@@ -283,7 +283,7 @@ Amounts are illustrations. Rates are read from the parameters in the GST section
 |---|---|---|---|
 | Restaurant service outside specified premises | `gst.restaurant.rate.standard` | 5%, no input tax credit | `01-034` |
 | Restaurant service at specified premises | `gst.restaurant.rate.specified` | 18%, with credit | `01-034`, `01-275` |
-| Outdoor catering | `gst.catering.rate` | Follows specified premises: 5% restricted credit, or 18% | `S-RST-004`, `S-RST-008` |
+| Outdoor catering | `gst.catering.rate` | Follows specified premises: 5% with credit only on catering bought from another caterer, or 18% | `S-RST-004`, `S-RST-008`, `S-LGS-021` |
 | Composition restaurant | `gst.composition.rate.food_service` | 2.5% central, with an equal state share, on turnover | `01-014` |
 | Sweetmeats, namkeens sold as goods | `gst.rate` by HSN and date | 5% | `S-RST-039` |
 | Pastry, cakes, biscuits, ice cream sold as goods | `gst.rate` | 5% | `S-RST-040` |
@@ -296,7 +296,7 @@ The goods rates above apply to goods sales. A drink served as part of a restaura
 
 ### Specified premises
 
-A premises is specified for a financial year if any accommodation unit there had a value above ₹7,500 a day in the preceding year, or a declaration makes it so (`S-RST-001`). The declaration window is 1 January to 31 March, per premises, for the next year (`S-RST-002`). A stand-alone restaurant cannot opt in (`S-RST-003`). Status belongs to the premises and the year, not to a bill or a guest.
+A premises is specified for a financial year if any accommodation unit there had a value above ₹7,500 a day in the preceding year, or a declaration makes it so (`S-RST-001`). The declaration window is 1 January to 31 March, per premises, for the next year (`S-RST-002`). A stand-alone restaurant cannot opt in (`S-RST-003`): from 1 April 2025 premises means a place from where hotel accommodation is or will be supplied (`S-LGS-118`). Status belongs to the premises and the year, not to a bill or a guest.
 
 ### Goods or service
 
@@ -304,7 +304,7 @@ Food served or taken away from a restaurant is restaurant service (`S-RST-009`);
 
 ### Composition
 
-The ceiling is ₹1.5 crore of preceding-year turnover, or ₹75 lakh in the listed states (`01-012`; parameter `gst.composition.threshold`). A composition supplier collects no tax, takes no credit, makes no inter-State outward supply, and all registrations under the PAN must opt together (`S-RST-018`). A business selling liquor cannot opt (`S-RST-017`). Payment statement CMP-08 is due on the 18th after each quarter (`01-169`) and the annual GSTR-4 by 30 June (`01-170`).
+The ceiling is ₹1.5 crore of preceding-year turnover, or ₹75 lakh in the listed states (`01-012`; parameter `gst.composition.threshold`). A composition supplier collects no tax, takes no credit, makes no inter-State outward supply, and all registrations under the PAN must opt together (`S-RST-018`). A business selling liquor cannot opt (`S-RST-017`). Selling restaurant service through an app does not by its words end composition, because the bar is tied to an operator that must collect tax at source (`S-LGS-121`) and the operator pays the tax on restaurant service itself; the annual composition return has a place for such sales (`01-359`). Packaged goods sold through the app do bring that collection in, and can end the option. Payment statement CMP-08 is due on the 18th after each quarter (`01-169`) and the annual GSTR-4 by 30 June (`01-170`).
 
 ### Aggregators and section 9(5)
 
@@ -324,8 +324,8 @@ Delivery: from 1 November 2026 the operator's section 9(5) entry covers delivery
 ### Input tax credit
 
 - An outlet taxed without credit must not take credit on goods or services used only for that supply, and must reverse the share of common credit (`S-RST-005`).
-- Exception from 1 November 2026: credit of restaurant service bought from another restaurant outside specified premises (`S-RST-006`, `01-279`), and of outdoor catering bought from another caterer up to central tax of 2.5% (`S-RST-007`).
-- An outlet with credit: food and catering purchases stay blocked unless used for the same category of outward supply (`S-RST-015`). Reverse credit on goods lost, destroyed, written off, gifted or given as samples (`S-RST-016`).
+- Exception from 1 November 2026: credit of restaurant service bought from another restaurant outside specified premises (`S-RST-006`, `01-279`), and of outdoor catering bought from another caterer up to central tax of 2.5% (`S-RST-007`). The cap is measured on the value of the input, with an equal cap for State tax or 5% for integrated tax (`S-LGS-021`). The restaurant line carries no cap.
+- An outlet with credit: food and catering purchases stay blocked unless used for the same category of outward supply (`S-RST-015`). Reverse credit on goods lost, destroyed, written off, gifted or given as samples (`S-RST-016`). Parliament approved bills on 28 December 2026 that carry the GST Council's proposals to narrow these blocks, with a proposed start of 1 April 2027 (`S-LGS-058`). Assent was not found, so the present rule stays until a start date is loaded.
 - Liquor is non-taxable, therefore an exempt supply for apportioning common credit (`S-RST-014`).
 
 ### Reverse charge, exemptions, documents and place of supply
@@ -363,9 +363,9 @@ The Income-tax Act, 2025 applies from 1 April 2026. Old section numbers are in b
 
 | Matter | Rule | Parameter and basis |
 |---|---|---|
-| Deducted by the aggregator | Section 393(1), table item 8(v) (old 194O): 0.1% of gross; nil for an individual or HUF with PAN or Aadhaar and gross up to ₹5 lakh | `it.tds.eco`; `02-046` |
+| Deducted by the aggregator | Section 393(1), table item 8(v) (old 194O): 0.1% of gross; nil for an individual or HUF with PAN or Aadhaar and gross up to ₹5 lakh. Gross leaves out GST shown separately when tax is deducted at credit. The restaurant makes no second deduction on commission the operator keeps from the same sale. Advertising or another service bought under its own contract is tested by itself | `it.tds.eco`; `02-046`, `S-LIT-006` |
 | Rent paid | Item 2(ii) (old 194I): 10% on building, 2% on plant; above ₹50,000 a month | `02-027` |
-| Royalty and professional fees | Item 6(iii) (old 194J): 10% on other royalties and professional fees, above ₹50,000 | `02-040` |
+| Royalty and professional fees | Item 6(iii) (old 194J): 10% on other royalties and professional fees, above ₹50,000, worked without GST where the bill shows it separately | `02-040`, `S-LIT-004`, `S-LIT-002` |
 | Contractors, including labour supply | Item 6(i) (old 194C): 1% individual or HUF, 2% others; ₹30,000 single or ₹1,00,000 a year | `03-221` |
 | Who must deduct | All except individuals and HUFs, who join if prior-year business exceeds ₹1 crore or profession ₹50 lakh | `02-021` |
 | Collected on liquor bought | Section 394(1) (old 206C): 2% from 1 April 2026; retail purchases for personal use and clubs are excluded from "buyer" | `it.tcs.liquor`; `02-080`, `02-266`, `02-079` |
@@ -386,7 +386,7 @@ State levies: liquor VAT and excise differ by state. Maharashtra raised VAT on p
 | Item | What changes in the software | Basis |
 |---|---|---|
 | FSSAI category | Registration up to ₹1.5 crore turnover; State licence up to ₹50 crore; Central above. Existing businesses get time to move to their new band. Warn when turnover crosses a band | `S-RST-048` |
-| Validity | Perpetual for licences issued from 1 April 2026; annual fee reminders still needed (common practice, not sourced) | `S-RST-049` |
+| Validity | Perpetual for licences issued from 1 April 2026; a yearly fee is still due, and guides report that the licence is treated as suspended while it is unpaid | `S-RST-049`, `S-DFP-062` |
 | Number on bills | 14-digit number on invoices and receipts | `S-RST-050` |
 | Used cooking oil | Daily record where frying oil exceeds 50 litres a day | `S-RST-051` |
 | Loose sweets | Best-before date | `S-RST-052` |
@@ -444,20 +444,20 @@ See [organisation patterns](/multi-entity/patterns/) for the royalty engine. Rep
 
 | Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Restaurant chart | [core] | Chart overlay | Day one |
-| Premises status and rate choice | [core] | Field definitions, rule-pack parameter | Day one |
+| Restaurant chart | [core] · sector configuration | Chart overlay | Day one |
+| Premises status and rate choice | [core] · India statutory pack, sector configuration | Field definitions, rule-pack parameter | Day one |
 | Bills and KOT | [module: point of sale] | Document template | Day one |
 | Day-close posting | [core] [module: point of sale] | Per bill by default in the module, optional shift summary | Day one |
-| Aggregator settlement and 9(5) split | [core] | Account bindings, report, file map | Day one |
-| FSSAI, composition and best-before print fields | [core] | Document template | Day one |
+| Aggregator settlement and 9(5) split | [core] · India statutory pack, sector configuration | Account bindings, report, file map | Day one |
+| FSSAI, composition and best-before print fields | [core] · India statutory pack, sector configuration | Document template | Day one |
 | Recipes, consumption, wastage | [module: inventory] [module: manufacturing] | Field definitions, report | Next |
-| Banquet bookings and vouchers | [core] [module: trade] | Sector fields and templates | Next |
-| Liquor stock and state VAT | [core] [module: inventory] | Register, parameter | Next |
+| Banquet bookings and vouchers | [core] [module: trade] · sector configuration | Sector fields and templates | Next |
+| Liquor stock and state VAT | [core] [module: inventory] · State content, sector configuration | Register, parameter | Next |
 | Central kitchen transfers | [module: inventory] | Account bindings, document template | Next |
 | Franchise royalty | [core] | Account bindings, report | Next |
-| Menu calorie and allergen data | [core] | Field definitions | Later |
-| Payout-matching agent | [core] | Sector file maps and dispute template | Next |
-| Food-cost variance agent | [core] [module: inventory] | Sector report and tolerances | Later |
+| Menu calorie and allergen data | [core] · sector configuration | Field definitions | Later |
+| Payout-matching agent | [core] · sector configuration | Sector file maps and dispute template | Next |
+| Food-cost variance agent | [core] [module: inventory] · sector configuration | Sector report and tolerances | Later |
 
 ## Requirements
 
@@ -480,17 +480,18 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-RST-R-008 | Every billed line should trace to an order, and billing one without an order is a check at level warn. A cancelled or changed KOT line must keep user, time and reason. [decision SWEEP-SEC2-63] | Design decision: control against unbilled food |
-| SEC-RST-R-009 | The system must report KOT lines not billed at day close. Closing the shift with them is a check at level ask for a reason; approval is an option the entity may set. [decision SWEEP-SEC2-44] | Design decision: same control |
+| SEC-RST-R-009 | The system must report KOT lines not billed at day close. Closing the shift with them is a check at level warn and appears on the owner's daily exception list; approval is an option the entity may set [decision OPUS-12]. From 28 December 2026 this replaces the default level ask for a reason of [decision SWEEP-SEC2-44]. | Design decision: same control |
 | SEC-RST-R-010 | It must support split, merge and table transfer without losing the KOT trail. | Design decision: ordinary table service |
 | SEC-RST-R-011 | It must compute tax on each rate group of the bill and round each tax component to the paisa; any whole-rupee bill rounding goes to the round-off account. | Design decision: core posting convention |
 | SEC-RST-R-012 | Invoice and bill-of-supply numbers must be unique within a financial year and at most sixteen characters, with a series per outlet or till. [India] | `S-RST-021` |
 | SEC-RST-R-013 | It must print the FSSAI number on every invoice, receipt, cash memo and bill. If no number is set for a food premises, the document still prints without it, with a warning and an exception. [India] [decision SWEEP-SEC2-45] | `S-RST-050`; Design decision: the exception gets the number set |
 | SEC-RST-R-014 | A composition outlet must print a bill of supply headed with the required words and show no tax by default; charging tax is a check at level warn. [India] [decision SWEEP-SEC2-39] | `S-RST-018`, `S-RST-019` |
+| SEC-RST-R-067 | A composition outlet that sells packaged goods, not restaurant service, through an app that collects tax at source must see a check at level warn that the composition option may end; the sale still posts. [India] | `S-LGS-121` |
 | SEC-RST-R-015 | Where small unregistered sales are not individually invoiced, it must raise one consolidated invoice per day. [India] | `S-RST-020` |
 | SEC-RST-R-016 | It must add no service charge by default. A configuration that adds one automatically is a check at level warn that shows what the consumer protection rule forbids. [India] [decision SWEEP-SEC2-46] | `S-RST-044` |
-| SEC-RST-R-017 | A tip given voluntarily must be recorded outside the bill value as a payable to staff, with a payout register; it must not be posted to income. | `S-RST-047`; Design decision: it is not the restaurant's money |
-| SEC-RST-R-018 | A complimentary item or void is a check at level ask for a reason, with approval an option the entity may set, and must still consume recipe stock if the food was made. [decision SWEEP-SEC2-41] | Design decision: food cost control |
-| SEC-RST-R-065 | A bill cancelled or reduced after it was printed or settled, a discount above the limit set for the user's role, a change of tender after settlement and a reprint of a settled bill are each a check at level ask for a reason, with approval an option the entity may set. A printed or settled bill is corrected by a credit note or a reversing entry and keeps its number; it is never deleted. The day-close report must list these events by user with count and value, and the owner can receive the list each day. | Design decision: retain the trail of cash and later changes. No theft rate verified |
+| SEC-RST-R-017 | A tip given voluntarily must be recorded outside the bill value as a payable to staff, with a payout register; it must not be posted to income. By default it carries no GST, a reading marked for the adviser. | `S-RST-047`; Design decision: it is not the restaurant's money |
+| SEC-RST-R-018 | A complimentary item or void is a check at level warn and appears on the owner's daily exception list [decision OPUS-12], with approval an option the entity may set, and must still consume recipe stock if the food was made. From 28 December 2026 the level replaces the default ask for a reason of [decision SWEEP-SEC2-41]. | Design decision: food cost control |
+| SEC-RST-R-065 | A bill cancelled or reduced after it was printed or settled, a discount above the limit set for the user's role, a change of tender after settlement and a reprint of a settled bill are each a check at level warn, with approval an option the entity may set [decision OPUS-12]. From 28 December 2026 this replaces the default level ask for a reason. A printed or settled bill is corrected by a credit note or a reversing entry and keeps its number; it is never deleted. The day-close report must list these events by user with count and value, and the owner can receive the list each day. | Design decision: retain the trail of cash and later changes. No theft rate verified |
 | SEC-RST-R-066 | Cash paid out of the till (a market purchase, a supplier paid at the door, a staff advance, a refund) must be entered as a payout voucher with payee, purpose and amount, and an optional photo of the cash memo. A missing bill or an unregistered supplier does not stop the entry. The payout reduces the cash expected at day close, posts to the account chosen or to the unassigned postings account, and counts toward the per-payee daily limit in SEC-RST-R-055. Payouts with no supporting document are listed for review. | Design decision: show how each documented cash outflow affects the count. Frequency unverified |
 
 ### Aggregators and settlements
@@ -503,7 +504,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-RST-R-022 | An order with restaurant food and other goods must be split, with tax and collection at source handled per line. [India] | `S-RST-036` |
 | SEC-RST-R-023 | Sales on which the operator pays must count towards aggregate turnover. [India] | `S-RST-035` |
 | SEC-RST-R-024 | It must report them in GSTR-1 Table 14(b) and GSTR-3B 3.1.1(ii), by operator GSTIN. [India] | `S-RST-037` |
-| SEC-RST-R-025 | A payout import must match by order identifier. A statement whose lines do not add to the net amount is kept unposted with the difference shown. A user may post it with the difference on the unassigned postings account, with a reason; an API caller may ask for the same. A corrected statement can be loaded at any time. The [feed inbox](/core/external-subledgers/) retains a mismatch at warn and previews the same balancing choices. Corrections to posted shares are linked adjustments. [decision SWEEP-SEC2-47] | Design decision: control totals, as in [external sub-ledgers](/core/external-subledgers/) |
+| SEC-RST-R-025 | A payout import must match by order identifier. A statement whose lines do not add to the net amount is kept unposted with the difference shown. A user may post it with the difference on the unassigned postings account, with a reason; an API caller may ask for the same. A corrected statement can be loaded at any time. A feed message whose parts do not add up to its own control totals is kept as evidence and is not posted until it is corrected, by a new version from the source or by a person's correction, as for every [feed](/core/external-subledgers/#the-contract) [decision OPUS-15]. Corrections to posted shares are linked adjustments. [decision SWEEP-SEC2-47] | Design decision: control totals, as in [external sub-ledgers](/core/external-subledgers/) |
 | SEC-RST-R-026 | It must show commission, advertising, penalties, GST on fees, tax deducted and tax collected as separate lines. | `S-RST-058` |
 | SEC-RST-R-027 | It must check tax deducted against the dated `it.tds.eco` rate and raise an exception for a difference above one rupee. | `02-046`; Design decision: tolerance is a setting |
 | SEC-RST-R-028 | It must age unsettled orders against the contract payout cycle and warn before the dispute window closes. | `08-172`, `S-RST-058` |
@@ -515,7 +516,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-RST-R-030 | For an outlet taxed without credit, purchase GST must be added to cost by default. [India] | `S-RST-005` |
-| SEC-RST-R-031 | From 1 November 2026 it must allow credit on a bill marked as same-line restaurant service from a premises that is not specified, and on same-line outdoor catering up to the capped central tax and equal state share. [India] | `S-RST-006`, `S-RST-007`, `01-279`; the state share is a Design decision that mirrors the central cap and needs confirmation |
+| SEC-RST-R-031 | From 1 November 2026 it must allow credit on a bill marked as same-line restaurant service from a premises that is not specified, and on same-line outdoor catering up to the capped central tax and equal state share. [India] | `S-RST-006`, `S-RST-007`, `01-279`; `S-LGS-021`; the capped amount is the lower of the tax charged and 2.5% of the input value for central tax, with an equal State cap or 5% for integrated tax |
 | SEC-RST-R-032 | Where one registration has supplies with and without credit, it must apportion common credit each tax period. [India] | `S-RST-005`, `S-RST-014` |
 | SEC-RST-R-033 | It must reverse credit already taken on stock destroyed, spoiled, written off or given free. [India] | `S-RST-016` |
 | SEC-RST-R-034 | It must add reverse-charge liability on rent from an unregistered landlord, except for composition outlets. [India] | `01-073`, `01-269` |
@@ -570,7 +571,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-RST-R-060 | Royalty must be computed from a dated contract on its defined base, and a late refund must adjust the affected statement. | Design decision: see [organisation patterns](/multi-entity/patterns/) |
-| SEC-RST-R-061 | The royalty invoice must carry GST, and the franchisee's entry must deduct tax where it is a deductor. [India] | `01-276`, `02-040`, `02-021` |
+| SEC-RST-R-061 | The royalty invoice must carry GST, and the franchisee's entry must deduct tax where it is a deductor, on the royalty without separately shown GST. [India] | `01-276`, `02-040`, `02-021`, `S-LIT-004` |
 | SEC-RST-R-062 | Network sales reports must keep franchisee sales apart from the franchisor's revenue. | Design decision: the franchisee is the seller |
 | SEC-RST-R-063 | Closing a cash receipt above the parameter `it.pan.cash.hospitality` without the payer's PAN or a Form 97 declaration is a check at level warn; the receipt stays on the exception list until captured. [India] [decision SWEEP-SEC2-2] | `S-RST-060` |
 
@@ -602,24 +603,15 @@ The entity may raise any check named below. Overrides are recorded as described 
 
 | Item | Status |
 |---|---|
-| Official gazette copy of Notification 06/2026 (central tax) | The full text was read in a privately hosted copy (`S-RST-006`, `S-RST-038`); compare with the Gazette before release. |
-| 5% and 18% catering entries | Rests on a CBIC FAQ reproduced by a tax portal and one explainer. |
-| Official notification of the 2025 explanation that stand-alone restaurants cannot opt in | Only the Council release was read. |
-| Voluntary tips and GST | No source read. [core] J055.2 tracks custody separately. Confirm the tax treatment with an accountant. |
-| Whether a restaurant must also deduct tax on aggregator commission (old 194H) | Not confirmed against the e-commerce deduction rule. |
-| Tax deducted on royalty excluding GST | J14 deducts on the value without GST; no source was opened. |
-| State VAT rates, excise licences, liquor registers | Only reported or single-state examples. Each state needs its own research. |
-| Composition restaurant listing on apps | The bar in section 10(2)(d) is tied to collection at source, which does not apply to restaurant service; this reading is an interpretation. |
-| FSSAI bill-number start date | Sources give 1 October and 2 October 2021; one search summary reports a later date of 1 January 2022. The order itself was not opened. |
-| Loose-sweet dating and calorie display | Secondary sources; check for later FSSAI amendments. |
-| Bar registers | The Andhra Pradesh 2022 rules required daily and brand-wise accounts and opened-bottle entries (`S-RST-055`). A 2025-28 bar policy applies from 1 September 2025 and its rules were not read. |
-| Service charge appeal | Pending on 19 November 2026; check before release. |
-| 57th Council proposal to remove blocks on credit for catering and written-off goods | Needs an amendment to the Act; not law on this date. |
-| Recipes, client-supplied stock in canteens, sub-type sizes | Common practice, not sourced. |
+| Voluntary tips | No official text read says that a voluntary tip passed to staff is outside the value of the meal, so R-017 keeps it out as a reading (needs adviser). |
+| State VAT rates and excise licences | Every State value is loaded in the State overlay and shown as not loaded until then (State-specific). |
+| Loose-sweet dating and calorie display | Later FSSAI amendments to these two rules were not read (needs live access). |
+| Bar registers | The register format of each State, including the rules under the Andhra Pradesh 2025-28 bar policy, is a State parameter (State-specific). |
+| Service charge appeal | The industry appeals admitted on 19 November 2026 are pending with no interim relief (`S-RST-046`), so the present ban is applied and may change (unsettled law). |
 
 ## Verification
 
-Checked on 27 December 2026 by a second reviewer. 55 statutory claims were re-opened: 53 confirmed, 1 corrected, 1 unconfirmed. One claim was added (`S-RST-060`). Several confirmations rest on secondary copies, as marked in the claims file.
+Checked on 27 December 2026 by a second reviewer. 55 statutory claims were re-opened: 53 confirmed, 1 corrected, 1 unconfirmed. One claim was added (`S-RST-060`). Several confirmations rest on secondary copies, as marked in the claims file. On 28 December 2026 the credit rule in notification 06/2026 was matched to a reading of the official repository (`S-LGS-021`); the 18% catering rate still rests on a tax portal's copy of the official questions and answers. Recipe, canteen and sub-type practice on this page is common practice and carries no claim.
 
 Corrections and additions:
 

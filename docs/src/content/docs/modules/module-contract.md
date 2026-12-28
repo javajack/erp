@@ -56,6 +56,7 @@ What each module does is defined by the [domain specifications](/domain-specs/).
 
 [review S2-1] Apply this contract to the operation tables below and on every module page, including imports, background work, cancellation and offline sync. For business checks use [F1 to F10](/product/flexibility-principle/). Offer off, inform, warn (default), ask for a reason (default for outside protection), ask for approval and stop (entity choice). Resolve conflicting levels permissively, show consequences and record the check, override, reason if supplied, actor, delegation, time and review status. Missing setup uses labelled provisional values or unassigned lines. None of this relaxes the five firm points.
 
+- Take the name, route, MCP tool and event of every operation from the [operation catalogue](/ai/operation-catalogue/). `.preview` is the dry run and `.commit` is the write of one operation. A document commit saves the document. It also posts it in the same transaction when the caller holds the posting grant and no approval is needed. An agent without that grant leaves a proposal.
 - Run the same side-effect-free preview for forms, REST and MCP. Bind its expiry, input digest, scope, document and balance versions, source assignment, locks, checks, approval and pack versions. Include proposed dates, entries, tax, allocations, exceptions and effects outside the system. Page long results against one snapshot.
 - At commit enforce current grants, field visibility, separation of duties and agent limits. Authorise before lookup and again before releasing a saved result. Scope retry keys to tenant, entity and operation. [review S2-61] Return the stored authorised result for the same key and canonical request even after preview expiry. Changed content gives a key conflict. For new work recheck versions under transaction protection. On material change give `STALE_PREVIEW` with permitted differences and refresh approval.
 - Independently claim the permanent business event once by tenant, entity, canonical origin, action and occurrence. Bind the source version to this claim. A version change needs a linked replacement, reversal or delta for prior effects. [review S2-61] Derive unique child keys for line, effect and book. A new client key, connector, file name or batch must not bypass this claim. Commit the claim, document transition, allocations, sub-ledger facts, all immediate postings, pending work, audit, response and outbound event records together. Concurrent losers read the winner or retry after rollback.
@@ -104,7 +105,8 @@ flowchart LR
   CORE --> PAY["Payroll and HR"]
   CORE --> AST["Fixed assets"]
   CORE --> PRJ["Projects"]
-  INV --> MFG["Manufacturing"]
+  CORE --> MFG["Manufacturing"]
+  INV -.->|"recommended"| MFG
   TRD -.-> POS
   INV -.-> TRD
   INV -.-> POS
@@ -127,7 +129,7 @@ flowchart LR
 | Inventory | Core | None | [Inventory](/modules/inventory/) |
 | Selling and buying | Core | Inventory, for stocked goods | [Selling and buying](/modules/trade/) |
 | Point of sale | Core | Selling and buying, for orders, price rules and schemes; inventory, for stocked goods [decision MC-5] | [Point of sale](/modules/point-of-sale/) |
-| Manufacturing | Inventory | Payroll, for labour cost; selling and buying, for job work and order demand | [Manufacturing](/modules/manufacturing/) |
+| Manufacturing | Core | Inventory (recommended): turning manufacturing on without it is allowed at level ask for a reason, and the lost functions are listed on the page [decision OPUS-7]; payroll, for labour cost; selling and buying, for job work and order demand | [Manufacturing](/modules/manufacturing/) |
 | Payroll and HR | Core | Projects, for timesheets; fixed assets, for assets held by a leaver. They are separate switches [decision AST-5] | [Payroll and HR](/modules/payroll-and-hr/) |
 | Fixed assets | Core | Inventory, selling and buying, payroll [decision AST-5] | [Fixed assets and projects](/modules/assets-and-projects/) |
 | Projects | Core | Inventory, selling and buying, payroll [decision AST-5] | [Fixed assets and projects](/modules/assets-and-projects/) |
@@ -419,6 +421,7 @@ A stock transfer may run between a branch that runs the module and a branch on a
 | MOD-CTR-R-021 | Every module action is in the operation registry with preview, structured errors and a side-effect class | C9 |
 | MOD-CTR-R-022 | Statutory values are read from the [core] rule pack version in force on the date the rule names as its trigger, such as the supply, invoice, payment or pay period date. Tax facts are passed dated to [tax determination](/core/tax-engine/) | C10 |
 | MOD-CTR-R-023 | Sector packs use only published operations, events and extension points | C1, [rule packs](/adaptability/rule-packs/) |
+| MOD-CTR-R-024 | Every module operation, MCP tool and event has one name, listed in the [operation catalogue](/ai/operation-catalogue/). No pack owns an operation | C9 |
 
 ## Decisions taken
 

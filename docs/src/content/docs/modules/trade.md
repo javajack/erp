@@ -292,29 +292,37 @@ A drop shipment confirmed to the customer before the supplier bill arrives is ac
 
 ### Supplier capture and claims
 
-[review S2-20] [module: trade] Use `trade.capture.preview` and `.commit` to enrich one [core] [purchase bill proposal](/core/documents/#purchase-bill-capture). Compare order and receipt shares by alias, pack factor, lot, MRP, free units and scheme. For distinct bills with similar numbers [ask for a reason](/workflows/purchases-and-payables/) by default. Apply F5 on conflicting levels and record the override. One original still posts once.
+[review S2-20] [module: trade] Enrich one [core] [purchase bill proposal](/core/documents/#purchase-bill-capture) through its own operation, `purchase_bill`. The separate `trade.capture` operation was merged into it on 28 December 2026. Compare order and receipt shares by alias, pack factor, lot, MRP, free units and scheme. For distinct bills with similar numbers [ask for a reason](/workflows/purchases-and-payables/) by default. Apply F5 on conflicting levels and record the override. One original still posts once.
 
-[module: trade] `trade.claim.preview` and `.commit` attach scheme and price evidence to [core] [principal claims](/core/documents/#principal-and-supplier-claims). Return the same claim ID, recognised shares and expected versus realised margin. Use J037.1 to J037.4 through the posting engine.
+[module: trade] Attach scheme and price evidence to [core] [principal claims](/core/documents/#principal-and-supplier-claims) through the core `claim` operation. The separate `trade.claim` operation was merged into it on 28 December 2026. Return the same claim ID, recognised shares and expected versus realised margin. Use J037.1 to J037.4 through the posting engine.
 
 ## Operations for API and MCP
 
-| Operation | Kind | What it does |
-|---|---|---|
-| `price.quote` | query | Price of lines with the rules applied and why |
-| `order.progress`, `trade.open_lines` | query | Delivered, billed and open quantities; unbilled lines and age; goods invoiced and not delivered [decision TRD-7] |
-| `trade.reconcile` | query | Tie of accrual and clearing accounts |
-| `credit.exposure` | query | Exposure and limit of a party |
-| `quotation.preview`, `.commit` | preview, commit | Create, amend or mark lost |
-| `order.preview`, `.commit` | preview, commit | Sales or purchase order, amendment, hold, close, reopen |
-| `sourcing.preview`, `.commit` | preview, commit | Request for quotation, supplier quotation, agreement |
-| `delivery.preview`, `.commit` | preview, commit | Delivery or drop-shipment confirmation |
-| `receipt.preview`, `.commit` | preview, commit | Goods receipt |
-| `return.preview`, `.commit` | preview, commit | Sales or supplier return |
-| `landed_cost.preview`, `.commit` | preview, commit | Allocation, with adjustments shown |
-| `order.to_invoice.preview`, `.commit` | preview, commit | Draft core invoice or bill from orders and fulfilments |
-| `accrual.unbilled.preview`, `.commit` | preview, commit | Period-end accrual of delivered, unbilled lines, for entities that accrue at period end [decision TRD-1] |
-| `pricing_rule.preview`, `.commit` | preview, commit | Price lists, rules, schemes, coupons (administrative) |
-| `trade.document.cancel.preview`, `.commit` | preview, commit | Reversal with its effects |
+| Operation | Kind | MCP tool | Permission | What it does |
+|---|---|---|---|---|
+| `price.quote` | query | `find.get_price_quote` | `books.read` | Price of lines with the rules applied and why |
+| `order.progress`, `trade.open_lines` | query | `analyse.run_report` | `books.read` | Delivered, billed and open quantities; unbilled lines and age; goods invoiced and not delivered [decision TRD-7] |
+| `trade.reconcile` | query | `analyse.run_report` | `books.read` | Tie of accrual and clearing accounts |
+| `credit.exposure` | query | `find.get_credit_exposure` | `books.read` | Exposure and limit of a party |
+| `quotation.preview`, `.commit` | preview, commit | `draft.prepare_quotation` | `books.draft` and the sales grant | Create, amend or mark lost. A bid to a public buyer is a quotation of kind bid |
+| `order.preview`, `.commit` | preview, commit | `draft.prepare_order` | `books.draft` and the order grant | Sales or purchase order, amendment, hold, close, reopen |
+| `sourcing.preview`, `.commit` | preview, commit | `draft.prepare_sourcing` | `books.draft` and the purchase grant | Request for quotation, supplier quotation, agreement |
+| `delivery.preview`, `.commit` | preview, commit | `draft.prepare_delivery` | `books.draft` and the stock grant | Delivery or drop-shipment confirmation |
+| `acceptance.preview`, `.commit` | preview, commit | `draft.prepare_acceptance` | `books.draft` and the order grant | Accepted, rejected and disputed shares of what was delivered: buyer certificate, signed delivery proof, attendance, store sale report or billing link |
+| `goods_receipt.preview`, `.commit` | preview, commit | `draft.prepare_goods_receipt` | `books.draft` and the stock grant | Goods receipt. Named `receipt` until 28 December 2026, which clashed with the money receipt |
+| `goods_return.preview`, `.commit` | preview, commit | `draft.prepare_goods_return` | `books.draft` and the stock grant | Sales or supplier return. Named `return` until 28 December 2026, which clashed with the tax return |
+| `bill_match.preview`, `.commit` | preview, commit | `draft.prepare_bill_match` | `books.draft` | Match a supplier bill to work orders, commitments or receipts, with advances applied once |
+| `landed_cost.preview`, `.commit` | preview, commit | `draft.prepare_landed_cost` | `books.draft` and the stock grant | Allocation to stock, with adjustments shown, or an analytical split of an outbound expense |
+| `load.preview`, `.commit` | preview, commit | `draft.prepare_load` | `books.draft` and the dispatch grant | Shipment, consignment, trip or handoff, with its legs, papers and custody |
+| `service_cost.preview`, `.commit` | preview, commit | `draft.prepare_service_cost` | `books.draft` and the dispatch grant | Usage slip or hire, with its payer channel, payee and accrued cost |
+| `route_session.preview`, `.commit` | preview, commit | `draft.prepare_route_session` | `books.draft` and the route grant | Open a selling run, record a visit or promise, close the run |
+| `partner_statement.preview`, `.commit` | preview, commit | `draft.prepare_partner_statement` | `books.draft` | Commission or royalty for a partner and period |
+| `order.to_invoice.preview`, `.commit` | preview, commit | `draft.prepare_order_billing` | `books.draft` | Draft core invoice or bill from orders and fulfilments |
+| `accrual.unbilled.preview`, `.commit` | preview, commit | `draft.prepare_unbilled_accrual` | `books.draft` | Period-end accrual of delivered, unbilled lines, for entities that accrue at period end [decision TRD-1] |
+| `pricing_rule.preview`, `.commit` | preview, commit | `draft.prepare_pricing_rule` | `books.draft` and the pricing grant | Price lists, rules, tariffs, schemes, coupons (administrative) |
+| `document.cancel.preview`, `.commit` ([core]) | preview, commit | `post.reverse_document` | `books.post` and the reversal grant | Reversal with its effects. Named `trade.document.cancel` until 28 December 2026 |
+
+Routes, MCP tools, permissions, retry rules and events of these operations are in the [operation catalogue](/ai/operation-catalogue/), which is the single source for names. An MCP tool saves a draft or a proposal. `post.post_document` posts it.
 
 ## Working beside an external feed
 
@@ -328,15 +336,15 @@ A drop shipment confirmed to the customer before the supplier bill arrives is ac
 
 ## Distributor records and commitments
 
-[module: trade] Extend MOD-TRD-R-013, MOD-TRD-R-018 and MOD-TRD-R-022 under [C1 to C10](/modules/module-contract/) for wholesale, pharmacy, farm inputs, equipment, projects and mobile retail. Warn on missing ties and inconsistent quantities. Ask for a reason on overlapping claims, customer money and exit differences. The names in the tables of this section and of the two sections after it are MCP tool names of registered operations. Each one that writes has a preview and a commit under MOD-CTR-R-021, like the operations listed above.
+[module: trade] Extend MOD-TRD-R-013, MOD-TRD-R-018 and MOD-TRD-R-022 under [C1 to C10](/modules/module-contract/) for wholesale, pharmacy, farm inputs, equipment, projects and mobile retail. Warn on missing ties and inconsistent quantities. Ask for a reason on overlapping claims, customer money and exit differences. The names in the tables of this section and of the two sections after it are the operations listed [above](#operations-for-api-and-mcp), or core operations where marked.
 
 | [module: trade] Operation | Inputs and effect |
 |---|---|
-| `trade.capture` | Cross-reference principal system, file row, photo region, issued sale, document line, pack factor and device revision to the [core] origin. Classify purchase, sale, note or evidence before matching. An already issued sale links its copy. Changed units show a proposed difference |
-| `trade.claim` | Freeze notice time, terms version, location, serial or lot, entitled owner, source bill and stock position. Subtract previous eligible quantity consumed under the same benefit. Distinguish debtor from distributor or broker. Lock snapshot shares when accepting. A new notice can only adjust a previously earned share by difference |
-| `draft.prepare_route`, `draft.record_visit`, `post.close_route` | Open a versioned run with operator, credit snapshot, visits, promises and load references. Link [core] receipts and [module: inventory] counts. Close with unvisited stops, missing handovers and differences assigned. Routing vehicles stays external |
-| `draft.prepare_subcontract_match` | Per work order show agreed plus approved changes less cancelled and received shares. Show received unbilled separately from AP. Deduct unapplied committed advances once from cash still required. Reconcile J034 and J187 by conversion receipt, accepted bill amount, release and undo |
-| `analyse.run_report` on exit | Pin source cut, principal and agreement revision. Reconcile titled goods, off-book custody, returns, open debt, unapplied notes, incentives and unresolved claims to individual controls. Expose corrections since that cut. Ending the agreement writes off nothing |
+| [core] `purchase_bill`, `sales_invoice`, `note` | Cross-reference principal system, file row, photo region, issued sale, document line, pack factor and device revision to the [core] origin. Classify purchase, sale, note or evidence before matching. An already issued sale links its copy. Changed units show a proposed difference |
+| [core] `claim` | Freeze notice time, terms version, location, serial or lot, entitled owner, source bill and stock position. Subtract previous eligible quantity consumed under the same benefit. Distinguish debtor from distributor or broker. Lock snapshot shares when accepting. A new notice can only adjust a previously earned share by difference |
+| `route_session` | Open a versioned run with operator, credit snapshot, visits, promises and load references. Link [core] receipts and [module: inventory] counts. Close with unvisited stops, missing handovers and differences assigned. Routing vehicles stays external |
+| `bill_match` | Per work order show agreed plus approved changes less cancelled and received shares. Show received unbilled separately from AP. Deduct unapplied committed advances once from cash still required. Reconcile J034 and J187 by conversion receipt, accepted bill amount, release and undo |
+| [core] `report.run` on exit | Pin source cut, principal and agreement revision. Reconcile titled goods, off-book custody, returns, open debt, unapplied notes, incentives and unresolved claims to individual controls. Expose corrections since that cut. Ending the agreement writes off nothing |
 
 [pack] Configure distribution file maps, route names, benefit terms, price tolerances and the exit worksheet.
 
@@ -356,11 +364,11 @@ A drop shipment confirmed to the customer before the supplier bill arrives is ac
 
 | [module: trade] Registered action | Result |
 |---|---|
-| `draft.prepare_consignment`, `draft.prepare_trip`, `draft.prepare_handoff` | Book grouped loads by order and package. Link cargo quantity and custody across legs with dated tariff, readings, handoff and remaining balance. Transfers alone never bill |
-| `delivery.commit`, `draft.prepare_delivery_proof` | Bind delivery, rejection, shortage and invoice shares to signed proof. Compare billed freight with scale or dimensional weight, volume, unit factor and contract basis by leg |
-| `draft.prepare_usage`, `draft.prepare_hire` | Connect usage to one payer channel, owner, broker role and verified payee. Show commitments and service accruals separately. Release accrued cost only by matched performed share. Customer billing and supplier cost run independently |
-| `draft.prepare_service_claim` | Pass original charge, cause and supported offsets to the [core] claim desk. Admitted offsets use J007.1 |
-| `draft.allocate_cost`, `landed_cost.commit` | Split by shipment and original allocation with measured bases. Compare charged quantity to partial estimate coverage before J187.2. Replay issued cost via J186. Outbound expense shares are analytical only. Show the unallocated remainder in both views |
+| `load` | Book grouped loads by order and package. Link cargo quantity and custody across legs with dated tariff, readings, handoff and remaining balance. Transfers alone never bill |
+| `delivery`, `acceptance` | Bind delivery, rejection, shortage and invoice shares to signed proof. Compare billed freight with scale or dimensional weight, volume, unit factor and contract basis by leg |
+| `service_cost` | Connect usage to one payer channel, owner, broker role and verified payee. Show commitments and service accruals separately. Release accrued cost only by matched performed share. Customer billing and supplier cost run independently |
+| [core] `claim` | Pass original charge, cause and supported offsets to the [core] claim desk. Admitted offsets use J007.1 |
+| `landed_cost` | Split by shipment and original allocation with measured bases. Compare charged quantity to partial estimate coverage before J187.2. Replay issued cost via J186. Outbound expense shares are analytical only. Show the unallocated remainder in both views |
 
 [pack] Set document names, tariff bands, proof templates, volume factors and variance tolerances. Warn on missing legs or bases. Ask for a reason on disputed custody or payee authority.
 

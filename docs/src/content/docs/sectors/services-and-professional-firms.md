@@ -468,19 +468,19 @@ Context only.
 
 | Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Services chart overlay and engagement dimension | [core] | Chart overlay | Day one |
-| Client, engagement and partner fields | [core] | Field definitions | Day one |
+| Services chart overlay and engagement dimension | [core] · sector configuration | Chart overlay | Day one |
+| Client, engagement and partner fields | [core] · sector configuration | Field definitions | Day one |
 | Time and expense capture | [module: assets and projects] | Standard settings | Day one |
-| Billing by time, milestone, retainer, subscription | [core] [module: trade] | Account bindings | Day one |
+| Billing by time, milestone, retainer, subscription | [core] [module: trade] · sector configuration | Account bindings | Day one |
 | Unbilled and deferred schedules | [core] | Account bindings | Day one |
-| Rate and reverse-charge tables | [core] | Rule-pack parameter | Day one |
-| Export invoice, LUT and EDF tracker | [core] | Document template, register | Day one |
-| Form 168 and Form 131 matching | [core] | Report, file map | Day one |
-| Client money ledger | [core] | Register | Next |
-| Staffing billing from attendance and payroll | [core] [module: payroll and HR] | Account bindings | Next |
-| Partner remuneration and interest calculator | [core] | Report, job template | Next |
-| Refund working for zero-rated supplies | [core] | Report | Next |
-| Agent skills: draft month-end unbilled, chase missing credits, flag realisation limits | [core] | Job template | Later |
+| Rate and reverse-charge tables | [core] · India statutory pack, sector configuration | Rule-pack parameter | Day one |
+| Export invoice, LUT and EDF tracker | [core] · sector configuration | Document template, register | Day one |
+| Form 168 and Form 131 matching | [core] · India statutory pack | Report, file map | Day one |
+| Client money ledger | [core] · sector configuration | Register | Next |
+| Staffing billing from attendance and payroll | [core] [module: payroll and HR] · sector configuration | Account bindings | Next |
+| Partner remuneration and interest calculator | [core] · sector configuration | Report, job template | Next |
+| Refund working for zero-rated supplies | [core] · India statutory pack | Report | Next |
+| Agent skills: draft month-end unbilled, chase missing credits, flag realisation limits | [core] · sector configuration | Job template | Later |
 
 ## Requirements
 

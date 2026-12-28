@@ -316,7 +316,7 @@ The broker deducts on sub-brokerage when it is a specified person. Ordinary depo
 
 ### Facilitation data for clients
 
-Brokers are often asked to help buyers and tenants with their own deduction. [core] The tax engine prepares the data; the client pays and files.
+Brokers are often asked to help buyers and tenants with their own deduction. The [core] [withholding service](/compliance/withholding-tax/) prepares the data; the client pays and files [decision OPUS-17].
 
 | Case | Rate and test | Statement |
 |---|---|---|
@@ -324,7 +324,7 @@ Brokers are often asked to help buyers and tenants with their own deduction. [co
 | Individual or HUF tenant, not a specified person | 2% where rent exceeds ₹50,000 a month, deducted on the last month of the tax year or tenancy (`02-026`) | Form 141 (`02-294`) |
 | Specified person as tenant | 10% on land or building, ₹50,000 a month or part (`02-027`) | Form 140 (`02-090`) |
 
-Consideration includes incidental charges such as club, parking and maintenance charges (`02-287`). Form 141 and the tax are due within 30 days of month end (`S-BRK-034`), and Form 132 follows within 15 days of that date (`S-BRK-035`). A non-resident seller falls under a different provision; from October 2026 Form 141 has a schedule for some such purchases (`02-149`). [core] The tax engine must send these cases to the accountant.
+Consideration includes incidental charges such as club, parking and maintenance charges (`02-287`). Form 141 and the tax are due within 30 days of month end (`S-BRK-034`), and Form 132 follows within 15 days of that date (`S-BRK-035`). A non-resident seller falls under a different provision; from October 2026 Form 141 has a schedule for some such purchases (`02-149`). [core] The tax engine must mark these cases as undetermined, and the exception list must assign them to the accountant [decision OPUS-17].
 
 ### Own return
 
@@ -400,18 +400,18 @@ Context only.
 
 | Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Brokerage and clawback accounts | [core] | Chart overlay | Day one |
-| Developer terms, deal and project fields | [core] | Field definitions | Day one |
-| Invoice and credit note with RERA numbers | [core] | Document template | Day one |
-| Place of supply from property | [core] | Account bindings | Day one |
-| Client money accounts and owner statements | [core] | Account bindings, report | Day one |
-| TDS both ways | [core] | Rule-pack parameter | Day one |
-| Slabs, sanction notes, clawback | [core] | Register, account bindings | Day one |
-| Sub-broker splits | [core] | Account bindings | Day one |
-| PMLA register and report data | [core] | Register, report | Next |
-| Buyer and tenant TDS worksheets | [core] | Report, job template | Next |
-| Rent run for managed properties | [core] | Account bindings | Next |
-| Developer portal or CRM feed | [core] | File map | Later |
+| Brokerage and clawback accounts | [core] · sector configuration | Chart overlay | Day one |
+| Developer terms, deal and project fields | [core] · sector configuration | Field definitions | Day one |
+| Invoice and credit note with RERA numbers | [core] · sector configuration | Document template | Day one |
+| Place of supply from property | [core] · India statutory pack, sector configuration | Account bindings | Day one |
+| Client money accounts and owner statements | [core] · sector configuration | Account bindings, report | Day one |
+| TDS both ways | [core] · India statutory pack | Rule-pack parameter | Day one |
+| Slabs, sanction notes, clawback | [core] · sector configuration | Register, account bindings | Day one |
+| Sub-broker splits | [core] · sector configuration | Account bindings | Day one |
+| PMLA register and report data | [core] · India statutory pack, sector configuration | Register, report | Next |
+| Buyer and tenant TDS worksheets | [core] · India statutory pack, sector configuration | Report, job template | Next |
+| Rent run for managed properties | [core] · sector configuration | Account bindings | Next |
+| Developer portal or CRM feed | [core] · sector configuration | File map | Later |
 | Agent that drafts follow-ups and matches payouts | [core] | Job template | Later |
 
 ## Requirements

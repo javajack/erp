@@ -137,4 +137,4 @@ Digital signature certificates, portal one-time codes and return submission stay
 
 ## Open questions from review
 
-[review S5-44] Did a later notification change the DPDP publication-based timetable or processor scope? Confirm the exact first applicable day, sector cloud terms and end-to-end model custody with counsel and providers.
+[review S5-44] [review L2-095] No later notification changing the dates was found on 28 December 2026. An order of October 2026 corrected wording in sections 9 and 10 only (`S-LIT-041`, a secondary report). The notification is dated 13 November 2025 and its Gazette identifier carries 14 November 2025 (`S-LIT-040`). Plan the main duties for 13 May 2027, the earlier reading. Confirm sector cloud terms and end-to-end model custody with counsel and providers.

@@ -97,4 +97,4 @@ For equity treatment roll investment cost or opening carrying amount through the
 
 ## Open questions from review
 
-[review S1-119] Which framework-specific acquisition reliefs, loss limits, translation exceptions and ownership-change treatments apply to each actual group? No transaction-specific control assessment or instrument terms were supplied.
+[review S1-119] Which framework-specific acquisition reliefs, loss limits, translation exceptions and ownership-change treatments apply to each actual group? No transaction-specific control assessment or instrument terms were supplied. This cannot be settled from public texts, so record the choice per group with the accountant named. [review L2-107]

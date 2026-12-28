@@ -260,11 +260,14 @@ A sale under the existing rule `J090`, for reference: cost 90,000, depreciation 
 | `asset.transfer.*`, `asset.split.*`, `asset.repair.*` | preview, commit | Movement, split, repair |
 | `asset.dispose.*`, `asset.restore.*` | preview, commit | Sale, scrap, restore |
 | `asset.maintenance.log.preview`, `.commit` | preview, commit [review S2-35] | Record upkeep (optional feature, built later [decision AST-4]) |
-| `project.preview`, `.commit`; `project.task.*` | preview, commit | Projects and tasks |
+| `project.preview`, `.commit`; `project.task.*` | preview, commit | Projects, with contract, variation, reservation and handover versions, and tasks |
+| `project.measurement.preview`, `.commit` | preview, commit | Measurement or certificate, by line, with the difference from the last one |
 | `timesheet.preview`, `.commit` | preview, commit | Time |
 | `project.bill.propose.preview`, `.commit` | preview, commit [review S2-35] | Proposed invoice from unbilled time or milestones |
 | `project.recognise.preview`, `.commit` | preview, commit | Unbilled revenue run |
 | `project.cost`, `asset.reconcile` | query | Costing and ties |
+
+Routes, MCP tools, permissions, retry rules and events of these operations are in the [operation catalogue](/ai/operation-catalogue/), which is the single source for names.
 
 ## Working beside an external feed
 

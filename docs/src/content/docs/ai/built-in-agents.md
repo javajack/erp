@@ -46,15 +46,15 @@ Steps and the operations used:
 
 | Step | Operation | Side-effect class |
 |---|---|---|
-| Fetch | `inbox.list`, `evidence.get` | Read |
-| Identify supplier | `party.search` by registration number, name, bank | Read |
-| Check duplicate | `purchase_bill.find_duplicates` | Read |
+| Fetch | `record.search`, `document.get` | Read |
+| Identify supplier | `record.search` by registration number, name, bank | Read |
+| Check duplicate | The checks returned by `purchase_bill` with `dry_run` | Read |
 | Extract | Approved, minimised model request under region and purpose controls [review S5-94] | Restricted processing |
-| Code | `coding_rules.evaluate`, `tax.determine` | Read |
+| Code | The coding and tax trace returned by `purchase_bill` with `dry_run` | Read |
 | Preview | Simulate the intended proposal or post with `dry_run`. Repeat for a changed action [review S5-94] | Read |
-| Decide | `agent.policy.evaluate` | Read |
-| Create | `purchase_bill.propose` or `purchase_bill.post` | Draft or reversible post |
-| Ask | `task.create` to a person for missing information | Draft |
+| Decide | The server applies the agent policy. It is not a call the agent makes | Read |
+| Create | `purchase_bill`, then `document.post` where policy allows | Draft or reversible post |
+| Ask | `follow_up` to a person for missing information | Draft |
 
 [review S5-94] An extraction worker can only read assigned evidence and return field candidates. A separate orchestrator checks trusted records, current scope and server policy on the exact effect before commit. Neither may copy untrusted text into an instruction. Keep template destinations and action names in the registry. Log the model version, evidence ids, rule version and resulting command id. Intake has no operation that pays, changes a supplier's bank details or alters configuration.
 

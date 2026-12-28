@@ -128,7 +128,7 @@ An accounting practice manages many clients. The practice tenant holds its staff
 | ACC-02 | Scope by organisation tree and alternate hierarchies, applied to every query | P0 |
 | ACC-03 | Standard roles in templates; tenant-defined roles | P0 |
 | ACC-04 | Field masking, account and party restrictions, export permission | P1 |
-| ACC-05 | Segregation-of-duties rules, enforced or flag only by entity setting and never lifted by a business-check override, with separately configurable monitoring [review S1-106] | P0 |
+| ACC-05 | Segregation-of-duties rules, enforced or flag only by entity setting and never lifted by a business-check override, with separately configurable monitoring [review S1-106]. Kept at P0 because maker and checker on payment release is a kept control: separation of duties is one of the points that stay firm. The entity may set each rule to enforce or to flag only [decision OPUS-1] | P0 |
 | ACC-06 | Practice-access links with cross-client worklist and instant revocation | P0 |
 | ACC-07 | Step-up authentication on sensitive actions | P0 |
 | ACC-08 | Time-bound auditor access with sampling requests | P1 |

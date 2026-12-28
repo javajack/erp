@@ -205,7 +205,7 @@ Illustration: petrol costs ₹94 a litre including State VAT and sells at ₹100
 | UPI clearing | ₹1,00,000 | |
 | Payable to city gas company | | ₹1,00,000 |
 
-**J10. CNG commission of ₹4,000, adjusted against the payable.** GST at the support-service rate, shown as 18% `S-PET-013`; confirm the classification for the contract. The company deducts 2% because its commission payments to the dealer are past the yearly threshold (`02-025`).
+**J10. CNG commission of ₹4,000, adjusted against the payable.** GST is 18% whether the commission is read as a commission agent's service `S-TEX-046` or as a residual support service `S-PET-013`; only the service code differs with the contract. The company deducts 2% because its commission payments to the dealer are past the yearly threshold (`02-025`).
 
 | Account | Debit | Credit |
 |---|---:|---:|
@@ -240,6 +240,15 @@ Illustration: petrol costs ₹94 a litre including State VAT and sells at ₹100
 | Bank | | ₹11,26,872 |
 | TDS payable | | ₹1,128 |
 
+**J14. Oil company pays ₹20,000 for a named activity, such as a display or promotion the dealer agreed to run, plus GST.** An incentive that only follows the quantity lifted, with no named activity, is a discount on purchases instead and carries no dealer's invoice `S-LGS-091`.
+
+| Account | Debit | Credit |
+|---|---:|---:|
+| Oil company receivable | ₹23,600 | |
+| Other operating income | | ₹20,000 |
+| Output CGST | | ₹1,800 |
+| Output SGST | | ₹1,800 |
+
 ## GST
 
 ### What is inside and outside GST
@@ -252,6 +261,9 @@ Illustration: petrol costs ₹94 a litre including State VAT and sells at ₹100
 | Lubricating oils (heading 2710) | GST 18% | `S-PET-010` |
 | Lubricating preparations (heading 3403) | GST 18% | `S-PET-012` |
 | Convenience store goods | Rate by HSN and date, parameter `gst.rate` | See retail page |
+| CNG commission | GST 18% on the commission | `S-TEX-046`, `S-PET-013` |
+| Site or premises let for business use, such as a kiosk or tower | GST 18% | `S-MEM-042` |
+| Oil company money for an activity the agreement names | GST 18% as a service by the dealer; without a named activity it is a discount | `S-LGS-091`; rate by service code |
 
 ### Registration, composition, turnover
 
@@ -261,7 +273,7 @@ Illustration: petrol costs ₹94 a litre including State VAT and sells at ₹100
 
 ### Input credit
 
-- GST paid on inputs used only for fuel sales is not creditable. Credit on inputs used only for taxable sales is kept. Common credit (software, rent, professional fees, card fees) is apportioned monthly and trued up for the year under the rule 42 method. Excise and State VAT are excluded from both exempt and total turnover `S-PET-008`. Capital goods follow the parallel capital-goods rule.
+- GST paid on inputs used only for fuel sales is not creditable. Credit on inputs used only for taxable sales is kept. Common credit (software, rent, professional fees, card fees) is apportioned monthly under the rule 42 method and trued up for the year before the return for the September after the year `S-LGS-099`. Excise and State VAT are excluded from both exempt and total turnover `S-PET-008`. Capital goods follow the parallel capital-goods rule.
 - Blocked credits under the core tax engine still apply (`01-214`, `01-217`).
 
 ### Documents, movement and returns
@@ -280,7 +292,7 @@ Illustration: petrol costs ₹94 a litre including State VAT and sells at ₹100
 | VAT returns | State-specific. Maharashtra exempts non-OMC-owned outlets reselling petrol and diesel bought from registered dealers in the State from one return | `S-PET-020` |
 | Central excise | Inside the OMC price; revised by notification, for example cut by ₹10 a litre on 27 March 2026. The dealer's software does not compute it | `S-PET-014` |
 | Tax on purchase of goods (old section 194Q), now in section 393 | 0.1% on purchases above ₹50 lakh from a seller, where the buyer's prior-year turnover exceeds ₹10 crore | `02-043` |
-| VAT in that base | Under the old law, excluded where shown separately and deducted at credit | `S-PET-047` |
+| VAT in that base | Left out where shown separately and deducted at credit; an advance is taxed on the whole amount. The circular was issued under the old Act and continues under the new one where not inconsistent | `S-PET-047`, `S-LIT-002`, `S-LIT-005` |
 | Collection by the OMC on sale of goods (old 206C(1H)) | Ceased from 1 April 2025 | `02-263` |
 | Cash receipts (old 269ST) | Section 186: not ₹2,00,000 or more in a day, in one transaction or for one event from one person | `S-PET-045` |
 | Cash expenses (old 40A(3)) | Section 36(4): not deductible above ₹10,000 per person per day, ₹35,000 for goods carriage hire | `02-139` |
@@ -298,7 +310,8 @@ Professional tax and labour levies on staff come from the payroll module and Sta
 |---|---|---|
 | Petroleum storage and dispensing licence (PESO) | Stores number and the expiry printed on the licence; reminds well before it. A renewal filed at least 30 days before expiry keeps it in force pending decision | `S-PET-037`; validity period not settled, `S-PET-036` |
 | CNG dispensing licence (Form G) | Stores expiry; it runs to 30 September, at most ten years | `S-PET-038` |
-| Dispensing units (Legal Metrology) | Verification due every 24 months under the central rules; certificate and seal numbers per nozzle | `S-PET-039` |
+| Dispensing units (Legal Metrology) | Petrol and diesel dispensers: verification due every 24 months under the central rules. CNG and LPG dispensers are not named in that class, so the pack defaults to the 12 months of the residual class. Certificate and seal numbers per nozzle | `S-PET-039`, `S-SCR-036` |
+| Storage tanks (Legal Metrology) | Verification due every 60 months; the calibration chart carries the certificate | `S-RET-031` |
 | Government approved test centres | May be recorded as the verifying agency | `S-PET-040` |
 | Daily nozzle test and short delivery | Log test results; between 10 and 25 ml per 5 litres, recalibrate within 15 days; beyond the legal limit the guideline stops sales from the nozzle, and the system asks for a reason on any further sale recorded from it and advises taking it out of use [decision SWEEP-SEC1-53] | `S-PET-032` `S-PET-028` |
 | Density | Record by 10 AM and after each load; a missing reference density can suspend sales | `S-PET-027` |
@@ -344,21 +357,21 @@ Professional tax and labour levies on staff come from the payroll module and Sta
 | Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
 | Ledger, open items, banking, GST returns | [core] | Account bindings | Day one |
-| Fuel accounts | [core] | Chart overlay | Day one |
-| Tank, nozzle, shift, vehicle fields | [core] [module: inventory] [module: point of sale] | Field definitions | Day one |
-| Shift settlement | [core] [module: point of sale] | Account bindings, register | Day one |
-| Tank stock, dip, density | [module: inventory] | Register, report | Day one |
-| Credit and fleet customers | [core] | Field definitions, document template | Day one |
+| Fuel accounts | [core] · sector configuration | Chart overlay | Day one |
+| Tank, nozzle, shift, vehicle fields | [core] [module: inventory] [module: point of sale] · sector configuration | Field definitions | Day one |
+| Shift settlement | [core] [module: point of sale] · sector configuration | Account bindings, register | Day one |
+| Tank stock, dip, density | [module: inventory] · sector configuration | Register, report | Day one |
+| Credit and fleet customers | [core] · sector configuration | Field definitions, document template | Day one |
 | Lubricant and store sales | [module: trade] [module: point of sale] | Document template | Day one |
-| OMC account reconciliation | [core] | File map, report | Day one |
-| Rule 42 working | [core] | Rule-pack parameter, report | Day one |
-| State VAT rates and returns | [core] | Rule-pack parameter, report | Day one for chosen States |
-| Loss allowance and variation | [core] | Rule-pack parameter, report | Day one |
-| Licence and verification calendar | [core] | Register | Next |
-| Forecourt automation and tank gauge feed | [core] | File map | Next |
-| CNG agency accounting | [core] | Account bindings | Next |
+| OMC account reconciliation | [core] · sector configuration | File map, report | Day one |
+| Rule 42 working | [core] · India statutory pack, sector configuration | Rule-pack parameter, report | Day one |
+| State VAT rates and returns | [core] · State content | Rule-pack parameter, report | Day one for chosen States |
+| Loss allowance and variation | [core] · sector configuration | Rule-pack parameter, report | Day one |
+| Licence and verification calendar | [core] · sector configuration | Register | Next |
+| Forecourt automation and tank gauge feed | [core] · sector configuration | File map | Next |
+| CNG agency accounting | [core] · sector configuration | Account bindings | Next |
 | Payroll for shift staff | [module: payroll and HR] | Account bindings | Next |
-| Statement matching and variation explanation | [core] | Job template | Later |
+| Statement matching and variation explanation | [core] · sector configuration | Job template | Later |
 
 ## Requirements
 
@@ -380,7 +393,7 @@ A check on this page is at level warn unless another level is stated; the entity
 |---|---|---|
 | SEC-PET-R-006 | Litres per nozzle must be closing totaliser minus opening totaliser minus recorded test quantity, to three decimals. An opening reading that differs from the previous closing is a check at level warn. Where it is higher, the gap is listed as unexplained litres. Where it is lower and no continuity event under SEC-PET-R-007 explains it, litres already counted are not counted again: litres run from the previous closing, and where they cannot be worked out that way the nozzle is kept as a draft. [decision SWEEP-SEC1-56] | `S-PET-049` `S-PET-028` |
 | SEC-PET-R-007 | A break in totaliser continuity (replacement, reset, rollover, repair) is recorded as a dated event with old final and new initial readings, at level ask for a reason; an approver is an option the entity may set. [decision SWEEP-SEC1-8] With no event, the shift closes with an exception; where a nozzle's litres cannot be worked out, that nozzle is kept as a draft. [decision SWEEP-SEC1-56] | Design decision: otherwise litres can vanish. |
-| SEC-PET-R-008 | Closing a shift with tenders, credit slips, expenses paid or cash counted not entered is at level ask for a reason. The difference must post to attendant shortage or cash over and short, never to sales. [decision SWEEP-SEC1-57] | Design decision: sales follow the meter. |
+| SEC-PET-R-008 | Closing a shift with tenders, credit slips, expenses paid or cash counted not entered is at level warn and appears on the owner's daily exception list [decision OPUS-12]. The difference must post to attendant shortage or cash over and short, never to sales. From 28 December 2026 the level replaces the default ask for a reason of [decision SWEEP-SEC1-57]. | Design decision: sales follow the meter. |
 | SEC-PET-R-009 | Sales value must be computed per price slab as litres times RSP and rounded to the paisa; differences from automation values above a set tolerance must be queued. | Design decision: control total at the boundary. |
 | SEC-PET-R-010 | Test quantity must be recorded in the stock register with the tank it was returned to and must not post as a sale. | `S-PET-028` |
 | SEC-PET-R-011 | Fuel drawn for the outlet’s own vehicles or generator must post to expense at cost, not to sales, with VAT or GST consequences flagged for review. | Design decision: own use is not a sale. |
@@ -395,7 +408,7 @@ A check on this page is at level warn unless another level is stated; the entity
 | SEC-PET-R-015 | Water found in a tank must be excluded from product stock and raised as an incident. | `S-PET-026`; Design decision: water is not saleable fuel. |
 | SEC-PET-R-016 | Loss allowances must be parameters by product and annual volume slab (`fuel.loss.ms`, `fuel.loss.hsd`), with the guideline values as defaults. [India] | `S-PET-029` `S-PET-030` |
 | SEC-PET-R-017 | Variation beyond the parameter `fuel.variation.limit` (4% of tank stock) after allowances must raise an alert naming tank, days and litres. The exact formula must be configurable and shown on the report. | `S-PET-031`; Design decision: the guideline text allows more than one reading. |
-| SEC-PET-R-018 | Actual variation posts to the loss or gain account when the dip record is saved, at level ask for a reason; approval of the record is an option the entity may set. An allowance must never post as a provision. [decision SWEEP-SEC1-8] | Design decision: the allowance is a tolerance, not a measured loss. |
+| SEC-PET-R-018 | Actual variation posts to the loss or gain account when the dip record is saved, at level warn, and appears on the owner's daily exception list [decision OPUS-12]; approval of the record is an option the entity may set. An allowance must never post as a provision. From 28 December 2026 the level replaces the default ask for a reason of [decision SWEEP-SEC1-8]. | Design decision: the allowance is a tolerance, not a measured loss. |
 | SEC-PET-R-019 | A sale that would take book stock negative is a check at level warn. It posts, is valued provisionally and raises an exception naming the tank. [decision SWEEP-SEC1-58] | Design decision: it signals a wrong nozzle mapping or a missed receipt. |
 
 ### Loads and the oil company account
@@ -450,6 +463,7 @@ A check on this page is at level warn unless another level is stated; the entity
 
 | Id | Requirement | Basis |
 |---|---|---|
+| SEC-PET-R-062 | Money or credit from the oil company other than for fuel must be classed on entry as a discount on purchases, payment for a named activity, or rent. The first reduces purchase cost with no output tax; the other two raise a tax invoice at the rate of the service code. An entry with no class is recorded, marked "tax undetermined" and listed as an exception. [India] | `S-LGS-091`, `S-MEM-042` |
 | SEC-PET-R-046 | In agency mode, CNG collections must post to a payable to the gas company and only commission to income. | `S-PET-022` |
 | SEC-PET-R-047 | CNG stock and quantity must be kept in kg by dispenser; litres and kg must never be added together. | Design decision: different units. |
 | SEC-PET-R-048 | Auto LPG must be taxed under GST at `gst.rate` for its HSN and supply class. [India] | `S-PET-011` |
@@ -458,12 +472,12 @@ A check on this page is at level warn unless another level is stated; the entity
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-PET-R-049 | The system must hold each licence and verification certificate with expiry and remind at configurable intervals, by default 90, 60 and 30 days. | `S-PET-037` `S-PET-039` `S-PET-038` |
+| SEC-PET-R-049 | The system must hold each licence and verification certificate with expiry and remind at configurable intervals, by default 90, 60 and 30 days. The expiry printed on the document always wins over a period worked out from `licence.validity` or `metrology.reverification`, which are dated parameters by instrument class. | `S-PET-037` `S-PET-039` `S-PET-038` `S-SCR-036` |
 | SEC-PET-R-050 | A sale from a nozzle with lapsed verification is a check at level warn that shows the legal consequence. A sale from a nozzle with a tampered seal, or with a delivery test failed beyond the legal limit, is at level ask for a reason, because short delivery harms the customer, and the screen says so. In each case the sale is still counted from the totaliser, and an exception stays until an authorised user clears the nozzle. [India] [decision SWEEP-SEC1-53] | `S-PET-032` |
 | SEC-PET-R-051 | Registers required by the guideline must print for any date range and be retained for at least the longer of the guideline period and the core retention period. [India] | `S-PET-033` |
 | SEC-PET-R-052 | A supply restriction must be a dated parameter (per-vehicle litre cap, barred customer classes), off by default. When on, it is checked at slip entry at level warn, showing the order. [India] [decision SWEEP-SEC1-66] | `S-PET-041` `S-PET-042` |
 | SEC-PET-R-053 | A purchase of MS or HSD from any party other than the principal OMC is a check at level warn that shows the guideline; the user may record the reason. [decision SWEEP-SEC1-52] | `S-PET-035` |
-| SEC-PET-R-054 | Tax on purchase of goods must be computed only when the buyer turnover condition is met, on the excess over the threshold, with the VAT exclusion held as a parameter pending confirmation under the new Act. [India] | `02-043` `S-PET-047` |
+| SEC-PET-R-054 | Tax on purchase of goods must be computed only when the buyer turnover condition is met, on the excess over the threshold, leaving out VAT and excise shown separately when it is deducted at credit, and on the whole amount when it is deducted on an advance. An advance already taxed is not taxed again when the load is billed. [India] | `02-043` `S-PET-047` `S-LIT-002` `S-LIT-005` |
 
 ### Automation feed
 
@@ -504,19 +518,13 @@ A check on this page is at level warn unless another level is stated; the entity
 
 ## Not verified and open questions
 
-- The current validity period of the retail petroleum licence (Form XIV). The PESO copy read says up to three years `S-PET-036`; secondary pages, including a reproduction of a 2011 amendment, say ten years. Use the expiry printed on the licence.
-- Whether the CGST consolidated text and rule 42 explanation read here (2020 and 2021 copies) have later changes.
-- Whether the VAT exclusion in Circular 20/2021 carries into section 393 of the 2025 Act.
-- The GST classification and rate of a CNG commission; the example uses the residual support-service rate.
-- State VAT invoice fields, return forms and due dates for every State except the one Maharashtra relief cited. State VAT on CNG was not checked State by State.
-- Dealer margin formula: only secondary pages gave the per-kilolitre formula, so the software takes margin from invoices.
-- Auto LPG station licence rules (pressure vessel rules) and LPG dispenser verification intervals.
-- The CNG dispenser re-verification interval; the 24-month text read names petrol and diesel dispensers.
-- Re-calibration interval of storage tanks.
-- The primary text of the June 2026 supply order and of its withdrawal; sources differ on whether it took effect on 11, 12 or 30 June.
-- Whether the UPI fuel fee will come into force, and on what terms.
-- GST treatment of OMC incentives, site rent and other non-fuel credits.
-- Ethanol-blend specific loss norms; the guideline's shrinkage and temperature allowances apply only at some locations and are not modelled beyond a parameter.
+- Whether a retail petroleum licence runs for three years or ten is not settled by an official text, so the expiry printed on the licence is used (needs live access).
+- State VAT invoice fields, return forms, due dates and VAT on CNG are loaded for each State and shown as not loaded until then (State-specific).
+- The licence period of an auto LPG dispensing station under the pressure vessel rules was not read in a current official text, so the printed expiry is used (needs live access).
+- Whether a CNG dispenser falls in the 24-month class or the 12-month residual class is not stated, so the pack uses 12 months as a parameter (needs adviser).
+- The June 2026 fuel supply order and its withdrawal were read only in secondary reports, which differ on its first day (needs live access).
+- Whether and from when the deferred UPI fuel fee will apply is not announced, so the parameter stays off (needs live access).
+- Loss norms specific to ethanol blends were not found, so the variation limit in `fuel.variation.limit` applies to every blend until the oil company gives a figure (needs user research).
 
 ## Verification
 
@@ -524,7 +532,7 @@ Checked on 27 December 2026: 43 statutory claims re-opened; 40 confirmed, 2 corr
 
 - `S-PET-006`: the composition bar now reads goods or services (from 1 January 2021); the result for a fuel retailer is unchanged.
 - `S-PET-021`: the 2023 biogas excise relief was replaced, not simply withdrawn, from 2 February 2026; CNG remains excisable.
-- `S-PET-036` stays unconfirmed: the petroleum licence validity period (three or ten years) is open.
+- `S-PET-036` stays unconfirmed: the petroleum licence validity period (three or ten years) is open. The software uses the printed expiry, so no date depends on it. The dealer margin formula was found only on secondary pages, so margin is taken from invoices.
 
 ## Sources
 

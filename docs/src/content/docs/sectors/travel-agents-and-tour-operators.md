@@ -301,7 +301,7 @@ The exempt part is the lower of 40% by days and 50% of the price (`S-TRV-013`).
 
 The 5% tour operator entry read for this page offers no 18% choice in its text; see Not verified.
 
-**Air travel agent valuation (rule 32(3)).** The agent may treat the value as 5% of basic fare for domestic bookings and 10% for international ones (`S-TRV-001`). It is an option. Otherwise value is the actual consideration. [core] The tax engine stores the method and applies it consistently; whether commission and fees are wholly covered by the deemed value is not verified.
+**Air travel agent valuation (rule 32(3)).** The agent may treat the value as 5% of basic fare for domestic bookings and 10% for international ones (`S-TRV-001`). It is an option. Otherwise value is the actual consideration. The [core] [tax registration record](/core/organisation-model/) keeps the method per year and the tax engine applies it consistently [decision OPUS-17]; whether commission and fees are wholly covered by the deemed value is not verified.
 
 **Money changing.** Value is the margin against the RBI reference rate (`S-TRV-003`), or on option the slab value: 1% up to ₹1 lakh with a ₹250 minimum, then ₹1,000 plus 0.5% up to ₹10 lakh, then ₹5,500 plus 0.1% of the amount above ₹10 lakh, with the value capped at ₹60,000 (`S-TRV-004`). This applies only where the business is itself authorised.
 
@@ -412,15 +412,15 @@ See [organisation patterns](/multi-entity/patterns/).
 |---|---|---|---|
 | Ledger, open items, banking, multi-currency, GST returns | [core] | Standard settings | Day one |
 | Quote, order and invoice flow | [core] [module: trade] | Standard settings | Day one |
-| File (job) costing | [module: assets and projects] | Field definitions | Day one |
-| Accounts overlay | [core] | Chart overlay | Day one |
-| Ticket and file records | [core] | Field definitions, register | Day one |
-| Deemed-value, pure agent, package and pass-through posting | [core] | Account bindings | Day one |
-| Invoices, vouchers, credit notes | [core] | Document template | Day one |
-| Rates, TCS, limits | [core] | Rule-pack parameter | Day one |
-| BSP and supplier statement import and match | [core] | File map | Next |
-| GDS or booking engine feed | [core] | File map | Later |
-| Refund follow-up agent | [core] | Job template | Later |
+| File (job) costing | [module: assets and projects] · sector configuration | Field definitions | Day one |
+| Accounts overlay | [core] · sector configuration | Chart overlay | Day one |
+| Ticket and file records | [core] · sector configuration | Field definitions, register | Day one |
+| Deemed-value, pure agent, package and pass-through posting | [core] · India statutory pack, sector configuration | Account bindings | Day one |
+| Invoices, vouchers, credit notes | [core] · sector configuration | Document template | Day one |
+| Rates, TCS, limits | [core] · India statutory pack, sector configuration | Rule-pack parameter | Day one |
+| BSP and supplier statement import and match | [core] · sector configuration | File map | Next |
+| GDS or booking engine feed | [core] · sector configuration | File map | Later |
+| Refund follow-up agent | [core] · sector configuration | Job template | Later |
 
 ## Requirements
 

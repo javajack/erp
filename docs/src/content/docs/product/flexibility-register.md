@@ -22,6 +22,20 @@ The register has 391 entries from 52 pages. The decisions taken on the core and 
 
 Facts about what the law, a government portal or a bank does were not changed and are not listed. Limits on what an AI agent may do on its own, security controls and input validation were left as they are.
 
+## Changes dated 28 December 2026
+
+The rows below this section keep the wording of 27 December. Where this table names a row, the table states the current behaviour.
+
+| Earlier row | Current behaviour |
+|---|---|
+| SWEEP-SEC1-28, SWEEP-SEC1-57, SWEEP-SEC2-8, SWEEP-SEC2-41, SWEEP-SEC2-44, SWEEP-SEC4-45 | Level warn, and an entry on the [owner's daily exception list](/workflows/reporting/#daily-and-month-end-views), in place of ask for a reason. These checks protect only the business itself. The entity may raise them [decision OPUS-12]. |
+| SWEEP-SEC1-8, for a fuel dip variation only | The same change. Its other cases stay at ask for a reason [decision OPUS-12]. |
+| SWEEP-SEC3-11, for a new driver advance over an unsettled trip and a lost driver advance only | The same change. Its other cases stay at ask for a reason [decision OPUS-12]. |
+| SWEEP-SEC4-1, for cash and count differences only | The same change. Refunds without a bill, waivers and claims on others stay at ask for a reason [decision OPUS-12]. |
+| SWEEP-SEC4-18, for shift and trip close only | The same change. Other close checks stay at ask for a reason [decision OPUS-12]. |
+| SWEEP-SEC5-32, for a missing tag, and SWEEP-SEC5-35, for a price concession | The same change. Metal held by a karigar and scheme refunds stay at ask for a reason [decision OPUS-12]. |
+| SWEEP-SEC1-3, SWEEP-SEC2-47 | Confirmed. A feed message that misses its own control totals is kept as evidence and is not posted until it is corrected, by the source or by a person. A settlement statement entered by a person may still carry its difference on an explicit unassigned line, with a reason [decision OPUS-15]. |
+
 ## Sector packs
 
 ### [sectors/agri-and-commodity-trade](/sectors/agri-and-commodity-trade/)

@@ -337,16 +337,16 @@ A dealer with several shops needs a licence record for each place (`S-AGI-032`),
 | Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
 | Batch, expiry and FEFO | [module: inventory] | Field definitions | Day one |
-| Licence register and expiry reminders | [core] | Register | Day one |
-| Statutory memos | [core] | Document template | Day one |
-| Stock and price board, registers, returns | [core] [module: inventory] | Report | Day one |
-| PoS reference capture and three-way stock match | [core] [module: inventory] | Register, report | Day one |
-| Season credit and farmer ledger | [core] | Field definitions, report | Day one |
-| Price ceiling and tagging checks | [core] | Rule-pack check | Day one |
+| Licence register and expiry reminders | [core] · sector configuration | Register | Day one |
+| Statutory memos | [core] · sector configuration | Document template | Day one |
+| Stock and price board, registers, returns | [core] [module: inventory] · sector configuration | Report | Day one |
+| PoS reference capture and three-way stock match | [core] [module: inventory] · sector configuration | Register, report | Day one |
+| Season credit and farmer ledger | [core] · sector configuration | Field definitions, report | Day one |
+| Price ceiling and tagging checks | [core] · India statutory pack, sector configuration | Rule-pack check | Day one |
 | Company schemes and expiry returns | [module: trade] | Account bindings, register | Next |
-| Exempt-credit reversal | [core] | Account bindings | Day one |
-| PoS file import and state portal returns | [core] | File map | Later |
-| Recovery reminder agent | [core] | Job template | Later |
+| Exempt-credit reversal | [core] · India statutory pack | Account bindings | Day one |
+| PoS file import and state portal returns | [core] · State content, sector configuration | File map | Later |
+| Recovery reminder agent | [core] · sector configuration | Job template | Later |
 
 ## Requirements
 

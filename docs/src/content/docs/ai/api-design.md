@@ -39,6 +39,25 @@ GET    /v1/entities/{entity}/purchase-bills/{id}/explain
 GET    /v1/entities/{entity}/purchase-bills/{id}/allowed-actions
 ~~~
 
+The same actions exist once for every document type. A route that names the type and a route that starts with `documents/{id}` are the same command on the same document version:
+
+~~~text
+GET    /v1/entities/{entity}/documents/{id}                  document, lineage and evidence
+PATCH  /v1/entities/{entity}/documents/{id}                  edit draft (If-Match required)
+POST   /v1/entities/{entity}/documents/{id}:preview          what posting would do
+POST   /v1/entities/{entity}/documents/{id}:accept           a person turns a proposal into a draft
+POST   /v1/entities/{entity}/documents/{id}:reject
+POST   /v1/entities/{entity}/documents/{id}:submit
+POST   /v1/entities/{entity}/documents/{id}:approve          a person other than the maker
+POST   /v1/entities/{entity}/documents/{id}:post
+POST   /v1/entities/{entity}/documents/{id}:cancel           reverse if posted, withdraw if not
+POST   /v1/entities/{entity}/documents/{id}:amend            replacement or linked difference
+GET    /v1/entities/{entity}/documents/{id}/explain
+GET    /v1/entities/{entity}/documents/{id}/allowed-actions
+~~~
+
+Every operation, with its route, tool, permission and event, is listed in the [operation catalogue](/ai/operation-catalogue/).
+
 `allowed-actions` returns what the caller may do to this object now, given its state, freeze level and the caller's grants. Interfaces render buttons from it; agents plan from it.
 
 ## Preview, then commit
@@ -130,11 +149,11 @@ Responses never reveal data outside the caller's scope, including in error text.
 
 | Property | Detail |
 |---|---|
-| Catalogue | Every committed business state change emits an event [review S5-99]: `document.posted`, `bank_line.unmatched`, `approval.requested`, `period.locked`, `pack.version.activated`, `return.due_soon` |
+| Catalogue | Every committed business state change emits an event [review S5-99]: `document.posted`, `bank_line.unmatched`, `approval.requested`, `period.locked`, `pack.version.activated`, `return.due_soon`. The full list, with one name for each fact, is the [event catalogue](/ai/operation-catalogue/#events) |
 | Delivery | At least once, signed, with a unique event id; order is not guaranteed, so each event carries the object's version |
 | Retry | Backoff with jitter for 24 hours by default and event retrieval for 30 days before snapshot recovery [review S5-88]; a dead-letter view; a replay endpoint by time range or object |
 | Reconciliation | An `events` list endpoint lets a consumer fetch anything it missed |
-| Filters | Subscribe by event type, entity, branch |
+| Filters | Subscribe by event type, document type, entity, branch |
 
 [review S5-6] Sign timestamp, subscription id, event id and raw body with a rotating key identified in the header. Verify endpoint ownership and restrict destinations to approved public HTTPS addresses on every connection, including redirects. Recheck grants before delivery and replay. Use minimal payloads. Verify signature and freshness (default five minutes), acknowledge after durable inbox insert and deduplicate by tenant, subscription and event id. Retry with a fresh signature and the same event id. Publish retry and replay windows. On version gaps retrieve authorised changes or a fresh snapshot. Ignore older state without losing independent events.
 
@@ -197,3 +216,4 @@ Scopes are coarse (`books.read`, `books.draft`, `books.post`, `compliance.prepar
 | API-09 | OAuth 2.1 for all callers; token exchange for agent delegation | P0 |
 | API-10 | Sandbox tenant with government and bank simulators | P1 |
 | API-11 | Published limits with per-tenant usage visibility [review S5-88] | P0 |
+| API-12 | One name for each operation, route, tool and event, listed in the [operation catalogue](/ai/operation-catalogue/) and generated from the registry | P0 |

@@ -62,7 +62,7 @@ Two readings of the Parity column matter. High parity means **entry ticket**: cu
 | Cash | [Card, wallet, gateway and marketplace settlement clearing](/core/external-subledgers/) [review S5-68] | ● | ●● | ● | ● | **P0** |
 | Cash | [Short-term cash forecast](/workflows/budgets-and-forecasts/) [review S5-68] | ●●● | ● | ● | · | **P0** |
 | Spend | [Expense capture and employee claims](/workflows/expenses-and-reimbursements/) | ●●● | ● | ●● | · | **P1** |
-| Assets | [Fixed-asset register with book and tax depreciation](/workflows/fixed-assets/) | ●●● | ● | ●● | ●●● | **P1** |
+| Assets | [Capitalisation, depreciation and disposal journals](/workflows/fixed-assets/), from the assets module, a feed or a journal [decision OPUS-13] | ●●● | ● | ●● | ●●● | **P1** |
 | Capital | [Loans, owner capital, partner accounts](/workflows/loans-and-capital/) | ●● | ● | ● | ●● | **P1** |
 | Close | [Journals, accruals, prepayments, recurring entries](/workflows/journals-and-adjustments/) | ●●● | ● | ●●● | ●● | **P0** |
 | Close | [Period lock, close checklist, year-end](/workflows/period-close/) | ●●● | ●● | ●● | ●●● | **P0** |
@@ -112,10 +112,12 @@ Two readings of the Parity column matter. High parity means **entry ticket**: cu
 | Modules | [Point of sale: counter billing and shifts](/modules/point-of-sale/) | not scored | not scored | not scored | not scored | **Module** |
 | Modules | [Manufacturing: production and job work](/modules/manufacturing/) | not scored | not scored | not scored | not scored | **Module** |
 | Modules | [Payroll and HR](/modules/payroll-and-hr/) | not scored | not scored | not scored | not scored | **Module** |
-| Modules | [Fixed assets and projects](/modules/assets-and-projects/) | not scored | not scored | not scored | not scored | **Module** |
+| Modules | [Fixed assets (register, components, book and tax depreciation schedules) and projects](/modules/assets-and-projects/) [decision OPUS-13] | not scored | not scored | not scored | not scored | **Module** |
 | Sectors | [Sector packs](/sectors/) on top of the core and modules | not scored | not scored | not scored | not scored | **Sector** |
 
 [review S5-67] The map has 53 capabilities in P0, 18 in P1, 1 in P2 and 1 sector-specific. The module and sector-pack rows at the end of the table are not scored and are outside these counts.
+
+The fixed-asset register belongs to the assets module and is not scored as core. The core row keeps capitalisation and the journals. Its scores were given in the original survey to the register and its depreciation together, so they describe the accounting outcome that every business with assets needs, whichever source supplies the figures. [decision OPUS-13]
 
 [review S5-68] Two P0 exceptions to the original scores are shared settlement clearing and a short cash forecast. Include a claims register in P0 bill capture and open items, usable without the trade module. Accept the same claim ids from that module or external files. Include custodian reconciliation in day close. These are pilot priorities from [sector hypotheses](/evidence/sector-pain-points/). Test uptake before adding specialist adapters.
 

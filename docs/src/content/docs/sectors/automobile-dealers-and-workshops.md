@@ -305,16 +305,16 @@ Lenders offer inventory funding per dealer `S-AUT-031`. Dealer software vendors 
 | Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
 | Ledgers, tax, documents | [core] | Configuration | Day one |
-| Serialised vehicle stock | [module: inventory] | Field definitions | Day one |
-| On-road price and collections | [core] | Document template and Account bindings | Day one |
-| Vehicle rates and collection at source | [core] | Parameters | Day one |
-| Margin scheme | [core] | Account bindings and register | Day one |
-| Job card | [module: trade] | Document template type | Day one |
-| Floor-plan funding | [core] | Register and accrual defaults | Next |
-| Warranty claims and contracts | [core] | Register and schedules | Next |
-| Scheme tracking | [core] | Accrual report | Next |
-| Manufacturer and RTO imports | [core] | File map | Later |
-| Agent skill for pending registration and claims | [core] | Job template | Later |
+| Serialised vehicle stock | [module: inventory] · sector configuration | Field definitions | Day one |
+| On-road price and collections | [core] · sector configuration | Document template and Account bindings | Day one |
+| Vehicle rates and collection at source | [core] · India statutory pack, sector configuration | Parameters | Day one |
+| Margin scheme | [core] · India statutory pack, sector configuration | Account bindings and register | Day one |
+| Job card | [module: trade] · sector configuration | Document template type | Day one |
+| Floor-plan funding | [core] · sector configuration | Register and accrual defaults | Next |
+| Warranty claims and contracts | [core] · sector configuration | Register and schedules | Next |
+| Scheme tracking | [core] · sector configuration | Accrual report | Next |
+| Manufacturer and RTO imports | [core] · sector configuration | File map | Later |
+| Agent skill for pending registration and claims | [core] · sector configuration | Job template | Later |
 
 Manufacturer systems feed daily summaries as [external sub-ledgers](/core/external-subledgers/). See [pack architecture](/compliance/pack-architecture/).
 

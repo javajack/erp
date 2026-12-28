@@ -37,11 +37,13 @@ All `J` numbers refer to the [posting catalogue](/core/posting-rule-catalogue/).
 
 ## 2. Pain points validated
 
+A row marked "one account, not validated" rests on a single public account that no second independent account or trade body supports here. Treat it as something to test with pilot users, not as a proven pain. [decision OPUS-18]
+
 | Evidence and limit | Current handling and point of failure | Answer |
 |---|---|---|
-| A historical CAclubindia filer corrected a date, saw different validation months and still awaited the scroll `D-EXP-001` | Tally captures shipping references `D-EXP-008`. A corrected invoice alone does not explain which response belongs to which filing | [core] Compare original, amended and acknowledged rows side by side. Age a missing scroll separately from bank credit |
+| **One account, not validated.** A historical CAclubindia filer corrected a date, saw different validation months and still awaited the scroll `D-EXP-001` | Tally captures shipping references `D-EXP-008`. A corrected invoice alone does not explain which response belongs to which filing | [core] Compare original, amended and acknowledged rows side by side. Age a missing scroll separately from bank credit |
 | A paid exporter asks what remains at the bank `D-EXP-002`. FIEO participants describe different document lists and high relative charges `D-EXP-004` | A bank request and a DGFT record can reach different desks. Shipzora already tracks both portal streams `D-EXP-007`. A status alone leaves evidence assembly and fee allocation to test | [core] Show booked, applied, bank-confirmed and certified amounts independently. [pack] Print the bank-specific missing-document list and fee per shipment |
-| A poster reports assigning all inward remittance messages (IRMs) to one bill and difficulty cancelling `D-EXP-003` | DGFT lists grouping conditions `D-EXP-005`. Matching bank and currency still permits selecting the wrong bill locally | [core] Preview the allocation matrix with before and after units. Preserve submitted proof while a human seeks cancellation |
+| **One account, not validated.** A poster reports assigning all inward remittance messages (IRMs) to one bill and difficulty cancelling `D-EXP-003` | DGFT lists grouping conditions `D-EXP-005`. Matching bank and currency still permits selecting the wrong bill locally | [core] Preview the allocation matrix with before and after units. Preserve submitted proof while a human seeks cancellation |
 
 These voices support workflow risks. They establish neither incidence nor liability. Do not estimate consultant savings, penalty rates or losses from the [pain inventory](/evidence/sector-pain-points/). Cost leakage and pooled credits remain pilot tests.
 
@@ -95,7 +97,7 @@ These voices support workflow risks. They establish neither incidence nor liabil
 
 ### Monthly incentives, obligations and treasury
 
-1. [core] Manager reviews tariff, cap and certainty by bill line. W on unknown scheme, R for manual accrual. `J112.6`, Dr drawback due 900 and scrip due 600 Cr incentive income 1,500. On receipt Dr bank 900 Cr drawback due 900. Recompute only deltas against manual and prior accruals.
+1. [core] Manager reviews tariff, cap and certainty by bill line. RoDTEP and RoSCTL rows read the scheme by let export order date, and a bill not yet cleared accrues nothing `S-LGS-049`. W on unknown scheme, R for manual accrual. `J112.6`, Dr drawback due 900 and scrip due 600 Cr incentive income 1,500. On receipt Dr bank 900 Cr drawback due 900. Recompute only deltas against manual and prior accruals.
 2. [core] Accountant registers actual scrip generation and utilisation (`S-EXP-025`, secondary). `J112.6`, Dr scrip 600 Cr scrip due 600, then Dr customs clearing 600 Cr scrip 600 against `J173` assessment. Missing use proof W. Returned exports use `J009` for supported credit and `J010` at recoverable cost, with a separate benefit reversal review.
 3. [core] CA reviews duty saved, eligible exports, consumption and remaining obligation by licence. W on shortfall, expiry, missing proof of merchant supply or approaching merchanting limit. None. [core] Booked forward premium 3,600 over three equal months, `J114.3`, Dr premium due 1,200 Cr premium income 1,200 this month. On cancellation after clearing prior carrying amounts recognise only incremental result, e.g. Dr loss 300 Cr bank 300. Forecast hedge W for policy review, no automatic AS 11 entry (`S-EXP-040`, `S-EXP-041`).
 
@@ -125,7 +127,7 @@ These voices support workflow risks. They establish neither incidence nor liabil
 | [core] Financial line references | document ID, line ID, currency T, openItem ID?, originalUnits M, baseValue M, journalLine ID?, bookedRate ID?, taxRate ID?, openUnits M derived, dimension ID[] | L posting and A allocations. U document + line + effect. Lock remaining amount under OPN-02 |
 | [core] Rate snapshot | line ID, purpose K books/tax/closing/settlement, fromCurrency T, toCurrency T, rate N, source T, observed D, provisional B | A, U line + purpose + rate version. Preserve historical advance shares |
 | [core] Evidence document and line | issuer ID, kind K, externalRef T?, issued D?, file ID, revision T, lines[ref T?, invoiceNo T?, date D?, quantity N?, unit ID?, amount M?, tax M?] | A, U issuer + source event + revision. Treat natural reference collisions as R for similar bills |
-| [core] Declaration fields on evidence · [pack] layout | line ID, kind K shipping/courier/post, port T?, bill T?, date D?, exportDate D?, manifest T?, transportRef T?, FOB M?, scheme T[], warehouseSale D?, AD T? | A, group by IEC + port + kind + bill + date. Retain conflicting versions |
+| [core] Declaration fields on evidence · [pack] layout | line ID, kind K shipping/courier/post, port T?, bill T?, date D?, letExportDate D?, exportDate D?, manifest T?, transportRef T?, FOB M?, scheme T[], warehouseSale D?, AD T? | A, group by IEC + port + kind + bill + date. Retain conflicting versions |
 | [core] EvidenceShare | invoiceLine ID, declarationLine ID, deliveryLine ID?, qty N, unit ID, invoicePart M, taxPart M, adjustmentOf ID? | A, U source occurrence + line pair. Lock both endpoints. Unlinked → partial → covered, excess shown separately |
 | [core] Observation | target ID, issuer ID, track K manifest/return/validation/scroll/bank/certificate/extension, effective Z, code T, reference T?, proof ID, due D?, value M?, replaces ID? | A, U issuer + track + source event + target. Unknown → observed → superseded. Select latest issuer sequence or effective time, tied conflict stays disputed |
 | [core] Advice and application extension | bank ID, account ID, IRM T?, purpose T?, payer ID?, valueDate D, gross M, fee M?, net M, bankLine ID?, application ID?, invoiceUnits M?, rate ID?, carrying M? | L receipt, A application. U bank account + event and application origin. Unmatched → part → applied → released |
@@ -160,7 +162,7 @@ erDiagram
 
 ## 6. API and MCP
 
-[core] Register these projections once under [AI-01 to AI-07](/ai/principles/), MOD-CTR-R-021, [REST](/ai/api-design/) and [MCP](/ai/mcp-server/). Paths follow `/v1/entities/{entity}/`. Each row's tag covers endpoint and tool. POST unless marked GET. Input names refer to the typed groups above. Return IDs, version, actual and intended dates, money, checks, evidence links, allowed next action and trace in addition to the listed results. Permissions below are minimum scopes plus operation, branch, field and row grants. D = `books.draft`, P = `books.post`, B = `books.read`, C = `compliance.prepare`. Nested actions recheck grants. Approvals use a trusted link. No MCP release, filing or external send.
+[core] Every route, tool and event name here comes from the [operation catalogue](/ai/operation-catalogue/), which is the single source for them. Register these projections once under [AI-01 to AI-07](/ai/principles/), MOD-CTR-R-021, [REST](/ai/api-design/) and [MCP](/ai/mcp-server/). Paths follow `/v1/entities/{entity}/`. Each row's tag covers endpoint and tool. POST unless marked GET. Input names refer to the typed groups above. Return IDs, version, actual and intended dates, money, checks, evidence links, allowed next action and trace in addition to the listed results. Permissions below are minimum scopes plus operation, branch, field and row grants. D = `books.draft`, P = `books.post`, B = `books.read`, C = `compliance.prepare`. Nested actions recheck grants. Approvals use a trusted link. No MCP release, filing or external send.
 
 [core] Each write takes `source_key`, business date, scope, `API-Version`, expected version on transition and a fresh `Idempotency-Key` (`idempotency_key` in MCP) per intent. The key column gives its business anchor. Scope retry by tenant, entity, client, actor chain and operation. Replay identical input after access check, 409 KEY_REUSED on change. Retain permanent origin, occurrence, effect and feed-session uniqueness across keys. Changed source content needs a linked correction. On timeout retry the same key or GET `operations/{operation}/result`. A missing result proves nothing.
 
@@ -170,30 +172,30 @@ erDiagram
 
 | Layer, relative path and MCP tool | Purpose, inputs → result | Grant and key anchor | Specific failure or check, committed event |
 |---|---|---|---|
-| [module: trade] `orders:commit` / `order.commit` | Order lines, terms → order, proforma preview | D, buyer order occurrence | W credit, `order.recorded` |
-| [module: trade] `deliveries` / `delivery.commit` | Order shares, lot and packing IDs → delivered, remaining, issue | P, delivery origin | W excess, `delivery.recorded` |
-| [module: inventory] `stock/movements` / `stock.movement.commit` | Packing lines, locations, kind → stock effects | P, movement | W short lot, `stock.moved` |
-| [module: manufacturing] `production-issues` / `production.issue.commit` | Batch, input shares, obligation ID → work cost and use links | P, input occurrence | W missing proof, `production.issued` |
-| [module: manufacturing] `production-receipts` / `production.receive.commit` | Batch ID, output lot and quantity → receipt and cost | P, output occurrence | R excess loss, `production.received` |
-| [core] `sales-invoices` / `draft.prepare_sales_invoice` | Buyer, lines, route, rates, advances → draft, taxable values | D, invoice intent | W stale LUT, `invoice.drafted` |
-| [core] `purchase-bills` / `draft.prepare_purchase_bill` | Supplier, cost lines, proof → bill, tax split | D, supplier capture | R likeness, `bill.drafted` |
-| [core] `evidence-batches` / `feeds.import_evidence` | Map version, file ID, manifest, observations → row results and unmatched IDs | `feeds.evidence`, manifest + row origin | 422 unreadable schema, W unknown columns, `evidence.received` |
-| [core] `evidence-links` / `draft.link_evidence` | Share rows and evidence IDs → proposed coverage, differences | D, pair set intent | W overage, `links.proposed` |
-| [core] `receipts` / `draft.prepare_receipt` | Advice and target IDs → receipt, fee and FX split | D, bank line | W unmatched IRM, `receipt.proposed` |
-| [core] `settlements` / `post.settle_open_items` | Existing receipt, invoice units and attributions → applications, unapplied, FX delta | P, application intent | W over-allocation, `items.settled` |
-| [core] `attributions` / `post.attribute_application` | Existing application, shares or release link → coverage only | P, attribution occurrence | 409 consumed event, `application.attributed` |
-| [core] `claim-runs` / `comply.prepare_claim` | Scheme, period, filing date, proof IDs → working, exclusions, application draft | C, run intent | W unresolved divisor, `claim.prepared` |
-| [core] `claim-movements` / `draft.prepare_claim_movement` | Parts, scroll shares and bank evidence → clearing proposal | D, movement origin | W unexplained net, `claim.movement_proposed` |
-| [core] `instruments` / `draft.prepare_instrument` | Obligation or finance schedule and usage → proposal and remaining cover | D, contract occurrence | W expiry, R lender diversion, `instrument.proposed` |
-| [module: trade] `cost-shares` / `draft.allocate_cost` | Expense lines, targets, basis → analytical shares, remainder | D, expense run | W missing weight, `cost.proposed` |
-| [core] `payments` / `pay.prepare_payment` | Obligation, beneficiary version, amount, proof → proposed payment and review link | `payments.prepare`, payment intent | R lender mismatch, `payment.proposed` |
+| [module: trade] `orders` / `draft.prepare_order` | Order lines, terms → order, proforma preview | D, buyer order occurrence | W credit, `document.proposed` |
+| [module: trade] `deliveries` / `draft.prepare_delivery` | Order shares, lot and packing IDs → delivered, remaining, issue | D, delivery origin | W excess, `document.proposed` |
+| [module: inventory] `stock/movements` / `draft.prepare_stock_movement` | Packing lines, locations, kind → stock effects | D, movement | W short lot, `document.proposed` |
+| [module: manufacturing] `production-issues` / `draft.prepare_production_issue` | Batch, input shares, obligation ID → work cost and use links | D, input occurrence | W missing proof, `document.proposed` |
+| [module: manufacturing] `production-receipts` / `draft.prepare_production_receipt` | Batch ID, output lot and quantity → receipt and cost | D, output occurrence | R excess loss, `document.proposed` |
+| [core] `sales-invoices` / `draft.prepare_sales_invoice` | Buyer, lines, route, rates, advances → draft, taxable values | D, invoice intent | W stale LUT, `document.proposed` |
+| [core] `purchase-bills` / `draft.prepare_purchase_bill` | Supplier, cost lines, proof → bill, tax split | D, supplier capture | R likeness, `document.proposed` |
+| [core] `feeds/statements` / `feeds.submit_statement` | Kind issuer evidence. Map version, file ID, manifest, observations → row results and unmatched IDs | `feeds.evidence`, manifest + row origin | 422 unreadable schema, W unknown columns, `feed.received` |
+| [core] `evidence-links` / `draft.link_evidence` | Share rows and evidence IDs → proposed coverage, differences | D, pair set intent | W overage, `document.proposed` |
+| [core] `receipts` / `draft.prepare_receipt` | Advice and target IDs → receipt, fee and FX split | D, bank line | W unmatched IRM, `document.proposed` |
+| [core] `settlements` / `post.settle_open_items` | Existing receipt, invoice units and attributions → applications, unapplied, FX delta | P, application intent | W over-allocation, `allocation.recorded` or `allocation.reversed` |
+| [core] `evidence-links` / `draft.link_evidence` | Role declaration. Existing application, shares or release link → coverage only | D, attribution occurrence | 409 consumed event, `document.proposed` |
+| [core] `returns` / `comply.prepare_return` | Kind refund claim. Scheme, period, filing date, proof IDs → working, exclusions, application draft | C, run intent | W unresolved divisor, `document.proposed` |
+| [core] `claims/{id}:record` / `post.record_claim_event` | Debtor is the tax authority. Parts, scroll shares and bank evidence → clearing and remaining claim | P, movement origin | W unexplained net, `claim.updated` |
+| [core] `securities` / `draft.prepare_security` | Kind obligation, licence or cover. Obligation or finance schedule and usage → proposal and remaining cover | D, contract occurrence | W expiry, R lender diversion, `document.proposed` |
+| [module: trade] `landed-costs` / `draft.prepare_landed_cost` | Treatment analytical. Expense lines, targets, basis → analytical shares, remainder | D, expense run | W missing weight, `document.proposed` |
+| [core] `payments` / `pay.prepare_payment` | Obligation, beneficiary version, amount, proof → proposed payment and review link | `payments.prepare`, payment intent | R lender mismatch, `document.proposed` |
 | [core] `bank-lines/{id}:match` / `post.match_bank_line` | Voucher or holding references and shares → residual and links | P, match occurrence | W unexplained amount, `bank_line.matched` |
-| [core] `documents/{id}:post` / `post.post_document` | Reviewed document or proposal, preview → effects, journal IDs if any | P plus underlying grant, document + action | 409 stale review, `document.posted` |
-| [core] `documents/{id}:cancel` / `post.reverse_document` | Original effect, reason, units → compensations, reopened links | P, correction occurrence | 409 duplicate reversal, `document.cancelled` |
-| [core] `returns` / `comply.prepare_return` | Registration, period, selected links → table totals, amendments | C, return version | W transmission gaps, `return.prepared` |
+| [core] `documents/{id}:post` / `post.post_document` | Reviewed document or proposal, preview → effects, journal IDs if any | P plus underlying grant, document + action | 409 stale review, `document.posted`, with `stock.moved` or `allocation.recorded` where they apply |
+| [core] `documents/{id}:cancel` / `post.reverse_document` | Original effect, reason, units → compensations, reopened links | P, correction occurrence | 409 duplicate reversal, `document.reversed` if posted, `document.cancelled` if not |
+| [core] `returns` / `comply.prepare_return` | Registration, period, selected links → table totals, amendments | C, return version | W transmission gaps, `document.proposed` |
 | [core] GET `reports/{template}` / `analyse.run_report` | Shipment, bank request, claim ageing, obligations or margin template, filters → rows, as-of position and proof | B, none | 410 expired cursor, none |
 
-[core] Module rows use the names in the module operation tables. `feeds.import_evidence`, `draft.link_evidence`, `post.attribute_application`, `comply.prepare_claim`, `draft.prepare_claim_movement` and `draft.prepare_instrument` are proposed additions to the owners in section 13. They are not registered until the owner page lists them under MOD-CTR-R-021.
+[core] No name on this page is local to the sector. Except for counter operations, a module row saves a document with a draft tool, and `post.post_document` posts it under `books.post` and the record's grant. Posting emits `document.posted`, and also `stock.moved` when stock entries are written. A person's draft emits `document.drafted` in place of `document.proposed`.
 
 [core] Proposal resources use `documents/{id}:post` for human-confirmed business effects including non-financial links. Approval alone never marks a claim filed or a payment sent. A provider response arrives through evidence intake. Preserve the immutable file, schema, mappings and component ID even if a renamed file uses a new manifest.
 
@@ -269,7 +271,7 @@ erDiagram
 | [core] Dated values · [pack] mappings for export proof and merchant clocks | Warn day 60, three months plus 15 days under SEC-EXP-R-011, 90 days under SEC-EXP-R-040 | Controller for early warning, compliance publisher for dated law |
 | [core] Dated values · [pack] mappings for `fema.realisation.months`, `fema.declaration.limit`, overdue and merchanting | 9 or 12 for rupee cases from October per `S-EXP-013` and `S-EXP-014`, ₹10 lakh `S-EXP-016`, over one year and six months respectively `S-EXP-021`, `S-EXP-022` | Compliance publisher. Accountant records evidenced extensions separately |
 | [core] Dated values · [pack] mappings for refund formula, debit order, limitation, recovery and `gst.refund.reclaim.months` | Filing and period versions per SEC-EXP-R-015 to SEC-EXP-R-021, two-year clock, 30 days and three months subject to exceptions | Compliance publisher, CA reviews interpretation |
-| [core] Dated values · [pack] mappings for scheme rates, cap, advance licence, EPCG and relief | No guessed tariff. Use SEC-EXP-R-033 to SEC-EXP-R-039 and SEC-EXP-R-045. 15% and 18 months subject to exceptions, EPCG sixfold in six years provisional, 2.75% and ₹50 lakh yearly per pack | Compliance publisher, controller selects contract and records evidence |
+| [core] Dated values · [pack] mappings for scheme rates, cap, advance licence, EPCG and relief | No guessed tariff. Use SEC-EXP-R-033 to SEC-EXP-R-039 and SEC-EXP-R-045. 15% and 18 months subject to exceptions, EPCG sixfold in six years with half due by the end of year four `S-EXP-051` `S-EXP-052`, 2.75% and ₹50 lakh yearly per pack | Compliance publisher, controller selects contract and records evidence |
 | [core] Dated values · [pack] mappings for renewal, reporting groups and portal versions | IEC April to June, LUT each year, map special groups and effective dates by SEC-EXP-R-040 to SEC-EXP-R-043 and SEC-EXP-R-050 | Compliance publisher |
 
 ## 11. Volumes and performance
@@ -324,6 +326,6 @@ erDiagram
 
 ## 14. Not verified and open questions
 
-- Carry forward the [pack uncertainties](/sectors/exporters-of-goods/#not-verified-and-open-questions), especially transition dates, re-import, benefits beyond December, tariff caps, hedge policy and secondary refund interpretations.
-- Confirm current Statement 3 upload schema, evidence for portal cancellation, AD-specific files and rights to retrieve customs, DGFT or EDPMS status. Test split currencies, historic amendments and a negative scroll on redacted files.
-- No reliable exporter-specific app review or Quora account established frequency. Verify willingness to switch, pooled credit prevalence, staff language and load assumptions in a live parallel close.
+- The points left open on the [exporters pack](/sectors/exporters-of-goods/#not-verified-and-open-questions) also bind this build, chiefly the pre-October 2026 due dates, re-import relief and the entity's own hedge policy (needs adviser).
+- The Statement 3 upload layout, proof of portal cancellation, each AD bank's file format and the right to fetch customs, DGFT or EDPMS status need a real account, and split currencies, old amendments and a negative scroll should be tested on redacted files (needs live access).
+- Willingness to switch, how common pooled credits are, staff language and monthly load have no reliable public evidence (needs user research).

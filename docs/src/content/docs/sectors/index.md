@@ -19,7 +19,7 @@ flowchart TB
   M --> C
 ~~~
 
-[pack] Use the [layer map](/product/layer-map/) and [MOD-CTR-R-023](/modules/module-contract/). A pack configures published capabilities. [core] The rule engine owns dated statutory content and posting behaviour. Each optional module owns its operational facts.
+[pack] Use the [layer map](/product/layer-map/) and [MOD-CTR-R-023](/modules/module-contract/). A pack configures published capabilities. [core] Dated statutory content lives in the rule packs, and the posting engine owns posting behaviour. Each optional module owns its operational facts.
 
 | Artefact | What it is | Example |
 |---|---|---|
@@ -35,15 +35,15 @@ flowchart TB
 
 ## Ranked deep dives
 
-[pack] The [priority study](/evidence/sector-priorities/#full-ranking) ranks pilot opportunities. Each guide links its operational steps to the shared specification.
+[pack] The [priority study](/evidence/sector-priorities/#full-ranking) ranks pilot opportunities; the order was corrected on 28 December 2026 [decision OPUS-19]. Each guide links its operational steps to the shared specification.
 
-1. [E-commerce and direct-to-consumer sellers](/sectors/deep-dives/ecommerce-and-d2c-sellers/)
-2. [Wholesale trade and distribution](/sectors/deep-dives/wholesale-and-distribution/)
+1. [Wholesale trade and distribution](/sectors/deep-dives/wholesale-and-distribution/)
+2. [E-commerce and direct-to-consumer sellers](/sectors/deep-dives/ecommerce-and-d2c-sellers/)
 3. [Exporters of goods](/sectors/deep-dives/exporters-of-goods/)
 4. [Restaurants and food service](/sectors/deep-dives/restaurants-and-food-service/)
-5. [Manufacturing and job work](/sectors/deep-dives/manufacturing-and-job-work/)
-6. [Construction, contractors and real estate](/sectors/deep-dives/construction-and-real-estate/)
-7. [Importers and traders of imported goods](/sectors/deep-dives/importers-and-import-traders/)
+5. [Construction, contractors and real estate](/sectors/deep-dives/construction-and-real-estate/)
+6. [Importers and traders of imported goods](/sectors/deep-dives/importers-and-import-traders/)
+7. [Manufacturing and job work](/sectors/deep-dives/manufacturing-and-job-work/)
 8. [Textile and garment trade](/sectors/deep-dives/textile-and-garment-trade/)
 9. [Government contractors and suppliers](/sectors/deep-dives/government-contractors-and-suppliers/)
 10. [Transport and logistics](/sectors/deep-dives/transport-and-logistics/)

@@ -257,7 +257,7 @@ The stock entry for the same bill moves base ₹2,100 and colourant drawn ₹90 
 
 ### Rates
 
-The rate comes from parameter `gst.rate` by HSN and date. Current values, all from 22 September 2025:
+The rate comes from parameter `gst.rate` by HSN and date. Values in force on and after 22 September 2025. That is the date from which the source states each value, not proof that every rate changed on that day; where the earlier rate was read, the row shows it [decision OPUS-20]:
 
 | Goods | HSN | Rate | Claim |
 |---|---|---|---|
@@ -375,18 +375,18 @@ Branches under one GST registration move stock on a delivery challan (`01-068`);
 | Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
 | Multiple units with standard stock unit | [module: inventory] | Field definitions | Day one |
-| Site accounts and site statements | [core] | Field definitions, report | Day one |
+| Site accounts and site statements | [core] · sector configuration | Field definitions, report | Day one |
 | Challan to invoice flow | [core] [module: trade] | Document template, account bindings | Day one |
-| Freight and unloading lines | [core] | Account bindings | Day one |
+| Freight and unloading lines | [core] · sector configuration | Account bindings | Day one |
 | Scheme credit notes, both directions | [module: trade] | Account bindings, register | Day one |
-| E-way bill and e-invoice | [core] | File map | Day one |
-| Tinting desk | [core] | Field definitions, account bindings | Next |
-| Breakage, cut pieces, shade lots | [module: inventory] | Register | Next |
-| Tax collected and deducted | [core] | Rule-pack parameter, register | Day one |
+| E-way bill and e-invoice | [core] · India statutory pack | File map | Day one |
+| Tinting desk | [core] · sector configuration | Field definitions, account bindings | Next |
+| Breakage, cut pieces, shade lots | [module: inventory] · sector configuration | Register | Next |
+| Tax collected and deducted | [core] · India statutory pack | Rule-pack parameter, register | Day one |
 | Micro and small supplier ageing | [core] | Report | Day one |
-| Legal metrology unit check | [core] | Rule-pack check | Next |
-| Scheme tracking agent | [core] | Job template | Later |
-| Tinting machine file import | [core] | File map | Later |
+| Legal metrology unit check | [core] · India statutory pack, sector configuration | Rule-pack check | Next |
+| Scheme tracking agent | [core] · sector configuration | Job template | Later |
+| Tinting machine file import | [core] · sector configuration | File map | Later |
 
 ## Requirements
 

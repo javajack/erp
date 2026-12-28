@@ -288,13 +288,14 @@ Follow the [posting catalogue](/core/posting-rule-catalogue/) for payment (`J051
 | Khadi yarn; khadi fabric through KVIC outlets; Gandhi topi | Nil | gst.rate | `S-TEX-009` |
 | Job work on textiles of chapters 50 to 63 | 5% | gst.jobwork.textile_rate | `S-TEX-013` |
 | Job work with no specific rate | 18% | gst.jobwork.residual_rate | `S-TEX-014` |
-| Broker or commission agent in wholesale goods | 18% | gst.rate by service code | `S-TEX-046` |
+| Processing goods of an unregistered owner | 18% | gst.jobwork.residual_rate | `S-TEX-069`, `S-LGS-033` |
+| Broker or commission agent in wholesale goods | 18% | gst.rate by service code | `S-TEX-046`; the November 2026 rate changes leave it alone, `S-LGS-021` |
 
-The revised goods rates apply from 22 September 2025 (`S-TEX-008`). The value slab is tested per piece on each line, so one invoice can carry both rates. An older state FAQ treated dress sets as apparel-like articles under heading 6307 (`S-TEX-011`); a later central circular treats cut fabric as fabric (`S-TEX-010`). The pack follows the circular for cut fabric and asks for a reviewed classification for stitched or made-up sets. Billing does not wait for the review. [decision SWEEP-SEC3-39]
+The revised goods rates apply from 22 September 2025 (`S-TEX-008`). The value slab is tested per piece on each line, after any discount recorded on the invoice (`S-TEX-070`), so one invoice can carry both rates. No official text says how to split one price for a set of different garments; the pack asks for piece prices and warns without them. An older state FAQ treated dress sets as apparel-like articles under heading 6307 (`S-TEX-011`); a later central circular treats cut fabric as fabric (`S-TEX-010`). The pack follows the circular for cut fabric and asks for a reviewed classification for stitched or made-up sets. Billing does not wait for the review. [decision SWEEP-SEC3-39]
 
 ### Composition, registration and exemptions
 
-- A trader may elect composition only within the turnover ceiling, ₹1.5 crore in most States (`01-012`). Composition bars inter-State outward supply, tax collection and input credit (`01-015`). Most wholesalers with outstation buyers therefore cannot use it.
+- A trader may elect composition only within the turnover ceiling, ₹1.5 crore in most States (`01-012`). Composition bars inter-State outward supply, tax collection and input credit (`01-015`). Most wholesalers with outstation buyers therefore cannot use it. A processor supplying services has a separate scheme at 6% up to ₹50 lakh turnover, also without inter-State supply (`S-LGS-103`).
 - An agent who supplies on behalf of another taxable person must register whatever its turnover (`S-TEX-045`). A broker who only negotiates supplies its own service.
 
 ### Reverse charge
@@ -302,7 +303,7 @@ The revised goods rates apply from 22 September 2025 (`S-TEX-008`). The value sl
 | Inward supply | Condition | Basis |
 |---|---|---|
 | Silk yarn | From a person who makes it from raw silk or cocoons, to a registered person | `S-TEX-037` |
-| Raw cotton | From an agriculturist to a registered person | `S-TEX-038` |
+| Raw cotton | From an agriculturist to a registered person | `S-TEX-038`, `S-LGS-097` |
 | Road freight | Goods transport agency that has not opted to pay the tax itself | `S-TEX-039`, `S-TEX-040` |
 
 ### Input credit
@@ -313,12 +314,12 @@ The revised goods rates apply from 22 September 2025 (`S-TEX-008`). The value sl
 
 ### Inverted duty and refund
 
-Inverted duty means the tax rate on inputs is higher than on outputs. Accumulated credit can then be refunded (`S-TEX-041`), under the formula of rule 89(5) (`01-305`), with a provisional 90% for eligible claims (`01-302`). A rate change over time on the same goods gives no refund (`S-TEX-042`). From 1 November 2026 the formula also counts credit on input services availed on or after that date, and capital goods credit follows from 1 April 2027 (`01-305`, `01-316`). After the man-made chain moved to 5%, [core] the tax engine must not assume inversion: it computes it from actual inward and outward rates.
+Inverted duty means the tax rate on inputs is higher than on outputs. Accumulated credit can then be refunded (`S-TEX-041`), under the formula of rule 89(5) (`01-305`), with a provisional 90% for eligible claims (`01-302`). A rate change over time on the same goods gives no refund (`S-TEX-042`). The old bar on listed fabrics was lifted for supplies from 1 August 2018. No later bar on cloth or garments in general was found, so a claim is allowed by default and the item is tested against the dated list of barred goods, with a check at level warn. From 1 November 2026 the formula also counts credit on input services availed on or after that date, and capital goods credit follows from 1 April 2027 (`01-305`, `01-316`). After the man-made chain moved to 5%, [core] the tax engine must not assume inversion: it computes it from actual inward and outward rates.
 
 ### Documents, place of supply and movement
 
 - Goods on approval must be invoiced at acceptance or six months from removal, whichever is earlier (`S-TEX-022`). They move on a challan with an e-way bill where applicable (`S-TEX-023`). A salesman who carries goods into another State and sells there makes an inter-State supply (`S-TEX-024`).
-- The e-way threshold is ₹50,000 as a general rule (`S-TEX-025`), but inter-State job work movement needs a bill at any value (`S-TEX-026`, `01-112`). States vary the intra-State rule: Gujarat exempts intra-State job work movement of hank, yarn, fabric and garments (`S-TEX-028`); West Bengal applies ₹50,000 from 1 June 2026, with job work exemptions (`01-285`).
+- The e-way threshold is ₹50,000 as a general rule (`S-TEX-025`), but inter-State job work movement needs a bill at any value (`S-TEX-026`, `01-112`). States vary the intra-State rule: Gujarat exempts intra-State job work movement of hank, yarn, fabric and garments (`S-TEX-028`); West Bengal applies ₹50,000 from 1 June 2026, with job work exemptions (`01-285`). A bill is valid one day for each 200 km or part (`S-LGS-100`).
 - An e-way bill cannot be raised on a base document older than 180 days (`01-125`). This matters when approval or job work challans are old.
 - Bill-to and ship-to differ often, for instance when a mill sends finished goods straight to the buyer. A principal may supply from the job worker's premises only if it has declared them as its own additional place of business or a statutory exception applies; the system checks the registration at level warn, and the user may go on [decision SWEEP-SEC3-30]. The statutory exceptions include a registered job worker (`S-TEX-067`).
 
@@ -336,9 +337,9 @@ Job work is work on goods of another registered person (`S-TEX-015`). Inputs mus
 
 ### Discounts, returns and returns filing
 
-- Discount shown on the invoice reduces value. A later discount reduces value only with a GST credit note and the buyer's reversal of credit (`S-TEX-032`). Otherwise issue a financial credit note (`S-TEX-033`).
+- Discount shown on the invoice reduces value. A later discount reduces value only with a GST credit note and the buyer's reversal of credit (`S-TEX-032`) (`S-LGS-001`). The rule applies from 1 November 2026 (`S-LGS-004`) and has no transition rule, so an older supply with no prior agreement raises a check at level warn. Otherwise issue a financial credit note (`S-TEX-033`).
 - GST credit notes must be declared by 30 November after the financial year, or the annual return if earlier (`S-TEX-034`, `01-070`).
-- GSTR-1 carries the HSN summary split between business and consumer sales (`01-031`) and the table of documents issued (`01-258`). Credit notes reduce outward tax; reverse charge and credit reversals go to GSTR-3B.
+- GSTR-1 carries the HSN summary split between business and consumer sales (`01-031`) and the table of documents issued (`01-258`). Challans for job work and approval are counted there by series by default; no value is reported in that table. Credit notes reduce outward tax; reverse charge and credit reversals go to GSTR-3B.
 - A transfer between two registrations of the same business is a supply even without money (`S-TEX-066`).
 
 ## Income tax and other levies
@@ -355,15 +356,15 @@ Job work is work on goods of another registered person (`S-TEX-015`). Inputs mus
 | Tax audit | Section 63: business above ₹1 crore, or ₹10 crore where cash is within 5% | `02-130` |
 | Cash received | Section 186: ₹2 lakh or more barred by person and day, transaction or occasion | `02-137` |
 | Cash paid | Section 36(4): above ₹10,000 to a person in a day is disallowed | `02-139` |
-| Late payment to micro or small supplier | Section 37(2)(g) (old 43B(h)): deduction only in the year of actual payment | `02-219`, `02-218` |
+| Late payment to micro or small supplier | Section 37(2)(g) (old 43B(h)): deduction only in the year of actual payment; the return-date relief does not apply | `02-219`, `02-218`, `S-LIT-015` |
 
 Parameters: tds.rate and tds.threshold by section and payee type; cash.receipt_limit; cash.payment_limit.
 
 ### The 45-day rule in the cloth market
 
 - A buyer must pay a micro or small supplier by the written agreed date, at most 45 days from acceptance; without agreement, before the appointed day (`02-214`). Late payment carries compound interest at three times the bank rate (`02-215`), and audited buyers disclose it (`02-216`).
-- Retail and wholesale traders may register on Udyam, but their benefits are limited to priority sector lending (`S-TEX-047`). On that basis a fabric wholesaler's bill is not covered, while a weaver's, processor's or embroiderer's bill can be. The supplier's registered activity decides, not the presence of a Udyam number.
-- The 2026 amendment to the MSME Act, largely in force from 15 October 2026 (`S-TEX-049`), adds compulsory TReDS settlement for central public sector enterprises, not for private traders (`S-TEX-048`).
+- Retail and wholesale traders may register on Udyam, but their benefits are limited to priority sector lending (`S-TEX-047`). Whether that takes a trader's bill outside the income-tax disallowance is unsettled law: no court or tax department text decides it. The pack's default leaves out a supplier registered only for trade, with a check at level warn, and the entity may include it. A weaver's, processor's or embroiderer's bill is covered by default, and so is a supplier with any manufacturing or service activity on its registration.
+- The 2026 amendment to the MSME Act, largely in force from 15 October 2026 (`S-TEX-049`), with section 12 from 15 December 2026 and sections 8 to 10 not yet in force (`S-LIT-038`), adds compulsory TReDS settlement for central public sector enterprises, not for private traders (`S-TEX-048`).
 - Credit of up to 180 days was customary (`S-TEX-053`, `S-TEX-054`). Reported responses to the tax rule include deferred orders (`S-TEX-055`), halted grey purchases near year end (`S-TEX-056`) and shorter written terms (`S-TEX-057`).
 
 No sector-specific central levy on textile trading was identified. State professional tax and local licences follow the core payroll and compliance packs.
@@ -428,20 +429,20 @@ Context only; not a product comparison.
 
 | Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Lot, bale, than, design, colour, size | [module: inventory] | Field definitions | Day one |
-| Value-slab and fabric classification rules | [core] | Rule-pack parameter | Day one |
-| Bill-wise dues, broker tag, cash discount and interest | [core] | Account bindings, field definitions, report | Day one |
-| Job work challans, loss norms, lot costing | [module: inventory] [module: manufacturing] | Document template, register, account bindings | Day one |
-| Approval and SOR tracking | [module: trade] [module: inventory] | Register, document template | Day one |
-| Sales returns by season | [module: trade] | Account bindings, report | Day one |
-| MSME and 180-day watch | [core] | Report, rule-pack parameter | Day one |
-| Brokerage accrual and statements | [core] [module: trade] | Pack terms and report | Next |
-| Accounts overlay | [core] | Chart overlay | Day one |
-| E-way and e-invoice | [core] | File map | Day one |
-| Transporter lorry receipt tracking | [core] [module: trade] | Register | Next |
-| Collection follow-up and reconciliation agent | [core] | Job template | Next |
-| Franchise and large-retailer SOR reconciliation | [module: trade] | Report, file map | Later |
-| TReDS connection | [core] | File map | Later |
+| Lot, bale, than, design, colour, size | [module: inventory] · sector configuration | Field definitions | Day one |
+| Value-slab and fabric classification rules | [core] · India statutory pack, sector configuration | Rule-pack parameter | Day one |
+| Bill-wise dues, broker tag, cash discount and interest | [core] · sector configuration | Account bindings, field definitions, report | Day one |
+| Job work challans, loss norms, lot costing | [module: inventory] [module: manufacturing] · sector configuration | Document template, register, account bindings | Day one |
+| Approval and SOR tracking | [module: trade] [module: inventory] · sector configuration | Register, document template | Day one |
+| Sales returns by season | [module: trade] · sector configuration | Account bindings, report | Day one |
+| MSME and 180-day watch | [core] · India statutory pack, sector configuration | Report, rule-pack parameter | Day one |
+| Brokerage accrual and statements | [core] [module: trade] · sector configuration | Pack terms and report | Next |
+| Accounts overlay | [core] · sector configuration | Chart overlay | Day one |
+| E-way and e-invoice | [core] · India statutory pack | File map | Day one |
+| Transporter lorry receipt tracking | [core] [module: trade] · sector configuration | Register | Next |
+| Collection follow-up and reconciliation agent | [core] · sector configuration | Job template | Next |
+| Franchise and large-retailer SOR reconciliation | [module: trade] · sector configuration | Report, file map | Later |
+| TReDS connection | [core] · sector configuration | File map | Later |
 
 ## Requirements
 
@@ -504,7 +505,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-TEX-R-027 | Principals' goods must be held as quantity only, with no stock value in the processor's books. | `S-TEX-015`, `S-TEX-018` |
-| SEC-TEX-R-028 | [India] The processing invoice must use the textile job work rate only where the goods belong to a registered principal; in other cases the invoice is raised at `gst.jobwork.residual_rate` as a provisional rate, marked for rate review, with an exception. [decision SWEEP-SEC3-46] | `S-TEX-013`, `S-TEX-015` |
+| SEC-TEX-R-028 | [India] The processing invoice must use the textile job work rate only where the goods belong to a registered principal; in other cases the invoice is raised at `gst.jobwork.residual_rate` as a provisional rate, marked for rate review, with an exception. [decision SWEEP-SEC3-46] Added on 28 December 2026: the residual rate for an unregistered owner's goods is confirmed at 18%, so the review checks only who owns the goods. | `S-TEX-013`, `S-TEX-015`, `S-TEX-069`, `S-LGS-033` |
 | SEC-TEX-R-029 | The processor must bill from returned quantity or issued quantity as the contract says, and show shrinkage on the challan back. | Design decision: trade contracts differ |
 
 ### E-way bill and movement
@@ -528,7 +529,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-TEX-R-037 | [India] A sales return must choose between the seller's credit note and the buyer's return invoice; the two must never both be booked. [decision SWEEP-SEC3-49] | `S-TEX-036`; Design decision: circular written for drugs, used here as a reviewed option |
+| SEC-TEX-R-037 | [India] A sales return must choose between the seller's credit note and the buyer's return invoice; the two must never both be booked. [decision SWEEP-SEC3-49] | `S-TEX-036`; `S-LGS-071`: the circular on expired medicines says it may also apply to goods returned for other reasons |
 | SEC-TEX-R-038 | [India] After the gst.creditnote.cutoff the system must by default issue a financial credit note and show any tax left as a cost. Choosing a tax credit note is a check at level warn that shows the tax cannot be taken back. [decision SWEEP-SEC3-26] | `S-TEX-034` |
 | SEC-TEX-R-039 | Returned stock must be graded (fresh, soiled, seconds) before it rejoins saleable stock. Moving or selling it ungraded is a check at level warn. [decision SWEEP-SEC3-50] | Design decision: protects valuation |
 
@@ -537,7 +538,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-TEX-R-040 | [India] For each unpaid taxable purchase it must warn before gst.itc.payment_days and prepare reversal of the unpaid share, with re-credit on payment. | `S-TEX-029`, `01-225` |
-| SEC-TEX-R-041 | [India] MSME coverage must need Udyam class micro or small and a non-trader activity, with the check date stored. | `S-TEX-047`, `02-219` |
+| SEC-TEX-R-041 | [India] MSME coverage must by default need Udyam class micro or small and a manufacturing or service activity, with the check date stored. A supplier registered only for trade is left out by default with a check at level warn that says the law is unsettled, and the entity may include it for one supplier or for all. | `S-TEX-047`, `02-219` |
 | SEC-TEX-R-042 | [India] The due date for a covered bill must be the earlier of the written date and acceptance plus msme.max_payment_days (45); longer terms stay in the master as typed, the date for this rule is still capped, and the difference is flagged. [decision SWEEP-SEC3-51] | `02-214` |
 | SEC-TEX-R-043 | [India] At year end it must list covered amounts unpaid beyond the due date, with interest computed separately from principal. | `02-215`, `02-216`, `02-219` |
 | SEC-TEX-R-044 | [India] A cash receipt that would reach cash.receipt_limit by person and day, by bill or by occasion must be a check at level warn that shows the statutory bar and its consequence. Cash already received is still recorded. [decision SWEEP-SEC3-5] | `02-137` |
@@ -572,7 +573,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | 9 | Unsold stock comes back in the following December | Past the cut-off: financial credit note as journal 9 (`S-TEX-034`), or a reviewed return invoice by the buyer |
 | 10 | A composition retailer returns cloth | Return on a bill of supply or our credit note; no input credit on its bill of supply (`S-TEX-036`, `01-015`) |
 | 11 | Purchase disputed for quality and unpaid at 180 days | Reverse the unpaid share's credit (journal 10); reclaim on payment (`S-TEX-029`) |
-| 12 | A wholesaler with a Udyam number presses for payment in 45 days | Trader activity: not covered by the MSME rule in the pack; show the basis (`S-TEX-047`) |
+| 12 | A wholesaler with a Udyam number presses for payment in 45 days | Registered only for trade: left out by default, with a check at level warn that the point is unsettled and shows the basis (`S-TEX-047`). If the entity includes the supplier, the 45-day date and the year-end list apply to it |
 | 13 | An embroiderer, a micro service enterprise, is paid on day 70 | Covered: interest accrues; if unpaid at year end the deduction moves to the payment year (`02-215`, `02-219`) |
 | 14 | A dalal asks to receive ₹2,50,000 in cash from a buyer for one bill | Warn that the law bars the receipt (`02-137`) and offer another mode. Cash already taken is recorded and listed [decision SWEEP-SEC3-5] |
 | 15 | Finished fabric goes from the mill straight to the buyer | Sale invoice with ship-from the mill; warn if the mill is neither registered nor declared as the seller's place, unless a notified exception applies [decision SWEEP-SEC3-30] |
@@ -580,19 +581,13 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 
 ## Not verified and open questions
 
-- Whether delivery challans for approval and job work must be listed in the GSTR-1 documents table: not confirmed from an official page.
-- The e-way rule text used is a consolidation by a publisher and may miss recent amendments. Intra-State thresholds and textile exemptions were checked only for Gujarat (secondary) and, through an earlier claim, West Bengal. Every other State is unverified, as is whether Gujarat's 2018 notification has since been changed.
-- Value slab for sets and pairs sold at one price, and whether the per-piece test uses value before or after a scheme: no current official clarification found.
-- Rate for processing goods that belong to an unregistered person.
-- Whether any current notification bars inverted duty refund for particular textile goods.
-- Whether the tax department treats traders as outside section 37(2)(g) in every case; the pack relies on the 2021 memorandum.
-- The commission service rate rests on the notification as consolidated to 2019; no later change was found in the 2025 services amendment.
-- The turnover limit for composition by service providers such as processors was not researched.
-- The raw cotton entry rests on a State copy of the notification.
-- Provisions of the 2026 MSME amendment on dispute resolution were not in the commencement order seen.
-- 57th GST Council (October 2026) recommendations that still need amendment of the Act, including e-way bill interception and blocked-credit changes, were not treated as law.
-- Customary dhara (discount by days) and adat percentages: no reliable source. They are user-entered terms.
-
+- Whether challans for approval and job work must be counted in the return's table of documents issued was not confirmed from an official page; the default counts them by series. (needs adviser)
+- E-way bill limits within a State and textile exemptions, including any change to Gujarat's 2018 notification, are dated State settings, and an unloaded State uses ₹50,000. (State-specific)
+- How to split one price for a set of different garments when the slab depends on the price of a piece is not stated; the pack asks for piece prices and warns without them. (needs adviser)
+- Whether an item appears in the current list of goods barred from the inverted duty refund must be checked against the dated table before a claim is filed. (needs adviser)
+- Whether a supplier registered only as a trader falls within the late payment disallowance is not decided; the default leaves it out with a warning. (unsettled law)
+- How a discount credited after 1 November 2026 on an earlier supply is treated has no transition rule; the default follows the rule on the date of the note and warns. (needs adviser)
+- Customary dhara (discount by days) and adat percentages have no reliable source and are typed in by each firm. (needs user research)
 ## Verification
 
 Checked on 27 December 2026: 53 statutory claims re-opened; 51 confirmed, 2 corrected, 0 unconfirmed. One claim added (`S-TEX-068`).
@@ -600,6 +595,8 @@ Checked on 27 December 2026: 53 statutory claims re-opened; 51 confirmed, 2 corr
 - `S-TEX-016`: the one and three year job work periods can be extended by up to one and two years.
 - `S-TEX-051`: loose garment labels need name and address, sizes in cm or m, and the same details on e-commerce listings.
 - Also added from the core claims: input services count in inverted duty refunds from 1 November 2026, and West Bengal's e-way threshold is ₹50,000 from 1 June 2026.
+
+On 28 December 2026 the open points were taken up again. The September 2025 and November 2026 service entries, the raw cotton entry, the current e-way bill rule and the commencement order for the MSME amendment were read in official text. The Council's 2026 proposals on blocked credit are in a Bill that Parliament approved on 28 December 2026, to apply from 1 April 2027; assent was not found (`S-LGS-058`), so they are not applied.
 
 ## Sources
 

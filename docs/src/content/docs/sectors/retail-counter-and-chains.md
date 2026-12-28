@@ -211,7 +211,7 @@ Amounts are illustrations. The stores below are regular taxpayers with intra-sta
 | Output SGST | | ₹900.00 |
 | **Total** | **₹11,800.00** | **₹11,800.00** |
 
-When the points are used, ₹196.08 moves from the liability to sales. How the redemption bill itself shows tax is not verified.
+When the points are used, ₹196.08 moves from the liability to sales. On the redemption bill, points the shop itself bears are shown by default as a discount on the invoice, which lowers the taxable value (`S-RET-047`). Points paid for by someone else, such as a bank or a mall, are a tender and do not lower it. No circular on own points was found, so the choice is a setting for the accountant.
 
 **J8. Return of goods** sold for ₹1,180 including 18%, cost ₹750, refunded in cash.
 
@@ -317,7 +317,7 @@ Rates come from parameter `gst.rate` by HSN, sale value and date. Values on 27 D
 | UHT milk; packed and labelled paneer | Nil | `S-RET-008` |
 | Exercise books, notebooks, pencils, sharpeners, erasers | Nil | `S-RET-006` |
 
-The list is not the rate master. The pack loads the full schedules and never infers a rate from a category name. For apparel and footwear the rate is decided line by line from the sale value of one piece or pair, after discounts shown on the invoice (discounts are outside value, `01-047`; applying the threshold after discount is a design reading to be confirmed).
+The list is not the rate master. The pack loads the full schedules and never infers a rate from a category name. For apparel and footwear the rate is decided line by line from the sale value of one piece or pair, after discounts shown on the invoice (discounts recorded on the invoice are outside value, `01-047` (`S-RET-047`), so the threshold is tested after them). No official text says how to split one price for a set. The pack asks for piece prices, and without them treats a true set as one article, with a check at level warn.
 
 Pan masala and specified tobacco goods are valued at the retail sale price less tax from 1 February 2026 (`S-RET-009`). [core] The tax engine treats their rate and valuation as separate parameters.
 
@@ -339,20 +339,20 @@ Pan masala and specified tobacco goods are valued at the retail sale price less 
 | Self-invoices on the portal | From 1 January 2027 for reverse-charge purchases from unregistered persons and import of services (`S-RET-039`) |
 | 30-day reporting limit | Turnover of ₹10 crore and above (`01-103`) |
 | Dynamic QR code on consumer invoices | Turnover above ₹500 crore (`01-086`); the code carries the payment details (`01-090`) |
-| E-way bill | Goods movement above ₹50,000, including transfers (`01-110`). State thresholds and exemptions are parameters |
+| E-way bill | Goods movement above ₹50,000, including transfers (`01-110`). State thresholds and exemptions are dated parameters. Delhi, for example, asks for none up to ₹1 lakh within Delhi, or on an invoiced sale to an unregistered end consumer (`S-LGS-062`) |
 
 ### Reverse charge, exemptions and credit
 
 - A retailer meets reverse charge on notified services such as road freight (`11-104`), and on rent of shop or other non-residential property taken from an unregistered person (`01-073`); composition taxpayers are excluded from the rent entry (`01-269`). The tax engine decides it; the pack adds nothing.
 - Credit is blocked for goods lost, stolen, destroyed, written off, or given as gifts or free samples (`04-388`). Free samples given without consideration are not a supply (`11-008`).
 - A buy-one-get-one offer is two goods for one price, and the supplier keeps the credit (`S-RET-026`).
-- The GST Council has recommended relaxing the block for free samples and expired goods (`S-RET-040`). A Bill covering expired goods destroyed where a law requires it passed the Lok Sabha on 24 December 2026 and is not yet law (`S-RET-046`); keep the block until a commenced provision exists.
+- The GST Council has recommended relaxing the block for free samples and expired goods (`S-RET-040`). A Bill covering expired goods destroyed where a law requires it passed the Lok Sabha on 24 December 2026 (`S-RET-046`). Parliament approved it on 28 December 2026, to apply from 1 April 2027 (`S-LGS-058`). Assent was not found; keep the block until a commenced provision exists.
 
 ### Vouchers, schemes and discounts
 
 - A pre-paid instrument recognised by the RBI used as a voucher is money; the voucher itself is not a supply (`S-RET-036`). The underlying goods are taxed (`11-056`).
-- The old separate time-of-supply rule for vouchers was removed from 1 October 2025 (`S-RET-021`).
-- A discount recorded on the invoice is outside value. For a later discount, from 1 November 2026 the supplier needs a credit note and the recipient must reverse the credit (`S-RET-024`, `S-RET-025`).
+- The old separate time-of-supply rule for vouchers was removed from 1 October 2025 (`S-RET-021`) (`S-LGS-064`).
+- A discount recorded on the invoice is outside value. For a later discount, from 1 November 2026 the supplier needs a credit note and the recipient must reverse the credit (`S-RET-024`, `S-RET-025`) (`S-LGS-001`, `S-LGS-004`). The amendment has no transition rule for supplies made before that date. By default a note dated from 1 November 2026 follows the present rule, and a check at level warn flags an older supply that had no prior agreement.
 
 ### Place of supply and counter sales
 
@@ -376,12 +376,13 @@ Ordinary due dates: GSTR-1 on the 11th, or the 13th after the quarter (`01-140`)
 
 | Topic | Rule on 27 December 2026 |
 |---|---|
-| Presumptive business income | Section 58: resident individual, HUF or firm other than an LLP, turnover up to ₹2 crore, or ₹3 crore where cash receipts are within 5%; 6% on qualifying bank and online receipts, 8% on the rest (`02-126`). Exclusions apply |
+| Presumptive business income | Section 58 (old 44AD, with 44ADA and 44AE in the same table) (`S-RET-049`): resident individual, HUF or firm other than an LLP, turnover up to ₹2 crore, or ₹3 crore where cash receipts are within 5%; 6% on qualifying bank and online receipts, 8% on the rest (`02-126`). Exclusions apply |
 | Tax audit | Section 63 (old 44AB): business turnover above ₹1 crore, or ₹10 crore where cash receipts and payments are each within 5% (`02-130`, `02-366`) |
 | Cash received | Section 186 (old 269ST): no receipt of ₹2 lakh or more in cash from one person in a day, for one transaction or for one occasion (`02-137`, `11-093`) |
 | Cash paid for expenses | Payments above ₹10,000 per payee per day by non-qualifying modes are disallowed; ₹35,000 for goods carriage operators (`02-139`) |
 | Electronic payment facility | Business turnover above ₹50 crore must offer prescribed electronic modes (`02-279`) |
-| Collection at source on luxury goods | Section 394 (old 206C(1F)): 1% where consideration for a motor vehicle or notified goods exceeds ₹10 lakh (`02-081`). The legacy notified list includes wrist watches, handbags, shoes, sportswear and home theatre systems (`02-296`) |
+| Collection at source on luxury goods | Section 394 (old 206C(1F)): 1% where consideration for a motor vehicle or notified goods exceeds ₹10 lakh (`02-081`). The list notified in April 2025 includes wrist watches, handbags, shoes, sportswear and home theatre systems (`02-296`). No new list under the 2025 Act was found, and the old one continues where it is not inconsistent (`S-LIT-002`). Whether the base includes GST is unsettled law; `tcs.base` includes it by default, with a check at level warn (`S-LIT-007`) |
+| PAN on large sales | Rule 159: PAN is quoted on a sale above ₹2,00,000 per transaction, or Form 97 by a person without PAN who is not a company or firm (`S-LIT-028`) |
 | Royalty paid by a franchisee | Section 393 (old 194J): 10% above ₹50,000 in the year, subject to who must deduct (`02-040`, `02-021`) |
 | Commission paid | Section 393 (old 194H): 2% above ₹20,000 (`02-025`) |
 | Shop rent paid | Section 393 (old 194I): 10% on land or building, 2% on machinery and equipment, where rent exceeds ₹50,000 a month, subject to who must deduct (`02-027`) |
@@ -392,9 +393,9 @@ State levies such as professional tax, shop registration fees and local trade li
 
 | Item | What the software does |
 |---|---|
-| FSSAI registration or licence for food sellers | Stores number, category, status and fee-paid-up period, and prints the number (`S-RET-032`). Licences and registrations issued from 1 April 2026 do not expire and need no renewal, though fees are still paid (`S-RET-045`). Bands from 1 April 2026: registration up to ₹1.5 crore, state licence up to ₹50 crore, central above (`08-204`, `08-205`, `08-206`, `08-207`) |
+| FSSAI registration or licence for food sellers | Stores number, category, status and fee-paid-up period, and prints the number (`S-RET-032`) (`S-RST-050`). Licences and registrations issued from 1 April 2026 do not expire and need no renewal, though fees are still paid (`S-RET-045`). For a licence issued earlier the date printed on it is kept and reminded. Bands from 1 April 2026: registration up to ₹1.5 crore, state licence up to ₹50 crore, central above (`08-204`, `08-205`, `08-206`, `08-207`) |
 | Weighing scales | Register of scales with last and next verification date. Beam scales and counter machines 24 months; other weights and measures 12 months (`S-RET-031`) |
-| Packaged goods price | MRP ceiling checked at level ask for a reason, and revised lower price after a tax cut checked at level warn (the entity may raise either) [decision SWEEP-SEC4-22]; no alteration of MRP (`S-RET-028`, `S-RET-029`, `S-RET-030`) |
+| Packaged goods price | MRP ceiling checked at level ask for a reason, and revised lower price after a tax cut checked at level warn (the entity may raise either) [decision SWEEP-SEC4-22]; no alteration of MRP (`S-RET-028`, `S-RET-029`, `S-RET-030`). A shop that packs loose goods into its own packets is a packer: its label carries name and address, commodity, net quantity, price and date (`S-RET-048`) |
 | GST stock account | Opening, receipt, supply, loss, gift and balance, except composition taxpayers (`S-RET-017`) |
 | Edit log | Every edit and deletion in electronic records (`S-RET-018`) |
 | Retention | 72 months from the annual return due date under GST (`S-RET-019`) |
@@ -442,21 +443,21 @@ GST on franchise fees and royalty is charged on the franchisor's invoice; the in
 
 | Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Retail chart and tender clearing accounts | [core] | Chart overlay | Day one |
+| Retail chart and tender clearing accounts | [core] · sector configuration | Chart overlay | Day one |
 | Counter billing, shifts, returns | [core] [module: point of sale] | Field definitions, document template | Day one |
 | External point-of-sale summary | [core] | File map (daily sales summary feed) | Day one |
-| Inclusive price, value-slab rate, MRP ceiling | [core] | Rule-pack parameter | Day one |
-| Invoice, bill of supply, composition prints, FSSAI print | [core] | Document template | Day one |
+| Inclusive price, value-slab rate, MRP ceiling | [core] · India statutory pack, sector configuration | Rule-pack parameter | Day one |
+| Invoice, bill of supply, composition prints, FSSAI print | [core] · India statutory pack, sector configuration | Document template | Day one |
 | UPI and card settlement matching | [core] | File map, report | Day one |
 | Udhaar ledger and reminders | [core] | Report, job template | Day one |
-| Distributor schemes, free goods, claims | [core] [module: trade] | Account bindings, register | Day one |
+| Distributor schemes, free goods, claims | [core] [module: trade] · sector configuration | Account bindings, register | Day one |
 | Barcode and scale barcode | [module: inventory] | Field definitions, file map | Day one |
-| Stock count and shrinkage with credit reversal | [core] [module: inventory] | Account bindings | Day one |
-| Gift vouchers and loyalty | [core] [module: trade] | Account bindings, register | Next |
-| Store transfers across registrations | [core] [module: inventory] | Account bindings, document template | Next |
-| Scale verification and licence reminders | [core] | Register | Next |
-| Franchise royalty | [core] | Account bindings, report | Later |
-| Agent skills: close the day, chase udhaar, raise supplier claims | [core] | Job template | Next |
+| Stock count and shrinkage with credit reversal | [core] [module: inventory] · India statutory pack | Account bindings | Day one |
+| Gift vouchers and loyalty | [core] [module: trade] · sector configuration | Account bindings, register | Next |
+| Store transfers across registrations | [core] [module: inventory] · India statutory pack | Account bindings, document template | Next |
+| Scale verification and licence reminders | [core] · sector configuration | Register | Next |
+| Franchise royalty | [core] · sector configuration | Account bindings, report | Later |
+| Agent skills: close the day, chase udhaar, raise supplier claims | [core] · sector configuration | Job template | Next |
 
 Related module detail is in [selling, buying and pricing](/domain-specs/trade-cycles/), [inventory](/domain-specs/inventory-core/) and [external sub-ledgers](/core/external-subledgers/).
 
@@ -491,13 +492,13 @@ Related module detail is in [selling, buying and pricing](/domain-specs/trade-cy
 |---|---|---|
 | SEC-RET-R-017 | A bill may split across tenders. Where the tender total is short of the bill total after round-off, the rest posts as owed by the customer, or to the walk-in customer account with an exception; an excess is given as change or held as a customer advance. [decision SWEEP-SEC4-26] | `S-RET-042` |
 | SEC-RET-R-018 | Each counter must open a shift with a float and close it with counted cash by denomination; one shift per counter is open at a time by default. Opening a second is a check at level warn: each bill still belongs to one shift, each shift records only the float it adds, so no cash is counted twice, and where two shifts share a drawer the screen says that the drawer is counted once and a person records whose any difference is, with a reason. [decision SWEEP-SEC4-27] | Design decision: accountability for differences |
-| SEC-RET-R-019 | The difference between counted and expected cash must post to cash short and over with cashier and reason; above a set limit the default level is ask for a reason, and the entity may set ask for approval. Where approval is set, the approver is not the cashier whose drawer it is. [decision SWEEP-SEC4-1] | `S-RET-041` |
-| SEC-RET-R-020 | Money paid out from the till must be recorded as an expense or advance with a voucher; closing the shift with a payout not yet recorded is a check at level ask for a reason. [decision SWEEP-SEC4-18] | `S-RET-041` |
+| SEC-RET-R-019 | The difference between counted and expected cash must post to cash short and over with cashier and any reason given; above a set limit the default level is warn and it appears on the owner's daily exception list [decision OPUS-12]; the entity may set ask for a reason or ask for approval. Where approval is set, the approver is not the cashier whose drawer it is. From 28 December 2026 the level replaces the default ask for a reason of [decision SWEEP-SEC4-1]. | `S-RET-041` |
+| SEC-RET-R-020 | Money paid out from the till must be recorded as an expense or advance with a voucher; closing the shift with a payout not yet recorded is a check at level warn and appears on the owner's daily exception list [decision OPUS-12]. From 28 December 2026 this replaces the default level ask for a reason of [decision SWEEP-SEC4-18]. | `S-RET-041` |
 | SEC-RET-R-021 | A cash receipt that would take one person's cash for a day, a transaction or an occasion to the limit in `it.cash_receipt_limit` or more must raise a check at level warn that shows the bar. The test counts split bills together where the customer is identified. [India] [decision SWEEP-SEC4-5] | `02-137` |
 | SEC-RET-R-022 | Each UPI and card receipt must carry the provider reference and remain in clearing until matched to a settlement line. A missing reference is a check at level warn. [decision SWEEP-SEC4-28] | Design decision: deposit must never book a second sale |
 | SEC-RET-R-023 | Settlement matching must book fees and tax on fees from the provider's invoice and leave short or unmatched items in an exception queue. | `08-096` |
 | SEC-RET-R-024 | The system must not add a surcharge for debit card payment by itself. A user who adds one sees a check at level warn that states the RBI advice. [India] | `S-RET-034` |
-| SEC-RET-R-025 | Debit card fee checks must use `mdr.debit.cap` by merchant turnover and acceptance type; a UPI fee rule must stay off until a dated parameter switches it on. [India] | `S-RET-033`, `S-RET-035` |
+| SEC-RET-R-025 | Debit card fee checks must use `mdr.debit.cap` by merchant turnover and acceptance type; a UPI fee rule must stay off until a dated parameter switches it on, and a UPI fee found on a settlement before that raises an exception. [India] | `S-RET-033`, `S-RET-035` |
 | SEC-RET-R-056 | Where UPI is taken on a static QR code or soundbox with no reference per bill, the day's UPI tender total per counter must be compared with the bank or provider credits for that day. A difference stays in UPI clearing as one open item per day, with the credits listed beside the bills, and a credit is never booked as a second sale. | Design decision: small shops take UPI on one static code, so bills cannot be matched one by one |
 | SEC-RET-R-057 | A sale financed by a consumer finance company must use a tender per financier with its own clearing account. The loan amount stays in clearing until the financier's payment advice is matched, the down payment follows its own tender, and the dealer's subvention or processing charge and the tax on it are booked from the financier's document and not netted against sales. | Design decision: financed sales of durables and phones settle net and late |
 | SEC-RET-R-061 | A daily report must list, by cashier, bills voided, lines removed before payment, price overrides, manual discounts, no-bill refunds and drawer opens without a sale, with counts and value against the store average. | `S-RET-018`; Design decision: these are the common routes of till leakage |
@@ -531,7 +532,7 @@ Related module detail is in [selling, buying and pricing](/domain-specs/trade-cy
 | SEC-RET-R-037 | Claims on suppliers (scheme, damage, expiry, rate difference) must be registered with evidence, aged, and closed against a credit note, replacement or write-off; closing without one is a check at level warn. [decision SWEEP-SEC4-33] | `08-085` |
 | SEC-RET-R-038 | A supplier discount after supply must record whether it arrived as a tax credit note or a financial credit note; only the former reverses input credit. [India] | `S-RET-024`, `01-341` |
 | SEC-RET-R-039 | A scale barcode must be decoded by a configurable layout (prefix, look-up code, weight or price). Where the decoded item is not weighed, the counter warns and asks the cashier to confirm the item and quantity. [decision SWEEP-SEC4-34] | `S-RET-043` |
-| SEC-RET-R-040 | A stock count must freeze the book quantity at a time, accept sales after that time without distorting variance, and ask for a reason before posting; the entity may set ask for approval. [decision SWEEP-SEC4-1] | Design decision: sales continue during a count |
+| SEC-RET-R-040 | A stock count must freeze the book quantity at a time, accept sales after that time without distorting variance, and warn on a difference before posting, which then appears on the owner's daily exception list [decision OPUS-12]; the entity may set ask for a reason or ask for approval. From 28 December 2026 the level replaces the default ask for a reason of [decision SWEEP-SEC4-1]. | Design decision: sales continue during a count |
 | SEC-RET-R-041 | Posting shrinkage, damage, expiry or gift write-off must compute the input credit reversal from the purchase tax of those goods and feed the return. [India] | `04-388`, `01-154` |
 | SEC-RET-R-042 | The stock register must give opening, receipt, supply, loss, gift and closing by item for regular taxpayers. [India] | `S-RET-017` |
 | SEC-RET-R-043 | Serialised goods must be sold, returned and exchanged by serial or IMEI; a serial not in stock at that store is a check at level warn, and it is marked "not yet received" and shows as an exception. A serial already on a posted sale with no return since is not recorded as sold a second time: that unit is counted once, the line goes through with its serial left to be confirmed, and an exception asks for the return or the right serial. [decision SWEEP-SEC4-7] | `15-050` |
@@ -563,7 +564,7 @@ The levels named here are defaults; the entity may raise them.
 |---|---|---|
 | 1 | Customer returns, after month end, a packet whose batch has since expired. Price ₹525 including 5%, cost ₹400 | Credit note at the original rate: Dr Sales returns 500, Dr Output CGST 12.50, Dr Output SGST 12.50, Cr Cash 525. Dr Trading stock (expired bin) 400, Cr Cost of goods sold 400. Write-off: Dr Expiry loss 420, Cr Trading stock 400, Cr Input CGST 10, Cr Input SGST 10. The return goes into the current period's GSTR-1 |
 | 2 | Return in December of a sale made in March of the previous financial year | Time limit passed (`01-070`): no tax reduction. Refund ₹1,180: Dr Sales returns 1,180, Cr Cash 1,180. The goods go back to stock at cost as in J8 |
-| 3 | Shirt tagged ₹2,800, discounted on the bill to ₹2,400 | Design reading: value is after invoice discount, so the 5% slab applies. Flag for accountant confirmation |
+| 3 | Shirt tagged ₹2,800, discounted on the bill to ₹2,400 | The sale value is after the discount recorded on the invoice, so the 5% slab applies (`S-RET-047`). A discount given later does not change the slab of the posted bill by itself |
 | 4 | Old stock carries the higher pre-cut MRP | Offer the reduced price (`S-RET-029`); charging the old price is a check at level warn [decision SWEEP-SEC4-22] |
 | 5 | Cashier tries to take ₹2,50,000 cash for a television | Warn that the receipt is barred (`02-137`) and offer other modes; if the user goes on, it posts and shows on the exception list [decision SWEEP-SEC4-5] |
 | 6 | UPI shows success at the counter but no settlement arrives | Item stays in UPI clearing, ages into the exception queue. No reversal of the sale until the provider confirms failure; then Dr Customer, Cr UPI clearing |
@@ -579,20 +580,14 @@ The levels named here are defaults; the entity may raise them.
 
 ## Not verified and open questions
 
-- GST treatment of a loyalty point redemption bill, and accounting for points under the older Accounting Standards.
-- Whether a value-based slab is tested before or after invoice discounts and schemes; and how a combo of garments is split.
-- The current list of goods notified for collection at source under section 394 row 6; only the legacy list was read.
-- The section number that the presumptive scheme in section 58 replaced, and the income-tax rule for quoting PAN on large sales under the 2026 Rules.
-- State e-way bill thresholds and intra-state exemptions; state shop registration, trade licence and professional tax.
-- Labelling duties of a shop that packs loose goods into its own packets.
-- Whether the FSSAI bill-printing order has been amended since 2021.
-- Legal Metrology verification periods come from a third-party consolidation of the rules; check the gazette before shipping the reminder.
-- The Legal Metrology packaged commodity text is a law firm's consolidation, not the gazette.
-- Whether food licences issued before 1 April 2026 need any step to become perpetual was not checked.
-- The CGST Rules were read in a copy as at 24 September 2021; later amendments to rules 5, 7, 28, 46 and 56 were not checked.
-- The UPI fee framework may be revived by NPCI at any time; the change to the Payment and Settlement Systems Act was not read in a primary source.
-- How a post-sale discount is treated for supplies made before 1 November 2026 but credited after it.
-
+- How a bill settled with the shop's own loyalty points shows tax, and how points are accounted for outside Ind AS, has no specific official text; the default is an invoice discount borne by the shop. (needs adviser)
+- How to split one price for a set of garments when the slab depends on the price of a piece is not stated; the pack asks for piece prices and warns without them. (needs adviser)
+- How a discount credited after 1 November 2026 on an earlier supply is treated has no transition rule; the default follows the rule on the date of the note and warns. (needs adviser)
+- Whether tax collected at source on notified goods is worked on the price with or without GST is not decided; the default includes GST. (unsettled law)
+- State e-way bill limits, shop registration, trade licence and professional tax are dated State settings, and a State without a loaded text shows as not loaded. (State-specific)
+- Scale verification periods and the packaged commodity rules come from published consolidations and need a check against the Gazette before reminders are switched on. (needs live access)
+- Whether a food licence issued before 1 April 2026 becomes perpetual without a step on the portal is not stated in the FAQ; the printed date is kept until the portal shows otherwise. (needs live access)
+- The date and rate of any UPI merchant fee are not fixed, so the fee rule stays off until a dated official notice is loaded. (needs live access)
 ## Verification
 
 Checked on 27 December 2026. 39 statutory claims were re-opened: 38 confirmed, 1 corrected, 0 unconfirmed. Product and practice claims were not counted. Two claims were added (`S-RET-045`, `S-RET-046`).
@@ -602,6 +597,8 @@ No claim figure changed. The following were corrected or added.
 - RBI advises, rather than directs in mandatory words, that debit card fees are not passed to customers (`S-RET-034`).
 - FSSAI licences issued from 1 April 2026 no longer expire (`S-RET-045`).
 - Reverse charge on shop rent from an unregistered person, and tax deduction on rent, were missing.
+
+On 28 December 2026 the open points were taken up again. Rules 5, 7, 28, 46 and 56 were read in the current CBIC text and the points this page uses from them stand. The voucher change, section 58 and rule 159 were read in official text.
 
 ## Sources
 

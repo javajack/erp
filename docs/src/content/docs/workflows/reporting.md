@@ -22,7 +22,7 @@ The exact layouts of the accounting reports are specified separately: [financial
 | Banking | Reconciliation statement, clearing-account status, cash position, cheque registers |
 | Dimensions | Profit and loss by branch, department, project or any dimension; side-by-side and trend; contribution after allocations |
 | Group | Consolidated statements with eliminations, inter-company matrix, minority interest |
-| Assets and loans | Asset register, depreciation schedule per layer, loan schedule and covenant tests |
+| Assets and loans | Asset register and depreciation schedule per layer, from the [assets module](/modules/assets-and-projects/) or an outside register [decision OPUS-13]; loan schedule and covenant tests |
 | Management | Key ratios, margins, working-capital days, burn and runway, budget versus actual, flash daily summary |
 | Audit and control | Audit trail, back-dated entries, manual journals, period-reopen log, user and agent activity, changes to masters |
 
@@ -50,6 +50,36 @@ drill: journal_lines
 | Scheduling | E-mail or message on a schedule; alert when a threshold is crossed |
 | Statutory layouts | Shipped and updated by country packs. A pack update adds a new effective-dated version of a layout and never overwrites a tenant's copy or override. [gap GP-B-011] |
 | Custom reports | Built in a designer or described in words and saved as a definition |
+
+### Definition grammar
+
+A definition uses these keys. A key it does not use is left out. [decision OPUS-8]
+
+| Key | Meaning |
+|---|---|
+| `report` | Stable name of the definition |
+| `parameters` | Choices the reader makes, such as side or view, with the values allowed |
+| `rows` | The row source: what one row stands for. `a \| b` offers a choice; `a + b` puts two sources in one list |
+| `scope` | Which records a row source takes in. One value applies to the whole report. A map from the values of a parameter to scope values, such as `{ watch_list: ..., schedule_iii: ... }`, applies the scope of the value chosen, so each view of one report states its own population |
+| `columns`, `measures` | What is shown for a row, and what may be totalled |
+| `filters` | How the reader narrows the scope. A filter only removes rows and never adds any |
+| `options` | Display and grouping choices that do not change which records are in scope |
+| `checks` | Ties the report tests and shows |
+| `drill` | Where a click on a figure leads |
+
+The order is scope first, then the reader's access, then filters. Every printed or exported report names its scope value.
+
+| Row source | One row is | Source |
+|---|---|---|
+| `supplier_transactions_by_view` | For the watch list and the disclosures, one accepted supplier bill or instalment, with its settlements, whether paid or open at the as-on date. For the Schedule III view, one open trade payable balance slice | Payable open items, their settlement records, acceptance evidence and the supplier's dated enterprise status |
+| `document_tax_bases_with_component_totals` | One document line and tax treatment, carrying the taxable base once and each tax component as its own column. Views such as rate or HSN sum these rows. The base is never repeated for a second component | Stored tax lines and their document lines |
+
+| Scope value | Takes in |
+|---|---|
+| `eligible_paid_and_open` | Bills from suppliers whose recorded status on the transaction date makes the small-supplier rules apply, both still open and already paid by the as-on date, because interest on a bill paid late stays reportable after payment |
+| `all_trade_balances` | Every open trade payable of the entity at the as-on date, whatever the supplier's status. The statutory rows then split them between small suppliers and others |
+
+A definition that names an unknown row source or scope value, or that leaves a value of a scoped parameter without a scope, is saved as a draft with the error shown. It is never run on a guessed population. [decision OPUS-8]
 
 ## Semantic layer
 
@@ -111,6 +141,8 @@ Return preparation is a reporting exercise with a statutory schema as the layout
 
 ### Daily and month-end views
 
+The owner's daily exception list is a [core] capability (REP-11). Every check that protects only the business itself, such as a void after payment, a till or stock count difference, a similar receipt photo, a payment request above the dues or a ticket never billed, is at level warn by default and appears here the same day with who, when, amount and any reason. Modules add their own events to it (for the counter, MOD-POS-R-024). The list never holds back a document. [decision OPUS-9] [decision OPUS-12]
+
 [review S3-52] Give the owner a phone list of cash discrepancies, disputed deductions, overdue claims, missing proof, expiring credit and projected shortfalls with amount, age, owner and one next action. Open the same exception in the accountant's reconciliation queue. Compare quote, booked cost, unbilled commitments, estimate to complete and margin by job, site or route. Label provisional freight and labour. Reconcile allocated shares back to source. Export scoped customer, lender and funder evidence with missing items, revision and delivery history.
 
 ## Requirements
@@ -127,3 +159,5 @@ Return preparation is a reporting exercise with a statutory schema as the layout
 | REP-08 | Owner's daily view on mobile | P0 |
 | REP-09 | Audit and control report family | P0 |
 | REP-10 | Custom report designer | P2 |
+| REP-12 | Definition grammar with declared row sources and a `scope` key, fixed or per parameter value, printed with the report [decision OPUS-8] | P0 |
+| REP-11 | [core] Owner's daily exception list: overridden and unresolved checks of the day by person, place and device, with amount, age, reason if given, evidence and one next action, open to the accountant as the same item. Layer: core [decision OPUS-9] | P0 |

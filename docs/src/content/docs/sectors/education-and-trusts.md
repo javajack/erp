@@ -362,15 +362,15 @@ Context only. Fee software, spreadsheets for donor lists and a separate accounti
 
 | Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Fee structures, plans, demands | [core] | Field definitions, document template | Day one |
-| Receipts, concessions, refunds | [core] | Document template, account bindings | Day one |
-| Fund dimension and statements | [core] | Chart overlay, report | Day one |
-| Donor receipts and donation statement | [core] | Register, export | Day one |
-| GST taxability by fee head | [core] | Rule-pack parameters | Day one |
-| Application and accumulation tracker | [core] | Register, report | Next |
-| FCRA ledger | [core] | Register, report | Next |
-| Grant utilisation | [core] | Report | Next |
-| Royalty billing for franchisors | [core] [module: trade] | Account bindings | Later |
+| Fee structures, plans, demands | [core] · sector configuration | Field definitions, document template | Day one |
+| Receipts, concessions, refunds | [core] · sector configuration | Document template, account bindings | Day one |
+| Fund dimension and statements | [core] · sector configuration | Chart overlay, report | Day one |
+| Donor receipts and donation statement | [core] · India statutory pack | Register, export | Day one |
+| GST taxability by fee head | [core] · India statutory pack | Rule-pack parameters | Day one |
+| Application and accumulation tracker | [core] · India statutory pack | Register, report | Next |
+| FCRA ledger | [core] · India statutory pack | Register, report | Next |
+| Grant utilisation | [core] · sector configuration | Report | Next |
+| Royalty billing for franchisors | [core] [module: trade] · sector configuration | Account bindings | Later |
 | Student system and gateway feeds | [core] | File map | Next |
 
 Feeds follow the [external sub-ledger contract](/core/external-subledgers/).

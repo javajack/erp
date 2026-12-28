@@ -105,10 +105,11 @@ The base chart has contract revenue (`R229`), unbilled conditional rights (`A025
 
 - **Contractors on AS.** AS 7 measures stage of completion by cost proportion, survey or physical progress; progress payments may not reflect work done (`S-CON-034`). Variations, claims and incentives count only when probable and measurable (`S-CON-035`). Retentions are part of progress billings and are shown separately (`S-CON-032`). An expected loss is expensed at once (`S-CON-033`).
 - **Ind AS entities** apply the over-time tests of Ind AS 115 (`04-110`, `04-111`, `04-112`).
-- **Developers on AS** follow the ICAI real estate guidance note: recognise by percentage of completion only when all critical approvals to start the project are in hand (`S-CON-046`), construction and development cost incurred is at least 25% (`S-CON-028`), at least 25% of saleable area is contracted (`S-CON-029`) and at least 10% of each contract value is realised (`S-CON-030`); progress then uses total cost including land (`S-CON-031`). The pack never assumes percentage of completion for a developer without the framework and contract review.
-- **Income tax** computes construction contract profit on percentage of completion under section 57, with retention money in revenue (`S-CON-036`). This can differ from the books, so [core] the posting engine keeps a tax book adjustment.
+- **Developers on AS** follow the ICAI real estate guidance note: recognise by percentage of completion only when all critical approvals to start the project are in hand (`S-CON-046`), construction and development cost incurred is at least 25% (`S-CON-028`), at least 25% of saleable area is contracted (`S-CON-029`) and at least 10% of each contract value is realised (`S-CON-030`); progress then uses total cost including land (`S-CON-031`). A sale with the features of a delivery of goods follows AS 9 instead. The pack never assumes percentage of completion for a developer without the framework and contract review.
+- **Income tax** computes construction contract profit on percentage of completion under section 57, with retention money in revenue (`S-CON-036`) (`S-LIT-001`). This can differ from the books, so the difference is kept as an adjustment in the tax book, a [core] [parallel book](/core/dimensions-and-books/) that leaves the main accounts unchanged [decision OPUS-17].
 - **Stock of units** is at the lower of cost and net realisable value (`04-052`); qualifying borrowing cost enters cost (`04-070`).
-- On sale of stock below stamp duty value, section 53 substitutes the stamp value when it exceeds 110% of the price (`S-CON-037`).
+- On sale of stock below stamp duty value, section 53 substitutes the stamp value when it exceeds 110% of the price (`S-CON-037`) (`S-CON-050`).
+- **Unsold finished stock.** A unit held as stock and not let has a nil annual value for two years from the end of the financial year of the completion certificate (`S-CON-051`). After that a notional rent can enter the tax working, so the pack lists such units for the accountant and posts nothing in the books.
 
 ### Dimensions
 
@@ -120,7 +121,7 @@ Illustrations. Rates are read from parameters; works contract at 18%, contractor
 
 ### C1 Mobilisation advance received
 
-₹5,00,000 plus tax, taxed on receipt.
+₹5,00,000 plus tax, taxed on receipt because it will be adjusted against bills (`S-LGS-104`). If the client pays only ₹5,00,000 and adds no tax, that sum is treated as including tax: ₹4,23,728.81 advance and ₹76,271.19 tax at 18%.
 
 | Account | Debit | Credit |
 |---|---:|---:|
@@ -215,7 +216,7 @@ Revenue ₹1,00,00,000; revised cost ₹1,05,00,000; 40% complete, so ₹2,00,00
 
 ### C9 Developer instalment from a buyer who deducts tax
 
-Non-affordable flat: ₹6,00,000 instalment; effective 5% (7.5% on two-thirds); buyer deducts 1% on a property of ₹50 lakh or more.
+Non-affordable flat: ₹6,00,000 instalment; effective 5% (7.5% on two-thirds); buyer deducts 1% on a property of ₹50 lakh or more. The base is the ₹6,00,000 without the separately shown GST. That applies the general circular on GST in services (`S-LIT-004`); no text speaks of this row by name, so the base is a setting. Club, parking, maintenance and similar charges are part of the consideration (`S-CON-053`).
 
 | Account | Debit | Credit |
 |---|---:|---:|
@@ -228,7 +229,7 @@ Non-affordable flat: ₹6,00,000 instalment; effective 5% (7.5% on two-thirds); 
 
 ### C10 Move 70% to the project account
 
-This illustration assumes ₹6,00,000 as the eligible base. Verify the State treatment of tax and buyer deductions before using it. The transfer task and confirmed bank movement are separate.
+This illustration assumes ₹6,00,000 as the eligible base. The base leaves out separately shown GST and does not reduce the collection for tax the buyer deducted. It is a State setting; see SEC-CON-R-033. The transfer task and confirmed bank movement are separate.
 
 | Account | Debit | Credit |
 |---|---:|---:|
@@ -300,6 +301,19 @@ Cost of construction ₹2,00,00,000 excluding land.
 | Bank |  | ₹1,20,000 |
 | **Total** | **₹1,20,000** | **₹1,20,000** |
 
+### C17 Tax on the landowner's flats under an area-share JDA
+
+A registered landowner gave development rights on or after 1 April 2019 for two flats. Similar flats sold to independent buyers at ₹60,00,000 each on the date nearest the transfer of rights. Total ₹1,20,00,000 less one-third for land is ₹80,00,000 (`S-LGS-022`); tax at 7.5% is ₹6,00,000, which is 5% of the total. It falls due on the completion certificate or first occupation, whichever is earlier (`S-LGS-023`). This entry assumes the agreement lets the developer recover the tax from the landowner. Where the developer bears it, debit project inventory.
+
+| Account | Debit | Credit |
+|---|---:|---:|
+| Trade receivables, landowner | ₹6,00,000 |  |
+| Output CGST |  | ₹3,00,000 |
+| Output SGST |  | ₹3,00,000 |
+| **Total** | **₹6,00,000** | **₹6,00,000** |
+
+The value of the rights received and of the flats owed is a separate book entry that the accountant sets.
+
 ## GST
 
 ### Works contracts
@@ -310,8 +324,9 @@ A works contract is building or similar work on immovable property with transfer
 |---|---|---|
 | Government work mainly earthwork (over 75%) | 18%, was 12% | `S-CON-001` |
 | Sub-contract of that work to the main contractor | 18%, was 12% | `S-CON-002` |
-| Other works contracts and commercial construction | 18% with credit (secondary source) | `S-CON-003` |
-| Pure labour for PMAY beneficiary house or a single residential unit | Nil, subject to conditions (secondary source) | `S-CON-004` |
+| Offshore works contracts and other items left at 12% before | 18% from 22 September 2025 | `S-CON-049` |
+| Other works contracts and commercial construction, government clients included | 18% with credit | `S-CON-003` |
+| Pure labour for PMAY beneficiary house or a single residential unit | Nil, subject to conditions; the single unit must not be part of a residential complex | `S-CON-004`, `S-LGS-117` |
 | New residential project, affordable | Effective 1% without credit | `S-CON-005` |
 | New residential project, other | Effective 5% without credit | `S-CON-005` |
 | Commercial units in a residential real estate project | Effective 5% without credit | `S-CON-047` |
@@ -322,9 +337,10 @@ Rates come from `gst.rate` by service class, client type and date. Cement is 18%
 ### Residential development
 
 - **Affordable** means carpet area up to 60 square metres in metropolitan cities or 90 elsewhere and gross amount up to ₹45 lakh (`S-CON-006`); the metropolitan list is fixed in the notification (`S-CON-007`).
-- **Land value** is deemed one-third of the total and actual land value may not be used under the notification (`S-CON-015`). A High Court has read this down where actual value is ascertainable and the appeal is pending in the Supreme Court (`S-CON-016`). [core] The tax engine applies the notification by default and records any contrary position with its advice reference.
+- **Land value** is deemed one-third of the total and actual land value may not be used under the notification (`S-CON-015`). A High Court has read this down where actual value is ascertainable and the appeal is pending in the Supreme Court (`S-CON-016`). No final ruling was found on 28 December 2026, so this point is unsettled law. [core] The tax engine applies the notification by default and records any contrary position with its advice reference.
 - **80% rule.** At least 80% of inputs and input services, leaving out development rights, long-term lease, FSI, electricity, diesel, petrol and gas, must come from registered suppliers (`S-CON-008`). Shortfall is taxed at 18% under reverse charge (`S-CON-009`); cement from unregistered persons is taxed at the cement rate (`S-CON-010`). Accounts are project-wise and the year's shortfall goes into a return no later than June's (`S-CON-011`).
-- **TDR and FSI.** For residential units booked before completion or first occupation the supply is exempt; on unbooked units it is 18% capped at 1% or 5% of unit value; for commercial units 18% (`S-CON-012`). The promoter pays by reverse charge (`S-CON-013`), at completion or first occupation for unbooked residential units (`S-CON-014`).
+- **TDR and FSI.** For residential units booked before completion or first occupation the supply is exempt; on unbooked units it is 18% capped at 1% or 5% of unit value; for commercial units 18% (`S-CON-012`). The promoter pays by reverse charge (`S-CON-013`), at completion or first occupation for unbooked residential units (`S-CON-014`) (`S-LGS-024`).
+- **Landowner's share of flats.** A developer who gives flats for development rights supplies construction service to the landowner. For a registered landowner the value is the price of similar flats to independent buyers nearest the date the rights were transferred, less the land share (`S-LGS-022`). The project rate applies, and the tax arises on the completion certificate or first occupation, whichever is earlier (`S-LGS-023`). A landowner who sells those flats earlier may take that tax as credit if it pays at least as much on them (`S-CON-054`). See C17. The valuation paragraph names a registered person only. For an unregistered landowner the same figure is the default, with a check at level warn.
 - **Completed property.** Sale of land is outside GST, and so is sale of a building unless it is a taxable construction service (`S-CON-017`).
 
 ### Credit, documents, reverse charge and composition
@@ -332,7 +348,7 @@ Rates come from `gst.rate` by service class, client type and date. Cement is 18%
 - Works contract and own-account construction of immovable property are blocked credits, except works contract used for a further works contract (`S-CON-018`, `01-216`). A contractor's own inputs are creditable; a developer in the 1% or 5% scheme takes none.
 - Renting of non-residential property by an unregistered person to a registered person enters reverse charge (`01-073`), with later exclusions such as composition recipients (`01-269`).
 - Specified public bodies deduct GST at source: 1% central (and the State share) where the contract exceeds ₹2.5 lakh, excluding tax (`01-182`, `01-181`). Credit comes to the cash ledger (`01-187`).
-- Whether a works contractor may opt for composition was not checked; the pack does not switch it on by default. Choosing it is a check at level warn that says eligibility was not checked. [decision SWEEP-SEC3-10]
+- Whether a works contractor may opt for composition was not checked; the pack does not switch it on by default. Choosing it is a check at level warn that says eligibility was not checked. [decision SWEEP-SEC3-10] Added on 28 December 2026: the eligibility rule is now read. A works contractor may pay 6% on turnover up to ₹50 lakh if it makes no inter-State supply and no supply through an operator that collects tax (`S-LGS-103`). The check now tests those conditions and stays at level warn.
 - Credit notes reduce tax only within the time limit and where the recipient reverses its credit (`04-262`, `04-264`). E-invoice applies above ₹5 crore (`01-084`) to the supplies the India pack determines.
 
 ### Returns
@@ -343,10 +359,11 @@ GSTR-1: business-to-business bills, unregistered buyer supplies, advances (table
 
 | Area | Rule for the pack | Claim |
 |---|---|---|
-| Contractor and labour payments | Section 393(1) table 6(i) (old 194C): 1% individual or HUF, 2% others; ₹30,000 single, ₹1 lakh a year | `02-038`, `03-221` |
+| Contractor and labour payments | Section 393(1) table 6(i) (old 194C): 1% individual or HUF, 2% others; ₹30,000 single, ₹1 lakh a year. Deducted on the full bill, retention included, when credited (`S-LIT-012`); nothing on release | `02-038`, `03-221` |
 | Individual or HUF not otherwise required, large work payments | Table 6(ii) (old 194M): 2% above ₹50 lakh | `02-039` |
 | Purchase of immovable property | Table 3(i) (old 194IA): 1% where consideration or stamp value is ₹50 lakh or more | `02-028` |
 | JDA money consideration | Table 3(ii) (old 194IC): 10%, no threshold | `02-029` |
+| Landowner under a registered JDA | Individual or HUF: capital gain taxed in the year of the completion certificate, on the stamp value of the share on that date plus money; selling the share earlier brings the tax forward. Other owners do not get this deferral | `S-CON-052` |
 | Machinery and site rent | Table 2(ii) (old 194I): 2% on machinery, 10% on land and building, ₹50,000 a month | `02-027` |
 | Fees to architects and engineers | Table 6(iii) (old 194J): 10% professional, 2% technical, ₹50,000 | `02-040`, `03-227` |
 | Cash receipts | Section 186: ₹2 lakh or more not in cash | `02-137` |
@@ -400,19 +417,19 @@ Context only. Zoho Books offers fixed-cost and staff-hour project billing and ER
 | Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
 | Project dimension, costing, budgets | [module: assets and projects] | Standard settings | Day one |
-| Chart overlay for contracts and development | [core] | Chart overlay | Day one |
-| BOQ, measurement, RA bill | [module: trade] [module: assets and projects] | Pack labels and document template | Day one |
-| Deduction split on receipt | [core] | Pack deduction labels | Day one |
-| Retention, advance and guarantee registers | [core] | Register | Day one |
-| Sub-contractor bills and retention | [core] [module: trade] | Pack terms | Day one |
-| GST rates for works and residential schemes, 80% tracker | [core] | Rule-pack parameter, report | Day one for contractors; next for developers |
-| Unit inventory, booking and demand | [core] [module: assets and projects] | Field definitions, document template | Next |
-| RERA account and withdrawal working | [core] | Register, report | Next |
-| Percentage of completion and tax book | [core] [module: assets and projects] | Pack policy and report | Next |
-| Cess and labour registers | [core] [module: payroll and HR] | Register | Next |
+| Chart overlay for contracts and development | [core] · sector configuration | Chart overlay | Day one |
+| BOQ, measurement, RA bill | [module: trade] [module: assets and projects] · sector configuration | Pack labels and document template | Day one |
+| Deduction split on receipt | [core] · sector configuration | Pack deduction labels | Day one |
+| Retention, advance and guarantee registers | [core] · sector configuration | Register | Day one |
+| Sub-contractor bills and retention | [core] [module: trade] · sector configuration | Pack terms | Day one |
+| GST rates for works and residential schemes, 80% tracker | [core] · India statutory pack, sector configuration | Rule-pack parameter, report | Day one for contractors; next for developers |
+| Unit inventory, booking and demand | [core] [module: assets and projects] · sector configuration | Field definitions, document template | Next |
+| RERA account and withdrawal working | [core] · State content, sector configuration | Register, report | Next |
+| Percentage of completion and tax book | [core] [module: assets and projects] · India statutory pack, sector configuration | Pack policy and report | Next |
+| Cess and labour registers | [core] [module: payroll and HR] · India statutory pack | Register | Next |
 | Bank feeds for project accounts | [core] | File map | Day one |
-| RERA portal filing support | [core] | Pack format | Later |
-| Billing and deduction-matching agent | [core] | Pack template | Next |
+| RERA portal filing support | [core] · State content, sector configuration | Pack format | Later |
+| Billing and deduction-matching agent | [core] · sector configuration | Pack template | Next |
 
 ## Requirements
 
@@ -451,7 +468,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-CON-R-017 | [India] Input credit on works contract or own-account construction of immovable property must be blocked by default unless the input is used for further works contract supply. A person may override the computed figure with a reason, as the [tax engine](/core/tax-engine/#stored-once-never-recomputed) allows. [decision SWEEP-SEC3-4] | `S-CON-018`, `01-216` |
 | SEC-CON-R-018 | [India] Material moved between sites must travel on a challan with rule 55 fields, with an e-way bill when the threshold applies. | `01-068`, `01-110` |
 | SEC-CON-R-019 | Client-issued material must be a quantity register with no cost, showing received, used, wasted and returned by project. | Design decision: the contractor does not own it. |
-| SEC-CON-R-020 | Whether client-supplied material enters taxable value must be a contract setting with an advice note and no default. Until it is set, a bill still goes through with the material left out of value, marked provisional, and an exception asks for the setting. [decision SWEEP-SEC3-16] | Design decision: not verified. |
+| SEC-CON-R-020 | Whether client-supplied material enters taxable value must be a contract setting with an advice note and no default. Until it is set, a bill still goes through with the material left out of value, marked provisional, and an exception asks for the setting. [decision SWEEP-SEC3-16] Added on 28 December 2026: the question the setting asks is whose duty the material is. If the contract makes supply the client's duty, its value stays out. If the contractor was bound to supply it and the client paid for it, the value is added. | `S-LGS-105` |
 
 ### Costing and revenue
 
@@ -474,11 +491,12 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-CON-R-030 | [India] The affordable test must use carpet area, city class and gross amount including all charges the notification counts, and record the facts used on the unit. | `S-CON-006`, `S-CON-007` |
 | SEC-CON-R-031 | [India] Demands must by default deduct the land share in `gst.re.land_share` before computing tax and show the deduction separately; a different land value should carry an advice reference, and using one without it is a check at level warn. [decision SWEEP-SEC3-21] | `S-CON-015`, `S-CON-016` |
 | SEC-CON-R-032 | [India] An advance or fee above `rera.advance_limit` of unit cost without a registered agreement must be a check at level ask for a reason by default. The screen states in plain words the statutory consequence: no more than that limit may be taken before a registered agreement. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC3-22] | `S-CON-024` |
-| SEC-CON-R-033 | [India] Each collection must compute the project-account share at `rera.deposit_share` and create the transfer task. | `S-CON-021` |
+| SEC-CON-R-033 | [India] Each collection must compute the project-account share at `rera.deposit_share` and create the transfer task. The base is a State setting. Until the State rule is loaded, the default is the collection without separately shown GST and without reducing it for tax the buyer deducted, with a check at level warn that also shows the share on the amount including GST. | `S-CON-021` |
 | SEC-CON-R-034 | [India] A withdrawal from the project account without the three certificates, or above the certified percentage less earlier withdrawals, must be a check at level ask for a reason, because it protects money held for buyers, and shows the consequence before any payment instruction is sent. [decision SWEEP-SEC3-23] | `S-CON-022` |
 | SEC-CON-R-035 | [India] The yearly audit pack must list collections, transfers, withdrawals and project spend for each registration. | `S-CON-023` |
 | SEC-CON-R-036 | [India] The registered-purchase tracker (threshold `gst.re.registered_min`) must classify every inward supply by project as registered, unregistered or excluded, forecast the year-end shortfall and post reverse charge at the parameter rates, cement separately. | `S-CON-008`, `S-CON-009`, `S-CON-010`, `S-CON-011` |
 | SEC-CON-R-037 | [India] TDR and FSI must be recorded by project with the booked and unbooked area split at completion, computing exempt and taxable portions with the cap. | `S-CON-012`, `S-CON-013`, `S-CON-014` |
+| SEC-CON-R-051 | [India] An area-share JDA must hold the landowner, its registration, the date the rights were transferred, the flats promised and the price of similar flats to independent buyers nearest that date. On the completion certificate or first occupation, whichever is earlier, the system must raise a task and a draft tax invoice on the landowner at the project rate. A missing price is a check at level warn and the draft uses the nearest price on record. | `S-LGS-022`, `S-LGS-023`, `S-CON-054` |
 | SEC-CON-R-038 | [India] A sale of a building with the whole price received after completion certificate or first occupation must carry no GST. | `S-CON-017`, `S-CON-005` |
 | SEC-CON-R-039 | [India] Defect reports within the liability period must be dated against possession and tracked to closure within `rera.rectify_days`. | `S-CON-025` |
 | SEC-CON-R-040 | [India] The quarterly disclosure data (bookings, approvals, status) must be exportable. | `S-CON-026` |
@@ -532,21 +550,12 @@ Added in audit. These answer pains that the research did not source; see the not
 
 ## Not verified and open questions
 
-- The general 18% rate and the nil pure-labour entries were read in consolidated copies dated 2019, with Notification 15/2025; a consolidation current to December 2026 was not opened.
-- The Income-tax Act, 2025 sections 57 and 53 were read in a reproduction; the official pages did not open.
-- Government-work rates beyond the two earthwork entries, and later changes for roads, rail or housing schemes, were not checked against the notification.
-- The TDR exemption and cap come from the 2019 FAQ; later amendments were not checked. The FAQ states cement at 28%, since reduced to 18%.
-- Whether the 70% test applies to collections with or without GST, and State rules on account structure.
-- State RERA rules: forms, interest rate, quarterly filing formats.
-- The Supreme Court outcome on land deduction.
-- GST on secured and mobilisation advances where the client pays without tax; treating the sum as tax-inclusive is a design choice to confirm.
-- Whether client free-issue material forms part of value; composition for works contractors.
-- BOCW cess exemptions and State collection procedure; the text read was a commentary.
-- Tax on unsold units held as stock, and capital gains deferral for landowners under section 67, were not researched.
-- Joint venture and consortium accounting for government contracts.
-- Area-sharing joint development: the developer's construction service to the landowner for the landowner's flats (its value, and the time of supply at completion) is not specified on this page and was not researched. C13 covers only money paid to the landowner. Found in audit.
-- Whether the buyer's 1% deduction on a flat instalment (C9) is worked on the amount with or without GST was not checked.
-
+- The base for the 70% project account, its account structure, and the State forms, interest rate and quarterly formats are held in the State overlay, and until a State is loaded the default and warning in SEC-CON-R-033 apply. (State-specific)
+- Whether actual land value may replace the one-third deduction is before the Supreme Court; the default is one-third, and a stated land price shows both values with a warning. (unsettled law)
+- Building cess exemptions and the State collection procedure differ, so the 1% is a dated value and the deduction on the client's bill is accepted as shown. (State-specific)
+- Joint venture and consortium accounting for government contracts depends on the agreement, so the pack keeps a project dimension and share per member and leaves the method to the accountant. (needs adviser)
+- The book value of development rights received and flats owed under an area-share JDA depends on the accounting framework, so C17 posts only the tax and a check at level warn asks for the value. (needs adviser)
+- The value of construction service to an unregistered landowner is not stated in the valuation paragraph, so the default follows the rule for a registered one with a warning. (needs adviser)
 ## Verification
 
 Checked on 27 December 2026. 45 statutory claims were re-opened: 45 confirmed, 0 corrected, 0 unconfirmed. Three claims were added (`S-CON-046` to `S-CON-048`).
@@ -556,6 +565,8 @@ No claim figure changed. The page was corrected as follows.
 - Percentage of completion for developers also needs all critical approvals (`S-CON-046`).
 - Commercial units were missing from the rate table: 5% or 12% effective by project type (`S-CON-047`).
 - GSTR-3B row for ineligible credit changed from 4(D)(2) to 4(B)(1) (`S-CON-048`).
+
+On 28 December 2026 the open points were taken up again. The works contract rates, pure-labour entries, sections 53, 57 and 67, the development rights notifications and section 15 were read in official text. C17 and SEC-CON-R-051 were added for the landowner's share of flats. The cess text is still a commentary.
 
 ## Sources
 

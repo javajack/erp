@@ -55,7 +55,7 @@ Autonomy is set per **capability**, per **agent**, per **scope**. It is not one 
 | 3 | Act within policy | Post reversible items that meet policy conditions; propose the rest | Reviews exceptions and samples |
 | 4 | Act and report | Post eligible reversible items subject to the common safeguards [review S5-11]; report daily | Reviews the report |
 
-[review S5-10] Payment release and filing, including nil returns, end at level 2 for every agent. A named authorised person releases the frozen instruction or signs the filing. For other external sends (approved templates or invoice registration), default to preparation. A human may separately grant dispatch by operation, destination, template, expiry, amount and volume. Audit each use.
+[review S5-10] Payment release and filing, including nil returns, end at level 2 for every agent. A named authorised person releases the frozen instruction or signs the filing. The reasons differ. A statutory filing is signed by an authorised person on the government portal, so no software or agent can give that signature. A payment release is separation of duties: whoever prepares a payment does not also let the money go. Everything up to that step may be automated within the grants and levels above: collecting data, computing, checking, reconciling, preparing the packet or payment file, reminding and recording the acknowledgement. This includes a prepared nil return, which then waits only for the signature. [decision OPUS-14] For other external sends (approved templates or invoice registration), default to preparation. A human may separately grant dispatch by operation, destination, template, expiry, amount and volume. Audit each use.
 
 ## Policy
 
@@ -156,6 +156,6 @@ Agents read untrusted content: supplier bills, e-mails, bank narrations, web pag
 | AGT-05 | Unified, keyboard-first review queue with batch and teach | P0 |
 | AGT-06 | Named supervisor, daily digest and accuracy dashboard | P1 |
 | AGT-07 | Automatic autonomy step-down on rising correction rate | P1 |
-| AGT-08 | Human payment release and filing. Bounded grants for other sends as above [review S5-10] | P0 |
+| AGT-08 | Human payment release and filing, with every step before the signature or release open to automation, a prepared nil return included [decision OPUS-14]. Bounded grants for other sends as above [review S5-10] | P0 |
 | AGT-09 | Tool separation between content-reading agents and money- or master-changing operations | P0 |
 | AGT-10 | Tenant choice of model provider and region; field masking before model calls [review S5-14] | P0 |

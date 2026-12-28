@@ -299,7 +299,7 @@ The 6% service scheme needs turnover of ₹50 lakh or less (`01-013`). A scheme 
 | Rewards and benefits | Section 393(1) (old 194R) | 10%, above ₹20,000 (`02-045`) |
 | No valid PAN | Section 397(2) | Higher rate (`02-113`) |
 
-The definition of commission in the Act excludes securities in one of its three limbs (`S-FIN-009`). Whether tax applies to an AP's brokerage share is a point for the accountant; [core] the settlement matcher takes the principal's statement as fact and does not compute an expectation unless set.
+The definition of commission in the Act excludes securities in one of its three limbs (`S-FIN-009`). Whether tax applies to an AP's brokerage share is a point for the accountant; [core] the [feed inbox](/core/external-subledgers/) keeps the principal's statement as received, and the settlement matcher computes no expected amount unless the entity sets one [decision OPUS-17].
 
 A resident individual may file a nil-deduction declaration covering insurance commission in Form 121 (`02-105`, `02-285`). A lower-deduction certificate is applied until it expires (`02-112`).
 
@@ -371,16 +371,16 @@ Context only.
 
 | Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Commission, reversal and clawback accounts | [core] | Chart overlay | Day one |
-| Registrations, principals, business records | [core] | Field definitions | Day one |
-| Statement import and matching | [core] | File map, register | Day one |
-| Reverse and forward charge by principal and entity type | [core] | Rule-pack parameter, account bindings | Day one |
-| ITC apportionment counting reverse-charge turnover | [core] | Account bindings | Day one |
+| Commission, reversal and clawback accounts | [core] · sector configuration | Chart overlay | Day one |
+| Registrations, principals, business records | [core] · sector configuration | Field definitions | Day one |
+| Statement import and matching | [core] · sector configuration | File map, register | Day one |
+| Reverse and forward charge by principal and entity type | [core] · India statutory pack, sector configuration | Rule-pack parameter, account bindings | Day one |
+| ITC apportionment counting reverse-charge turnover | [core] · India statutory pack | Account bindings | Day one |
 | TDS receivable and match | [core] | Report | Day one |
-| Sub-agent payouts | [core] | Account bindings, document template | Day one |
-| Invoices with registration numbers | [core] | Document template | Day one |
-| Compliance calendar | [core] | Register | Next |
-| Insurer, registrar and lender feeds | [core] | File map | Next |
+| Sub-agent payouts | [core] · sector configuration | Account bindings, document template | Day one |
+| Invoices with registration numbers | [core] · sector configuration | Document template | Day one |
+| Compliance calendar | [core] · sector configuration | Register | Next |
+| Insurer, registrar and lender feeds | [core] · sector configuration | File map | Next |
 | Agent that explains short payments | [core] | Job template | Later |
 
 ## Requirements

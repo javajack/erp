@@ -138,7 +138,7 @@ The coverage check searched the specifications by term and read the matching req
 | Feature | Products that have it (claim ids) | Our specification | Verdict | Importance |
 |---|---|---|---|---|
 | Billing offline with later synchronisation | Vyapar (`06-119`), Marg ERP (`06-106`, offline desktop) | MOD-POS-R-009 to MOD-POS-R-013; SEC-RET-R-016 | Covered | Differentiator |
-| Billing on a phone | Vyapar (`06-119`), myBillBook (`06-127`), Zoho Invoice (`06-181`), Marg Books (`06-027`), Swipe (`06-305`) | The [phone counter](/ai/human-experience/#mobile) supports camera and paired scans, offline receipts and shift reconciliation (HUX-03, HUX-06) [review S5-69] | Covered | Table stakes |
+| Billing on a phone | Vyapar (`06-119`), myBillBook (`06-127`), Zoho Invoice (`06-181`), Marg Books (`06-027`), Swipe (`06-305`) | The [phone counter](/modules/point-of-sale/#phone-counter) (MOD-POS-R-020) is a supported billing device with camera and paired scans, offline bills and shift reconciliation; its [screens](/ai/human-experience/#mobile) are in HUX-03 and HUX-06 [review S5-69] [decision OPUS-4] | Covered | Table stakes |
 | Several tenders on one bill, including cash and UPI | Vyapar (`06-123`), myBillBook (`06-346`) | MOD-POS-R-007; SEC-RET-R-017 | Covered | Differentiator |
 | UPI QR and payment links on bills | Vyapar (`06-151`), myBillBook (`06-346`), TallyPrime (`06-083`), Khatabook (`06-156`) | SAL-04 on [sales and receivables](/workflows/sales-and-receivables/); electronic tenders on [point of sale](/modules/point-of-sale/) | Covered | Table stakes |
 | Customer credit ledger at the counter (udhaar) | Khatabook (`06-156`, `06-269`) | SEC-RET-R-030; credit part of a bill on [point of sale](/modules/point-of-sale/) | Covered | Niche |

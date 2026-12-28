@@ -135,6 +135,13 @@ After the decisions were applied, four independent reviews read the pages in ful
 | Negative rates and SWEEP-R2-7 [review S2-36] | Negative commercial prices can warn. An exchange rate used in a calculation is always positive. Preserve original currency pending a usable rate. Balance residuals within the rounding bound or by the user's choice of unassigned posting, including a recorded standing choice. Otherwise keep the draft. |
 | POS-5 and SWEEP-R1-9 [review S2-36] | Read "first open date" with invariant K5. A late bill whose date is still open posts on its bill date. For a locked date, an ordinary sync posts on the first open date, linked to the bill date, with a note. An actor with the right to post in the locked period may post on the bill date. In summary mode the late bill enters a linked supplement. No approval is needed by default. |
 | POS-1 and POS-3 [review S2-36] | In summary mode sync records the issued bill and pending effects once. Post its stock and journal together as part of the sealed summary. Late bills are supplements. Offline stock shortages never discard a sale. |
+| POS-5 and MFG-5 [decision OPUS-5] | The decision lines on the module pages are restored to their first wording. The later behaviour now stands beside them as follow-ups dated 28 December 2026. |
+| SWEEP-R1-12 [decision OPUS-12] | Cash short or over is a check at level warn and appears on the [owner's daily exception list](/workflows/reporting/#daily-and-month-end-views). Ask for a reason and ask for approval stay options of the entity. This replaces the default level ask for a reason. |
+| Cancelling a counter bill whose loyalty points were already spent [decision OPUS-12] | Allowed at level warn, with an optional reason, and shown on the owner's daily exception list. This replaces "with a reason". |
+| Voids after payment, similar photos, payment requests above dues, till and count differences, unbilled tickets [decision OPUS-12] | These protect only the business itself, so they warn and go to the owner's daily exception list. Checks that protect someone outside, and separation of duties, are unchanged. |
+| Close with documents still open (CORE-7, GD-B-016) [decision OPUS-10] | Late documents after a soft close follow [period close](/workflows/period-close/). |
+| Manufacturing needs inventory [review S2-15] [decision OPUS-7] | Inventory is recommended, not required. [Without inventory](/modules/manufacturing/#without-inventory) states what the core does instead. |
+| Count and custody rules of the inventory module [decision OPUS-6] | One section, [physical evidence and counts](/modules/inventory/#physical-evidence-and-counts), replaces the two that overlapped. |
 
 ## Posting rules accepted into the catalogue
 

@@ -318,7 +318,7 @@ Two different documents come from the same ledger.
 | Drill-down | Head to accounts to ledger lines | Line to note to ledger lines |
 | Options | Editable placements (below) | T-form supporting view; unit |
 
-The LLP balance sheet is the non-corporate face above with these owner lines: partners' funds, comprising partners' contribution, partners' current account, and reserves and surplus (`R-FS-063`). Partner notes are per partner for both accounts and disclose the agreed contribution (`R-FS-064`, `04-207`). The profit and loss face is the same, including the partners' remuneration line. The rule's words join the two audit limits with "or", while the form asks each limit separately; warn and request professional review when either limit is crossed. For Form 8 flag auditor certification if turnover exceeds ₹40 lakh or the partners' contribution obligation exceeds ₹25 lakh. Compare contribution received to Form 11 separately. The specimen crosses turnover alone. Show the likely filing consequence, leaving the books usable. `R-SW-024` [review S2-47]
+The LLP balance sheet is the non-corporate face above with these owner lines: partners' funds, comprising partners' contribution, partners' current account, and reserves and surplus (`R-FS-063`). Partner notes are per partner for both accounts and disclose the agreed contribution (`R-FS-064`, `04-207`). The profit and loss face is the same, including the partners' remuneration line. The rule's words join the two audit limits with "or", while the form asks each limit separately; warn and request professional review when either limit is crossed. Default to an audit in that case, as practice does, and show that the rule's own words exempt an LLP within either limit (`S-LIT-042`) [review L2-087]. For Form 8 flag auditor certification if turnover exceeds ₹40 lakh or the partners' contribution obligation exceeds ₹25 lakh. Compare contribution received to Form 11 separately. The specimen crosses turnover alone. Show the likely filing consequence, leaving the books usable. `R-SW-024` [review S2-47]
 
 ### Statement of Account and Solvency, Part B
 
@@ -651,7 +651,7 @@ Independent check on 27 December 2026. Claims for this page and its companion (`
 
 ## Open questions from review
 
-[review S2-50] Confirm current Form 8 fields against the live utility, the audit conclusion where only one threshold is exceeded, exact ITR and tax audit utility validation by year, and regulator-specific non-profit layouts. The MCA instruction kit settles the webform certification test separately.
+[review S2-50] [review L2-088] Confirm current Form 8 fields against the live utility, exact ITR and tax audit utility validation by year, and regulator-specific non-profit layouts. The MCA instruction kit settles the webform certification test separately.
 
 ### Not verified and open questions
 

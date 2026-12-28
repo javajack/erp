@@ -264,18 +264,22 @@ A rule labelled unverified never drives an automatic deduction; the run goes on,
 | `attendance.record.preview`, `.commit`, `attendance.correct.preview`, `.commit` | preview, commit [review S2-30] | Punches and corrections |
 | `payroll.run.preview` | preview | Slips, days, tax trace, journal and exceptions |
 | `payroll.run.commit` | commit | Post the register |
-| `payroll.run.cancel.preview`, `.commit` | preview, commit | Reversal and effects |
+| `document.cancel.preview`, `.commit` ([core]) | preview, commit | Reversal of a run and its effects. Named `payroll.run.cancel` until 28 December 2026 |
 | `payroll.payment.propose.preview`, `.commit` | preview, commit [review S2-30] | Payment proposal for release |
 | `payroll.slip.explain` | query | How each amount was reached |
 | `payroll.provision.preview`, `.commit` | preview, commit | Monthly or actuarial provision |
-| `settlement.preview`, `.commit` | preview, commit | Full and final |
-| `claim.*`, `advance.*` | preview, commit | The core operations, with HR rules |
+| `final_settlement.preview`, `.commit` | preview, commit | Full and final. Named `settlement` until 28 December 2026, which clashed with the settlement of open items |
+| `payroll.site_pack.preview`, `.commit` | preview, commit | Site and month evidence pack |
+| `expense_claim.*`, `payment.*` ([core]) | preview, commit | The core operations, with HR rules, for staff claims and advances |
+| `payroll.site_pack.preview`, `.commit` | preview, commit | Site compliance pack for one site and month (MOD-PAY-R-021) [decision OPUS-9] |
 | `payroll.reconcile`, `payroll.dues` | query | Ties and statutory dues |
 | `hr.record.preview`, `.commit` | preview, commit | Recruitment, performance (optional, built later [decision PAY-5]) and other records |
 
+Routes, MCP tools, permissions, retry rules and events of these operations are in the [operation catalogue](/ai/operation-catalogue/), which is the single source for names.
+
 [review S2-30] Separate change and approval of bank details, claim approval and payment release. Enforce on delegated agents too. Bind release to verified beneficiary version and outstanding slip shares. Mask salary, identifiers, accounts and proofs in exports, logs and tool errors unless specifically granted.
 
-[review S2-30] `payroll.site_pack.preview` and `.commit` assemble permitted site-month rosters, wage registers, attendance, vacancies, client bill differences, licence, payslip and deposit evidence. Reconcile person-shifts once across sites. Show missing evidence and release status, with separate permission to share.
+[module: payroll and HR] The site compliance pack is MOD-PAY-R-021. [decision OPUS-9] [review S2-30] `payroll.site_pack.preview` and `.commit` assemble permitted site-month rosters, wage registers, attendance, vacancies, client bill differences, licence, payslip and deposit evidence. Reconcile person-shifts once across sites. Show missing evidence and release status, with separate permission to share.
 
 ## Working beside an external feed
 
@@ -312,6 +316,7 @@ A rule labelled unverified never drives an automatic deduction; the run goes on,
 | MOD-PAY-R-018 | Enabling loads opening balances and year-to-date figures and ties them to control accounts. A date inside a period, or an unmet need, is a check at level ask for a reason [decision SWEEP-R1-6] | C8 |
 | MOD-PAY-R-019 | The payroll register feed and the module cannot both post for one entity, branch and business date [decision MC-4] [review S2-29]. HR records without pay calculation do not post, so they may run beside the feed [decision PAY-6] | C8 |
 | MOD-PAY-R-020 | A multi-entity pay run is one balanced register per employing entity | C1, [payroll statutory](/compliance/payroll-statutory/#finance-controls) |
+| MOD-PAY-R-021 | [module: payroll and HR] The site compliance pack assembles, for one site and month, the roster, wage register, attendance, licence, payslip and deposit evidence, shows what is missing and is shared only with permission. It posts nothing [decision OPUS-9] | C4, C9, Design decision: clients ask contractors for this evidence |
 
 ## Decisions taken
 
@@ -345,4 +350,4 @@ A rule labelled unverified never drives an automatic deduction; the run goes on,
 
 ## Open questions from review
 
-[review S2-31] [review S2-68] Confirm the portal rounding of September prorated figures and treatment of incomplete attendance against live validations. Confirm current ESI filing layouts and state-by-state professional tax, welfare fund, overtime and minimum-wage notifications. The coverage tests above do not establish those details.
+[review S2-31] [review S2-68] The scheme rounds each contribution to the nearest rupee and ESI rounds each share up (`S-LIT-034`, `S-LIT-030`). [review L2-079] Confirm the portal's own check of September prorated figures and treatment of incomplete attendance against live validations. Confirm current ESI filing layouts and state-by-state professional tax, welfare fund, overtime and minimum-wage notifications. The coverage tests above do not establish those details.

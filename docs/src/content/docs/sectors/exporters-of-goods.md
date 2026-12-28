@@ -7,7 +7,7 @@ sidebar:
 
 [pack] SEC-EXP requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. See [operation owners](#what-the-pack-contains) for [module: trade]. Apply the [layer map](/product/layer-map/) across channels.
 
-Law is stated as on 27 December 2026. Every statutory figure is a rule-pack parameter with an effective date. Amounts and exchange rates in the examples are illustrations.
+Law is stated as on 28 December 2026. Every statutory figure is a rule-pack parameter with an effective date. Amounts and exchange rates in the examples are illustrations.
 
 Terms used on this page:
 
@@ -147,13 +147,13 @@ For e-invoice-covered suppliers, export invoices are within e-invoicing; the tur
 | Export sales | | ₹8,50,000 |
 | Freight and insurance recovered | | ₹85,000 |
 
-**J4. Freight and insurance bill for that shipment.** GST as charged on the supplier's invoice; ₹4,000 is illustrative.
+**J4. Freight ₹60,000 by sea and insurance ₹20,000 for that shipment.** The tax shown is 5% on the vessel freight and 18% on the insurance, ₹3,000 and ₹3,600. The amounts are illustrative and the supplier's invoice decides. The exemption for export freight ended on 30 September 2022 `S-TRN-021`.
 
 | Account | Debit | Credit |
 |---|---:|---:|
 | Export freight and insurance | ₹80,000 | |
-| Input IGST | ₹4,000 | |
-| Trade payable, forwarder | | ₹84,000 |
+| Input IGST | ₹6,600 | |
+| Trade payable, forwarder | | ₹86,600 |
 
 **J5. Balance of J2 received: USD 8,000 at ₹86.20, bank charges ₹1,200.**
 
@@ -200,7 +200,7 @@ For e-invoice-covered suppliers, export invoices are within e-invoicing; the tur
 | Bank | ₹81,000 | |
 | GST refund receivable, credit route | | ₹81,000 |
 
-**J11. Drawback ₹12,000 and RoDTEP ₹6,800 accrued on a shipment of 2026.** Amounts come from the rate schedules in force on the shipping bill date.
+**J11. Drawback ₹12,000 and RoDTEP ₹6,800 accrued on a shipment of 2026.** For RoDTEP the let export order date, the day customs clears the goods for export, decides eligibility and rate `S-LGS-049`. Drawback takes the dated drawback schedule.
 
 | Account | Debit | Credit |
 |---|---:|---:|
@@ -266,7 +266,7 @@ An export of goods is zero-rated. The exporter picks a route per shipment.
 | Cash effect | No tax paid on output | Tax paid, then refunded |
 | Conditions to watch | Export within three months of invoice, else tax and interest within fifteen days `S-EXP-002`; a default suspends the facility (`01-407`) | Shipping bill and GSTR-1 must agree (`01-295`) |
 
-Rule 96(10), which closed the IGST route to users of certain concessional procurement schemes, was omitted by notification from 8 October 2024. CBIC Circular 264/10/2026 of 26 October 2026 now treats the omission as effective from 23 October 2017 for pending proceedings `S-EXP-006`. [core] The tax engine must not apply the restriction when recomputing an open period; concluded cases need accountant review.
+Rule 96(10), which closed the IGST route to users of certain concessional procurement schemes, was omitted by notification from 8 October 2024. CBIC Circular 264/10/2026 of 26 October 2026 now treats the omission as effective from 23 October 2017 for pending proceedings `S-EXP-006`. [core] The tax engine must not apply the restriction when recomputing an open period; concluded cases need accountant review. The circular treats rules 89(4A) and 89(4B) the same way `S-LGS-041`.
 
 ### Refund of accumulated credit
 
@@ -290,13 +290,16 @@ GSTR-1 Table 6A carries each export invoice with shipping bill number, date and 
 | SEZ unit or developer | Zero-rated for authorised operations (`01-390`); Table 6B (`11-044`) |
 | Overseas agent commission | Intermediary place of supply follows the recipient from 30 March 2026 `S-EXP-033`; a supplier abroad and recipient in India is an import of service for reverse charge (`11-028`) |
 | Freight and insurance charged to the buyer | Part of the value of the supply `S-EXP-043` |
+| Freight and insurance bought for the export | Taxed since the export freight exemption ended on 30 September 2022 `S-TRN-021`. Rate parameters default to 5% for transport by vessel and 18% for air and insurance; the supplier's invoice is what gets posted, and a different rate is noted at inform |
+| Tax paid under a LUT default, money or goods later in order | No refund step is written in rule 96A `S-LGS-036`. Keep the tax as a recoverable claim under review, not as income, and prompt a refund application on receipt. The accountant confirms the claim |
 | E-way bill | As for other goods for road movement to the port (`13-227`) |
 
 ## Income tax and other levies
 
 | Topic | Rule | Basis |
 |---|---|---|
-| Remittance to a non-resident (commission, services) | Form 145, with an accountant's Form 146 where the rules require it (above ₹5 lakh for taxable payments without an officer's certificate) | `02-335`, `11-114`, `11-118` |
+| Is overseas agent commission taxable in India? | It is taxed here if the agent has a business connection in India or is paid for managerial, technical or consultancy work `S-EXP-057`. The pack proposes "not chargeable" when the agent record says all work is outside India with no establishment here, and warns if the scope includes market research or advice. The facts decide, so keep the agreement and let the accountant confirm | Default setting, not settled law |
+| Remittance to a non-resident (commission, services) | Form 145, with an accountant's Form 146 where the rules require it (above ₹5 lakh for taxable payments without an officer's certificate). A short list of remittances needs no Form 145 when not chargeable `S-LIT-026`; agent commission is not read as being on it | `02-335`, `11-114`, `11-118` |
 | Purchase of goods from a resident | Tax at 0.1% above ₹50 lakh per seller, buyer turnover above ₹10 crore | `02-043` |
 | Cash receipts | The core cash-receipt restriction applies (section 186, old section 269ST) | `11-093` |
 | Tax audit | Section 63 thresholds | `02-366` |
@@ -320,31 +323,35 @@ The 2026 regulations apply from 1 October 2026 `S-EXP-011` and the 2026 Directio
 | Matter | Rule | Basis |
 |---|---|---|
 | Export declaration | Deemed filed with the shipping bill at EDI ports | `S-EXP-012` |
-| Realisation period | Nine months from shipment, or from sale out of an overseas warehouse | `S-EXP-013` |
-| Rupee invoicing or settlement | Twelve months | `S-EXP-014` |
+| Realisation period | Nine months from shipment, or from sale out of an overseas warehouse | `S-EXP-013` `S-LGS-037` |
+| Rupee invoicing or settlement | Twelve months; either one is enough, so a foreign currency invoice settled in rupees qualifies | `S-EXP-014` `S-LGS-037` |
 | Extension | By the AD bank on reasons | `S-EXP-015` |
 | Small entries | Up to ₹10 lakh per shipping bill, closure on the exporter's declaration, quarterly if preferred | `S-EXP-016` |
 | Short realisation | AD bank may allow reduction; up to ₹10 lakh on declaration | `S-EXP-017` |
 | Set-off with import payables | With the same overseas party or group, with AD permission, within the realisation period | `S-EXP-018` |
 | Third-party receipt | With AD permission | `S-EXP-019` |
-| Advance | Same AD bank for advance and proceeds, unless both are told | `S-EXP-020` |
+| Advance | Same AD bank for advance and proceeds, unless both are told. No fixed shipment period was seen in the 2026 text, so hold the contract shipment date and the limit the bank gives; one year is not built in | `S-EXP-020` |
+| Caution list | An exporter listed on 30 September 2026 stays under the old order until removed; store the status and its date | `S-LGS-040` |
+| Payment aggregator | At most ₹25 lakh per transaction; warn above it and suggest a bank wire | `S-LIT-049` |
 | Long overdue | More than one year past due: further exports only against full advance or irrevocable letter of credit | `S-EXP-021` |
 | Merchanting trade | Six months between outward and inward legs | `S-EXP-022` |
 
-The period in force is chosen by shipment date; older shipments keep the rule that applied to them until the bank confirms otherwise (Design decision: transition treatment was not verified).
+The period in force is chosen by shipment date; older shipments keep the rule that applied to them until the bank confirms otherwise. The 2026 regulations save things done before the change `S-LGS-039`, and banks may handle earlier transactions `S-LGS-038`, but neither text says in terms how an old due date runs. The old due date is therefore the default and the nine-month date is shown as an early reminder (Design decision; confirm with the bank).
 
 ### Export incentives and schemes
 
-| Scheme | What the software needs | Status on 27 December 2026 |
+| Scheme | What the software needs | Status on 28 December 2026 |
 |---|---|---|
 | Duty drawback | Tariff item, rate and cap by date; claim on the shipping bill; recovery if not realised `S-EXP-026` | Operating; rate schedule is a parameter |
 | RoDTEP | Eligibility, rate, cap, scrip ledger `S-EXP-025` | Notified only up to 31 December 2026 `S-EXP-024`; no later notification was found |
 | RoSCTL (apparel and made-ups) | Eligibility, rate, cap, scrip ledger | Extended only up to 31 December 2026 `S-EXP-049` |
 | Advance authorisation | Duty-free inputs register, value addition of at least 15% `S-EXP-028`, obligation within 18 months `S-EXP-027` | Operating |
-| EPCG | Duty saved, six times obligation in six years `S-EXP-029` | Operating |
+| EPCG | Duty saved, six times obligation in six years `S-EXP-051`; half by the end of year four and the rest in years five and six `S-EXP-052`; extension of up to two years on a fee, with no longer period named for MSMEs `S-EXP-053` | Operating |
 | Interest subvention (MSME) | 2.75% on listed tariff lines `S-EXP-035`, ₹50 lakh a year ceiling `S-EXP-036` | Notified January 2026 |
 
-[core] Warn before accrual and default to tracking RoDTEP or RoSCTL by itself on a shipping bill dated 1 January 2027 or later until the dated rule confirms continuation. A hand entry is allowed with a reason. [decision SWEEP-SEC1-14]
+[core] Warn before accrual and default to tracking RoDTEP or RoSCTL by itself on a shipment whose let export order is dated 1 January 2027 or later until the dated rule confirms continuation. A hand entry is allowed with a reason. [decision SWEEP-SEC1-14] A bill filed in December and cleared in January therefore falls outside the notified period `S-LGS-049`, so the pack warns on every December bill not yet cleared.
+
+- 28 December 2026: the date basis for RoDTEP and RoSCTL is the let export order. It replaced the shipping bill date used here before. What the decision allows has not changed.
 
 ### Export finance and insurance
 
@@ -384,17 +391,17 @@ Exporters rarely run franchises. Multi-location exporters may have several GSTIN
 | Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
 | Multi-currency ledger, open items, restatement | [core] | Account bindings | Day one |
-| Export accounts | [core] | Chart overlay | Day one |
-| IEC, AD code, LUT, shipment fields | [core] | Field definitions | Day one |
-| Export invoice, proforma, packing list | [core] [module: trade] | Document template | Day one |
-| Shipment tracker and shipping bill register | [core] | Register, report | Day one |
-| Table 6A, refund working | [core] | Rule-pack parameter, report | Day one |
-| Realisation and EDPMS tracking | [core] | Register, report | Day one |
-| Incentive accrual and scrip ledger | [core] | Account bindings, register | Next |
-| Authorisation obligation register | [core] | Register | Next |
-| Packing credit and forwards | [core] | Account bindings | Next |
-| Bank, ICEGATE and e-BRC imports | [core] | File maps | Next |
-| Mismatch diagnosis and claim drafting | [core] | Checklists and templates | Later |
+| Export accounts | [core] · sector configuration | Chart overlay | Day one |
+| IEC, AD code, LUT, shipment fields | [core] · sector configuration | Field definitions | Day one |
+| Export invoice, proforma, packing list | [core] [module: trade] · sector configuration | Document template | Day one |
+| Shipment tracker and shipping bill register | [core] · sector configuration | Register, report | Day one |
+| Table 6A, refund working | [core] · India statutory pack, sector configuration | Rule-pack parameter, report | Day one |
+| Realisation and EDPMS tracking | [core] · sector configuration | Register, report | Day one |
+| Incentive accrual and scrip ledger | [core] · sector configuration | Account bindings, register | Next |
+| Authorisation obligation register | [core] · sector configuration | Register | Next |
+| Packing credit and forwards | [core] · sector configuration | Account bindings | Next |
+| Bank, ICEGATE and e-BRC imports | [core] · sector configuration | File maps | Next |
+| Mismatch diagnosis and claim drafting | [core] · sector configuration | Checklists and templates | Later |
 
 ## Requirements
 
@@ -422,7 +429,7 @@ A check on this page is at level warn unless another level is stated; the entity
 | SEC-EXP-R-011 | Under LUT the system must warn from 60 days after invoice without export evidence and, after the three months or extension, compute tax and interest for payment within fifteen days. [India] | `S-EXP-002` |
 | SEC-EXP-R-012 | Before GSTR-1 filing the system must compare invoice number, date, value and IGST with the shipping bill and list every difference. | `01-295` |
 | SEC-EXP-R-013 | A correction to a reported export must be an amendment entry with a link to the original; the filed row must not be edited. | Design decision: audit trail. |
-| SEC-EXP-R-014 | Courier and postal exports must use their own declaration type, with no value cap applied to courier consignments from 1 April 2026. [India] | `S-EXP-032` |
+| SEC-EXP-R-014 | Courier and postal exports must use their own declaration type, with no value cap applied to courier consignments from 1 April 2026. A postal export uses form PBE-III for e-commerce and PBE-IV otherwise, and the incentive choice is recorded when the form is prepared. [India] | `S-EXP-032` `S-EXP-054` |
 
 ### Refunds
 
@@ -456,11 +463,11 @@ A check on this page is at level warn unless another level is stated; the entity
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-EXP-R-033 | Incentive accrual must take rate, cap and validity from parameters dated by shipping bill. With no valid parameter nothing accrues by itself and an exception is raised; a user may enter an accrual by hand with a reason. A hand entry names its shipping bill, and an accrual worked later for that bill takes it into account, so the incentive on a bill is accrued once. [decision SWEEP-SEC1-14] | `S-EXP-024`; Design decision: never guess a rate. |
+| SEC-EXP-R-033 | Incentive accrual must take rate, cap and validity from dated parameters. RoDTEP and RoSCTL read them by let export order date, and a bill filed but not cleared before the scheme's last date raises a warning. With no valid parameter nothing accrues by itself and an exception is raised; a user may enter an accrual by hand with a reason. A hand entry names its shipping bill, and an accrual worked later for that bill takes it into account, so the incentive on a bill is accrued once. [decision SWEEP-SEC1-14] | `S-EXP-024` `S-LGS-049`; Design decision: never guess a rate. |
 | SEC-EXP-R-034 | Accrual must be recognised only when collection is reasonably certain, and reversed with a reason if the claim fails. | `S-EXP-042` |
 | SEC-EXP-R-035 | A RoDTEP scrip must have its own ledger of generation, use and balance; use must tie to a bill of entry. | `S-EXP-025` |
 | SEC-EXP-R-036 | Drawback on unrealised proceeds must raise a repayment review. [India] | `S-EXP-026` |
-| SEC-EXP-R-037 | Each authorisation must track duty-free imports, consumption and qualifying exports, with obligation due date and balance. | `S-EXP-027` `S-EXP-029` |
+| SEC-EXP-R-037 | Each authorisation must track duty-free imports, consumption and qualifying exports, with obligation due date and balance. The due date and value addition printed on the authorisation override the general parameter. An EPCG authorisation also has a first-block date at the end of year four, with a warning before it. | `S-EXP-027` `S-EXP-051` `S-EXP-052` |
 | SEC-EXP-R-038 | An advance authorisation must show achieved value addition and warn below the parameter (15% unless the product is listed otherwise). [India] | `S-EXP-028` |
 | SEC-EXP-R-039 | The system must warn before RoDTEP or another scheme parameter expires. | `S-EXP-024` |
 
@@ -497,17 +504,17 @@ A check on this page is at level warn unless another level is stated; the entity
 | No. | Situation | Treatment |
 |---|---|---|
 | 1 | Buyer pays USD 9,500 against USD 10,000 (value ₹8,50,000) after a quality claim, rate unchanged | AD bank allows reduction on declaration `S-EXP-017`. Dr Bank ₹8,07,500, Dr Sales allowance ₹42,500, Cr receivable ₹8,50,000. Review refund and incentive repayment on the short part `S-EXP-004` `S-EXP-026`. |
-| 2 | Goods return after export | Credit note with original references; record re-import on a bill of entry; repay drawback, scrip and refund as the customs rules require. Accountant review; the re-import conditions were not verified. |
-| 3 | Shipment not sailed within three months under LUT | Pay tax and interest within fifteen days unless extended `S-EXP-002`. Dr IGST paid recoverable, Dr Interest, Cr Bank. |
+| 2 | Goods return after export | Credit note with original references; record re-import on a bill of entry; list the benefits taken on that shipping bill for repayment. The duty relief and its time limit come from the exemption entry in force, which the customs broker confirms before duty is computed. |
+| 3 | Shipment not sailed within three months under LUT | Pay tax and interest within fifteen days unless the Commissioner allows more time `S-EXP-002` `S-EXP-056`; record the order and its new date. Dr IGST paid recoverable, Dr Interest, Cr Bank. |
 | 4 | Invoice number on shipping bill differs from GSTR-1 | Warn of a possible hold. Verify the error and prepare a linked correction. Keep the latest actual customs response. No journal. |
 | 5 | Courier parcel of ₹15 lakh | Accept; no courier value cap `S-EXP-032`. Refund and incentive follow the declaration type. |
 | 6 | Shipped on 28 March, on-board dated 3 April | Recognition follows the Incoterm event and evidence; realisation and refund clocks use the export date. |
 | 7 | Advance received, order cancelled and advance cannot be refunded | AD bank may close the advance entry on reasons. Dr Advance, Cr Other income, at level ask for a reason; approval is an option the entity may set [decision SWEEP-SEC1-8] |
 | 8 | Buyer's group company pays | Post the receipt. Allocating it to the invoice with no AD permission recorded for third-party receipt `S-EXP-019` is a check at level warn [decision SWEEP-SEC1-23] |
 | 9 | Export receivable set off against an import bill | Dr Trade payable, Cr Overseas receivable at booked rates, difference to exchange gain or loss, with AD reference `S-EXP-018`. |
-| 10 | Shipping bill dated 31 December 2026 and another dated 1 January 2027 | RoDTEP and RoSCTL accrue by themselves on the first only, unless an extension is loaded `S-EXP-024` `S-EXP-049`; the second raises an exception, and a hand entry needs a reason [decision SWEEP-SEC1-14] |
+| 10 | Let export order dated 31 December 2026, and another dated 1 January 2027 on a shipping bill filed in December | RoDTEP and RoSCTL accrue by themselves on the first only, unless an extension is loaded `S-EXP-024` `S-EXP-049` `S-LGS-049`; the second raises an exception, and a hand entry needs a reason [decision SWEEP-SEC1-14] |
 | 11 | Buyer insolvent, ECGC claim accepted for part | Dr Bank for the claim, Dr Bad debt for the rest, Cr receivable. Check drawback recovery exception `S-EXP-026`. |
-| 12 | Proceeds received after refund was repaid | Claim again within three months of realisation, where realisation was within the period the RBI permitted `S-EXP-045`: Dr Refund receivable, Cr Refund repaid recoverable. |
+| 12 | Proceeds received after refund was repaid | Claim again within three months of realisation, where realisation was within the period the RBI permitted `S-EXP-045`. The rule names no form, so the task holds the evidence and the letter to the officer `S-EXP-055`: Dr Refund receivable, Cr Refund repaid recoverable. |
 | 13 | Merchant exporter misses 90 days | The supplier's concessional rate fails `S-EXP-010`; supplier raises a debit note for differential tax, buyer books it. |
 | 14 | Forward cancelled because the shipment slips | Gain or loss on cancellation to profit or loss at once `S-EXP-040`. |
 | 15 | Domestic sale and export of the same batch | Allocate stock by shipment; only the exported quantity counts toward obligation and incentives. |
@@ -515,22 +522,13 @@ A check on this page is at level warn unless another level is stated; the entity
 
 ## Not verified and open questions
 
-- Whether RoDTEP will continue after 31 December 2026, and current RoDTEP and drawback rates by tariff item.
-- The rules read from a 2020 Act copy and a 2021 rules copy may have later amendments, including to rules 89, 96 and 96A.
-- Rule 96A wording is for goods not exported within three months; current extension procedure was not checked.
-- The primary text of Notifications 40/2017, 41/2017, 01/2023 and 48/2017; they were read through a handbook or a guide.
-- The form for re-claiming a refund repaid for non-realisation.
-- A longer EPCG obligation period for MSMEs, reported by one commercial guide and not found in an official text.
-- Shipment period against export advances: none was seen in the 2026 regulations; confirm with the AD bank.
-- FEMA transition for shipments made before 1 October 2026.
-- EDPMS duties under the Directions, caution listing and e-commerce specific provisions.
-- Full terms of EPCG (block-wise obligation) and advance authorisation exceptions; EPCG figure is secondary.
-- Current export credit tenor and interest rules after 30 June 2026; current status of the RELIEF scheme.
-- Re-import of returned export goods: customs duty and benefit repayment.
-- Tax deduction on commission to a non-resident agent: chargeability was not checked.
-- Postal export procedure and benefits.
-- The twelve-month period for exports invoiced or settled in rupees rests on the text of the September 2026 amendment (`S-EXP-014`), so the earlier doubt about it is closed. How the bank classes a shipment invoiced in foreign currency and settled in rupees should be confirmed with the AD bank.
-- GST rate on ocean and air freight and on export insurance.
+- No notification carrying RoDTEP or RoSCTL past 31 December 2026 was found on 28 December 2026, and current drawback and RoDTEP rates by tariff item must be loaded from the official schedules (needs live access).
+- Whether the old realisation period continues for goods shipped before 1 October 2026 is an inference from the saving words, so the bank should confirm it (needs adviser).
+- The live EDPMS and caution-list status of an exporter is known only to the bank, and the pack shows only what the bank reports (needs live access).
+- The export credit tenor and interest terms after 30 June 2026, and the status of the RELIEF scheme, were not found in an official text, so the bank sanction supplies them (needs live access).
+- The current customs exemption entry, time limit and benefit repayment for returned export goods depend on the case (needs adviser).
+- Whether commission to a particular non-resident agent is taxable in India turns on the agency agreement and where the work is done (needs adviser).
+- The refund route for tax paid under rule 96A after a late export or late receipt is not written in the rule (needs adviser).
 
 ## Verification
 
@@ -540,10 +538,15 @@ Checked on 27 December 2026: 42 statutory claims re-opened; 39 confirmed, 3 corr
 - `S-EXP-006`: the Rule 96(10) omission now reaches back to 23 October 2017 for pending proceedings, not 8 October 2024.
 - `S-EXP-018`: set-off is allowed only within the realisation period or its extension.
 
+Reviewed on 28 December 2026: open questions closed where a source settled them, and seven claims added (`S-EXP-051` to `S-EXP-057`). The merchant exporter and deemed export notifications (40/2017, 41/2017 and 48/2017) and Notification 01/2023 were read through a handbook or a guide, not in their primary text. The freight rates of 5% and 18% rest on secondary reading. The postal claim rests on a consultant note.
+
 ## Sources
 
 Primary
 
+- [DGFT Handbook of Procedures 2023, Chapter 5 (EPCG)](https://content.dgft.gov.in/Website/HBP_07_2026_Chapter_05.pdf)
+- [Foreign Trade Policy 2023, Chapter 5 (revised)](https://content.dgft.gov.in/Website/Chapter_5_Revised_FTP_v1.2.2.pdf)
+- [CBIC Circular on RoDTEP and RoSCTL dates](https://taxinformation.cbic.gov.in/api/cbic-circular-msts/download/1003368/ENG)
 - [CGST Rules, 2017 (CBIC consolidated, to 1 June 2021)](https://cbic-gst.gov.in/pdf/01062021-CGST-Rules-2017-Part-A-Rules.pdf)
 - [FEMA (Export and Import of Goods and Services) Regulations, 2026 (copy of RBI notification FEMA 23(R)/2026-RB)](https://www.caalley.com/fema26/NRAR23R16012026C1272B8B66944ED5A53741840B973363.pdf)
 - [FEMA 23(R) (Amendment) Regulations, 2026, 22 September 2026](https://m.rbi.org.in/Scripts/BS_FemaNotifications.aspx?Id=13714)

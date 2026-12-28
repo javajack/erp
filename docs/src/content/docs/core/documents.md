@@ -52,6 +52,8 @@ A large journal may be [posted or cancelled in the background](/workflows/journa
 
 **Proposed** exists for work that did not come from a person typing: an agent's bill capture, a bank-feed match, an import, a recurring template. It carries the evidence, a confidence value and the reason, and waits for policy to auto-accept it or for a person to review it. See [Agent model](/ai/agent-model/).
 
+[core] Each change of state has one event, named in the [event catalogue](/ai/operation-catalogue/#events). A posted document that is cancelled emits `document.reversed`, because its history stays and a reversal is added. A document withdrawn before posting has no journal, is kept as Cancelled and emits `document.cancelled`. The operations are `document.accept`, `document.reject`, `document.submit`, `document.approve`, `document.post`, `document.cancel` and `document.amend`. Accepting a proposal and approving a document are done by a person, on a first-party screen, and have no MCP tool.
+
 [review S1-72] Use the [command contract](/core/posting-engine/#command-contract). Each revision has an immutable ID, parent, stable document ID and state event history. Compare the expected head and state atomically on every transition. Awaiting rate retains draft evidence and approval reference. Resume once, returning material changes for renewed approval. Rejected proposals stay readable. Amended versions point to their replacement. Adjusted is a derived flag for linked notes, allowing several. Cancellation cannot race another active revision.
 
 ## Statutory sub-states
@@ -203,7 +205,7 @@ Releasing settlements on cancel is an entity setting, on by default, with a sepa
 
 | Document | Further effects | Check and resolve when [review S1-79] |
 |---|---|---|
-| Sales invoice or credit note | Gift-voucher and loyalty entries are reversed (a return restores the original's earnings); coupon use is released; withholding entries are cancelled; time-sheet and inter-company links are marked superseded by appended events. Where points it earned have been redeemed, cancellation is allowed with a reason (level: ask for a reason); the customer's points balance may go negative and then shows on the exception list [decision POS-8] [review S1-79] | It is included in a posted day-close or consolidated sale (post a linked adjustment against its summary share); it is not a return and a linked order is closed or on hold |
+| Sales invoice or credit note | Gift-voucher and loyalty entries are reversed (a return restores the original's earnings); coupon use is released; withholding entries are cancelled; time-sheet and inter-company links are marked superseded by appended events. Where points it earned have been redeemed, cancellation is allowed at level warn, with an optional reason [decision OPUS-12]; the customer's points balance may go negative and then shows on the exception list [decision POS-8] [review S1-79] | It is included in a posted day-close or consolidated sale (post a linked adjustment against its summary share); it is not a return and a linked order is closed or on hold |
 | Purchase bill or supplier note | Withholding entries are cancelled; asset records created from it are undone; the inter-company link records cancellation pending counterpart review; stock is reversed by the system that owns it: the [inventory module](/modules/inventory/), or an external system through its [feed](/core/external-subledgers/) [review S1-79] | It is not a return and a linked order is closed or on hold |
 | Receipt or payment | Settlements, exchange journals and bank matches as above | A release in step 1 cannot be completed |
 | Journal | Settlements, exchange journals and bank matches as above; amounts that had been moved from an order advance return to the order; balances of the related payment requests are restored | A release in step 1 cannot be completed |
@@ -361,7 +363,7 @@ Cancellation must state its effective date, immediate or at the end of the curre
 4. [core] Default to tracking only. Confirmed discounts use J037. On elected earned accrual use J037.1, settle by J037.2, resolve unused credit through J037.3 and adjust a failed accrual by J037.4. Apply cost differences via J187 and J186. J151.1 to J151.3 cover loss recoveries separately from stock write-off and input eligibility. Reconcile recognised claims to the receivable control at close.
 5. [module: trade] [Eligibility](/modules/trade/#supplier-capture-and-claims) adds price snapshots, serials and scheme quantities. It passes one proposal to this desk. A commercial credit and service invoice cannot claim the same benefit.
 
-[core] POST `claims` / `draft.prepare_claim` accepts origin shares and evidence and returns eligible and contested amounts. POST `claims/{id}:record` / `post.record_claim_event` takes decision, evidence, versions and optional note allocations and returns revised balances, events and posting IDs. GET `claims/{id}` / `find.get_document` shows the chain. The daily Collections job flags deadlines and proposes matches by issuer and reference. It cannot assert acceptance or pay a beneficiary.
+[core] A claim has a kind: principal scheme, price protection, return, service charge, platform dispute or tax refund. The debtor of a tax refund claim is the tax authority. POST `claims` / `draft.prepare_claim` accepts origin shares and evidence and returns eligible and contested amounts. POST `claims/{id}:record` / `post.record_claim_event` takes decision, evidence, versions and optional note allocations and returns revised balances, events and posting IDs. GET `claims/{id}` / `find.get_document` shows the chain. The daily Collections job flags deadlines and proposes matches by issuer and reference. It cannot assert acceptance or pay a beneficiary.
 
 [pack] Supply claim names, eligibility table inputs, proof lists, deadlines, letter templates and expected-margin reports.
 
@@ -377,6 +379,16 @@ Cancellation must state its effective date, immediate or at the end of the curre
 | Restricted mandate | For developers, grants and client funds, version account, eligible receipts, cumulative certificate, issuer, authorised share and prior draw. Available equals certified eligible total less confirmed draws and pending reservations. Replace cumulative certificates by difference. Link pending transfers to confirmed bank legs. Keep unknown outcomes reserved. Release failed portions on evidence |
 | Report submission | Freeze signed figures, filters, exclusions, margins, attachments, calculation versions, committed positions and as-known time. Compare later corrections to that exact lender or contract certificate by source line |
 | Reminder intent | Bind bill and balance versions, language, contact, consent, scope, content digest and authority. Recheck on dispatch. Mark obsolete after payment, consent change or revision and offer a refreshed draft. Reconcile unknown delivery before retry |
+
+[core] Operations that several sectors share:
+
+| Operation | Route and tool | Use |
+|---|---|---|
+| `note` | POST `notes` / `draft.prepare_note` | Credit or debit note against original lines: returns, shortages, principal credits, price differences |
+| `document.amend` | POST `documents/{id}:amend` / `draft.prepare_amendment` | Replacement version, or a linked document for the difference, after a mistake or later proof |
+| `agreement` | POST `agreements` / `draft.prepare_agreement` | Version of a [recurring agreement](#recurring-agreements), or of the terms a platform or partner statement is checked against |
+| `evidence.attach` | POST `evidence` / `draft.attach_evidence` | Bind a protected file to a record |
+| `evidence.link` | POST `evidence-links` / `draft.link_evidence` | Propose links between issuer observations, declarations and document lines. It changes coverage, never a balance |
 
 [core] Warn on stale proof, excess cover, expiry or mismatched observations. Ask for a reason on custody differences, lender or restricted-fund exposure. Show the affected beneficiary and residual. Keep unproved issuer states pending. Respect access and separate human payment release.
 

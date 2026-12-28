@@ -1,104 +1,6 @@
 [
   {
     "rank": 1,
-    "slug": "ecommerce-and-d2c-sellers",
-    "title": "E-commerce and direct-to-consumer sellers",
-    "existing_pack": true,
-    "overview_order": 10,
-    "scores": {
-      "demand_size": 5,
-      "pain_intensity": 5,
-      "incumbent_weakness": 3,
-      "willingness_to_pay": 4,
-      "reachability": 5,
-      "engine_fit": 5,
-      "compliance_tailwind": 4
-    },
-    "total": 89,
-    "buyer": "Seller on two portals. Amazon India over 2m sellers",
-    "asuse_comparators": [
-      {
-        "code": "T5",
-        "name": "Other retail",
-        "hired": 2691897,
-        "total": 20989965,
-        "workers_per_hiring_establishment": 3.4,
-        "sample_hiring": 24341,
-        "id": "S-DEM-010"
-      }
-    ],
-    "software_and_dependency": "Profimode ₹249/mo up to 1k orders per account and UniReco, medium",
-    "budget_hypothesis": "Compare to recovered fees after review costs",
-    "sector_software_penetration_pct": null,
-    "measured_market_share_pct": null,
-    "voice_support": "direct",
-    "pain_and_cadence": "Weekly payout gaps, disputed returns, monthly tax match",
-    "channel_fit_and_compliance": "Seller accountants and agencies. Join orders through credits to bank. TCS",
-    "evidence": [
-      "S-DEM-103",
-      "S-DEM-208",
-      "S-DEM-217",
-      "S-DEM-301",
-      "S-DEM-302",
-      "S-DEM-222",
-      "S-DEM-010",
-      "S-DEM-030",
-      "S-DEM-128"
-    ],
-    "review": {
-      "records": 13,
-      "priority_1_or_2": 7,
-      "partial": 1
-    },
-    "pilot": "Recruit through marketplace accountants. Compare unresolved rupees and close time with the seller’s existing tool. Offer ₹1,500 per business per month. Expect format changes and returns crossing periods.",
-    "incumbent_test": "UniReco already tracks disputes and returns and a standalone checker starts at ₹249. Matching alone has little pricing power. Show how each disputed line changes cash and the books. Courier weight claims are untested.",
-    "validation": "A small-business accountant describes a monthly three-portal spreadsheet job, including missing invoices and timing gaps. An Amazon seller disputes the goods returned and the amount credited. Both describe work that remains after the platform has produced a statement. Neither establishes the average loss.",
-    "pain_records": [
-      {
-        "ref": "pain-F5.jsonl:14",
-        "hypothesis": "The marketplace pays a lump sum every few days and I cannot tell which orders it covers or whether commission, weight-slab shipping and fixed fees were charged at the right rate.",
-        "when": "weekly",
-        "priority": 1,
-        "answer_quality": "full",
-        "requirements": [
-          "SEC-ECM-R-007",
-          "SEC-ECM-R-008",
-          "SEC-ECM-R-009",
-          "SEC-ECM-R-011",
-          "SEC-ECM-R-012"
-        ]
-      },
-      {
-        "ref": "pain-F5.jsonl:15",
-        "hypothesis": "The customer return is debited from my payout but the parcel never reaches my warehouse, or a used or different item comes back, and the claim window closes before anyone notices.",
-        "when": "weekly",
-        "priority": 1,
-        "answer_quality": "full",
-        "requirements": [
-          "SEC-ECM-R-026",
-          "SEC-ECM-R-028",
-          "SEC-ECM-R-030"
-        ]
-      },
-      {
-        "ref": "pain-F5.jsonl:18",
-        "hypothesis": "My sales register never matches the marketplace tax report state by state, so each month the return is built by hand in a spreadsheet.",
-        "when": "monthly",
-        "priority": 2,
-        "answer_quality": "full",
-        "requirements": [
-          "SEC-ECM-R-002",
-          "SEC-ECM-R-005",
-          "SEC-ECM-R-006",
-          "SEC-ECM-R-024",
-          "SEC-ECM-R-025",
-          "SEC-ECM-R-044"
-        ]
-      }
-    ]
-  },
-  {
-    "rank": 2,
     "slug": "wholesale-and-distribution",
     "title": "Wholesale trade and distribution",
     "existing_pack": true,
@@ -189,6 +91,104 @@
           "SEC-WHL-R-028",
           "SEC-WHL-R-003",
           "SEC-WHL-R-005"
+        ]
+      }
+    ]
+  },
+  {
+    "rank": 2,
+    "slug": "ecommerce-and-d2c-sellers",
+    "title": "E-commerce and direct-to-consumer sellers",
+    "existing_pack": true,
+    "overview_order": 10,
+    "scores": {
+      "demand_size": 4,
+      "pain_intensity": 5,
+      "incumbent_weakness": 3,
+      "willingness_to_pay": 4,
+      "reachability": 5,
+      "engine_fit": 5,
+      "compliance_tailwind": 4
+    },
+    "total": 86,
+    "buyer": "Seller on two portals. Amazon India over 2m sellers",
+    "asuse_comparators": [
+      {
+        "code": "T5",
+        "name": "Other retail",
+        "hired": 2691897,
+        "total": 20989965,
+        "workers_per_hiring_establishment": 3.4,
+        "sample_hiring": 24341,
+        "id": "S-DEM-010"
+      }
+    ],
+    "software_and_dependency": "Profimode ₹249/mo up to 1k orders per account and UniReco, medium",
+    "budget_hypothesis": "Compare to recovered fees after review costs",
+    "sector_software_penetration_pct": null,
+    "measured_market_share_pct": null,
+    "voice_support": "direct",
+    "pain_and_cadence": "Weekly payout gaps, disputed returns, monthly tax match",
+    "channel_fit_and_compliance": "Seller accountants and agencies. Join orders through credits to bank. TCS",
+    "evidence": [
+      "S-DEM-103",
+      "S-DEM-208",
+      "S-DEM-217",
+      "S-DEM-301",
+      "S-DEM-302",
+      "S-DEM-222",
+      "S-DEM-010",
+      "S-DEM-030",
+      "S-DEM-128"
+    ],
+    "review": {
+      "records": 13,
+      "priority_1_or_2": 7,
+      "partial": 1
+    },
+    "pilot": "Recruit through marketplace accountants. Compare unresolved rupees and close time with the seller’s existing tool. Offer ₹1,500 per business per month. Expect format changes and returns crossing periods.",
+    "incumbent_test": "UniReco already tracks disputes and returns and a standalone checker starts at ₹249. Matching alone has little pricing power. Show how each disputed line changes cash and the books. Courier weight claims are untested.",
+    "validation": "A small-business accountant describes a monthly three-portal spreadsheet job, including missing invoices and timing gaps. An Amazon seller disputes the goods returned and the amount credited. Both describe work that remains after the platform has produced a statement. Neither establishes the average loss.",
+    "pain_records": [
+      {
+        "ref": "pain-F5.jsonl:14",
+        "hypothesis": "The marketplace pays a lump sum every few days and I cannot tell which orders it covers or whether commission, weight-slab shipping and fixed fees were charged at the right rate.",
+        "when": "weekly",
+        "priority": 1,
+        "answer_quality": "full",
+        "requirements": [
+          "SEC-ECM-R-007",
+          "SEC-ECM-R-008",
+          "SEC-ECM-R-009",
+          "SEC-ECM-R-011",
+          "SEC-ECM-R-012"
+        ]
+      },
+      {
+        "ref": "pain-F5.jsonl:15",
+        "hypothesis": "The customer return is debited from my payout but the parcel never reaches my warehouse, or a used or different item comes back, and the claim window closes before anyone notices.",
+        "when": "weekly",
+        "priority": 1,
+        "answer_quality": "full",
+        "requirements": [
+          "SEC-ECM-R-026",
+          "SEC-ECM-R-028",
+          "SEC-ECM-R-030"
+        ]
+      },
+      {
+        "ref": "pain-F5.jsonl:18",
+        "hypothesis": "My sales register never matches the marketplace tax report state by state, so each month the return is built by hand in a spreadsheet.",
+        "when": "monthly",
+        "priority": 2,
+        "answer_quality": "full",
+        "requirements": [
+          "SEC-ECM-R-002",
+          "SEC-ECM-R-005",
+          "SEC-ECM-R-006",
+          "SEC-ECM-R-024",
+          "SEC-ECM-R-025",
+          "SEC-ECM-R-044"
         ]
       }
     ]
@@ -361,105 +361,6 @@
   },
   {
     "rank": 5,
-    "slug": "manufacturing-and-job-work",
-    "title": "Manufacturing and job work",
-    "existing_pack": true,
-    "overview_order": 7,
-    "scores": {
-      "demand_size": 5,
-      "pain_intensity": 4,
-      "incumbent_weakness": 4,
-      "willingness_to_pay": 4,
-      "reachability": 3,
-      "engine_fit": 4,
-      "compliance_tailwind": 3
-    },
-    "total": 79,
-    "buyer": "Job shop with outside processors",
-    "asuse_comparators": [
-      {
-        "code": "M",
-        "name": "Manufacturing",
-        "hired": 2358154,
-        "total": 21451288,
-        "workers_per_hiring_establishment": 5.1,
-        "sample_hiring": 33311,
-        "id": "S-DEM-001"
-      }
-    ],
-    "software_and_dependency": "Tally T with legacy registers or ERPNext E, medium",
-    "budget_hypothesis": "Value avoided stock corrections and recounts",
-    "sector_software_penetration_pct": null,
-    "measured_market_share_pct": null,
-    "voice_support": "direct",
-    "pain_and_cadence": "Weekly external stock and book mismatch",
-    "channel_fit_and_compliance": "Industrial estates. Reconcile ownership before costing. Movement documents",
-    "evidence": [
-      "S-DEM-224",
-      "S-DEM-307",
-      "S-DEM-308",
-      "S-DEM-309",
-      "S-DEM-001",
-      "S-DEM-201",
-      "S-DEM-206",
-      "S-DEM-030",
-      "S-DEM-128"
-    ],
-    "review": {
-      "records": 12,
-      "priority_1_or_2": 7,
-      "partial": 5
-    },
-    "pilot": "Start with a fabricator and two processors through an industrial estate accountant. Test ₹3,000 per plant monthly. Compare unlocated quantities and time to sign off a return. Mixed units and late slips are the risks.",
-    "incumbent_test": "Tally has documented movement registers. A register cannot correct a missing floor count. Prove the hand-off between shops with a two-sided statement. Labour cost and quote accuracy remain partly covered in the audit.",
-    "validation": "A textile factory worker describes rekeying conflicting records. An FMCG manufacturer struggles with daily stock and invoices. A gold job worker asks how to keep a client’s material out of own closing stock. The last example is specific to gold.",
-    "pain_records": [
-      {
-        "ref": "pain-F2.jsonl:15",
-        "hypothesis": "Material sent to job workers is tracked on paper challans; nobody knows what is lying where, and lapsed challans are found at year end.",
-        "when": "weekly",
-        "priority": 1,
-        "answer_quality": "full",
-        "requirements": [
-          "SEC-MFG-R-001",
-          "SEC-MFG-R-003",
-          "SEC-MFG-R-008",
-          "SEC-MFG-R-009",
-          "SEC-MFG-R-013",
-          "SEC-MFG-R-014"
-        ]
-      },
-      {
-        "ref": "pain-F2.jsonl:17",
-        "hypothesis": "Book stock never matches the floor, so year-end stock is whatever the auditor and I agree on.",
-        "when": "year-end",
-        "priority": 1,
-        "answer_quality": "partial",
-        "requirements": [
-          "SEC-MFG-R-020",
-          "SEC-MFG-R-023",
-          "SEC-MFG-R-026",
-          "SEC-MFG-R-027"
-        ]
-      },
-      {
-        "ref": "pain-F2.jsonl:16",
-        "hypothesis": "I do not know what one piece really costs me; the price I quote is a guess.",
-        "when": "monthly",
-        "priority": 1,
-        "answer_quality": "partial",
-        "requirements": [
-          "SEC-MFG-R-020",
-          "SEC-MFG-R-021",
-          "SEC-MFG-R-023",
-          "SEC-MFG-R-025",
-          "SEC-MFG-R-029"
-        ]
-      }
-    ]
-  },
-  {
-    "rank": 6,
     "slug": "construction-and-real-estate",
     "title": "Construction, contractors and real estate",
     "existing_pack": true,
@@ -544,7 +445,7 @@
     ]
   },
   {
-    "rank": 7,
+    "rank": 6,
     "slug": "importers-and-import-traders",
     "title": "Importers and traders of imported goods",
     "existing_pack": true,
@@ -633,6 +534,105 @@
           "SEC-IMP-R-006",
           "SEC-IMP-R-029",
           "SEC-IMP-R-030"
+        ]
+      }
+    ]
+  },
+  {
+    "rank": 7,
+    "slug": "manufacturing-and-job-work",
+    "title": "Manufacturing and job work",
+    "existing_pack": true,
+    "overview_order": 7,
+    "scores": {
+      "demand_size": 4,
+      "pain_intensity": 4,
+      "incumbent_weakness": 4,
+      "willingness_to_pay": 4,
+      "reachability": 3,
+      "engine_fit": 4,
+      "compliance_tailwind": 3
+    },
+    "total": 76,
+    "buyer": "Job shop with outside processors",
+    "asuse_comparators": [
+      {
+        "code": "M",
+        "name": "Manufacturing",
+        "hired": 2358154,
+        "total": 21451288,
+        "workers_per_hiring_establishment": 5.1,
+        "sample_hiring": 33311,
+        "id": "S-DEM-001"
+      }
+    ],
+    "software_and_dependency": "Tally T with legacy registers or ERPNext E, medium",
+    "budget_hypothesis": "Value avoided stock corrections and recounts",
+    "sector_software_penetration_pct": null,
+    "measured_market_share_pct": null,
+    "voice_support": "direct",
+    "pain_and_cadence": "Weekly external stock and book mismatch",
+    "channel_fit_and_compliance": "Industrial estates. Reconcile ownership before costing. Movement documents",
+    "evidence": [
+      "S-DEM-224",
+      "S-DEM-307",
+      "S-DEM-308",
+      "S-DEM-309",
+      "S-DEM-001",
+      "S-DEM-201",
+      "S-DEM-206",
+      "S-DEM-030",
+      "S-DEM-128"
+    ],
+    "review": {
+      "records": 12,
+      "priority_1_or_2": 7,
+      "partial": 5
+    },
+    "pilot": "Start with a fabricator and two processors through an industrial estate accountant. Test ₹3,000 per plant monthly. Compare unlocated quantities and time to sign off a return. Mixed units and late slips are the risks.",
+    "incumbent_test": "Tally has documented movement registers. A register cannot correct a missing floor count. Prove the hand-off between shops with a two-sided statement. Labour cost and quote accuracy remain partly covered in the audit.",
+    "validation": "A textile factory worker describes rekeying conflicting records. An FMCG manufacturer struggles with daily stock and invoices. A gold job worker asks how to keep a client’s material out of own closing stock. The last example is specific to gold.",
+    "pain_records": [
+      {
+        "ref": "pain-F2.jsonl:15",
+        "hypothesis": "Material sent to job workers is tracked on paper challans; nobody knows what is lying where, and lapsed challans are found at year end.",
+        "when": "weekly",
+        "priority": 1,
+        "answer_quality": "full",
+        "requirements": [
+          "SEC-MFG-R-001",
+          "SEC-MFG-R-003",
+          "SEC-MFG-R-008",
+          "SEC-MFG-R-009",
+          "SEC-MFG-R-013",
+          "SEC-MFG-R-014"
+        ]
+      },
+      {
+        "ref": "pain-F2.jsonl:17",
+        "hypothesis": "Book stock never matches the floor, so year-end stock is whatever the auditor and I agree on.",
+        "when": "year-end",
+        "priority": 1,
+        "answer_quality": "partial",
+        "requirements": [
+          "SEC-MFG-R-020",
+          "SEC-MFG-R-023",
+          "SEC-MFG-R-026",
+          "SEC-MFG-R-027"
+        ]
+      },
+      {
+        "ref": "pain-F2.jsonl:16",
+        "hypothesis": "I do not know what one piece really costs me; the price I quote is a guess.",
+        "when": "monthly",
+        "priority": 1,
+        "answer_quality": "partial",
+        "requirements": [
+          "SEC-MFG-R-020",
+          "SEC-MFG-R-021",
+          "SEC-MFG-R-023",
+          "SEC-MFG-R-025",
+          "SEC-MFG-R-029"
         ]
       }
     ]
@@ -923,83 +923,6 @@
   },
   {
     "rank": 11,
-    "slug": "clinics-hospitals-and-diagnostics",
-    "title": "Clinics, hospitals and diagnostics",
-    "existing_pack": true,
-    "overview_order": 4,
-    "scores": {
-      "demand_size": 4,
-      "pain_intensity": 4,
-      "incumbent_weakness": 3,
-      "willingness_to_pay": 4,
-      "reachability": 2,
-      "engine_fit": 3,
-      "compliance_tailwind": 3
-    },
-    "total": 68,
-    "buyer": "Small cashless hospital within broad health count",
-    "asuse_comparators": [
-      {
-        "code": "S14",
-        "name": "Health and social work",
-        "hired": 417607,
-        "total": 1256689,
-        "workers_per_hiring_establishment": 5.2,
-        "sample_hiring": 6563,
-        "id": "S-DEM-022"
-      }
-    ],
-    "software_and_dependency": "Practo Ray 1,499/mo on annual clinic offer plus Tally T, high",
-    "budget_hypothesis": "One explained claim could fund a month",
-    "sector_software_penetration_pct": null,
-    "measured_market_share_pct": null,
-    "voice_support": "partial",
-    "pain_and_cadence": "Weekly insurer deductions. Payment delays reported second-hand. Setup burden",
-    "channel_fit_and_compliance": "Hospital accountants. Reconcile claims but clinical feeds and privacy raise cost. Withholding",
-    "evidence": [
-      "S-DEM-210",
-      "S-DEM-337",
-      "S-DEM-345",
-      "S-DEM-022",
-      "S-DEM-201",
-      "S-DEM-030",
-      "S-DEM-128"
-    ],
-    "review": {
-      "records": 16,
-      "priority_1_or_2": 7,
-      "partial": 2
-    },
-    "pain_records": [
-      {
-        "ref": "pain-F4.jsonl:1",
-        "hypothesis": "The TPA pays a lump sum weeks later for many claims, short of what was billed, and nobody ties each deduction to a bill, so the claims receivable sits overstated for years.",
-        "when": "weekly",
-        "priority": 1,
-        "answer_quality": "full",
-        "requirements": [
-          "SEC-HLT-R-023",
-          "SEC-HLT-R-024",
-          "SEC-HLT-R-026"
-        ]
-      },
-      {
-        "ref": "pain-F4.jsonl:2",
-        "hypothesis": "Front desk staff give a discount or cancel a bill after taking cash, and the owner finds out only when the cash does not match the patient count.",
-        "when": "daily",
-        "priority": 1,
-        "answer_quality": "full",
-        "requirements": [
-          "SEC-HLT-R-056",
-          "SEC-HLT-R-019",
-          "SEC-HLT-R-020",
-          "SEC-HLT-R-013"
-        ]
-      }
-    ]
-  },
-  {
-    "rank": 12,
     "slug": "jewellery",
     "title": "Jewellery",
     "existing_pack": true,
@@ -1076,7 +999,7 @@
     ]
   },
   {
-    "rank": 13,
+    "rank": 12,
     "slug": "it-software-and-saas-companies",
     "title": "IT, software and SaaS companies",
     "existing_pack": true,
@@ -1153,7 +1076,7 @@
     ]
   },
   {
-    "rank": 14,
+    "rank": 13,
     "slug": "hotels-and-lodging",
     "title": "Hotels and lodging",
     "existing_pack": true,
@@ -1225,6 +1148,83 @@
           "SEC-HTL-R-004",
           "SEC-HTL-R-021",
           "SEC-HTL-R-063"
+        ]
+      }
+    ]
+  },
+  {
+    "rank": 14,
+    "slug": "clinics-hospitals-and-diagnostics",
+    "title": "Clinics, hospitals and diagnostics",
+    "existing_pack": true,
+    "overview_order": 4,
+    "scores": {
+      "demand_size": 3,
+      "pain_intensity": 4,
+      "incumbent_weakness": 3,
+      "willingness_to_pay": 4,
+      "reachability": 2,
+      "engine_fit": 3,
+      "compliance_tailwind": 3
+    },
+    "total": 65,
+    "buyer": "Small cashless hospital within broad health count",
+    "asuse_comparators": [
+      {
+        "code": "S14",
+        "name": "Health and social work",
+        "hired": 417607,
+        "total": 1256689,
+        "workers_per_hiring_establishment": 5.2,
+        "sample_hiring": 6563,
+        "id": "S-DEM-022"
+      }
+    ],
+    "software_and_dependency": "Practo Ray 1,499/mo on annual clinic offer plus Tally T, high",
+    "budget_hypothesis": "One explained claim could fund a month",
+    "sector_software_penetration_pct": null,
+    "measured_market_share_pct": null,
+    "voice_support": "partial",
+    "pain_and_cadence": "Weekly insurer deductions. Payment delays reported second-hand. Setup burden",
+    "channel_fit_and_compliance": "Hospital accountants. Reconcile claims but clinical feeds and privacy raise cost. Withholding",
+    "evidence": [
+      "S-DEM-210",
+      "S-DEM-337",
+      "S-DEM-345",
+      "S-DEM-022",
+      "S-DEM-201",
+      "S-DEM-030",
+      "S-DEM-128"
+    ],
+    "review": {
+      "records": 16,
+      "priority_1_or_2": 7,
+      "partial": 2
+    },
+    "pain_records": [
+      {
+        "ref": "pain-F4.jsonl:1",
+        "hypothesis": "The TPA pays a lump sum weeks later for many claims, short of what was billed, and nobody ties each deduction to a bill, so the claims receivable sits overstated for years.",
+        "when": "weekly",
+        "priority": 1,
+        "answer_quality": "full",
+        "requirements": [
+          "SEC-HLT-R-023",
+          "SEC-HLT-R-024",
+          "SEC-HLT-R-026"
+        ]
+      },
+      {
+        "ref": "pain-F4.jsonl:2",
+        "hypothesis": "Front desk staff give a discount or cancel a bill after taking cash, and the owner finds out only when the cash does not match the patient count.",
+        "when": "daily",
+        "priority": 1,
+        "answer_quality": "full",
+        "requirements": [
+          "SEC-HLT-R-056",
+          "SEC-HLT-R-019",
+          "SEC-HLT-R-020",
+          "SEC-HLT-R-013"
         ]
       }
     ]
@@ -1305,6 +1305,82 @@
   },
   {
     "rank": 16,
+    "slug": "travel-agents-and-tour-operators",
+    "title": "Travel agents and tour operators",
+    "existing_pack": true,
+    "overview_order": 19,
+    "scores": {
+      "demand_size": 2,
+      "pain_intensity": 4,
+      "incumbent_weakness": 3,
+      "willingness_to_pay": 3,
+      "reachability": 3,
+      "engine_fit": 4,
+      "compliance_tailwind": 3
+    },
+    "total": 64,
+    "buyer": "Ticketing desk. TAAI about 2,500 mixed members",
+    "asuse_comparators": [
+      {
+        "code": "S12",
+        "name": "Administrative and support",
+        "hired": 518561,
+        "total": 2748503,
+        "workers_per_hiring_establishment": 3.7,
+        "sample_hiring": 6396,
+        "id": "S-DEM-020"
+      }
+    ],
+    "software_and_dependency": "Riya Connect and Zoho Z, high",
+    "budget_hypothesis": "Compare to missed refund commissions",
+    "sector_software_penetration_pct": null,
+    "measured_market_share_pct": null,
+    "voice_support": "direct",
+    "pain_and_cadence": "Daily wallet breaks, weekly refunds",
+    "channel_fit_and_compliance": "Agent groups. Reconcile ticket changes but portal formats vary. Package taxes",
+    "evidence": [
+      "S-DEM-119",
+      "S-DEM-234",
+      "S-DEM-340",
+      "S-DEM-020",
+      "S-DEM-204",
+      "S-DEM-030",
+      "S-DEM-128"
+    ],
+    "review": {
+      "records": 15,
+      "priority_1_or_2": 8,
+      "partial": 3
+    },
+    "pain_records": [
+      {
+        "ref": "pain-F4.jsonl:47",
+        "hypothesis": "Every BSP cycle the agency ticks hundreds of tickets, refunds and memos in the BSP report against its own sales by hand, and finds unbilled tickets weeks later.",
+        "when": "weekly",
+        "priority": 1,
+        "answer_quality": "full",
+        "requirements": [
+          "SEC-TRV-R-004",
+          "SEC-TRV-R-030",
+          "SEC-TRV-R-031",
+          "SEC-TRV-R-032"
+        ]
+      },
+      {
+        "ref": "pain-F4.jsonl:48",
+        "hypothesis": "The agency pays BSP and portals within days but corporate customers pay after 45 to 60 days, and the owner cannot see which customer is eating the working capital.",
+        "when": "daily",
+        "priority": 1,
+        "answer_quality": "partial",
+        "requirements": [
+          "SEC-TRV-R-040",
+          "SEC-TRV-R-030"
+        ]
+      }
+    ]
+  },
+  {
+    "rank": 17,
     "slug": "pharmacy-and-pharma-distribution",
     "title": "Pharmacies and pharma distribution",
     "existing_pack": true,
@@ -1385,7 +1461,7 @@
     ]
   },
   {
-    "rank": 17,
+    "rank": 18,
     "slug": "printing-and-packaging",
     "title": "Printing and packaging",
     "existing_pack": true,
@@ -1462,7 +1538,7 @@
     ]
   },
   {
-    "rank": 18,
+    "rank": 19,
     "slug": "electronics-mobile-and-appliance-retail",
     "title": "Electronics, mobile and appliance retail",
     "existing_pack": true,
@@ -1540,7 +1616,7 @@
     ]
   },
   {
-    "rank": 19,
+    "rank": 20,
     "slug": "hardware-paint-and-building-material-dealers",
     "title": "Hardware, paint, tiles and building-material dealers",
     "existing_pack": true,
@@ -1613,82 +1689,6 @@
           "SEC-HBM-R-023",
           "SEC-HBM-R-025",
           "SEC-HBM-R-026"
-        ]
-      }
-    ]
-  },
-  {
-    "rank": 20,
-    "slug": "travel-agents-and-tour-operators",
-    "title": "Travel agents and tour operators",
-    "existing_pack": true,
-    "overview_order": 19,
-    "scores": {
-      "demand_size": 1,
-      "pain_intensity": 4,
-      "incumbent_weakness": 3,
-      "willingness_to_pay": 3,
-      "reachability": 3,
-      "engine_fit": 4,
-      "compliance_tailwind": 3
-    },
-    "total": 61,
-    "buyer": "Ticketing desk. TAAI about 2,500 mixed members",
-    "asuse_comparators": [
-      {
-        "code": "S12",
-        "name": "Administrative and support",
-        "hired": 518561,
-        "total": 2748503,
-        "workers_per_hiring_establishment": 3.7,
-        "sample_hiring": 6396,
-        "id": "S-DEM-020"
-      }
-    ],
-    "software_and_dependency": "Riya Connect and Zoho Z, high",
-    "budget_hypothesis": "Compare to missed refund commissions",
-    "sector_software_penetration_pct": null,
-    "measured_market_share_pct": null,
-    "voice_support": "direct",
-    "pain_and_cadence": "Daily wallet breaks, weekly refunds",
-    "channel_fit_and_compliance": "Agent groups. Reconcile ticket changes but portal formats vary. Package taxes",
-    "evidence": [
-      "S-DEM-119",
-      "S-DEM-234",
-      "S-DEM-340",
-      "S-DEM-020",
-      "S-DEM-204",
-      "S-DEM-030",
-      "S-DEM-128"
-    ],
-    "review": {
-      "records": 15,
-      "priority_1_or_2": 8,
-      "partial": 3
-    },
-    "pain_records": [
-      {
-        "ref": "pain-F4.jsonl:47",
-        "hypothesis": "Every BSP cycle the agency ticks hundreds of tickets, refunds and memos in the BSP report against its own sales by hand, and finds unbilled tickets weeks later.",
-        "when": "weekly",
-        "priority": 1,
-        "answer_quality": "full",
-        "requirements": [
-          "SEC-TRV-R-004",
-          "SEC-TRV-R-030",
-          "SEC-TRV-R-031",
-          "SEC-TRV-R-032"
-        ]
-      },
-      {
-        "ref": "pain-F4.jsonl:48",
-        "hypothesis": "The agency pays BSP and portals within days but corporate customers pay after 45 to 60 days, and the owner cannot see which customer is eating the working capital.",
-        "when": "daily",
-        "priority": 1,
-        "answer_quality": "partial",
-        "requirements": [
-          "SEC-TRV-R-040",
-          "SEC-TRV-R-030"
         ]
       }
     ]

@@ -7,7 +7,7 @@ sidebar:
 
 [pack] SEC-NGO requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. See [operation owners](#what-the-pack-contains) for [module: trade], [module: inventory], [module: assets and projects]. Apply the [layer map](/product/layer-map/) across channels.
 
-This page specifies the sector pack for non-profit bodies and religious trusts. A sector pack is configuration on the shared finance core: it never changes the kernel. The law is stated as on 27 December 2026. Statutory numbers are rule-pack parameters; the values shown are the current ones with their claim ids. Schools, colleges and coaching are covered by the [education and trusts pack](/sectors/education-and-trusts/).
+This page specifies the sector pack for non-profit bodies and religious trusts. A sector pack is configuration on the shared finance core: it never changes the kernel. The law is stated as on 28 December 2026. Statutory numbers are rule-pack parameters; the values shown are the current ones with their claim ids. Schools, colleges and coaching are covered by the [education and trusts pack](/sectors/education-and-trusts/).
 
 Terms used on this page:
 
@@ -133,7 +133,7 @@ The core gives a trust, society or section 8 company corpus, general, designated
 - A donation in kind is recorded at fair value on the day received, with the valuer and basis. Common practice, not sourced. The accountants' guide records a non-monetary grant received free at nominal value, so the entity chooses the basis.
 - Dimensions: fund, grant, project, object head, branch or centre, funding source (domestic or foreign). A fund balance report must work from these, not from separate ledgers for each donor.
 
-The tax computation is a separate statement, not the books. It starts from regular income `S-NGO-006`, removes corpus donations, takes application on paid basis `S-NGO-014`, adds deemed application and accumulation, counts no rupee twice (spending from corpus, loans, accumulations or amounts already counted is left out), and applies the 85% test `S-NGO-007` and the 15% deemed accumulation `S-NGO-019`.
+The tax computation is a separate statement, not the books. It starts from regular income `S-NGO-006`, removes corpus donations, takes application on paid basis `S-NGO-014`, adds deemed application and accumulation, counts no rupee twice (spending from corpus, loans, accumulations or amounts already counted is left out), leaves taxable anonymous donations out of the donations that must be applied, as audit report Form 112 does `S-LIT-022`, and applies the 85% test `S-NGO-007` and the 15% deemed accumulation `S-NGO-019`.
 
 ### Worked entries
 
@@ -202,7 +202,7 @@ The last two lines release the fund for the amount spent, so the income and expe
 
 Interest on the FC deposit is also foreign contribution `S-NGO-049`: debit the FCRA bank, credit FC interest income.
 
-**7. Community hall let for a day at ₹15,000, above the exemption limit** `S-NGO-043`. The tax rate of 18% here is an illustration; see Not verified.
+**7. Community hall let for a day at ₹15,000, above the exemption limit** `S-NGO-043`. A letting outside the exemption falls in the residual letting entry at 18%, held as a dated parameter.
 
 | Account | Debit | Credit |
 |---|---|---|
@@ -258,13 +258,14 @@ Interest on the FC deposit is also foreign contribution `S-NGO-049`: debit the F
 
 | Topic | Position | Parameter | Basis |
 |---|---|---|---|
-| Charitable activities by a 12AA or 12AB registered entity | Exempt | `gst.exemption.charitable` | `S-NGO-041` |
+| Charitable activities by a 12AA or 12AB registered entity | Exempt. The entry still names the 1961 Act sections. The pack continues the exemption for a body registered under section 332 because a reference to a repealed provision is normally read as one to its replacement `S-LIT-048`, and warns that no GST notification or circular confirms it. This is a default, not settled law | `gst.exemption.charitable` | `S-NGO-041`, `S-LIT-020` |
 | What counts as charitable for this exemption | A narrower list than the income-tax definition: listed public health care, religion, spirituality or yoga, education for listed groups, environment | `gst.charitable_activities` | `S-NGO-042`, `S-NGO-005` |
 | Religious ceremony | Exempt | `gst.exemption.religious` | `S-NGO-043` |
 | Renting religious precincts | Exempt below: for a religious place meant for the general public and owned or managed by a registered or notified body: rooms under ₹1,000 a day, halls and open areas under ₹10,000 a day, shops under ₹10,000 a month | `gst.religious_rent_limits` | `S-NGO-043`, `S-NGO-044` |
+| Letting outside that exemption | Halls and shops at 18%. Rooms up to ₹7,500 a day at 5% without input credit | `gst.rate` | `S-LGS-017` for rooms; the 18% is the residual letting entry |
 | Old age home | Exempt, when run by a registered entity or a government, up to ₹25,000 a month all inclusive, residents aged 60 or more | `gst.old_age_home_limit` | `S-NGO-045` |
 | Donation with no return service | Not a supply when acknowledgement is gratitude and not advertising | none | `S-NGO-046` |
-| Sponsorship or advertising for a donor | A supply for consideration where the donor's business is publicised; confirm tax treatment | `gst.rate` | `S-NGO-046` |
+| Sponsorship or advertising for a donor | A supply for consideration where the donor's business is publicised. Taxed at 18%. From 16 January 2025 a body corporate supplier charges the tax itself; another supplier's sponsorship to a body corporate or partnership firm stays under reverse charge | `gst.rate` | `S-NGO-046`, `S-LGS-016` |
 | Prasadam and listed puja items | Exempt goods | `gst.rate` by HSN | `S-NGO-047` |
 | Other sales (books, souvenirs, canteen, goods) | Rate by classification | `gst.rate` by HSN and date | Design decision: the rate comes from the schedule |
 | Registration | A person supplying only exempt goods or services is relieved | `gst.registration_threshold` | `01-408` |
@@ -274,7 +275,7 @@ Points that software must handle:
 - Exempt and non-taxable receipts need a bill of supply where the supplier is registered `01-065`, `01-066`.
 - A trust with both exempt and taxable supplies must keep them apart, so that input-credit reversal can be worked out in the [tax engine](/core/posting-engine/). Credit on goods given away free and on several other blocked heads is restricted `01-217`.
 - Reverse charge applies to the trust as to other recipients where a notified supply is bought; the categories are parameters of the tax engine.
-- Effect on returns: exempt and non-GST outward supplies are reported apart from taxable ones in GSTR-1 and GSTR-3B; donations that are not supplies are left out. Common practice, not sourced.
+- Effect on returns: exempt and non-GST outward supplies are reported apart from taxable ones in GSTR-1 and GSTR-3B; donations that are not supplies are left out. The default mapping is exempt receipts to GSTR-3B line 3.1(c) and non-GST receipts to 3.1(e) `01-388`; the trust's accountant can change it.
 - E-invoice and e-way bill follow the general turnover and value rules; no charity-specific provision was found.
 
 ## Income tax and other levies
@@ -297,8 +298,8 @@ Points that software must handle:
 - Application counts when paid. Spending above ₹10,000 a day to one person (₹35,000 for goods carriage) other than by a specified banking or online mode is disallowed, subject to prescribed exceptions; so is 30% of a sum to a resident where tax was not deducted or not paid by the return due date, until the year it is paid `S-NGO-014`.
 - A donation to another registered NPO counts at 85%; a corpus donation to one does not count `S-NGO-015`.
 - Money spent from corpus or a loan counts only when put back or repaid, within five years from the end of the year it was spent; spending from accumulated or deemed accumulated income does not count again `S-NGO-016`.
-- Accumulation up to five years needs a statement by the return due date `S-NGO-018`. Deemed application needs an option by the same date. Income not yet received is applied in the year of receipt or the next; any other shortfall in the very next year `S-NGO-017`. If not applied in time it is specified income `S-NGO-010`.
-- Specified income is taxed at 30% `S-NGO-008`, including anonymous donations above the higher of ₹1,00,000 or 5% of total donations, with exceptions for religious bodies `S-NGO-009`, `S-NGO-011`, benefit to related persons, misused accumulation and unapplied deemed application `S-NGO-010`, `S-NGO-026`.
+- Accumulation up to five years needs a statement in Form 109 by the return due date `S-NGO-018`, `S-NGO-076`; a change of purpose is asked for in Form 110. Deemed application needs an option by the same date. Income not yet received is applied in the year of receipt or the next; any other shortfall in the very next year `S-NGO-017`. If not applied in time it is specified income `S-NGO-010`.
+- Specified income is taxed at 30% `S-NGO-008`, including anonymous donations above the higher of ₹1,00,000 or 5% of total donations `S-LIT-021`, with exceptions for religious bodies `S-NGO-009`, `S-NGO-011`, benefit to related persons, misused accumulation and unapplied deemed application `S-NGO-010`, `S-NGO-026`.
 - Investments and assets must be in permitted modes. Jewellery, furniture and notified articles given to the body may be kept; another asset not in a permitted form (for example bullion or grain still held) is specified income at market value if still held one year after the end of the year acquired `S-NGO-072`.
 - Commercial activity needs to be incidental with separate books; a general public utility body is limited to 20% of total receipts `S-NGO-020`, `S-NGO-021`.
 - Books, audit and a return are required once total income before the exemption passes the non-taxable maximum `S-NGO-022`.
@@ -336,22 +337,23 @@ State laws on public trusts and religious endowments differ. For example, a Guja
 | Return of income | 31 October for audit cases | `S-NGO-037` |
 | Form 113 and Form 114 | By 31 May after the year; late filing costs ₹200 a day (not above the amount concerned) and may draw ₹10,000 to ₹1,00,000 penalty | `S-NGO-039`, `S-NGO-035`, `S-NGO-036` |
 | FC-4 | Within nine months of the year end; nil return too, without certificate or statements if nothing was received or used | `S-NGO-056` |
-| Form FC-6F | Existing FCRA holders, within one year of 22 June 2026; plan for 21 June 2027 | `S-NGO-059` |
+| Form FC-6F | Existing FCRA holders, within one year of 22 June 2026; plan for 21 June 2027 with an earlier warning. The Rules do not state what happens if it is missed | `S-NGO-059`, `S-LIT-056` |
 | Company law filings | For a section 8 company, as for other companies | Design decision: covered by the core company pack |
 
 ### Foreign contribution rules that change the software
 
 - Money arrives only in the FCRA account at the specified State Bank of India branch in New Delhi; other FCRA accounts may be used for spending, and no other money goes into any of them `S-NGO-051`.
+- Whether a gift is foreign contribution turns on the giver's citizenship, not on residence or currency. A gift from an Indian citizen abroad, out of personal savings through a bank, is not; one from a foreign citizen or an Overseas Citizen of India is, even in rupees in India `S-LIT-055`.
 - It cannot be passed on to another person `S-NGO-052`.
 - Administrative expenses are limited to 20% of the contribution received in the year unless approved `S-NGO-053`, with the listed heads and exclusions `S-NGO-054`.
 - It is used for the purpose received, not for speculation `S-NGO-055`, and only for activities in India `S-NGO-074`.
 - Shares and mutual funds count as speculative for foreign contribution, even where the income-tax law permits mutual fund units; debt-based secure investments do not `S-NGO-073`.
-- Registration is now purpose and State specific `S-NGO-059`; a holder must have used at least ₹10 lakh in two years to show reasonable activity `S-NGO-060`; later instalments under prior permission need 75% use of the earlier one and a field inquiry `S-NGO-061`.
+- Registration is now purpose and State specific `S-NGO-059`; a holder must have used at least ₹10 lakh in two years to show reasonable activity `S-NGO-060`, `S-LIT-057`; later instalments under prior permission need 75% use of the earlier one and a field inquiry `S-NGO-061`.
 - A further amendment Bill is before a Joint Parliamentary Committee `S-NGO-063`. It is not law and [core] the rule pack must not apply it.
 
 ### CSR grants
 
-An implementing agency must itself be eligible: the income-tax registration and donor approval the CSR rules name, Form CSR-1 and, unless set up by the company or a government, three years of similar work `S-NGO-075`. A company's CSR money comes with duties on the company that shape what it asks of the recipient: the finance head certifies use `S-NGO-064`, overheads are capped at 5% of the company's CSR spend `S-NGO-065`, surplus goes back or to a Schedule VII fund `S-NGO-065`, and unspent ongoing-project money moves to a special account on fixed dates `02-346`. Companies in scope are tested on net worth, turnover or net profit `02-345`.
+An implementing agency must itself be eligible: registration under old section 12A, or exemption under old section 10(23C)(iv) to (via), in either case with donor approval, plus Form CSR-1 and, unless set up by the company or a government, three years of similar work `S-NGO-075`. The rule still names the 1961 Act, so the pack reads registration under section 332 as the successor `S-LIT-048`. A company's CSR money comes with duties on the company that shape what it asks of the recipient: the finance head certifies use `S-NGO-064`, overheads are capped at 5% of the company's CSR spend `S-NGO-065`, surplus goes back or to a Schedule VII fund `S-NGO-065`, and unspent ongoing-project money moves to a special account on fixed dates `02-346`. Companies in scope are tested on net worth, turnover or net profit `02-345`.
 
 ## Branches, chains and franchises
 
@@ -383,17 +385,17 @@ The research notes an illustrative need: tell the trustees what cash can be spen
 | Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
 | Fund and grant dimensions | [core] | chart overlay, field definitions | Day one |
-| Donation receipts and donor register | [core] | document template, register | Day one |
-| Hundi count and cash custody | [core] | register, account bindings | Day one |
-| Bill of supply, taxable bookings, religious rent test | [core] | rule-pack parameter | Day one |
-| FCRA account separation and FC books | [core] | chart overlay, account bindings, report | Day one |
-| Income-tax application and accumulation computation | [core] | report, rule-pack parameter | Day one |
-| Form 113 and 114 data | [core] | report, file map | Next |
-| Grant budgets and utilisation certificates | [module: assets and projects] | report, document template | Next |
-| Valuables weight ledger | [module: inventory] | register | Next |
-| Seva and room booking | [module: trade] | document template | Next |
+| Donation receipts and donor register | [core] · sector configuration | document template, register | Day one |
+| Hundi count and cash custody | [core] · sector configuration | register, account bindings | Day one |
+| Bill of supply, taxable bookings, religious rent test | [core] · India statutory pack, sector configuration | rule-pack parameter | Day one |
+| FCRA account separation and FC books | [core] · India statutory pack, sector configuration | chart overlay, account bindings, report | Day one |
+| Income-tax application and accumulation computation | [core] · India statutory pack, sector configuration | report, rule-pack parameter | Day one |
+| Form 113 and 114 data | [core] · India statutory pack, sector configuration | report, file map | Next |
+| Grant budgets and utilisation certificates | [module: assets and projects] · sector configuration | report, document template | Next |
+| Valuables weight ledger | [module: inventory] · sector configuration | register | Next |
+| Seva and room booking | [module: trade] · sector configuration | document template | Next |
 | Online donation gateway feed | [core] | File map | Next |
-| State trust and endowment filings | [core] | rule-pack parameter | Later |
+| State trust and endowment filings | [core] · State content, sector configuration | rule-pack parameter | Later |
 | Compliance calendar agent | [core] | Job template | Next |
 
 ## Requirements
@@ -488,7 +490,7 @@ The research notes an illustrative need: tell the trustees what cash can be spen
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-NGO-R-049 | A room, hall or shop booking on religious precincts must apply the exemption only where the place is meant for the general public, the owner or manager is a qualifying registered or notified body and the charge is within `gst.religious_rent_limits`; the tax engine decides each line. [India] | `S-NGO-043` |
-| SEC-NGO-R-050 | The exemption for charitable activities must apply only where the entity holds the 12AA or 12AB registration (or its successor as the rule pack maps it) and the supply is mapped to a listed activity; otherwise the normal rate applies with an exception for review. [India] | `S-NGO-041`, `S-NGO-042` |
+| SEC-NGO-R-050 | The exemption for charitable activities must apply only where the entity holds the 12AA or 12AB registration (or its successor as the rule pack maps it) and the supply is mapped to a listed activity; otherwise the normal rate applies with an exception for review. A body first registered under section 332 gets the exemption with a warning that the notification text is unchanged. [India] | `S-NGO-041`, `S-NGO-042`, `S-LIT-048` |
 | SEC-NGO-R-051 | A receipt flagged as sponsorship or advertising must be treated as a supply for review; a name acknowledgement must not. [India] | `S-NGO-046` |
 | SEC-NGO-R-052 | Prasadam and listed puja items must take the exempt class from the rule pack. [India] | `S-NGO-047` |
 
@@ -497,7 +499,7 @@ The research notes an illustrative need: tell the trustees what cash can be spen
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-NGO-R-053 | Gold, silver and other valuables must have a weight and custody ledger reconciled to the accounts; a count difference posts as an adjustment at level ask for a reason, with approval by a second person where the entity sets it. | Design decision: trust property |
-| SEC-NGO-R-054 | Books and documents must be retained for at least `npo.retention_years` (six) from the end of the tax year, longer where a case is reopened. [India] | `S-NGO-040` |
+| SEC-NGO-R-054 | Books and documents must be retained for at least `npo.retention_years` (six) from the end of the tax year, longer where a case is reopened. [India] | `S-NGO-040`, `S-LIT-023` |
 | SEC-NGO-R-055 | The entity must be able to set, as separation of duties, that the person who counts or receives cash does not approve the reconciliation. | Design decision: access rights stay firm |
 
 ## Edge cases and scenarios
@@ -505,7 +507,7 @@ The research notes an illustrative need: tell the trustees what cash can be spen
 | No. | Situation | Treatment |
 |---|---|---|
 | 1 | A foreign passport holder gives cash at the hundi | The giver is unknown: book as anonymous domestic. If identified as a foreign source, move to FC review; the check is ask for a reason. Do not guess the source. |
-| 2 | A non-resident Indian donates from an overseas account | Ask for citizenship and record it. Whether it is FC depends on the donor's status; unresolved items wait in the holding place with an exception. See Not verified. |
+| 2 | A non-resident Indian donates from an overseas account | Ask for citizenship and keep a passport copy or declaration. An Indian citizen's gift from personal savings through a bank is domestic; one from a foreign citizen or Overseas Citizen of India is FC `S-LIT-055`. Until the answer is recorded the item waits in the holding place with an exception. |
 | 3 | Domestic donor's cheque is deposited into the FCRA account by mistake | Record what the bank shows: Dr FCRA bank, Cr holding place. Transfer out: Dr domestic bank, Cr FCRA bank. Then recognise the gift once: Dr holding place, Cr donation income. Check at ask for a reason throughout. |
 | 4 | A donor asks to change a general gift to corpus after year end | A direction must accompany the gift. A later letter is recorded; reclassification is a new entry with check ask for a reason, and filed statements are corrected. |
 | 5 | A hundi holds foreign currency notes | Log currency and count, value at the bank's rate on deposit. The FC position is flagged for review; posting does not wait. |
@@ -524,20 +526,11 @@ The research notes an illustrative need: tell the trustees what cash can be spen
 
 ## Not verified and open questions
 
-- The official texts of the Income-tax Act, 2025 and Rules, 2026 were read from third-party copies (the department's pages refused access); form numbers 109 (accumulation) and others not listed here were not checked.
-- The Act does not say plainly that anonymous donations taxed as specified income are left out of regular income for the 85% test. The pack counts them once; confirm the method with the auditor.
-- The CSR rule copy shows two versions of the registration condition for implementing agencies; confirm the one in force and how it maps to registrations under the 2025 Act.
-- The CSR-recipient, FC investment and renovation points from compiled or secondary copies should be re-read in the official text.
-- The FCRA Amendment Rules, 2026 were read from a chartered accountants' newsflash; the gazette did not load. The FCRA Rules text used is compiled to September 2019; later changes to the quarterly website disclosure and to administrative heads were not checked.
-- No consolidated FCRA Act was opened; the Act as enacted in 2010 was read with the 2020 amendment Act.
-- No official notice extending the FC-4 date of 31 December 2026 was found (the FCRA portal did not load). Plan on that date.
-- Whether an Indian citizen abroad's gift is FC, and how foreign nationals in India are treated, was not checked.
-- The GST exemption entry still names sections 12AA and 12AB; how it applies to registrations under section 332 of the 2025 Act was not confirmed.
-- The GST rate on taxable hall, room and shop letting, and on sponsorship, was not verified; entry 7 uses 18% only as an illustration.
-- GSTR-1 and GSTR-3B table placement for exempt and non-GST receipts was not checked.
-- State trust, endowment and temple administration laws beyond the Gujarat example were not researched; the Gujarat section was read from a third-party copy.
-- CSR rules were read through a secondary site; the GFR rule text itself did not load.
-- Audit forms under other laws (societies, companies, state trust laws) were not researched.
+- No GST notification or circular was found that updates the exemption entry naming sections 12AA and 12AB for a body registered under section 332 of the 2025 Act (needs adviser).
+- Which return line carries each kind of exempt, non-GST and non-supply receipt is a default mapping that the accountant should confirm (needs adviser).
+- Whether the Ministry has moved the FC-4 date of 31 December 2026 can be seen only on the FCRA portal, and no extension was found on 28 December 2026 (needs live access).
+- Trust, endowment and temple administration laws outside the Gujarat example are held as State parameters and were not read (State-specific).
+- Audit forms and dates under State society and trust laws are held as State parameters and were not read (State-specific).
 
 ## Verification
 
@@ -556,10 +549,14 @@ Corrections that change a figure, period or condition:
 
 Also fixed on the page: an incomplete entry in edge case 3, and requirement `SEC-NGO-R-056` to stop double counting.
 
+Reviewed on 28 December 2026: one claim added (`S-NGO-076`) after opening the notified Income-tax Rules, 2026. Source quality to keep in mind: the 2025 Act was read in a hosted copy; the FCRA Amendment Rules, 2026 in professional notes, not the gazette; the FCRA Rules in a compilation to September 2019, and secondary reports say the quarterly website disclosure ended in July 2022, so the pack has no such task; the 2010 FCRA Act with its 2020 amendment, not a consolidated text; the CSR rules through a secondary site, using the version in force from September 2022. The CSR-recipient, investment and renovation points rest on compiled copies.
+
 ## Sources
 
 Primary:
 
+- [Income-tax Rules, 2026, as notified on 20 March 2026](https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf)
+- [Ministry FAQ on foreign contribution, reproduced](https://taxguru.in/corporate-law/frequently-asked-questions-faqs-fcra.html)
 - [Foreign Contribution (Regulation) Act, 2010](https://bombayhighcourt.gov.in/bhc/libweb/legislation/actc/2010.42.pdf)
 - [Foreign Contribution (Regulation) Amendment Act, 2020 (gazette copy)](https://prsindia.org/files/bills_acts/acts_parliament/2020/Foreign%20Contribution%20(Regulation)%20Amendment%20Act,%202020.pdf)
 - [CBIC Circular 116/35/2019-GST](https://cbic-gst.gov.in/pdf/circular-cgst-116.pdf)

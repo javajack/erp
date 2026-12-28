@@ -29,21 +29,36 @@ Material requirements planning and product design import are optional features. 
 ~~~mermaid
 flowchart LR
   CORE["Core masters, documents, posting and tax engines"] --> MFG["Manufacturing"]
-  INV["Inventory"] --> MFG
+  INV["Inventory"] -.->|"recommended: stock, batches, reservations"| MFG
   PAY["Payroll and HR"] -.->|"labour cost"| MFG
   TRD["Selling and buying"] -.->|"job work orders and bills, sales order demand"| MFG
-  SL[("Stock ledger")] --> MFG
+  SL[("Stock ledger")] -.->|"with inventory"| MFG
   MFG --> SEC["Sector packs that make goods"]
 ~~~
 
 | Rule | Detail |
 |---|---|
-| Requires | Inventory |
-| Uses when enabled | Payroll and HR for labour rates and actual cost; selling and buying for sales order demand, subcontracting purchase orders and job work bills |
+| Requires | The core only [decision OPUS-7] |
+| Uses: Inventory (recommended) | Turning this module on without inventory is allowed, as a check at level ask for a reason. The user sees the list below and may turn inventory on in the same step [decision OPUS-7] |
+| Other modules used when enabled | Payroll and HR for labour rates and actual cost; selling and buying for sales order demand, subcontracting purchase orders and job work bills |
 | Without selling and buying | In-house production works. Outward and inward job work documents, and order-driven planning, are unavailable |
-| Enable | On any date; a date other than a period start is a check at level ask for a reason, and so is an unmet need below. Offer inventory in the same step or continue with the core fallback below [review S2-15] [decision SWEEP-R1-6]. Needs work in progress accounts, at least one work in progress location, recovery and variance accounts, and opening balances for open work and for material held by job workers |
+| Enable | On any date; a date other than a period start is a check at level ask for a reason, and so is an unmet need below. Offer inventory in the same step or continue [without inventory](#without-inventory) [review S2-15] [decision OPUS-7] [decision SWEEP-R1-6]. Needs work in progress accounts, at least one work in progress location, recovery and variance accounts, and opening balances for open work and for material held by job workers |
 | Production cost source | The production cost stream of the entity must not be a feed from that date for any branch that uses the module [decision MC-4] |
-| Disable | On any date. The check looks for a period boundary, no open work order, job card or job work order, and zero balances in work in progress and at job workers, or both handed to a feed at equal value. It is a check at level ask for a reason by default; an entity may raise or lower it. A user who gives a reason may still disable. Open documents stay readable and are finished or cancelled in the core, and balances move by the cut-over entry. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. [decision SWEEP-R2-11] [decision SWEEP-R1-6] Disabling inventory while this module is enabled is the same check [decision SWEEP-R1-6]. If it goes ahead, this module keeps working with the core documents; its features that need inventory are switched off and listed in the warning [decision SWEEP-R1-6] |
+| Disable | On any date. The check looks for a period boundary, no open work order, job card or job work order, and zero balances in work in progress and at job workers, or both handed to a feed at equal value. It is a check at level ask for a reason by default; an entity may raise or lower it. A user who gives a reason may still disable. Open documents stay readable and are finished or cancelled in the core, and balances move by the cut-over entry. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. [decision SWEEP-R2-11] [decision SWEEP-R1-6] Disabling inventory while this module is enabled is the same check [decision SWEEP-R1-6]. If it goes ahead, this module keeps working with the core documents; its features that need inventory are switched off and listed in the warning [decision SWEEP-R1-6], as under [without inventory](#without-inventory) |
+
+### Without inventory
+
+Manufacturing may run with inventory off. This is a check at level ask for a reason, and the entity may turn inventory on later on any date. [decision OPUS-7]
+
+| Works on the core alone | Lost until inventory is on |
+|---|---|
+| Bills of material, operations, routings, workstations and versions | Stock quantities by item and location, and the stock ledger behind them |
+| Work orders and job cards with planned and actual quantities, as records | Issue, consumption and receipt valued by the engine; output value computed from actual consumption (`J146.1`, `J149`) |
+| Labour and overhead applied to an order as amounts (`J147`, `J148`) | Batches, serials, expiry and trace from output back to input |
+| Material and output value entered as an amount by a person or a [stock valuation feed](/core/external-subledgers/#stock-valuation-movement), marked as entered | Reservations, shortages, negative stock checks and material requirements against stock on hand |
+| Order cost report from the amounts entered, and residual at close | Material held at job workers as quantity and age, stock counts, scrap and by-product stock, and the stock-to-ledger tie for the three production accounts |
+
+Amounts entered this way post through core [journals](/workflows/journals-and-adjustments/) with the order as reference. Nothing is shown as a stock figure. When inventory is turned on, opening stock and open work come in through the cut-over entry, so no amount is counted twice.
 
 ## Records
 
@@ -129,7 +144,7 @@ flowchart LR
 | Job work receipt, not yet billed [decision CAT] | Processed goods are accepted and no bill has come | Consumption, charge at order rate | Processed inventory / `stock_at_job_worker` + goods received not billed | Cancel the receipt, or post a return receipt |
 | Job work receipt with bill (`J155`) | Goods and the conversion bill post together | Supplier bill, tax lines | Processed inventory + input tax / `stock_at_job_worker` + payable | Cancel |
 | Job charge billed later (`J034`) | The job worker's bill posts | Receipt line | Goods received not billed + input tax / payable | Cancel the bill |
-| Under-absorbed overhead allocation [decision CAT] | The accountant accepts a documented correction to eligible absorbed cost [review S2-12] [decision MFG-5] | Amounts by item, accountant | Eligible finished stock or open order cost / production overhead variance, to the extent previously charged there, otherwise overhead recovery [decision MFG-5]. Use value-only stock adjustments for finished stock and order entries for unfinished conversion, once per share [decision MFG-5] [review S2-12] | Reverse the journal and all linked stock and order adjustments together [review S2-67] [decision MFG-5] |
+| Under-absorbed overhead allocation [decision CAT] | The accountant accepts the system's year-end proposal [decision MFG-5], limited from 28 December 2026 to eligible absorbed cost [review S2-12] [decision OPUS-5] | Amounts by item, accountant | Eligible finished stock or open order cost / production overhead variance, to the extent previously charged there, otherwise overhead recovery. Use value-only stock adjustments for finished stock and order entries for unfinished conversion, once per share [review S2-12] [decision OPUS-5] | Reverse the journal and all linked stock and order adjustments together [review S2-67] [decision MFG-5] |
 | Goods returned to job worker [decision CAT] | A return receipt posts | Original receipt line | [core] J210 before billing debits stock at worker and the unused accrual against processed inventory. After billing the linked debit note replaces the accrual debit with gross AP and credits reversed input once alongside processed inventory | Cancel the return |
 
 A customer's own material is received, issued to production and returned as stock entries with a quantity and a zero value. They write no journal. Our added cost goes into the processed goods and reaches cost of goods sold on delivery (`J150`).
@@ -194,7 +209,7 @@ WIP order cost: 10,000 + 2,000 + 1,500 - 300 - 13,200 = 0.
 - Manufacturing events and valuation adjustments of them are the normal way to post to `wip_order`. A manual journal to it is allowed, with a warning, at level ask for a reason by default. Its amount is shown as an unallocated item on the `wip_order` reconciliation until someone assigns it to an order. [decision CORE-10]
 - Each such manual journal is recorded as an override (who, when, what the check said, the reason) and shown on the exception list. An entity may raise or lower the level. [decision CORE-8] [decision CORE-10]
 - None of the three accounts carries a party. Invariant K6 requires a party only on party control accounts, so none is needed here. [decision PAY-1]
-- The recovery accounts are not control accounts. Actual wages and factory expense stay in their expense accounts; the recovery accounts offset them. The difference is under or over absorbed cost. It is reported at period end and is not posted by itself. [decision MFG-4] At year end propose only supported corrections to absorbed cost. Split them between units sold (cost of sales), finished stock and unfinished orders. Leave idle capacity out. [review S2-12] The accountant decides, and it posts only when accepted. [decision MFG-5] Only the finished stock share changes stock value without quantity. Charge unfinished work to order cost and sold units to cost of sales. [review S2-67] Closed order cost records are not reopened. The allocation shows on the order cost report as a separate year-end line. [decision MFG-5] The `wip_order` reconciliation counts that line for any share held on orders. [decision MFG-5]
+- The recovery accounts are not control accounts. Actual wages and factory expense stay in their expense accounts; the recovery accounts offset them. The difference is under or over absorbed cost. It is reported at period end and is not posted by itself. [decision MFG-4] At year end the system proposes an allocation of under-absorbed overhead to closing stock. The accountant decides, and it posts only when accepted. [decision MFG-5] From 28 December 2026 the proposal covers supported corrections to absorbed cost only: idle capacity stays in period expense; the finished stock share is a value-only stock adjustment; the share of unfinished orders is charged to order cost; the share of units sold goes to cost of sales; and the credit goes to production overhead variance to the extent it was charged there, otherwise to overhead recovery. [review S2-12] [review S2-67] [decision OPUS-5] Closed order cost records are not reopened. The allocation shows on the order cost report as a separate year-end line. [decision MFG-5] The `wip_order` reconciliation counts that line for any share held on orders. [decision MFG-5]
 - The reconciliation report lists, per order: material issued, consumed, returned and on the floor; conversion applied; output, secondary items, loss and residual; and, per job worker, the quantity and value held with its dispatch date. The order cost report shows any year-end allocation as a separate line [decision MFG-5].
 - Close checklist task: both work in progress accounts and the job worker account tie with zero difference, with manual inventory adjustments [decision CORE-8] and unallocated items [decision CORE-10] shown on their own lines; no production movement dated in the period is waiting to post; no revaluation is pending; completed orders with a remaining cost are closed or explained; material at job workers beyond the return period is listed for action. At year end, the proposed allocation of under-absorbed overhead is accepted or left unposted by the accountant. [decision MFG-5]
 
@@ -286,7 +301,10 @@ Expose `jobwork.statement` with counterparty confirmation and `production.margin
 | `jobwork.order.preview`, `.commit` | preview, commit | Outward or inward order |
 | `jobwork.move.preview`, `.commit` | preview, commit | Dispatch, return, customer material, delivery |
 | `jobwork.receipt.preview`, `.commit` | preview, commit | Receipt or return with its journal |
+| `jobwork.statement`, `production.margin` | query | Holder balances with confirmation; margin by order, lot and good unit |
 | `manufacturing.reconcile` | query | Tie of the three accounts |
+
+Routes, MCP tools, permissions, retry rules and events of these operations are in the [operation catalogue](/ai/operation-catalogue/), which is the single source for names.
 
 Every check runs on the server, so people, API callers and agents get the same answer. This includes the operation checks that the source enforces only on screen. Each is at level warn by default. An entity may raise or lower it: off, inform, warn, ask for a reason, ask for approval, stop. An override is recorded (who, when, what the check said, the reason) and shown on the exception list. Access rights are not one of these checks and stay as the entity sets them. [decision MFG-7]
 
@@ -334,9 +352,10 @@ Every check runs on the server, so people, API callers and agents get the same a
 | MOD-MFG-R-018 | Customer-owned material is held at zero value, per customer, and never writes a journal | C2, MFG-R-111 |
 | MOD-MFG-R-019 | By default, loss above the bill's planned percentage is recorded with a reason and posted as abnormal waste; the user may reclassify any loss with a reason. Where the bill states no planned percentage, a loss is normal by default and may be classified as abnormal, with a reason [decision MFG-2] | Design decision: keeps abnormal loss out of stock value |
 | MOD-MFG-R-020 | Actual wage cost is never posted a second time by manufacturing; only applied rates reach `wip_order` against recovery accounts | C8, C1 |
-| MOD-MFG-R-021 | Enabling needs inventory, accounts, locations, opening work and a zero-difference tie-out. A date inside a period, or any unmet need including inventory [review S2-15], is a check at level ask for a reason [decision SWEEP-R1-6] | C8 |
+| MOD-MFG-R-021 | Enabling expects accounts, locations, opening work and a zero-difference tie-out, and recommends inventory. A date inside a period, any unmet need, or inventory being off [review S2-15] [decision OPUS-7], is a check at level ask for a reason [decision SWEEP-R1-6] | C8 |
 | MOD-MFG-R-022 | The production cost feed and the module cannot both post for one entity, branch and business date [decision MC-4] [review S2-15] | C8 |
 | MOD-MFG-R-023 | Every write has a preview showing stock entries, journal and adjustments | C9 |
+| MOD-MFG-R-024 | With inventory off the module keeps the functions listed under [without inventory](#without-inventory), takes values as entered amounts, shows no stock figure and names what is lost before the user goes on [decision OPUS-7] | C8, C1 |
 
 ## Decisions taken
 
@@ -358,7 +377,9 @@ Every check runs on the server, so people, API callers and agents get the same a
 
 5. Must under-absorbed overhead be allocated to closing stock at year end?
 
-   Decision (27 December 2026): The accountant decides. The proposal covers eligible corrections only and follows the separate order, stock and expense postings above. [review S2-12] [decision MFG-5] Only the finished stock share changes stock value without quantity. Charge unfinished work to order cost and sold units to cost of sales. [review S2-67] Closed order cost records are not reopened. The allocation shows on the order cost report as a separate year-end line. [decision MFG-5]
+   Decision (27 December 2026): The accountant decides. The system proposes an allocation to closing stock and posts it only when accepted. The entry debits inventory (work in progress and finished goods) and credits production overhead variance. [decision MFG-5] The same event writes a value-only adjustment in the stock ledger for the items affected (no quantity change), so the stock ledger and the general ledger still agree. Closed order cost records are not reopened. The allocation shows on the order cost report as a separate year-end line. [decision MFG-5]
+
+   Follow-up (28 December 2026): The proposal covers supported corrections to absorbed cost only: idle capacity stays in period expense; the finished stock share is a value-only stock adjustment; the share of unfinished orders is charged to order cost; the share of units sold goes to cost of sales; and the credit goes to production overhead variance to the extent it was charged there, otherwise to overhead recovery. The two ledgers still agree. [review S2-12] [review S2-67] [decision OPUS-5]
 
 6. Is material requirements planning and product design import in the first release?
 

@@ -46,7 +46,7 @@ flowchart TD
 | Overlapping categories | Apply each overlap rule. For covered tours, collection is excluded if the buyer is liable to deduct and has deducted (`02-083`) |
 | Lower or nil deduction certificates | Stored with validity dates, rate and amount limit (`02-109`, `02-112`, `02-289`); consume the covered base once at the deduction event, including a nil-rate event [review S4-17] |
 | Invalid or missing tax identity | Check PAN at the deduction event, including earlier credit. Apply higher rates subject to exceptions (`02-020`, `02-113`, `02-114`) |
-| Non-residents | Treaty rate needs residency evidence on file. Without it the domestic rate is the default, and applying the treaty rate is a check at level warn that shows the consequence; gross-up when the contract is net of tax [decision SWEEP-CMP-14] |
+| Non-residents | Treaty rate needs residency evidence on file: the residence certificate and Form No. 41 (`S-LIT-025`) [review L2-019]. Without it the domestic rate is the default, and applying the treaty rate is a check at level warn that shows the consequence; gross-up when the contract is net of tax [decision SWEEP-CMP-14] |
 | Goods purchases and specified sales | Qualifying buyers withhold on excess purchases. General seller collection ended from April 2025. Test specified §394 sales separately (`02-043`, `02-147`, `02-263`) |
 | Partners | Remuneration, interest and similar credits to partners have their own row and threshold |
 | Property and rent | Tests on consideration or stamp value; payer-type variations |
@@ -71,7 +71,7 @@ flowchart LR
 | Challan | Payment with its reference; allocated to deductions; unallocated balance visible |
 | Statement | Built from ledger lines and challan allocation for the reporting identity and applicable period or event, in the form version of that period; checked with the official utility's rules before export. A failed rule is a check at level warn, and the user is told before the file is sent [decision SWEEP-CMP-16] [review S4-18] |
 | Certificates | Form 131 generation on TRACES requires the quarterly statement to be filed (`12-014`, `02-102`); issue tracked per party |
-| Corrections | Preserve the original, chain accepted revisions and show the delta. Choose the correction utility by supported period and submission date. If unknown, warn and offer a manual packet [review S4-18] |
+| Corrections | Preserve the original, chain accepted revisions and show the delta. Choose the correction utility by supported period and submission date. If unknown, warn and offer a manual packet [review S4-18]. A correction may be delivered within two years from the end of the tax year in which the statement was due, old Act statements included (`S-LIT-014`) [review L2-028] |
 | Defaults | Short deduction, late deposit and late filing computed with interest and fee by rule, so the cost of fixing later is visible now |
 
 For a supplier balance of ₹1,000 with ₹100 due as withholding at credit, debit expense ₹1,000 and credit supplier ₹900 and withholding payable ₹100. At deposit debit the payable and credit bank ₹100. Allocate the confirmed challan to lines without a second bank posting. Split principal, interest and fees. Retain unused amounts and surface wrong identity, period or head. Match corrections by original allocation and reverse only the affected part. [review S4-90]
@@ -121,6 +121,26 @@ Test §394 row 4 scrap and row 8 overseas tour packages separately. On ₹1 lakh
 ### Category and base per line
 
 The category of a line is taken in this order: the category set on the line, then the item or expense category's, then the party's. Finding a category must not overwrite one already on the line. A person may switch withholding off for a line. This is a check at level ask for a reason that shows the consequence; the entity may raise it. Who did it, when and the reason are recorded and shown on the exception list, as for every override of a check [decision SWEEP-CMP-18]. The base is each line's net amount, or net plus indirect tax where the provision says so, rounded and summed by category. [gap GD-A-054]
+
+### Whether the base includes GST
+
+The 2025 Act does not mention GST in these rows. Circulars under the 1961 Act continue where they are not inconsistent with it (`S-LIT-002`, `S-LIT-003`). The circular texts were read in reproductions. [review L2-001]
+
+| Row | Default base | Basis |
+|---|---|---|
+| Contracts, fees, rent, commission and royalty to residents | Without GST shown separately | `S-LIT-004` [review L2-002] |
+| Purchases of goods at 0.1% | Without GST at credit. The whole amount on an advance | `S-LIT-005` [review L2-003] |
+| E-commerce operator at 0.1% | Without GST at credit. The whole amount when payment comes first | `S-LIT-006` [review L2-004] |
+| Property at 1% | Without GST shown separately, with club, parking, utility and maintenance charges included | Application of the general circular, not a ruling on this row [review L2-005] |
+| Collection on scrap, vehicles, tours and other §394 rows | Amount payable by the buyer, GST included, held as `tcs.base` | Unsettled. The words favour including GST (`S-LIT-007`) and practice is split. Warn, and let the entity choose the other base [review L2-006] |
+
+### Rows with special timing or base
+
+- Cash withdrawal: the base is unsettled. The 2025 text taxes the entire amount once the limit is exceeded (`S-LIT-009`), the old law taxed the excess (`S-LIT-010`), and banks are reported to differ. The bank deducts, so book the amount it actually deducted and match its certificate. An estimate shows both figures. [review L2-013]
+- Retention: credit to any account counts as credit to the payee (`S-LIT-012`). Deduct on the full bill at credit and deduct nothing on release. [review L2-016]
+- Partners: the row names sums paid or credited, including to the capital account (`S-LIT-011`). Deduct at the earlier of the two by default. The general clause of the same table speaks of payment, so show a warning and let the firm record another position. [review L2-018]
+- Manpower supplied to work under the payer's supervision or control is work at contractor rates from 1 April 2026 (`S-LIT-052`). [review L2-031]
+- No valid PAN: the higher of the row rate, rates in force and 20%, or 5% for goods purchases and e-commerce (`S-LIT-013`). [review L2-027]
 
 ### Threshold tests
 
@@ -187,7 +207,7 @@ The withholding ledger is append-only. Each record links the document that bore 
 - Resolve residency, payer status, nature, exceptions and overlaps before a rate; unequal threshold tests: 02-020 to 02-028, 02-043, 02-048, 02-265.
 - Timing defaults and exceptions in 02-020, 02-051 and 02-311.
 - New quarterly deadlines and forms; legacy timetable retained for old periods: 02-095, 02-297.
-- Unresolved points recorded by the research (cash-withdrawal and partner-entry timing, exhaustive treaty rates, correction windows for old periods) are listed under [verify before build](/roadmap/verify-before-build/).
+- Cash-withdrawal base, partner timing and correction windows are settled above. Rates for each treaty stay under [verify before build](/roadmap/verify-before-build/). [review L2-013]
 
 ## Requirements
 
@@ -209,4 +229,4 @@ The withholding ledger is append-only. Each record links the document that bore 
 
 ## Open questions from review
 
-[review S4-26] Which current clarifications settle cash-withdrawal base, partner capital-credit timing, treaty evidence by country and legacy correction windows or accepted utility versions?
+[review S4-26] [review L2-029] Which utility versions does the live portal accept for corrections of old statements? This needs portal access. The base for collection under §394 stays unsettled until the tax board or a court speaks. The cash-withdrawal, partner, treaty evidence and correction window questions asked here earlier are answered above.

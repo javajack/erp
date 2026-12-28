@@ -7,7 +7,7 @@ sidebar:
 
 [pack] SEC-IMP requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. See [operation owners](#what-the-pack-contains) for [module: trade], [module: inventory]. Apply the [layer map](/product/layer-map/) across channels.
 
-This page specifies the import sector pack. See the [build-ready deep dive](/sectors/deep-dives/importers-and-import-traders/). The pack configures the shared finance core and optional modules. The law is stated as on 27 December 2026. Statutory numbers are rule-pack parameters; the values shown are the current ones with their claim ids. Customs duty rates depend on the tariff line and on notifications, so [core] the tax engine stores them as data and this page states none as a general rate, except where marked.
+This page specifies the import sector pack. See the [build-ready deep dive](/sectors/deep-dives/importers-and-import-traders/). The pack configures the shared finance core and optional modules. The law is stated as on 27 December 2026. Statutory numbers are rule-pack parameters; the values shown are the current ones with their claim ids. Customs duty rates depend on the tariff line and on notifications, so the dated [core] [rule pack](/adaptability/rule-packs/) holds them as data, the tax engine reads them [decision OPUS-17] and this page states none as a general rate, except where marked.
 
 Terms used on this page:
 
@@ -267,7 +267,8 @@ J13 is an alternative to J3 to J7, not an addition. Freight and insurance alread
 - From 1 January 2027 a taxpayer covered by e-invoicing (turnover above the parameter, ₹5 crore, `07-130`) must also report self-invoices for imported services to the invoice portal (`S-IMP-034`, `07-161`).
 - From 30 March 2026, commission and other intermediary services bought from an agent abroad, such as a foreign buying agent, are also imports of service under reverse charge (`S-IMP-062`). Before that date they were not.
 - The separate reverse charge on ocean freight for bringing goods into India was removed from 1 October 2023 (`S-IMP-028`), and the special place of supply rule for goods transport was omitted from the same date (`S-IMP-029`, `S-IMP-030`).
-- What remains is freight that we ourselves buy from a foreign carrier. It now follows the general place of supply rule. Design default: put it to the accountant as a possible reverse charge item and record the decision; the treatment by contract type was not verified.
+- What remains is freight that we ourselves buy from a foreign carrier. It now follows the general place of supply rule. Design default: put it to the accountant as a possible reverse charge item and record the decision; the treatment by contract type is open (see below).
+- Customs broker and forwarding services from an Indian supplier are supporting transport services at 18% (`S-LGS-076`). Carriage by sea is at 5% and by air at 18%.
 - Freight and insurance inside the AV bear IGST at import in any case.
 
 ### Other points
@@ -276,9 +277,9 @@ J13 is an alternative to J3 to J7, not an addition. Freight and insurance alread
 |---|---|
 | Composition | A composition taxpayer cannot take credit (`01-015`), so IGST at import is a cost. Whether a composition dealer may import and resell at all was not researched |
 | Exemptions | Exemptions from customs duty and IGST are notification-specific; [core] the document service stores notification references on the BoE line |
-| Restrictions and reversals | Ordinary conditions apply: the 180-day rule covers unpaid invoices and excludes reverse charge (`01-225`). Its application to foreign suppliers was not verified |
+| Restrictions and reversals | Ordinary conditions apply: the 180-day rule covers unpaid invoices and excludes reverse charge (`01-225`). It speaks of value and tax payable to the supplier (`S-LGS-120`), but import IGST is paid at customs, and no circular settles the point. Default: no automatic reversal for a BoE; show the overdue foreign payable as information |
 | Pure agent | Charges a broker pays on our behalf stay out of his taxable value only when every condition is met (`11-034`, `11-035`, `11-036`, `11-037`) |
-| GSTR-1 | High sea and bonded sales are reported as the return form provides for such supplies; the exact table was not verified |
+| GSTR-1 | High sea and bonded sales carry no tax and no e-invoice. No official text was found that names a return line. Setting `imp.outside_supply.return_line`, default outside the outward return; the filer may change it |
 | GSTR-3B | Import IGST credit, reverse charge liability and credit are shown separately |
 
 POS trap: the port of import does not decide our own onward supply. The later domestic sale follows the ordinary place of supply rules.
@@ -289,16 +290,18 @@ POS trap: the port of import does not decide our own onward supply. The later do
 
 | Point | Current rule |
 |---|---|
-| When to file the BoE | Up to 30 days before arrival (`S-IMP-002`); no later than the day before arrival at a seaport, or the day of arrival at an airport, land station or inland depot and for sea cargo from five neighbouring countries (`S-IMP-003`) |
-| Late filing | Parameter `imp.boe.late_charge`: ₹5,000 a day for the first three days of default and ₹10,000 a day after; capped at the duty payable, or at ₹50,000 where no duty is payable; the officer may waive (`S-IMP-004`) |
-| Payment | Self-assessed duty on the date of presentation; officer-assessed within one day excluding holidays (`S-IMP-005`) |
-| Interest | A notified rate within 10% to 36% (`S-IMP-006`) |
-| Deferred payment | Notified classes only. Eligible Manufacturer Importers from 1 March 2026 to 31 March 2028 (`S-IMP-007`). Duty for a month is due on the 1st of the next month, and March duty by 31 March (`S-IMP-063`) |
+| When to file the BoE | Up to 30 days before arrival (`S-IMP-002`). No later than the day before arrival at a seaport or an inland container depot, or the day of arrival at an airport or a land customs station (`S-IMP-064`). Sea cargo consigned from Bangladesh, Maldives, Myanmar, Pakistan or Sri Lanka has until the day of arrival (`S-LGS-046`, `S-IMP-003`). Holidays count. The country of consignment decides, not a transhipment port. Corrected on 28 December 2026: this row gave inland depots the later deadline |
+| Late filing | Parameter `imp.boe.late_charge`: ₹5,000 a day for the first three days of default and ₹10,000 a day after; capped at the duty payable, or at ₹50,000 where no duty is payable; the officer may waive (`S-IMP-004`, `S-LGS-047`). The charge is a cost, not duty, and carries no input credit |
+| Payment | Self-assessed duty on the date of presentation; officer-assessed within one day excluding holidays (`S-IMP-005`, `S-LGS-044`) |
+| Goods left uncleared | Goods not cleared within 30 days of unloading may be sold after notice (`S-LGS-045`). Alert before that day |
+| Interest | 15% simple a year, on late payment and on duty short paid (`S-LGS-043`, `S-LGS-042`), a notified rate within the statutory 10% to 36% (`S-IMP-006`). On late payment it runs from the day after the due date. Parameter `imp.duty_interest` |
+| Deferred payment | Notified classes only: authorised economic operators, authorised public undertakings and, from 1 March 2026 to 31 March 2028, approved Eligible Manufacturer Importers (`S-IMP-007`). From 1 March 2026 duty for a month is due on the 1st of the next month, and March duty by 31 March (`S-IMP-063`, `S-LGS-048`) |
 | Value | Transaction value with prescribed additions (`S-IMP-008`, `S-IMP-010`) |
 | Missing freight or insurance | 20% and 1.125% of FOB (`S-IMP-011`, `S-IMP-012`); air freight capped at 20% of FOB (`S-IMP-013`) |
 | Rate date | Date of presentation of the BoE; for warehoused goods, the BoE for home consumption. A BoE filed before entry inwards or arrival counts as presented on that date (`S-IMP-014`). The exchange rate stays that of the actual presentation date (`S-IMP-009`) |
 | SWS | 10% of the customs duties it is charged on (mainly BCD), leaving out anti-dumping, safeguard and countervailing duty; exemptions by notification (`S-IMP-018`) |
-| Trade remedy duties | ADD up to the dumping margin (`S-IMP-019`); safeguard measures by notification (`S-IMP-020`) |
+| Trade remedy duties | ADD up to the dumping margin (`S-IMP-019`); safeguard measures by notification (`S-IMP-020`). The duty posted is the one assessed on the BoE. A dated rate table is only for estimates, and warns when it is older than the latest notification loaded |
+| Compensation cess | Nil. It ended on 21 September 2025 for all goods except tobacco and pan masala, and on 31 January 2026 for those (`S-LGS-066`). Older documents keep the rate of their date |
 
 The calculation order is AV, then BCD, then SWS, then any anti-dumping, safeguard or countervailing duty, then IGST on the total.
 
@@ -318,10 +321,12 @@ Export-side handling is in [exporters of goods](/sectors/exporters-of-goods/).
 | Point | Rule |
 |---|---|
 | What is taxed | A sum paid to a non-resident that is chargeable in India is subject to TDS at the rates in force under section 393(2) of the Income-tax Act, 2025 (old section 195) (`02-068`). Without a valid PAN a higher rate can apply (`02-113`), subject to the reliefs in the rules |
-| Goods | Payment for imported goods is commonly treated as not chargeable (not sourced; see Not verified). [core] The document service records the decision and reason |
+| Goods | Not chargeable where the sale is completed outside India and the supplier has no business connection here (`S-IMP-065`). Default: not chargeable, purpose code S0101 for an advance or S0102 for an invoice. Ask once per supplier whether it has a branch or agent in India. Installation, training or another service in the price is split out and decided on its own. The 0.1% row for purchase of goods applies only to resident sellers. [core] The document service records the decision and reason |
+| Treaty rate | Needs the supplier's residence certificate and Form No. 41, both covering the tax year (`S-LIT-025`). Without them the system warns and uses the domestic rate |
 | Form 145 | Filed before each covered remittance (`S-IMP-044`): Part A up to ₹5 lakh of chargeable payments in the tax year; Part B with an officer's certificate or Part C with Form 146 above that; Part D when not chargeable (`S-IMP-045`, `11-115`) |
-| No information needed | Listed non-chargeable items, including specified import advances and invoice settlements (`S-IMP-046`) |
+| No information needed | Listed non-chargeable items, including specified import advances and invoice settlements (`S-IMP-046`). The list has 33 purpose codes and is loaded as pack data; software, royalty, commission and consultancy codes are not in it (`S-LIT-026`) |
 | Exchange differences | Income or loss under section 43 (old 43AA), subject to section 42 (`S-IMP-047`) |
+| Imported fixed asset | For tax only, the exchange variation on a payment for the asset, or on a foreign currency loan taken for it, adjusts its actual cost when the payment is made (`S-IMP-067`). Keep it in the tax depreciation block, apart from the books |
 
 ## Licences, registers and regulators
 
@@ -376,19 +381,19 @@ One IEC serves the legal entity (design assumption, not verified), while GST reg
 
 | Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Import chart accounts | [core] | Chart overlay | Day one |
-| Shipment register and fields | [core] | Register, field definitions | Day one |
-| Bill of entry capture and duty calculation | [core] | Template, dated tables | Day one |
-| Landed cost apportionment | [module: trade] [module: inventory] | Pack allocation defaults | Day one |
+| Import chart accounts | [core] · sector configuration | Chart overlay | Day one |
+| Shipment register and fields | [core] · sector configuration | Register, field definitions | Day one |
+| Bill of entry capture and duty calculation | [core] · India statutory pack, sector configuration | Template, dated tables | Day one |
+| Landed cost apportionment | [module: trade] [module: inventory] · sector configuration | Pack allocation defaults | Day one |
 | Foreign currency ledgers and restatement | [core] | Account bindings | Day one |
-| Reverse charge on imported services | [core] | Account bindings, rule-pack parameter | Day one |
-| Payment and bank closure tracking | [core] | Register, report | Next |
-| Foreign remittance tax and forms | [core] | Register, report | Next |
-| Warehouse, high sea and bonded sales | [core] [module: trade] [module: inventory] | Pack Document template and tax templates | Next |
-| Scheme obligation ledger | [core] | Register | Later |
-| Compliance flags: BIS, labels, EPR | [core] | Master flags, checks | Next |
-| Bill of entry and bank statement import | [core] | File map | Next |
-| Document reading for shipment papers | [core] | Job template | Later |
+| Reverse charge on imported services | [core] · India statutory pack | Account bindings, rule-pack parameter | Day one |
+| Payment and bank closure tracking | [core] · sector configuration | Register, report | Next |
+| Foreign remittance tax and forms | [core] · India statutory pack, sector configuration | Register, report | Next |
+| Warehouse, high sea and bonded sales | [core] [module: trade] [module: inventory] · sector configuration | Pack Document template and tax templates | Next |
+| Scheme obligation ledger | [core] · sector configuration | Register | Later |
+| Compliance flags: BIS, labels, EPR | [core] · India statutory pack, sector configuration | Master flags, checks | Next |
+| Bill of entry and bank statement import | [core] · sector configuration | File map | Next |
+| Document reading for shipment papers | [core] · sector configuration | Job template | Later |
 
 ## Requirements
 

@@ -243,6 +243,16 @@ Rates, quantities and prices are illustrations.
 | Supplier payable | ₹3,000 | |
 | Tax deducted payable | | ₹3,000 |
 
+**14. Limited return of ₹3,00,000 declared; ₹2,50,000 to individuals, none above ₹10,000 and all by bank, and ₹50,000 to a producer institution with 10% deducted** `S-DFP-008`, `02-041`
+
+| Account | Debit | Credit |
+|---|---|---|
+| Surplus appropriated | ₹3,00,000 | |
+| Limited return payable | | ₹3,00,000 |
+| Limited return payable | ₹3,00,000 | |
+| Bank | | ₹2,95,000 |
+| Tax deducted payable | | ₹5,000 |
+
 ## GST
 
 ### Rates as parameters
@@ -257,17 +267,20 @@ Rates, quantities and prices are illustrations.
 | Edible vegetable oils | 5% | `S-DFP-029` |
 | Rice bran, other bran, listed oil cakes | 5% | `S-DFP-030` |
 | Cattle and poultry feed, wheat bran, de-oiled cake (not rice bran), de-oiled rice bran, cottonseed cake, pulse husk | Exempt | `S-DFP-031` |
-| Job work on food products | 5% | `S-DFP-032` |
+| Job work on food products that belong to a registered person | 5% | `S-DFP-032`, `S-LGS-032` |
+| Milling, grinding or other processing of goods that belong to an unregistered person, such as a household's wheat | 18%, because it is not job work as the Act defines it | `S-LGS-033` |
 
 All rates come from `gst.rate` by HSN and date. Pre-packaged and labelled means a retail pack of not more than 25 kg or 25 litre that needs legal metrology declarations `S-DFP-028`, so the same rice can be exempt in one bag size and taxable in another.
 
 ### Services and special cases
 
 - Services of a market committee or a commission agent for agricultural produce, and loading, packing and storage of it, are exempt `S-DFP-035`. Produce processed so that its essential character changes, such as paddy milled into rice, is no longer agricultural produce for this entry.
-- Milling paddy into rice on job work is taxed on the processing charge `S-DFP-033`. Milling for a State government's public distribution is exempt only where goods are at most 25% of the value; otherwise 5%, including where the recipient is registered only to deduct tax `S-DFP-034`.
+- Milling paddy into rice on job work is taxed on the processing charge `S-DFP-033`. The 5% rate needs a registered owner of the paddy; for an unregistered owner the charge takes the 18% rate for processing another person's goods `S-LGS-033`. Milling for a State government's public distribution is exempt only where goods are at most 25% of the value; otherwise 5%, including where the recipient is registered only to deduct tax `S-DFP-034`.
 - A government agency that deducts GST tax at source is handled by the core: see `01-182`, `01-268`.
 - A supplier of only exempt goods, and an agriculturist for produce from cultivation, are relieved of registration `01-408`. A mill or dairy that also sells taxable goods tests its aggregate turnover, exempt sales included, against `gst.registration_threshold`: ₹40 lakh for a supplier of goods only, with exclusions that include ice cream makers and listed States `S-DFP-057`.
 - Reverse charge self-invoices from unregistered suppliers must be reported for e-invoicing from 1 January 2027 where aggregate turnover in any year from 2017-18 is above ₹5 crore `S-DFP-036`.
+- By-products the miller keeps: whether their value is added to the milling charge is unsettled. One High Court held that broken rice, bran and husk kept under a State agency contract were compensation for a yield shortfall, not consideration `S-DFP-059`; where a contract makes them part of the miller's reward, an adviser may read them as consideration other than money. `gst.milling_byproduct_value` on the contract decides, and journal 10 leaves them out.
+- E-way bills: loose milk, grain and other nil rated goods need none, except de-oiled cake; packed goods taxed at 5% follow the ordinary rule `S-DFP-060`.
 - Input credit: a unit with exempt milk or loose grain and taxable goods must apportion common credit and reverse the exempt share `S-DFP-058`. The tax engine applies `gst.itc_reversal`.
 - GSTR-1 and GSTR-3B: exempt supplies are reported apart from taxable supplies. Common practice, not sourced.
 
@@ -281,8 +294,11 @@ All rates come from `gst.rate` by HSN and date. Pre-packaged and labelled means 
 | Producer company | The old section 80PA deduction has ended and has no counterpart in the 2025 Act; tax as a company | `S-DFP-016` |
 | Cash to a cultivator, grower or producer for farm, dairy or similar produce | Not disallowed above ₹10,000 a day | `S-DFP-021` |
 | Receipts of ₹2,00,000 or more from a person in a day, a transaction or an event | Prohibited except by account payee cheque or draft, bank electronic clearing or a prescribed electronic mode; this binds a farmer paid in cash too | `S-DFP-022` |
-| Cash withdrawals from a bank, co-operative bank or post office | 2% once the year's total is above ₹3 crore for a co-operative society, ₹1 crore for others | `S-DFP-019` |
-| Purchase of goods by a buyer above ₹10 crore turnover | 0.1% on the sum above ₹50 lakh from one resident seller, unless another deduction or collection provision applies | `S-DFP-020` |
+| Cash withdrawals from a bank, co-operative bank or post office | 2% once the year's total is above ₹3 crore for a co-operative society, ₹1 crore for others. The 2025 Act speaks of the entire amount and the department's older guidance of the excess, so which applies is unsettled; the bank deducts and the books follow its certificate | `S-DFP-019`, `S-LIT-009`, `S-LIT-010` |
+| Purchase of goods by a buyer above ₹10 crore turnover | 0.1% on the sum above ₹50 lakh from one resident seller, unless another deduction or collection provision applies. The text has no exemption for farm produce. A circular under the old Act leaves out a seller who is exempt as a whole person, not one with only part of the income exempt | `S-DFP-020`, `S-DFP-065` |
+| Limited return paid by a producer company | A dividend of a domestic company: 10% is deducted, except for an individual paid other than in cash whose total for the year is not above ₹10,000 | `S-DFP-008`, `02-041` |
+| Interest paid to members | No deduction by a co-operative society that is not a co-operative bank. A producer company is a company, so the ordinary row applies above ₹10,000 a year | `S-DFP-063`, `02-037` |
+| Company or mill that also grows its raw material | The market value of its own produce is deducted from business income, and cultivation costs are not deducted again | `S-DFP-061` |
 | Contract work such as transport | Under section 393 (old 194C) | `02-038` |
 
 The co-operative deduction is a tax computation, not a posting rule. It applies to the listed societies only, not to a producer company that is a company.
@@ -295,10 +311,11 @@ Market fee, rural development fee and commission vary by State and commodity `S-
 
 | Item | What the software does | Basis |
 |---|---|---|
-| FSSAI registration or licence | Stores number; tests turnover: up to ₹1.5 crore registration, to ₹50 crore State, above that Central. Validity is perpetual, subject to inspection | `S-DFP-047`, `S-DFP-056` |
+| FSSAI registration or licence | Stores number; tests turnover: up to ₹1.5 crore registration, to ₹50 crore State, above that Central. Validity is perpetual, subject to inspection. A yearly fee is still due, and guides report that the licence is treated as suspended while it is unpaid | `S-DFP-047`, `S-DFP-056`, `S-DFP-062` |
 | Milk producers outside co-operatives and milk vendors | Flag that registration is expected | `S-DFP-048` |
 | Producer company books and internal audit | Sales, purchases, material and labour use; internal audit by a chartered accountant | `S-DFP-012` |
 | Reserve, donations, member loans | Reserve each year; donations by special resolution, capped at 3% of last year's net profit, none political; loan tenors | `S-DFP-013`, `S-DFP-014`, `S-DFP-015` |
+| Multi-State co-operative society | Yearly transfers: at least 25% of net profit to reserve, at least 10% to a reserve for unforeseen losses, 1% to the education fund. State societies follow their State law | `S-DFP-064` |
 | Custom milling stock | Online stock registers, separate stacks, physical verification | `S-DFP-041` |
 | Custom milling money | Security, levy deposit, 12% interest on undelivered paddy value from 1 November 2026, settlement within 15 days of full delivery, else possible 3% penal interest | `S-DFP-038`, `S-DFP-042` |
 | Warehouse receipts | Only a registered warehouse issues negotiable receipts; endorsement passes the goods | `S-DFP-049`, `S-DFP-050` |
@@ -334,17 +351,17 @@ A procurement manual describes collection slips and fat testing recorded in regi
 
 | Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Member sub-ledger and cycle payment | [core] | Field definitions, account bindings | Day one |
-| Fat and SNF rate chart pricing | [core] [module: trade] | rule-pack parameter, account bindings | Day one |
-| Analyser and weighbridge feed | [core] | File map | Next |
-| Deductions and recoveries | [core] | Account bindings, report | Day one |
-| Packed or loose tax test | [core] | rule-pack parameter | Day one |
-| Milling batch with by-products | [module: manufacturing] | Account bindings, report | Day one |
+| Member sub-ledger and cycle payment | [core] · sector configuration | Field definitions, account bindings | Day one |
+| Fat and SNF rate chart pricing | [core] [module: trade] · sector configuration | rule-pack parameter, account bindings | Day one |
+| Analyser and weighbridge feed | [core] · sector configuration | File map | Next |
+| Deductions and recoveries | [core] · sector configuration | Account bindings, report | Day one |
+| Packed or loose tax test | [core] · India statutory pack, sector configuration | rule-pack parameter | Day one |
+| Milling batch with by-products | [module: manufacturing] · sector configuration | Account bindings, report | Day one |
 | Third-party stock in custody | [module: inventory] | register | Day one |
-| Custom milling contract account | [core] | register, report | Next |
-| Share, patronage and reserve registers | [core] | register, document template | Next |
-| Market fee and commission | [core] | rule-pack parameter, report | Next |
-| Pledge loan and drawing power | [core] | report | Next |
+| Custom milling contract account | [core] · sector configuration | register, report | Next |
+| Share, patronage and reserve registers | [core] · sector configuration | register, document template | Next |
+| Market fee and commission | [core] · State content, sector configuration | rule-pack parameter, report | Next |
+| Pledge loan and drawing power | [core] · sector configuration | report | Next |
 | Season-end close agent | [core] | Job template | Later |
 
 ## Requirements
@@ -392,7 +409,7 @@ A procurement manual describes collection slips and fat testing recorded in regi
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-DFP-R-052 | A dairy that sells packed milk and products on routes must settle each route each day: quantity loaded by item, quantity sold on cash and on credit by retailer, returns and leaked packs against the allowance in `dairy.route_leak_allowance`, cash and digital money handed in, and crates out and back. Returned or leaked quantity above the allowance, and cash short of sales, post to a route difference account in the salesman's name and are a check at level ask for a reason. A route not settled by the next day's loading is an exception. | Design decision: a small dairy's daily cash and spoilage loss sits on the routes; common practice, not sourced |
+| SEC-DFP-R-052 | A dairy that sells packed milk and products on routes must settle each route each day: quantity loaded by item, quantity sold on cash and on credit by retailer, returns and leaked packs against the allowance in `dairy.route_leak_allowance`, cash and digital money handed in, and crates out and back. Returned or leaked quantity above the allowance, and cash short of sales, post to a route difference account in the salesman's name, are a check at level warn and appear on the owner's daily exception list [decision OPUS-12]. From 28 December 2026 this replaces the default level ask for a reason. A route not settled by the next day's loading is an exception. | Design decision: a small dairy's daily cash and spoilage loss sits on the routes; common practice, not sourced |
 | SEC-DFP-R-023 | A contract must hold season, agency, out-turn ratio by rice type, charge, securities and delivery schedule as parameters. [India] | `S-DFP-037`, `S-DFP-039`, `S-DFP-040`, `S-DFP-042` |
 | SEC-DFP-R-024 | The system must show rice due against paddy received and the schedule, and warn before a date is missed. The agency account must also show what the agency owes the mill by type (milling charge, transport, bags and packing, other claims) with the bill, its date and its age, and match each agency payment advice to those bills with every deduction typed. A deduction is held as a claim until accepted or written off with a reason. [India] | `S-DFP-037`, `S-DFP-040` |
 | SEC-DFP-R-025 | Delivery below the minimum out-turn must raise a check at level warn showing the shortfall quantity. [India] | `S-DFP-037` |
@@ -410,8 +427,10 @@ A procurement manual describes collection slips and fat testing recorded in regi
 | SEC-DFP-R-032 | Exempt and taxable supplies must be separable for credit reversal. [India] | `S-DFP-031` |
 | SEC-DFP-R-033 | Milling for public distribution must compute the goods share against `gst.composite_goods_share` (25%) and record it. [India] | `S-DFP-034` |
 | SEC-DFP-R-034 | Market fee, cess and commission must be computed from State, market, commodity and date parameters, with a register for return. [India] | `S-DFP-044`, `S-DFP-045` |
-| SEC-DFP-R-035 | Tax on purchases above `tds.purchase_threshold` must be computed per seller on the excess, for a buyer above the turnover test, not where another deduction or collection provision applies, and once on each rupee: an amount deducted on an advance is not deducted again when billed. [India] | `S-DFP-020` |
-| SEC-DFP-R-036 | Cash withdrawals must be totalled per year against `tds.cash_withdrawal_threshold`; the bank's deduction is recorded as received, never assumed. [India] | `S-DFP-019` |
+| SEC-DFP-R-035 | Tax on purchases above `tds.purchase_threshold` must be computed per seller on the excess, for a buyer above the turnover test, not where another deduction or collection provision applies, and once on each rupee: an amount deducted on an advance is not deducted again when billed. The limit is counted per seller. By default a purchase through a commission agent counts against the agent, and the user may name the farmer as seller with a reason. A farmer is counted like any other seller unless the user marks the seller as exempt as a whole person, with a declaration on file and a reason; farm income alone being exempt is shown as a point for the adviser. [India] | `S-DFP-020`, `S-DFP-065`, `S-LIT-005` |
+| SEC-DFP-R-036 | Cash withdrawals must be totalled per year against `tds.cash_withdrawal_threshold`; the bank's deduction is recorded as received, never assumed. An estimate shows two figures, on the whole amount and on the excess over the limit, both marked unsettled. [India] | `S-DFP-019`, `S-LIT-009`, `S-LIT-010` |
+| SEC-DFP-R-053 | The rate on a milling or processing charge must come from the registration of the owner of the goods on the date: a registered owner takes the job-work rate, an unregistered owner the rate for processing another person's goods. An agency registered only to deduct tax counts as registered. A line at 5% for an unregistered owner is a check at level warn. [India] | `S-LGS-032`, `S-LGS-033`, `S-LGS-034` |
+| SEC-DFP-R-054 | A milling contract must record why the miller keeps the by-products: as part of the reward, as compensation for a yield shortfall, or not stated. `gst.milling_byproduct_value` adds their open market value to the taxable value by default only for the first; for the other two the value is recorded and shown at level inform. The user may change the setting with a reason, and the page states that the point is unsettled. [India] | `S-DFP-059` |
 | SEC-DFP-R-037 | Self-invoices for reverse charge purchases must be sent for e-invoicing where the entity is within `einvoice.threshold` from the effective date. [India] | `S-DFP-036` |
 
 ### Members, shares and year end
@@ -420,11 +439,11 @@ A procurement manual describes collection slips and fat testing recorded in regi
 |---|---|---|
 | SEC-DFP-R-038 | A producer company share register must hold holding, patronage, nominee, producer and active status; shares are equity only; a member who ceases to be a primary producer is flagged for surrender after notice and hearing. [India] | `S-DFP-010`, `S-DFP-011` |
 | SEC-DFP-R-039 | A share transfer other than to an active member, at par and with prior Board approval, or to a nominee on death, must raise a check at level ask for a reason that states the law does not permit it. [India] | `S-DFP-011` |
-| SEC-DFP-R-040 | Withheld price must be a separate liability per member with its Board decision. [India] | `S-DFP-007` |
-| SEC-DFP-R-041 | Patronage bonus must be allocated in proportion to each member's patronage from posted records, with the rounding difference stated. A co-operative society's year-end bonus or price difference uses the same allocation. The society chooses, as its bye-laws and auditor direct, whether it posts as an additional purchase price of the year or as an appropriation of surplus; the default is appropriation, and the choice is applied to the whole year. [India] | `S-DFP-009` |
-| SEC-DFP-R-042 | Limited return must be computed on share capital at the rate in the articles; a higher rate is a check at level ask for a reason. [India] | `S-DFP-008` |
+| SEC-DFP-R-040 | Withheld price must be a separate liability per member with its Board decision, and is part of the purchase cost of the year the produce was bought. [India] | `S-DFP-007` |
+| SEC-DFP-R-041 | Patronage bonus must be allocated in proportion to each member's patronage from posted records, with the rounding difference stated. A co-operative society's year-end bonus or price difference uses the same allocation. The society chooses, as its bye-laws and auditor direct, whether it posts as an additional purchase price of the year or as an appropriation of surplus; the default is appropriation, and the choice is applied to the whole year. The tax computation lists the bonus as a point for the adviser, because the Act does not say whether it is an expense or a share of profit. [India] | `S-DFP-009` |
+| SEC-DFP-R-042 | Limited return must be computed on share capital at the rate in the articles; a higher rate is a check at level ask for a reason. Tax is deducted as on a dividend, with the individual limit tested per member for the year. [India] | `S-DFP-008`, `02-041` |
 | SEC-DFP-R-043 | The year-end checklist must show the general reserve transfer, donation cap with its special resolution and loan tenors; a political contribution is a check at level ask for a reason that states it is prohibited. [India] | `S-DFP-013`, `S-DFP-014`, `S-DFP-015` |
-| SEC-DFP-R-044 | The co-operative deduction must be a computation report with eligible activity tagging; it must not be offered to a producer company, and it shows nil where the society has opted for a concessional rate. The same profit is deducted only once across the activity heads. [India] | `S-DFP-016`, `S-DFP-017`, `S-DFP-018`, `S-DFP-055` |
+| SEC-DFP-R-044 | The co-operative deduction must be a computation report with eligible activity tagging; it must not be offered to a producer company, and it shows nil where the society has opted for a concessional rate. The same profit is deducted only once across the activity heads. Where the entity processes produce it grew, the report shows the market value of that produce as a deduction and leaves out its cultivation costs. [India] | `S-DFP-016`, `S-DFP-017`, `S-DFP-018`, `S-DFP-055` |
 
 ### Finance, licences and feeds
 
@@ -433,7 +452,7 @@ A procurement manual describes collection slips and fat testing recorded in regi
 | SEC-DFP-R-045 | A pledge loan must link to receipt numbers, lots and margin; release of pledged stock without lender release is a check at level ask for a reason. | `S-DFP-050` |
 | SEC-DFP-R-046 | Priority-sector caps may be shown as information on a proposed loan; they are not the bank's sanction. [India] | `S-DFP-051` |
 | SEC-DFP-R-047 | The FSSAI category must be tested against turnover each year and a task raised on a change of band. [India] | `S-DFP-047` |
-| SEC-DFP-R-048 | Licence and registration numbers must print where the entity configures; a missing, suspended or cancelled one raises a warning, not a stop. FSSAI entries carry no renewal date. [India] | `S-DFP-047`, `S-DFP-048`, `S-DFP-056` |
+| SEC-DFP-R-048 | Licence and registration numbers must print where the entity configures; a missing, suspended or cancelled one raises a warning, not a stop. FSSAI entries carry no renewal date but raise a yearly fee task from `fssai.annual_fee`; an unpaid fee is a check at level warn that the licence may be treated as suspended. [India] | `S-DFP-047`, `S-DFP-048`, `S-DFP-056`, `S-DFP-062` |
 | SEC-DFP-R-049 | Analyser, weighbridge and bank payment feeds must post through the core feed contract with control totals. | Design decision: one path for external data |
 | SEC-DFP-R-050 | A bank payment file is not payment: members show as paid only on the bank's acknowledgement (firm rule 4). | Design decision: an outside answer is not invented |
 | SEC-DFP-R-051 | A failed or returned payment must reinstate the member payable by a new entry. | Design decision: posted history is corrected by new entries |
@@ -456,27 +475,22 @@ A procurement manual describes collection slips and fat testing recorded in regi
 | 12 | Price of pledged grain falls | Show drawing power shortfall; a margin payment posts as repayment. |
 | 13 | Payment to a farmer in cash on a bank holiday | Record with producer basis; the law's exception applies to produce bought from producers `S-DFP-021`. At ₹2,00,000 or more, warn that the farmer may not receive it in cash `S-DFP-022`. |
 | 14 | Society crosses the cash withdrawal limit mid-year | Record the bank's deduction as tax credit; do not compute a different figure `S-DFP-019`. |
-| 15 | Member sells to the company and also buys feed, both above limits | Compute purchase tax on gross purchases from the member; do not net the feed recovery. Confirm with the adviser. |
+| 15 | Member sells to the company and also buys feed, both above limits | Compute purchase tax on gross purchases from the member; do not net the feed recovery. The sale of feed is a separate supply. |
 | 16 | Patronage bonus declared after a member left | Keep the payable to the former member; patronage is of the year it relates to. |
 
 ## Not verified and open questions
 
-- Whether purchase tax at 0.1% applies to farm produce bought from farmers or through market agents, and any CBDT clarification under the 2025 Act.
-- The 2025 Act text read says the cash withdrawal tax falls on the entire amount once the limit is exceeded, while the earlier law taxed the excess; confirm how banks apply it.
-- The tax treatment of members' withheld price, patronage bonus and limited return in the company's and the member's hands.
-- FSSAI annual fee and the effect of not paying it.
-- Punjab driage allowance rate.
-- Agricultural income treatment for producer companies that also grow produce.
-- Custom milling policy was read for Punjab only; other States and the flour and dal milling contracts were not.
-- Milling charge rates, driage allowance and the current fortified rice instructions.
-- Market fee and rural development fee percentages in any State.
-- Legal metrology declarations, FSSAI dairy product standards and labelling, pollution consents and factory licensing.
-- E-way bill exemption for milk and grain.
-- Value of by-products retained by a miller as part of the consideration for GST.
-- The GST rate on grinding or milling for an unregistered customer, which is not job work as the Act defines it.
-- Tax deducted at source on limited return (a dividend) and on interest paid to members; no source was read.
-- Co-operative audit, state co-operative law reserves and multi-State society rules.
-- The dairy capacity criteria: some websites still list litre limits, while the FSSAI order says it supersedes earlier criteria.
+- Whether a farmer whose only income is exempt farm income counts as a seller exempt as a whole person, and who the seller is when produce comes through a commission agent, is not covered by any official text for the 0.1% purchase tax (needs adviser).
+- Whether the 2% cash withdrawal tax falls on the whole amount or on the excess over the limit is not settled between the 2025 Act and the department's guidance (unsettled law).
+- Whether a producer company's patronage bonus is a deductible expense or a share of profit, and how the member is taxed on it, is not stated in the Act (needs adviser).
+- The yearly FSSAI fee for a State licence and its due date differ between published guides, so `fssai.annual_fee` is filled from the authority's portal (needs live access).
+- The Punjab driage allowance is a dated parameter of the season's policy (State-specific).
+- Custom milling policy was read for Punjab only, and other States' policies and flour and dal milling contracts are entered as contract parameters (State-specific).
+- Milling charge rates and the current fortified rice instructions are entered per season and State (State-specific).
+- Market fee and rural development fee percentages are loaded by State, market and commodity, and none is shown as loaded until entered (State-specific).
+- FSSAI product standards, pollution consents, factory licensing and State metrology fees are tasks in the State overlay (State-specific).
+- Whether by-products a miller keeps are part of the taxable value rests on contract terms and one High Court ruling read in a reproduction (unsettled law).
+- Audit, reserves and bonus rules of State co-operative societies follow each State's Act and are loaded as parameters (State-specific).
 
 ## Verification
 

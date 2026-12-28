@@ -355,4 +355,4 @@ GST and tax return reports are outside this page.
 
 ## Open questions from review
 
-[review S5-76] Which identifier verification routes and retention purposes are authorised per establishment? Confirm current payroll upload layouts, contribution and arrears examples, state forms and coverage with accepted fixtures. Which consolidated statement templates cover all elimination disclosures?
+[review S5-76] Which identifier verification routes and retention purposes are authorised per establishment? Confirm current payroll upload layouts, arrears examples, state forms and coverage with accepted fixtures. Contribution examples for the September 2026 ceiling change are published by EPFO (`S-LIT-036`) [review L2-078]. Which consolidated statement templates cover all elimination disclosures?

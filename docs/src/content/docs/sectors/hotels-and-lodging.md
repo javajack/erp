@@ -7,7 +7,7 @@ sidebar:
 
 [pack] SEC-HTL requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. Apply the [layer map](/product/layer-map/) across channels.
 
-This sector pack sits on the finance core. It adds account bindings, master fields, document templates, parameter references, registers and reports. It does not change the kernel. The law is stated as at 27 December 2026. Points that could not be confirmed are listed under [Not verified and open questions](#not-verified-and-open-questions). Food outlets inside a hotel also follow [restaurants and food service](/sectors/restaurants-and-food-service/).
+This sector pack sits on the finance core. It adds account bindings, master fields, document templates, parameter references, registers and reports. It does not change the kernel. The law is stated as at 28 December 2026. Points that are still open are listed under [Not verified and open questions](#not-verified-and-open-questions). Food outlets inside a hotel also follow [restaurants and food service](/sectors/restaurants-and-food-service/).
 
 Terms used on this page:
 
@@ -184,14 +184,14 @@ Amounts are illustrations. Rates come from the parameters in the GST section. In
 | Output CGST | | ₹500 |
 | Output SGST | | ₹500 |
 
-Then the payout. Commission ₹3,000 plus GST ₹540 is a cost, because the credit is not available against the lower-rate room. Tax collected at source is 0.5% of ₹20,000 and income tax deducted is 0.1% of ₹21,000 (base assumed; see open questions).
+Then the payout. Commission ₹3,000 plus GST ₹540 is a cost, because the credit is not available against the lower-rate room. Tax collected at source is 0.5% of ₹20,000 and income tax deducted is 0.1% of ₹20,000: where GST is shown separately and the tax is deducted at credit, the base leaves GST out (`S-LIT-006`).
 
 | Account | Debit | Credit |
 |---|---|---|
-| Bank | ₹17,339 | |
+| Bank | ₹17,340 | |
 | OTA commission | ₹3,540 | |
 | GST TCS receivable | ₹100 | |
-| TDS receivable | ₹21 | |
+| TDS receivable | ₹20 | |
 | OTA receivable | | ₹21,000 |
 
 **J7. Pay-at-hotel OTA stay.** The guest pays the hotel; the OTA invoices commission later.
@@ -205,7 +205,7 @@ Then the payout. Commission ₹3,000 plus GST ₹540 is a cost, because the cred
 | OTA commission | ₹885 | |
 | OTA payable | | ₹885 |
 
-The operator is treated as crediting the hotel with what the guest pays directly, so it may deduct 0.1% on that amount too (`02-046`) and recover it through the commission statement. The hotel then posts Dr TDS receivable, Cr OTA payable for the amount shown.
+The operator is treated as crediting the hotel with what the guest pays directly, so it may deduct 0.1% on that amount too, here ₹5 on ₹5,000 (`02-046`) and recover it through the commission statement. The hotel then posts Dr TDS receivable, Cr OTA payable for the amount shown.
 
 **J8. Unregistered homestay sold through an OTA under section 9(5).** The OTA pays the GST. The homestay books ₹1,000 and no tax; no income tax is deducted if the small-participant exemption applies (`02-046`).
 
@@ -267,7 +267,7 @@ Then collection, with 2% deducted by the company as contract work (`02-038`).
 | Building | ₹5,90,000 | |
 | Contractor payable | | ₹5,90,000 |
 
-**J14. Overbooked guest placed in another hotel.** We pay ₹10,000 plus ₹1,800 tax and sell our night at ₹7,000. The same-line credit is limited to tax at 5% (`01-278`).
+**J14. Overbooked guest placed in another hotel.** We pay ₹10,000 plus ₹1,800 tax and sell our night at ₹7,000. The same-line credit is limited to tax at 5% of what we paid, not of what we charged (`01-278`, `S-LGS-021`).
 
 | Account | Debit | Credit |
 |---|---|---|
@@ -334,12 +334,13 @@ Each premises is separate (`S-HTL-005`). The status changes the rate on restaura
 | Spa, salon, gym | 5% | 5% |
 | Laundry billed separately | 18% | 18% |
 | Liquor | Outside GST; state tax (`S-HTL-035`) | Same |
-| Minibar goods | Goods rate or restaurant treatment; see open questions | Same |
+| Minibar and other goods sold in the room, billed separately | Each item's own goods rate by default; a setting can treat it as restaurant supply | Same |
+| Airport transfer billed separately | The passenger transport rate the property has chosen, by default; included in the room price, it follows the room | Same |
 
 ### Input tax credit
 
 - No credit is used against the lower room rate. Credit on shared inputs is reversed as if the lower-rate supply were exempt (`S-HTL-010`, `S-HTL-034`).
-- Notification 06/2026 gives a limited exception from 1 November 2026: accommodation bought to supply accommodation, up to central tax of 2.5% (5% in total) of its value (`S-HTL-011`, `01-278`). Restaurant service outside specified premises has its own same-line exception (`01-279`).
+- Notification 06/2026 gives a limited exception from 1 November 2026: accommodation bought to supply accommodation, up to central tax of 2.5% (5% in total) of its value (`S-HTL-011`, `S-LGS-021`, `01-278`). Restaurant service outside specified premises has its own same-line exception (`01-279`).
 - Construction of the building on own account is blocked, other than plant and machinery (`S-HTL-027`); the retrospective wording change is noted in `01-216`.
 - The Council has recommended opening credit on outdoor catering and some other blocked items. It is not law until enacted.
 
@@ -365,7 +366,7 @@ The registration threshold in the Act for services is aggregate turnover above �
 
 ### Composition
 
-A small lodge with preceding-year turnover up to ₹50 lakh may opt for the service composition scheme under section 10(2A), with a total rate of 6% (`S-HTL-024`, `01-014`). It is closed to a supplier that sells through a tax-collecting operator, sells liquor or makes inter-State supplies (`S-HTL-024`, `S-HTL-025`). It charges no tax and takes no credit (`S-HTL-026`).
+A small lodge with preceding-year turnover up to ₹50 lakh may opt for the service composition scheme under section 10(2A), with a total rate of 6% (`S-HTL-024`, `S-LGS-103`, `01-014`). It is closed to a supplier that sells through a tax-collecting operator, sells liquor or makes inter-State supplies (`S-HTL-024`, `S-HTL-025`). It charges no tax and takes no credit (`S-HTL-026`).
 
 ### Returns, invoices and e-invoice
 
@@ -377,16 +378,17 @@ The Income-tax Act, 2025 applies from 1 April 2026; old section numbers are in b
 
 | Matter | Rule | Claim |
 |---|---|---|
-| OTA deducts tax on the hotel's sales, section 393(1) (old 194-O) | 0.1% of gross, including direct payments by guests; small individual or HUF exemption | `02-046` |
+| OTA deducts tax on the hotel's sales, section 393(1) (old 194-O) | 0.1% of the sale value, including direct payments by guests. GST shown separately is left out when tax is deducted at credit; the whole amount counts if it is deducted at an earlier payment. The hotel deducts nothing more on commission the operator nets off the same sale. Advertising bought separately has its own test. Small individual or HUF exemption | `02-046`, `S-LIT-006` |
 | Commission to travel agents, section 393(1) (old 194H) | 2% above ₹20,000 a year | `02-025` |
 | Contract work such as housekeeping or event contracts (old 194C) | 1% or 2% | `02-038` |
 | Professional and technical fees (old 194J) | 2% or 10% | `02-040` |
 | Rent paid, including property lease (old 194-I) | 10% for land or building above the monthly floor | `02-027` |
-| Company taking rooms regularly | CBDT treated it as rent; a tariff-only rate contract is not (circular under the old Act) | `S-HTL-040`, `S-HTL-041` |
+| Company taking rooms regularly | CBDT treated it as rent; a tariff-only rate contract is not. The 2002 circular continues under the 2025 Act so far as it is not inconsistent with it | `S-HTL-040`, `S-HTL-041`, `S-LIT-002` |
+| Commission to a foreign platform or operator | The pack asks what is bought. Pure booking commission for work done abroad proposes no deduction; royalty or technical fees propose the non-resident row. The remittance form is prompted either way. Default setting, not settled law | `02-051` |
 | Cash receipt of ₹2 lakh or more for one event, transaction or person a day, section 186 (old 269ST) | Not allowed | `02-137` |
 | Cash expense above ₹10,000 a day to one person, section 36 (old 40A(3)) | Disallowed | `02-139` |
 | PAN for cash bill payment above ₹1 lakh (Rules, 2026, rule 159) | Hotel records PAN or Form 97 | `S-HTL-042` |
-| PAN for any other bill above ₹2 lakh per transaction, any mode (rule 159) | Hotel records PAN or Form 97 | `S-HTL-061` |
+| PAN for any other bill above ₹2 lakh per transaction, any mode (rule 159) | Hotel records PAN or Form 97 | `S-HTL-061`, `S-LIT-028` |
 | Presumptive business income, section 58 (old 44AD) | Available within limits to eligible individuals, HUFs and firms | `02-126` |
 | Tax audit, section 63 (old 44AB) | Turnover limits with a low-cash relaxation | `02-130` |
 | Tax collected at source on liquor bought, section 394 (old 206C) | 2%; a bar sees it on purchases | `02-080`, `02-266` |
@@ -454,18 +456,18 @@ PMS products such as Hotelogix handle reservations, folios, night audit and agen
 
 | Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Hotel chart overlay and department dimensions | [core] | Accounts, dimensions | Day one |
-| Room slab and specified-premises rules | [core] | Rate references and defaults | Day one |
-| PMS day-summary import and control totals | [core] | Import mapping, account bindings | Day one |
-| Native folio for small lodges | [core] | Document template | Next |
-| Advances, cancellations, no-shows | [core] | Account bindings | Day one |
-| OTA and agent settlement matching | [core] | Matching tolerances | Day one |
+| Hotel chart overlay and department dimensions | [core] · sector configuration | Accounts, dimensions | Day one |
+| Room slab and specified-premises rules | [core] · India statutory pack | Rate references and defaults | Day one |
+| PMS day-summary import and control totals | [core] · sector configuration | Import mapping, account bindings | Day one |
+| Native folio for small lodges | [core] · sector configuration | Document template | Next |
+| Advances, cancellations, no-shows | [core] · sector configuration | Account bindings | Day one |
+| OTA and agent settlement matching | [core] · sector configuration | Matching tolerances | Day one |
 | City ledger and credit control | [core] | Settings, reports | Day one |
-| Banquet billing | [core] | Document template, tax references | Next |
-| Guest register and Form III tracking | [core] | Register, reminders | Next |
-| Departmental (USALI) reports | [core] | Report mapping | Next |
-| Management and franchise fees | [core] | Calculation parameters | Later |
-| State levy and liquor rules | [core] | Parameters, registers | Later |
+| Banquet billing | [core] · sector configuration | Document template, tax references | Next |
+| Guest register and Form III tracking | [core] · sector configuration | Register, reminders | Next |
+| Departmental (USALI) reports | [core] · sector configuration | Report mapping | Next |
+| Management and franchise fees | [core] · sector configuration | Calculation parameters | Later |
+| State levy and liquor rules | [core] · State content | Parameters, registers | Later |
 
 ## Requirements
 
@@ -511,12 +513,12 @@ A check on this page is at level warn unless another level is stated; the entity
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-HTL-R-021 | Night audit must post one room charge per occupied or charged unit per business date and must not post it twice if rerun. | Design decision: safe reruns prevent duplicate revenue. |
-| SEC-HTL-R-022 | Closing night audit while arrivals are undecided, check-outs are pending without extension, or outlet postings are not reconciled is a check at level ask for a reason. [decision SWEEP-SEC1-28] | `S-HTL-055` |
+| SEC-HTL-R-022 | Closing night audit while arrivals are undecided, check-outs are pending without extension, or outlet postings are not reconciled is a check at level warn and appears on the owner's daily exception list [decision OPUS-12]. From 28 December 2026 this replaces the default level ask for a reason of [decision SWEEP-SEC1-28]. | `S-HTL-055` |
 | SEC-HTL-R-023 | Closing must move the business date and lock the closed day. A later entry for that day is not refused: an actor with the right to post there posts on the date; for anyone else it posts in the first open period, linked to the intended date, with a note. [decision SWEEP-SEC1-29] | `S-HTL-056` |
 | SEC-HTL-R-024 | The ledger posting must be a balanced summary by department, tax rate and tender, with control totals for guest ledger, city ledger and advances. | `08-161`, `08-162` |
-| SEC-HTL-R-025 | [core] [EXT-02](/core/external-subledgers/#daily-sales-summary) warns on control differences, retains the file and previews balancing options. Nothing posts until the file balances by one of those options. A second summary for a source system and session already posted stays refused, naming the message already accepted, because it would count the same sales twice [decision SWEEP-R2-9]. Different sessions on one date are allowed. A new version under the same key is a correction and changes only the effects it covers. A missing account mapping does not reject the file: the line posts to the unassigned postings account with an exception. [decision SWEEP-SEC1-30] | Design decision: see [external subledgers](/core/external-subledgers/). |
+| SEC-HTL-R-025 | [core] [EXT-02](/core/external-subledgers/#daily-sales-summary) keeps a file that misses its own control totals as evidence, warns and previews the difference. It is not posted until it is corrected, by a new version from the source or by a person's correction [decision OPUS-15]. A second summary for a source system and session already posted stays refused, naming the message already accepted, because it would count the same sales twice [decision SWEEP-R2-9]. Different sessions on one date are allowed. A new version under the same key is a correction and changes only the effects it covers. A missing account mapping does not reject the file: the line posts to the unassigned postings account with an exception. [decision SWEEP-SEC1-30] | Design decision: see [external subledgers](/core/external-subledgers/). |
 | SEC-HTL-R-026 | The guest ledger control account must equal the sum of open folio balances after each close; a difference must raise an exception. | Design decision: control account proof. |
-| SEC-HTL-R-063 | Night audit must list every room recorded as occupied, by the front desk or by housekeeping, that carries no room charge for the business date, and every complimentary, house-use or zero-rate night with the person who authorised it. Closing with an unexplained occupied room is a check at level ask for a reason. The pack must also list voids, allowances and discounts given at check-out, by user. | `S-HTL-055`; Design decision: unbilled rooms and check-out allowances are the common front-desk leak |
+| SEC-HTL-R-063 | Night audit must list every room recorded as occupied, by the front desk or by housekeeping, that carries no room charge for the business date, and every complimentary, house-use or zero-rate night with the person who authorised it. Closing with an unexplained occupied room is a check at level warn and appears on the owner's daily exception list [decision OPUS-12]. From 28 December 2026 this replaces the default level ask for a reason. The pack must also list voids, allowances and discounts given at check-out, by user. | `S-HTL-055`; Design decision: unbilled rooms and check-out allowances are the common front-desk leak |
 
 ### Advances, cancellations and no-shows
 
@@ -538,7 +540,7 @@ A check on this page is at level warn unless another level is stated; the entity
 | SEC-HTL-R-035 | A payout must be matched line by line to stays, showing gross, commission, tax on commission, TCS, TDS and net; an unexplained difference must stay open. | `S-HTL-058` |
 | SEC-HTL-R-036 | A commission invoice must be matched to the reservation and the stay, including no-shows and shortened stays. Paying one that is not matched is a check at level warn. [decision SWEEP-SEC1-31] Commission must be accrued on the stay date at the contract rate and trued up when the invoice arrives, so the month's cost does not wait for the invoice. | `S-HTL-058` |
 | SEC-HTL-R-037 | TCS must post to a receivable reconciled with the operator's return data; it must be expected only where the operator collects the money. [India] | `S-HTL-023`, `01-189`, `01-190` |
-| SEC-HTL-R-038 | TDS by the operator must be recorded on the parameter base and reconciled to the tax credit statement. [India] | `02-046` |
+| SEC-HTL-R-038 | TDS by the operator must be recorded on the parameter base, which defaults to the value without separately shown GST, and reconciled to the tax credit statement. [India] | `02-046`, `S-LIT-006` |
 | SEC-HTL-R-039 | Commission from a foreign platform must create a reverse-charge liability, a self-invoice and, where allowed, credit. [India] | `S-HTL-038`, `S-HTL-039` |
 | SEC-HTL-R-040 | Travel agent commission must be accrued on stay, not on booking, and must apply the deduction rule and yearly floor. [India] | `02-025` |
 
@@ -611,7 +613,7 @@ A check on this page is at level warn unless another level is stated; the entity
 | 10 | Unregistered homestay crosses the registration limit mid-year | From the liable date stop applying section 9(5) treatment by default, ask for the GSTIN and alert the owner; bookings are still recorded, with a warning and an exception until it is entered [decision SWEEP-SEC1-38] |
 | 11 | Lodge on composition wants to list on a tax-collecting OTA | Warn that the scheme is closed to such a supplier; the channel can be added if the user goes on [decision SWEEP-SEC1-5] |
 | 12 | Complimentary room for an agent or staff | Post a zero-value night to occupancy statistics; flag related-party cases for valuation review. |
-| 13 | Day-use room charged for a few hours | Test the charge against the slab as "or equivalent"; the method is not confirmed, so with no recorded setting the charge as billed is tested and an exception asks for the setting [decision SWEEP-SEC1-39] |
+| 13 | Day-use room charged for a few hours | Test the charge against the slab as "or equivalent"; no text says how to scale hours to a day, so with no recorded setting the charge as billed is tested without scaling and an exception asks for the setting [decision SWEEP-SEC1-39]. The pack also warns when a part-day charge is close to ₹7,500 |
 | 14 | Guest pays ₹2,40,000 in cash for a wedding block | Warn at or above the cash limit and advise account-payee or electronic payment; the receipt is recorded if the user takes the cash [decision SWEEP-SEC1-11] |
 | 15 | Night audit run twice for one date | Second run posts nothing and reports the earlier run. |
 | 16 | PMS file arrives for a locked ledger period | Not refused. An actor with the right to post there posts on the date; for anyone else it posts in the first open period, linked to the intended date, with a note [decision SWEEP-SEC1-29] |
@@ -620,22 +622,13 @@ A check on this page is at level warn unless another level is stated; the entity
 
 ## Not verified and open questions
 
-| Point | Status |
-|---|---|
-| Gazette copy of notification 06/2026-Central Tax (Rate) | Read in a reproduction of the notification; the Gazette copy was not opened |
-| Higher room rate, banquet rate and hall-only rate | Taken from the Council material and a secondary FAQ; the only consolidated copy opened is older than the 2019 and 2025 changes |
-| Voluntarily registered supplier below the threshold selling through an OTA | Treated as section 9(5) from the wording of the entry; no circular read |
-| Extra bed, long-stay exemption and accommodation 9(5) entry | Secondary reproductions |
-| Meal plans where the room alone is below the slab but the package is above it | One advance ruling; no circular found |
-| Day-use and hourly rooms | No rule found for "or equivalent" |
-| Minibar, in-room sales and airport transfer classification | Not confirmed |
-| Base for operator TDS (with or without GST) and whether the hotel must also deduct on OTA commission | Not confirmed |
-| Deduction on commission or fees paid to a foreign platform or operator | Not researched beyond the non-resident default (`02-051`) |
-| Status of the 2002 circular under the 2025 Act | Not confirmed |
-| Police, Sarais, homestay, excise and local levies | Vary by State and city; only examples read |
-| Pollution consent and fire certificate conditions | Secondary checklist only |
-| Management contract fee levels and tax classification | Not sourced; contract specific |
-| Whether 6% service composition applies to a given lodge | Check section 10(2A) conditions and notification 02/2019 for the case |
+- How the slab applies to a package whose room alone is within ₹7,500 but whose combined price is above it rests on one advance ruling, and the pack uses the combined price by default (needs adviser).
+- No text says how to scale a day-use or hourly charge to "per day or equivalent", so the charge as billed is tested (needs adviser).
+- The classification of minibar goods, other in-room sales and airport transfers depends on how each is sold, and the defaults can be changed (needs adviser).
+- Whether tax must be deducted on commission or fees to a foreign platform or operator depends on what is bought and on the treaty (needs adviser).
+- The fee levels and tax class of a management contract come from the signed agreement (needs adviser).
+- Police, Sarais, homestay, excise and local levy rules are State or city parameters, and only examples were read (State-specific).
+- Pollution consent and fire certificate conditions are State or city parameters taken from a secondary checklist (State-specific).
 
 ## Verification
 
@@ -647,10 +640,13 @@ Corrections that changed a figure or a treatment:
 - `S-HTL-020`: section 9(5) turns on liability to register under section 22(1), so a voluntary registration does not move the tax to the hotel.
 - `S-HTL-022`: service suppliers below ₹20 lakh (₹10 lakh in special category States) selling through a tax-collecting operator are exempt from compulsory registration.
 
+Reviewed on 28 December 2026: the official text of notification 06/2026-Central Tax (Rate) was read; J6 was recomputed with operator TDS on the value without GST. The slab test uses the value of supply actually charged, not a declared tariff, as the Council FAQ says. The extra bed, long-stay and section 9(5) accommodation entries, and the hall-only and banquet rates, still rest on secondary reproductions.
+
 ## Sources
 
 ### Primary
 
+- [Notification 06/2026-Central Tax (Rate), official copy](https://taxinformation.cbic.gov.in/api/cbic-notification-msts/download/1010783/ENG)
 - [Notification No. 05/2025-Central Tax (Rate)](https://gstcouncil.gov.in/sites/default/files/2025-01/ctr05-2025.pdf)
 - [FAQ on decisions of the 56th GST Council (GST Council)](https://gstcouncil.gov.in/sites/default/files/2025-09/faq_0.pdf)
 - [56th GST Council press release](https://gstcouncil.gov.in/sites/default/files/2025-09/press_release_press_information_bureau.pdf)

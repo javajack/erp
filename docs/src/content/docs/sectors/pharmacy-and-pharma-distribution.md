@@ -214,16 +214,16 @@ The stock event posts cost of goods sold ₹1,100 against pharmacy stock ₹1,10
 | Inter-registration outward transfers | | 10,000.00 |
 | Output IGST | | 500.00 |
 
-**J11. Marketplace settlement for an online order of ₹1,050.** Commission ₹100 and its tax ₹18 are figures taken from the operator's invoice (illustrative). Tax collected at source is 0.5% of net taxable value ₹1,000 (`01-189`, `01-190`). Income tax deducted is 0.1% of gross (`02-046`). The sale itself was already booked to the marketplace receivable.
+**J11. Marketplace settlement for an online order of ₹1,050.** Commission ₹100 and its tax ₹18 are figures taken from the operator's invoice (illustrative). Tax collected at source is 0.5% of net taxable value ₹1,000 (`01-189`, `01-190`). Income tax deducted is 0.1% of the gross sale (`02-046`), worked here on ₹1,000 because the operator deducts at credit and the ₹50 of GST is shown separately (`S-LIT-006`, `S-LIT-002`). If it deducts at an earlier payment, the base is the whole ₹1,050. The sale itself was already booked to the marketplace receivable.
 
 | Account | Debit ₹ | Credit ₹ |
 |---|---|---|
-| Bank | 925.95 | |
+| Bank | 926.00 | |
 | Marketplace commission | 100.00 | |
 | Input CGST | 9.00 | |
 | Input SGST | 9.00 | |
 | GST operator TCS receivable | 5.00 | |
-| TDS suffered | 1.05 | |
+| TDS suffered | 1.00 | |
 | Marketplace receivable | | 1,050.00 |
 
 **J12. Month-end reversal for exempt sales.** Common credit ₹1,800 and exempt share of turnover 10% (`01-228`).
@@ -267,9 +267,9 @@ The exempt list is by drug name, not by HSN alone. The item master needs a flag 
 
 - A tax credit note must be declared by the earlier of 30 November after the financial year of supply and the annual return filing (`01-070`). It reduces the supplier's tax only if the recipient reverses the related credit and the incidence has not been passed on (`01-071`).
 - From 1 November 2026 a discount given after supply reduces value where the supplier issues a credit note and the recipient reverses the credit; the earlier condition of a prior agreement is gone (`01-288`, `01-289`, `01-290`).
-- A financial credit note that leaves value and tax unchanged needs no reversal by the buyer (`01-341`).
+- A financial credit note that leaves value and tax unchanged needs no reversal by the buyer (`01-341`, `S-LGS-091`). The circular speaks of discounts. Goods that physically go back still need a credit note with tax or a fresh supply.
 - Free samples given without consideration are not a supply, outside Schedule I, and credit on them is not available (`S-PHA-045`).
-- Buy one, get one is two or more supplies for one price, with credit available (`S-PHA-046`). The same reasoning for "10+1" on a trade invoice is our reading. The pack labels it Interpreted.
+- Buy one, get one is two or more supplies for one price, with credit available (`S-PHA-046`). An invoice showing eleven units for the price of ten follows the same reasoning, though the circular's own example is buy one, get one (`S-LGS-072`). Goods given with no purchase at all are samples or gifts, and the credit on them is reversed.
 
 ### Expiry and breakage returns
 
@@ -284,16 +284,16 @@ CBIC Circular 72/46/2018 allows two routes, and applies to returns for other rea
 
 - After the time limit a credit note may still be issued, without tax adjustment (`15-145`).
 - If the manufacturer destroys goods received as a fresh supply, it reverses the credit taken on that return (`15-144`). On the credit-note route it reverses the credit attributable to manufacture (`15-146`).
-- The 57th GST Council on 8 October 2026 recommended removing the credit block on free samples and on goods destroyed or written off on expiry as required by law (`S-PHA-047`). This needs an amendment and must be treated as announced, not in force.
+- The 57th GST Council on 8 October 2026 recommended removing the credit block on free samples and on goods destroyed or written off on expiry as required by law (`S-PHA-047`). The change is in the amendment bill that Parliament approved on 28 December 2026, with a proposed start of 1 April 2027; assent was not found (`S-LGS-058`). It must be treated as announced, not in force.
 
-The circular predates the 2026 amendments and the September 2025 rate change. Which tax rate applies when a pack bought at an old rate comes back is listed under open questions.
+The circular predates the 2026 amendments and the September 2025 rate change. The two routes may be used for returns made for other reasons (`S-LGS-071`). When a pack bought before 22 September 2025 comes back, a tax credit note reverses the original supply, so it carries the original rate. A fresh supply takes the rate on its own date, nil or 5%, and so a different tax from the one first paid.
 
 ### Agents, exempt sales and returns
 
 - A C&F or commission agent that invoices in its own name is an agent under Schedule I: goods moved to it are a supply (`S-PHA-048`). If the agent invoices in the principal's name, they are not (`S-PHA-049`).
 - A pharmacy selling both exempt and taxable drugs apportions common input credit under rule 42 (`01-228`).
 - A marketplace that collects the money collects GST at source on the net taxable value and files a monthly statement (`01-191`). The income tax it deducts is a separate matter (J11).
-- When a drug moves into the exemption annexure, the credit already taken on stock of that drug held on the day before must be reversed, because the stock will now be sold exempt (CGST section 18(4) and rule 44; added in audit from the reviewer's own knowledge, not in the claims file). The same applies to a dealer who moves into composition. The 22 September 2025 list is the worked case: Dr ineligible input tax written off, Cr input tax, for the tax on the purchase bills of the batches in hand.
+- When a drug moves into the exemption annexure, the credit already taken on stock of that drug held on the day before must be reversed, because the stock will now be sold exempt (CGST section 18(4), `S-LGS-019`, `S-LGS-020`; the working follows rule 44). The same applies to a dealer who moves into composition. The 22 September 2025 list is the worked case: Dr ineligible input tax written off, Cr input tax, for the tax on the purchase bills of the batches in hand.
 
 Reverse charge: this research found no rule special to the drug trade. The core reverse charge tables apply.
 
@@ -317,7 +317,7 @@ Reverse charge: this research found no rule special to the drug trade. The core 
 | Contract work: transport, packing | 393(1) (194C) | 1% individual or HUF, 2% others; ₹30,000 single, ₹1,00,000 a year | `02-038` |
 | Purchases of goods | 393(1) (194Q) | 0.1% above ₹50,00,000 if buyer turnover exceeds ₹10 crore | `02-043` |
 | Benefit or perquisite to dealers or doctors | 393(1) (194R) | 10% above ₹20,000 | `02-045` |
-| Marketplace payments to a seller | 393(1) (194O) | 0.1% of gross; small individual and HUF sellers excluded | `02-046` |
+| Marketplace payments to a seller | 393(1) (194O) | 0.1% of gross, without GST where it is shown separately and tax is deducted at credit; small individual and HUF sellers excluded | `02-046`, `S-LIT-006` |
 | Tax collected on sale of goods | 206C(1H) | Ceased | `02-263` |
 | Presumptive business income | 58 (44AD) | Turnover limit ₹2 crore, or ₹3 crore with cash at most 5% | `02-126` |
 | Tax audit | 63 (44AB) | ₹1 crore, or ₹10 crore with cash at most 5% | `02-130` |
@@ -377,6 +377,8 @@ The longest applicable period wins.
 
 Schedule membership must therefore be an effective-dated table.
 
+Watched and not in force on 28 December 2026: drafts for four more H1 drugs, compulsory cameras at sales premises and an antimicrobial label strip. The Jan Vishwas (Amendment of Provisions) Act, 2026 also changes penalties in the drugs law, including a civil penalty of ₹3 lakh to ₹5 lakh for records not kept or not disclosed; a trade report gives the start as 30 June 2027 (`S-PHA-061`). No check in this pack depends on a penalty amount.
+
 ## Branches, chains and franchises
 
 - Each outlet and depot carries its own drug licences (`S-PHA-020`). A licence is not a GSTIN and the two must be separate records.
@@ -415,22 +417,22 @@ The prescriber and company-wise reports are common practice, not sourced.
 |---|---|---|---|
 | Batch and expiry stock, FEFO | [module: inventory] | Field definitions | Day one |
 | Counter billing with MRP and loose sale | [core] [module: point of sale] | Document template | Day one |
-| Drug schedule master, salt and substitute search | [core] | Field definitions | Day one |
-| Licence master and expiry alerts | [core] | Field definitions | Day one |
-| Retail and wholesale memo formats | [core] | Document template | Day one |
-| Prescription, H1 and X registers | [core] | Register | Day one |
-| Price control checks | [core] | Rule-pack parameter | Day one |
-| Expiry and breakage returns, both routes | [core] [module: trade] | Account bindings, document template | Day one |
-| Schemes, free quantity, claims | [core] [module: trade] | Account bindings | Day one |
-| Exempt drug flag and rule 42 | [core] | Rule-pack parameter | Day one |
-| Chart overlay | [core] | Chart overlay | Day one |
-| Supplier invoice import (SEC-PHA-R-060) | [core] [Bill capture](/core/documents/#purchase-bill-capture) | [pack] Supplier file map | Day one |
-| Price list import | [module: trade] | [pack] Column map | Next |
+| Drug schedule master, salt and substitute search | [core] · sector configuration | Field definitions | Day one |
+| Licence master and expiry alerts | [core] · sector configuration | Field definitions | Day one |
+| Retail and wholesale memo formats | [core] · sector configuration | Document template | Day one |
+| Prescription, H1 and X registers | [core] · sector configuration | Register | Day one |
+| Price control checks | [core] · India statutory pack, sector configuration | Rule-pack parameter | Day one |
+| Expiry and breakage returns, both routes | [core] [module: trade] · sector configuration | Account bindings, document template | Day one |
+| Schemes, free quantity, claims | [core] [module: trade] · sector configuration | Account bindings | Day one |
+| Exempt drug flag and rule 42 | [core] · India statutory pack, sector configuration | Rule-pack parameter | Day one |
+| Chart overlay | [core] · sector configuration | Chart overlay | Day one |
+| Supplier invoice import (SEC-PHA-R-060) | [core] [Bill capture](/core/documents/#purchase-bill-capture) · sector configuration | [pack] Supplier file map | Day one |
+| Price list import | [module: trade] · sector configuration | [pack] Column map | Next |
 | Marketplace settlement feed | [core] | File map | Next |
-| C&F principal statements | [core] | Report | Next |
+| C&F principal statements | [core] · sector configuration | Report | Next |
 | Barcode and QR capture | [module: inventory] | File map | Next |
-| Narcotic forms for medical institutions | [core] | Register | Next |
-| Expiry claim and reorder agents | [core] [module: inventory] | Job template | Later |
+| Narcotic forms for medical institutions | [core] · sector configuration | Register | Next |
+| Expiry claim and reorder agents | [core] [module: inventory] · sector configuration | Job template | Later |
 
 ## Requirements
 
@@ -507,11 +509,11 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 |---|---|---|
 | SEC-PHA-R-040 | [India] Expired stock must move to a non-saleable location and print a "Not for sale" label for its carton. | `S-PHA-017` |
 | SEC-PHA-R-041 | A return must be validated against the original purchase or sale batch. An unmatched batch is a check at level ask for a reason; a named approver is an option the entity may set. [decision SWEEP-SEC2-36] | `15-038`, Design decision: fraud control |
-| SEC-PHA-R-042 | [India] The user must choose the fresh-supply or credit-note route per return, and the document type must follow. | `15-141`, `15-219` |
+| SEC-PHA-R-042 | [India] The user must choose the fresh-supply or credit-note route per return, and the document type must follow. A credit note takes the rate of the original bill; a fresh supply takes the rate on its own date. A different rate on either is a check at level warn. | `15-141`, `15-219`, `S-LGS-071` |
 | SEC-PHA-R-043 | [India] A composition or unregistered returner is offered the documents the circular gives them. Using another document is a check at level warn. [decision SWEEP-SEC2-37] | `15-142`, `15-143` |
 | SEC-PHA-R-044 | [India] Each claim must stay open until credit note, replacement or write-off, and age from despatch. This covers scheme and rate-difference claims on a company as well as expiry and breakage claims. A credit note received must be matched to the claim lines it settles (claim number, bill, item and batch); a note that cannot be matched is held as unallocated against the supplier, and the part of a claim it does not cover stays open. | `08-222`, Design decision: track recovery |
 | SEC-PHA-R-045 | [India] Destruction or write-off must reverse input credit from the batch's purchase record, under the dated parameter `gst.itc.blocked.expired`. | `01-217`, `15-144` |
-| SEC-PHA-R-046 | [India] The recommended removal of that block must be held as announced, with no automatic effect until a commencement date is loaded. | `S-PHA-047` |
+| SEC-PHA-R-046 | [India] The recommended removal of that block must be held as announced, dated 1 April 2027 as proposed, with no automatic effect until a notified commencement date is loaded. | `S-PHA-047`, `S-LGS-058` |
 | SEC-PHA-R-047 | A short or rejected claim must post the difference to expiry loss with the reason. | Design decision: explain lost margin |
 
 ### Distribution, chains and channels
@@ -522,8 +524,8 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-PHA-R-049 | [India] A wholesale memo must print own and buyer licence numbers, batch, manufacturer and a competent person signature field. | `S-PHA-008` |
 | SEC-PHA-R-050 | [India] A C&F setup must record whether invoices are in the agent's or principal's name, and tax the principal-to-agent movement accordingly. | `S-PHA-048`, `S-PHA-049` |
 | SEC-PHA-R-051 | [India] Agent-held principal stock must be excluded from the agent's inventory value and reconciled to the principal. | Design decision: ownership |
-| SEC-PHA-R-052 | [India] A transfer between GSTINs must raise a tax invoice; within one GSTIN only a challan and stock movement. | `15-275` |
-| SEC-PHA-R-053 | [India] A marketplace payout must reconcile gross orders, returns, fees, tax on fees, GST collection and income tax deducted to the bank credit; an unexplained rupee stays open. | `01-191`, `02-046` |
+| SEC-PHA-R-052 | [India] A transfer between GSTINs must raise a tax invoice; within one GSTIN only a challan and stock movement. Stock sent to an outlet of a different legal entity for resale is treated as a wholesale sale by default, with a wholesale memo and both licence numbers; doing it without a wholesale licence on file is a check at level warn. | `15-275`, `S-PHA-060` |
+| SEC-PHA-R-053 | [India] A marketplace payout must reconcile gross orders, returns, fees, tax on fees, GST collection and income tax deducted to the bank credit; an unexplained rupee stays open. The expected income tax is worked on the sale without separately shown GST, and the operator's own figure is booked. | `01-191`, `02-046`, `S-LIT-006` |
 | SEC-PHA-R-054 | [India] An online or home-delivery sale must meet the same prescription and register rules as a counter sale. | `S-PHA-052`, Design decision: no separate legal regime exists |
 
 ### Tax and close
@@ -534,7 +536,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-PHA-R-056 | [India] The period close must compute rule 42 reversal from exempt and total turnover per registration. | `01-228` |
 | SEC-PHA-R-057 | [India] A composition registration must by default put no tax on memos and take no input credit on purchases. Doing either is a check at level warn. [decision SWEEP-SEC2-39] | `01-015` |
 | SEC-PHA-R-058 | [India] Cash receipts must be totalled per person, day, transaction and occasion, and a receipt reaching the cash limit parameter is a check at level warn that shows the consequence in law. [decision SWEEP-SEC2-1] | `02-137` |
-| SEC-PHA-R-061 | [India] When an item's exemption flag takes effect, or the registration moves to composition, the system must list the stock of affected batches held on the previous day with the input tax on their purchase bills, and propose the reversal journal for a person to post. Not posting it is a check at level warn that shows the amount. | CGST section 18(4), rule 44; added in audit, not in the claims file |
+| SEC-PHA-R-061 | [India] When an item's exemption flag takes effect, or the registration moves to composition, the system must list the stock of affected batches held on the previous day with the input tax on their purchase bills, and propose the reversal journal for a person to post. Not posting it is a check at level warn that shows the amount. | `S-LGS-019`, `S-LGS-020`; rule 44 for the working |
 | SEC-PHA-R-059 | Near-expiry stock must be written down to recoverable value at period end where the supplier will not take it back. | `15-130` |
 
 ## Edge cases and scenarios
@@ -542,9 +544,9 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 The entity may raise any check named below. Overrides are recorded as described under Requirements.
 
 1. **Sale return after month end of a batch that has since expired.** Accept against the original bill, place in non-saleable stock by default; moving it back to saleable is a check at level ask for a reason by default, and the screen states that no drug may be sold or stocked after expiry (`S-PHA-017`). The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC2-12] Credit note within the time limit: Dr sales returns ₹200, Dr output CGST ₹5, Dr output SGST ₹5, Cr cash ₹210. Then claim on the supplier or write off.
-2. **Expiry return after the credit-note cut-off.** Supplier issues a financial note: Dr stockist payable ₹2,100, Cr expiry claims ₹2,000, Cr claim difference income ₹100 if the supplier pays tax-inclusive by agreement. No tax lines (`15-145`). The retailer still tests whether credit must be reversed on goods it no longer holds; a person decides.
+2. **Expiry return after the credit-note cut-off.** Supplier issues a financial note: Dr stockist payable ₹2,100, Cr expiry claims ₹2,000, Cr claim difference income ₹100 if the supplier pays tax-inclusive by agreement. No tax lines (`15-145`). The circular on financial notes covers discounts (`S-LGS-091`), not goods sent back, so the retailer still tests whether credit must be reversed on goods it no longer holds; a person decides.
 3. **Supplier accepts only 70% of the claim.** Dr stockist payable ₹1,470, Dr expiry loss ₹600, Cr expiry claims ₹2,000, Cr input CGST ₹35, Cr input SGST ₹35, when the credit note carries tax on ₹1,400. The ₹600 stock also needs its ₹30 credit reversed if destroyed (`01-217`).
-4. **Replacement instead of credit.** Receive new batches against the claim: Dr pharmacy stock ₹2,000, Cr expiry claims ₹2,000. The tax document for the replacement needs a decision; [core] the tax engine must not post it silently.
+4. **Replacement instead of credit.** Receive new batches against the claim: Dr pharmacy stock ₹2,000, Cr expiry claims ₹2,000. The tax document for the replacement needs a decision; [core] the document service keeps it as a proposal for a person to confirm and never posts it unseen [decision OPUS-17].
 5. **Same item with two MRPs after a price change.** Each batch keeps its MRP. The counter picks FEFO and prints the batch's MRP, subject to the lower current ceiling (`S-PHA-036`).
 6. **Ceiling price falls while old stock is on the shelf.** List affected batches. Billing above the new permitted price is a check at level ask for a reason by default (`S-PHA-031`, `S-PHA-036`); the screen states in plain words that the price is above the new permitted price. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC2-13]
 7. **Pharmacist absent.** Billing a prescription line is a check at level ask for a reason by default, and the screen states that the law requires prescription supply to be by or under a registered pharmacist; non-prescription items are sold without one (`S-PHA-001`). The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC2-30]
@@ -560,24 +562,17 @@ The entity may raise any check named below. Overrides are recorded as described 
 
 ## Not verified and open questions
 
-- The Drugs Rules compilation used is amended to 1 July 2024. Later amendments were checked only for the items listed above. The 2026 amendments were read in trade press, not in the Gazette, except pregabalin.
-- The text of G.S.R. 477(E) on syrups was read in a regulatory consultancy's copy, not the Gazette (`S-PHA-027`). Some press reports called it a general prescription requirement; the Schedule K entry does not support that reading.
-- Exact commencement date for the alcohol-preparation entry: six months after 9 July 2026 is our computation.
-- Drafts not in force and not specified here: four more H1 drugs, compulsory CCTV at sales premises, antimicrobial label strip.
-- Which GST rate applies to a return supply of stock bought before 22 September 2025.
-- Whether a "10+1" trade scheme on the invoice is within the buy-one-get-one reasoning.
-- Credit reversal on the retailer's side when a return is settled by a financial note.
-- Whether income tax deducted by a marketplace is worked on the amount with or without GST. J11 uses the gross of ₹1,050. Guidance under the old Act excluded GST shown separately on the invoice when tax was deducted at the time of credit; whether it carries into the new Act was not checked.
-- Penalty changes to the Drugs and Cosmetics Act by the Jan Vishwas (Amendment of Provisions) Act, 2026 were not specified here.
-- Schedule X drug list, NDPS rules for psychotropic substances at retail, and State-level narcotic permits.
-- The NDPS rules copy read is from the Central Bureau of Narcotics and its amendment date was not confirmed.
-- Whether an exemption annexure amendment after September 2025 added or removed drugs.
-- State Shops and Establishments, professional tax and State excise on medicinal preparations.
-- Inter-outlet movement between separate legal entities under the drug licence conditions.
+- The Drugs Rules were read as amended to 1 July 2024, and later amendments other than pregabalin were read only in the trade press (needs live access).
+- The first day of the alcohol-preparation entry in Schedule H1, six months after 9 July 2026, is our computation and is held as a dated parameter until the Gazette text is read (needs live access).
+- Whether a retailer must reverse credit when goods physically go back but the supplier settles only by a financial note is not covered by the circular, which speaks of discounts (needs adviser).
+- The start date and amounts of the 2026 penalty changes in the drugs law were read only in trade reports that do not agree (needs live access).
+- The current Schedule X list and the NDPS rules for psychotropic substances at retail are loaded from official texts not yet read, and State narcotic permits from the State overlay (needs live access).
+- Shops and establishments rules, professional tax and State excise on medicinal preparations are loaded from the State overlay (State-specific).
+- Whether stock moved between two legal entities without a sale needs a wholesale licence is not stated in the rule that defines wholesale dealing (needs adviser).
 
 ## Verification
 
-Checked on 27 December 2026 by a second reviewer. 53 statutory claims were re-opened: 50 confirmed, 3 corrected, 0 unconfirmed. Three claims were added (`S-PHA-056` to `S-PHA-058`). Several confirmations rest on secondary copies or press reports, as marked in the claims file.
+Checked on 27 December 2026 by a second reviewer. 53 statutory claims were re-opened: 50 confirmed, 3 corrected, 0 unconfirmed. Three claims were added (`S-PHA-056` to `S-PHA-058`). Several confirmations rest on secondary copies or press reports, as marked in the claims file. The syrups notification (`S-PHA-027`) was read in a consultancy's copy, and some press reports called it a general prescription requirement, which its text does not support. The narcotics bureau's copy of the NDPS rules carries no amendment date.
 
 Corrections:
 

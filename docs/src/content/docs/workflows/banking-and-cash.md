@@ -157,7 +157,7 @@ Candidates for a line are posted vouchers on the same bank account, in the same 
 
 Clearance is recorded outside the ledger ([ledger kernel](/core/ledger-kernel/#projections-and-integrity-checks)). [gap GL-A-088]
 
-- [review S3-26] Warn when a manually entered clearance date is before the voucher's posting date, or before its instrument date (the cheque date, else the reference date). The same day is accepted; a voucher with no instrument date is tested against the posting date only. [gap GL-A-088]
+- [review S3-26] Warn when a manually entered clearance date is before the voucher's posting date, or before its instrument date (the cheque date, else the reference date). The same day is accepted; a voucher with no instrument date is tested against the posting date only, and stays on the exception list as undated [decision OPUS-11]. [gap GL-A-088]
 - A match takes the date from the bank line. That date may be before the posting date (money moved before it was booked) and raises a warning before the instrument date. Keep the actual bank date. [review S3-26] [gap GL-A-088]
 - While a statement line holds an allocation to a voucher, its clearance date cannot be changed or removed by hand; undo the match first. [gap GL-A-088]
 
@@ -189,7 +189,7 @@ These tests run before anything is posted and name the field or row. [review S3-
 | Customer receipt or supplier payment whose signed allocations total below zero | The money would move the other way, so the user is offered the opposite document. If they go on, it is a check at level ask for a reason [gap GD-A-018] [decision SWEEP-R4-12] |
 | Own-account transfer | Needs two different accounts [gap GD-A-018] |
 | Both accounts in one currency | An amount received above the amount paid is a check at level warn; equal passes. Dr receiving bank for actual receipts and Cr transit for the funded amount. Credit any unexplained excess to unassigned postings with an exception. For a short receipt clear only that share until the deficit is explained. For evidenced fees Dr bank charges, Cr transit [review S3-113] [gap GD-A-018] [decision SWEEP-R4-11] |
-| Payment that moves a bank account | Where the payment method says so (the default for every method), an instrument reference and date are expected. A missing instrument reference is a check at level warn; warn if the date is missing and keep the instrument undated [review S3-28]. Both sides of a transfer are tested [gap GD-A-017] [decision SWEEP-R4-11] |
+| Payment that moves a bank account | Where the payment method says so (the default for every method), an instrument reference and date are expected. A missing instrument reference is a check at level warn; warn if the date is missing and keep the instrument undated [review S3-28]. The payment posts on its posting date, the instrument date stays empty and is never filled with a guess, and the instrument is listed as an exception until someone enters the date from the instrument (F6) [decision OPUS-11]. Both sides of a transfer are tested [gap GD-A-017] [decision SWEEP-R4-11] |
 
 ### Till and cashier sessions
 
@@ -200,7 +200,7 @@ These tests run before anything is posted and name the field or row. [review S3-
 
 [review S3-30] [core] Use [custody sessions](/core/open-items/#cash-and-field-custody) and [J055.1, J065.1 and J198.1](/core/posting-rule-catalogue/#settlement-and-custody-variants). Issue a uniquely numbered receipt offline by device and local sequence, sync by immutable event ID and give the payer a copy. Dr collector cash, Cr party or unapplied receipts. At signed handover Dr till or transit, Cr collector cash. Dr bank, Cr transit on deposit confirmation. Age each outstanding handover and show counted versus expected to both custodians. Post a confirmed shortage Dr shortage, Cr cash, reversing the sides for an excess against cash overage. Never repeat a variance already included in a shift feed.
 
-Ask for a reason for post-payment voids, concessions, backdating, refunds and missing receipt numbers. Keep linked original, approver, tender, time and changes. Send the owner one daily list by cashier with unbanked money, unexplained differences and mismatches to independent occupancy, attendance, meter or POS counts. Show missing feeds as unknown.
+Warn on post-payment voids, concessions, backdating and missing receipt numbers, and on a till or count difference, and carry each to the [owner's daily exception list](/workflows/reporting/#daily-and-month-end-views). The entity may raise any of them. From 28 December 2026 this replaces the default level ask for a reason [decision OPUS-12]. A refund without its original bill still asks for a reason [decision POS-6]. Ask for a reason also where the money belongs to someone else or a handover is disputed. Keep linked original, approver, tender, time and changes. Send the owner one daily list by cashier with unbanked money, unexplained differences and mismatches to independent occupancy, attendance, meter or POS counts. Show missing feeds as unknown.
 
 ## Requirements
 

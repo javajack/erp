@@ -32,18 +32,20 @@ A connection is granted toolsets by scope. A read-only analyst connection never 
 | Toolset | Tools (representative) | Side-effect class | OAuth scope |
 |---|---|---|---|
 | `context` | `whoami`, `list_entities`, `list_branches`, `get_period_status`, `list_allowed_actions` | Read | `books.read` |
-| `find` | `search`, `get_document`, `get_party`, `list_open_items`, `list_bank_lines`, `list_tasks` | Read | `books.read` |
+| `find` | `search`, `get_document`, `get_party`, `list_open_items`, `list_bank_lines`, `list_tasks`, `get_job`, `get_operation_result` | Read | `books.read` |
 | `analyse` | `run_report`, `query_measures` (semantic layer), `explain_balance`, `explain_journal`, `explain_tax`, `explain_setting` | Read | `books.read` |
-| `draft` | `prepare_sales_invoice`, `prepare_purchase_bill`, `prepare_receipt`, `prepare_journal`, `prepare_expense_claim`, `attach_evidence`, `preview_posting` | Draft | `books.draft` |
+| `draft` | `prepare_sales_invoice`, `prepare_purchase_bill`, `prepare_receipt`, `prepare_journal`, `prepare_expense_claim`, `attach_evidence`, `preview_posting`, `reject_proposal`, `submit_for_review` | Draft | `books.draft` |
 | `post` | `post_document`, `reverse_document`, `match_bank_line`, `settle_open_items` | Reversible post | `books.post` |
-| `comply` | `list_compliance_tasks`, `prepare_return`, `reconcile_supplier_filings`, `check_party_registration` | Read and draft | `compliance.prepare` |
+| `comply` | `list_compliance_tasks`, `prepare_return`, `prepare_statutory_document`, `reconcile_tax_statement` (named `reconcile_supplier_filings` until 28 December 2026), `check_party_registration` | Read and draft | `compliance.prepare` |
 | `pay` | `prepare_payment`, `prepare_payment_batch` [review S5-15] (returns an approval link; there is no release tool) | Draft | `payments.prepare` |
 | `setup` | `get_setting`, `list_capabilities`, `propose_configuration_change` (creates a change set for human review) | Read and draft | `admin.config` |
-| `feeds` | `submit_daily_sales`, `submit_settlement`, `submit_stock_valuation`, `submit_payroll_register` | Reversible post | Feed-specific |
+| `feeds` | `submit_daily_sales`, `submit_settlement`, `submit_stock_valuation`, `submit_payroll_register`, `submit_statement`, `sync_counter` | Reversible post | Feed-specific |
 
 [review S5-15] Split read and write consent even within mixed toolsets. Context discovery needs no entity selection. For scoped commands ask about ambiguity within the authorised set. Missing business setup uses a provisional draft and exception. Check every nested operation including report queries, configuration proposals, triggers, attachments and feed handlers. A draft or post grant carries no external dispatch authority. Use allowlisted measures, bound parameters and row, time and byte budgets. Apply field and row grants before aggregation.
 
-Deliberately absent: releasing money, filing returns, changing roles, changing a supplier's bank details, reopening periods. Those happen on the platform's own approval pages, by a person.
+The table shows the main tools. The [operation catalogue](/ai/operation-catalogue/) lists every tool with its operation, route, permission and event. A module tool uses the same nine toolsets.
+
+Deliberately absent: accepting a proposal, approving a document, releasing money, filing returns, changing roles, changing a supplier's bank details, reopening periods. Those happen on the platform's own approval pages, by a person.
 
 ### A tool definition
 

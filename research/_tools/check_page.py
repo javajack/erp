@@ -18,7 +18,7 @@ for f in list(sys.argv[2:]) + glob.glob(os.path.join(root, 'deep', 'claims', '*.
             known.add(json.loads(line)['id'])
         except Exception as e:
             errs.append(f'{f}:{n} is not a JSON object with an id ({e})')
-cited = set(re.findall(r'`((?:[SR]-[A-Z]{2,3}-\d{3})|(?:\d{2}-\d{3}))`', text))
+cited = set(re.findall(r'`((?:[SRD]-[A-Z]{2,3}-\d{3})|(?:\d{2}-\d{3}))`', text))
 missing = sorted(c for c in cited if c not in known)
 if missing:
     errs.append('cited claim ids that do not exist: ' + ', '.join(missing))

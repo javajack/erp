@@ -126,7 +126,7 @@ Branch or unit, cost centre (production line, machine group, utility, stores), p
 
 ### Power, fuel and overhead allocation
 
-Electricity is exempt from GST, so there is no GST credit on the energy charge (`S-MFG-036`). [core] The posting engine books power to utility cost centres and allocates by sub-meter reading, machine hours or a fixed ratio. The fixed portion (demand charge) goes into fixed overhead and follows the normal-capacity rule; the energy portion is variable overhead.
+Electricity is exempt from GST, so there is no GST credit on the energy charge (`S-MFG-036`). The power bill is coded to utility cost centres, and the [core] [allocation rules](/core/dimensions-and-books/#cost-allocation) share it by sub-meter reading, machine hours or a fixed ratio [decision OPUS-17]. The fixed portion (demand charge) goes into fixed overhead and follows the normal-capacity rule; the energy portion is variable overhead.
 
 ### Tools, dies and moulds
 
@@ -433,21 +433,21 @@ These notes are context, not a comparison. Tally documents job-work flows with m
 
 | Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Accounts and roles for stock, overhead, scrap, tools | [core] | Chart overlay | Day one |
+| Accounts and roles for stock, overhead, scrap, tools | [core] · sector configuration | Chart overlay | Day one |
 | BOM, work order, job card, subcontracting | [module: manufacturing] | Standard settings | Day one |
 | Stock ledger and valuation | [core] [module: inventory] | Standard settings | Day one |
-| Job-work challan, clock, deemed supply | [core] [module: manufacturing] | Pack fields, clock settings and register | Day one |
-| ITC-04 preparation | [core] | Report | Day one |
-| GST rates, reverse charge, TDS, TCS parameters | [core] | Rule-pack parameter | Day one |
-| Micro and small due dates and interest | [core] | Rule references, report | Day one |
-| Overhead absorption and variance | [module: manufacturing] | Pack settings and report | Next |
-| Scrap and by-product | [module: inventory] [module: manufacturing] | Pack item class and valuation defaults | Day one |
-| Tool and mould register | [module: assets and projects] | Field definitions, register | Next |
-| Export incentives and refunds | [core] | Register, account bindings | Next |
-| Cost records and audit statements | [core] | Report | Later |
-| Weighbridge and machine-meter feeds | [core] [module: inventory] | Pack mapping | Later |
-| Job-work ageing and reminder agent | [core] | Pack template | Next |
-| Cost-sheet explanation agent | [core] | Pack template | Later |
+| Job-work challan, clock, deemed supply | [core] [module: manufacturing] · sector configuration | Pack fields, clock settings and register | Day one |
+| ITC-04 preparation | [core] · India statutory pack | Report | Day one |
+| GST rates, reverse charge, TDS, TCS parameters | [core] · India statutory pack | Rule-pack parameter | Day one |
+| Micro and small due dates and interest | [core] · India statutory pack | Rule references, report | Day one |
+| Overhead absorption and variance | [module: manufacturing] · sector configuration | Pack settings and report | Next |
+| Scrap and by-product | [module: inventory] [module: manufacturing] · sector configuration | Pack item class and valuation defaults | Day one |
+| Tool and mould register | [module: assets and projects] · sector configuration | Field definitions, register | Next |
+| Export incentives and refunds | [core] · India statutory pack | Register, account bindings | Next |
+| Cost records and audit statements | [core] · sector configuration | Report | Later |
+| Weighbridge and machine-meter feeds | [core] [module: inventory] · sector configuration | Pack mapping | Later |
+| Job-work ageing and reminder agent | [core] · sector configuration | Pack template | Next |
+| Cost-sheet explanation agent | [core] · sector configuration | Pack template | Later |
 
 ## Requirements
 

@@ -146,6 +146,8 @@ Preview reserves nothing and contacts nobody. Return journal, form and obligatio
 
 Use `If-Match` for edits and `Idempotency-Key` per tenant, entity and operation for writes. Bind target and canonical payload. Identical repeats replay the authorised result. Changed payload conflicts. Retain source event uniqueness beyond key expiry. Commit effects, allocations, audit, result and outbox together. Partition bulk jobs by entity and registration with stable row keys, per-row outcomes, cursor and restart checkpoint. Race two workers on the same source under different keys and expect one effect.
 
+Preparation uses three operations of the [operation catalogue](/ai/operation-catalogue/). `tax_return` (`comply.prepare_return`) prepares a return, a statutory statement or a refund claim working. `tax_statement.reconcile` (`comply.reconcile_tax_statement`) compares a government statement with the books, for supplier filings and for withholding. `statutory_document` (`comply.prepare_statutory_document`) prepares an invoice registration, a movement document or a change to one. Filing and sending are separate external operations. They have no MCP tool. A person files a return.
+
 ### Portal handoff
 
 [review S4-6] Persist one dispatch intent per authority, registration, action and packet revision. Sign only through the authorised handoff. Bind signatures and callbacks to that scope and payload. Claim work with a versioned lease, perform network I/O outside the transaction and deduplicate replies by issuer and event ID. A stale worker or later arrival cannot overwrite newer evidence.
@@ -172,4 +174,4 @@ For each field and derived copy record purpose, authority, processor, retention 
 
 ## Open questions from review
 
-[review S4-88] Has any subsequent gazetted change displaced the DPDP timetable in `R-CMP-001`? Which processor-specific measures and transfer restrictions apply to the chosen providers?
+[review S4-88] No gazetted change displacing the DPDP timetable in `R-CMP-001` was found on 28 December 2026 (`S-LIT-040`, `S-LIT-041`) [review L2-095]. Which processor-specific measures and transfer restrictions apply to the chosen providers?
