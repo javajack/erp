@@ -5,7 +5,9 @@ sidebar:
   order: 26
 ---
 
-This page specifies the sector pack for agencies that employ people and deploy them to clients. The pack adds configuration and thin additions on the shared finance core and the [payroll and HR module](/modules/payroll-and-hr/). It does not change the kernel. The law is stated as on 27 December 2026. Statutory numbers are rule-pack parameters; the values shown are the current ones with their claim ids. The research gaps are listed under "Not verified and open questions".
+[pack] SEC-MPW requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. See [operation owners](#what-the-pack-contains) for [module: trade], [module: inventory], [module: payroll and HR]. Apply the [layer map](/product/layer-map/) across channels.
+
+This page specifies the sector pack for agencies that employ people and deploy them to clients. The pack adds configuration on the shared finance core and the [payroll and HR module](/modules/payroll-and-hr/). It does not change the kernel. The law is stated as on 27 December 2026. Statutory numbers are rule-pack parameters; the values shown are the current ones with their claim ids. The research gaps are listed under "Not verified and open questions".
 
 | Term | Meaning |
 |---|---|
@@ -430,23 +432,23 @@ See [organisation patterns](/multi-entity/patterns/).
 
 ## What the pack contains
 
-| Capability | Provided by | Kind of artefact | Priority |
+| Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Agency chart of accounts | Sector pack | Chart overlay | Day one |
-| Contract, site, post and rate masters | Sector pack | Master extension | Day one |
-| Site attendance and client sign-off | Payroll and HR module and sector pack | Master extension, integration | Day one |
-| Payroll of deployed staff with statutory dues | Payroll and HR module and India pack | Posting rule, register | Day one |
-| Attendance-based billing with annexure | Trade module and sector pack | Document template, posting rule | Day one |
-| Reverse charge, exemption and value rules for services | India pack on core tax engine | Rule-pack parameter | Day one |
-| Minimum wage table by State and category | India pack | Rule-pack parameter | Day one |
-| Deductions, retention and collection matching | Core open items | Posting rule, report | Day one |
-| Site profitability | Sector pack | Report | Day one |
-| Statutory registers, wage slips, client compliance pack | Sector pack | Register, report | Day one |
-| Licence, guard document and due-date register | Sector pack | Register | Next |
-| Bonus and gratuity provisioning | Payroll and HR module | Posting rule | Next |
-| Uniform and kit issue and recovery | Inventory module and sector pack | Master extension, register | Next |
-| Agent skills: build the bill from attendance, chase sign-off, chase collections, assemble compliance pack | Sector pack | Agent skill | Next |
-| Sub-contractor compliance tracking | Sector pack | Register, report | Later |
+| Agency chart of accounts | [core] | Chart overlay | Day one |
+| Contract, site, post and rate masters | [core] | Field definitions | Day one |
+| Site attendance and client sign-off | [module: payroll and HR] | Field definitions, file map | Day one |
+| Payroll of deployed staff with statutory dues | [core] [module: payroll and HR] | Account bindings, register | Day one |
+| Attendance-based billing with annexure | [core] [module: trade] | Document template, account bindings | Day one |
+| Reverse charge, exemption and value rules for services | [core] | Rule-pack parameter | Day one |
+| Minimum wage table by State and category | [core] | Rule-pack parameter | Day one |
+| Deductions, retention and collection matching | [core] | Account bindings, report | Day one |
+| Site profitability | [core] | Report | Day one |
+| Statutory registers, wage slips, client compliance pack | [core] | Register, report | Day one |
+| Licence, guard document and due-date register | [core] | Register | Next |
+| Bonus and gratuity provisioning | [module: payroll and HR] | Account bindings | Next |
+| Uniform and kit issue and recovery | [module: inventory] | Field definitions, register | Next |
+| Agent skills: build the bill from attendance, chase sign-off, chase collections, assemble compliance pack | [core] [module: trade] | Job template | Next |
+| Sub-contractor compliance tracking | [core] | Register, report | Later |
 
 ## Requirements
 
@@ -585,7 +587,7 @@ In case 12 the ESI contribution-period rule is not verified. In case 13 the stat
 - The text of the advance ruling on salary in the value of supply was not opened.
 - The ESI (General) Regulations, 2026 were read only in a secondary summary, including the due date, late damages and interest. The disability wage ceiling also rests on it.
 - ESI contribution-period continuation when wages cross the ceiling.
-- Which State wage rates apply for each category; the pack must load State notifications.
+- Which State wage rates apply for each category; [core] rule packs carry State notifications.
 - Professional tax and labour welfare fund by State.
 - GST on recoveries from employees, such as uniform or canteen charges.
 - Bonus and gratuity treatment for a company under Ind AS or AS beyond the formula shown.

@@ -5,6 +5,8 @@ sidebar:
   order: 6
 ---
 
+[core] Financial records and checks. [Module events](/modules/module-contract/) enter through the same interfaces.
+
 ## Dimensions
 
 A dimension is a named list of values that can tag a ledger line. Dimensions answer "for what?" where the account answers "what?".
@@ -28,11 +30,11 @@ Tenants add **custom dimensions**: brand, channel (walk-in, aggregator, online),
 | Defaulting | Lines from user Priya default to department "sales"; lines for supplier X default to project Y |
 | Derivation | Region is derived from branch; no entry needed |
 | Split | One line may be split across values by percentage or amount (for example, rent 60% store, 40% warehouse) |
-| Closing | A project closed on a date accepts no later lines |
+| Closing | Warn on later costs and show their margin impact [review S1-27] |
 
 These are decision tables in the rules engine, so they are effective-dated and explainable like every other rule.
 
-A dimension value on a line must be a leaf value available to the posting entity. A group value, or a value belonging to another entity, is refused, naming the value. A reversal repeats the original values and is not tested again. [gap GL-A-002]
+A dimension value on a line must be a leaf value available to the posting entity. For a group warn and offer a leaf or an unallocated share. Enforce entity access. A reversal repeats the original values and is not tested again. [gap GL-A-002] [review S1-27]
 
 Required-by-account has two separate switches per dimension and entity: mandatory on profit and loss accounts, and mandatory on balance sheet accounts. [gap GL-A-052]
 
@@ -73,6 +75,8 @@ Layers avoid duplicate ledgers and keep every adjustment visible as its own jour
 
 The ledger is accrual. A **cash-basis view** is derived for entities that report or pay tax on cash basis: revenue and expense are recognised in the view when their open items are settled. No second set of entries is kept.
 
+[review S1-29] Classify direct cash, advances, deemed receipts such as withholding, discounts, set-offs, write-offs and reversals separately by dated basis policy. Allocate partial receipts to original components once. Show a bridge from accrual to cash, with unmatched bank receipts separate. Applying a previously counted advance creates no fresh receipt.
+
 ## Currencies
 
 | Amount on a line | Purpose |
@@ -83,26 +87,28 @@ The ledger is accrual. A **cash-basis view** is derived for entities that report
 
 Rates come from a rate table with types (bank, customs-notified, month-end, custom) and dates. Realised differences post when an open item settles; unrealised differences post at period end by a revaluation run. Whether that run's journal reverses on the first day of the next period is an entity setting: when on, a linked reversal journal is dated the first day of the next period; when off, the next run measures from the revalued amount. The setting is changed by a holder of the permission [change accounting configuration](/multi-entity/access-and-approvals/#change-accounting-configuration), and the change is dated and audited [decision CORE-7]. [gap GL-B-016]
 
-A rate must be greater than zero. It is exactly 1 when the transaction currency is the functional currency; in any other case a zero or negative rate is refused. It stays refused because no amount can be worked out from it. [gap GL-C-030] [decision SWEEP-R3-7] A missing rate never stops a posting: see [finding an exchange rate](#finding-an-exchange-rate). The one wait is an unattended posting for a currency pair that has never had a rate, which posts when a rate is entered. [decision CORE-1]
+A rate must be greater than zero. It is exactly 1 when the transaction currency is the functional currency; in any other case a zero or negative rate is refused. It stays refused because no amount can be worked out from it. [gap GL-C-030] [decision SWEEP-R3-7] A missing rate never stops a posting: see [finding an exchange rate](#finding-an-exchange-rate). The one wait is an unattended posting for a pair with no usable quote on or before the required date. [decision CORE-1] [review S1-130]
 
 ## Detailed rules
 
 ### Splits and allocation shares
 
-A standing percentage split of a dimension value is effective-dated and must satisfy: [gap GL-A-053]
+A standing percentage split of a dimension value is effective-dated and uses these checks at warn by default. [gap GL-A-053] [review S1-28]
 
 - Every share is above zero and the shares total exactly 100, with no tolerance. An amount split must total exactly the line amount.
-- The effective date is strictly later than the latest posting date already on the value being split.
-- The source cannot be one of its own targets, cannot be a target of any other split, and no target may itself be split. There are no chains.
+- [review S1-28] Backdated changes preview a linked reallocation for prior postings. Existing lines retain their version.
+- [review S1-28] Default to one level. Allow explicit ordered chains. Hold cyclic or unavailable shares as unallocated with an exception.
 - Source and targets are enabled leaf values of the same entity.
 - A posting uses the split with the latest effective date on or before its posting date; between equal dates, the one created last.
 - A round-off line is not split: it goes wholly to the first target.
 
 Both splits on a line and percentage allocation runs must use **cumulative rounding**. Take the targets in their listed order; for each, round (source amount × cumulative percentage ÷ 100) to currency precision and subtract the previous rounded cumulative figure, which starts at zero. Do this separately for debit and credit and for each currency on the line. The shares then add up to the source exactly. A reversal mirrors the original shares and does not split again. [gap GL-C-022]
 
+[review S1-28] For incomplete shares offer the residual as unallocated. For excess show proportional normalisation or an explicit revised split. Preserve the source exactly across combined dimensions. Track consumed source shares by line and allocation purpose under lock. A grant expense cannot be claimed twice. Default to management allocation, debit targets and credit source in one layer. Pin the period, input cut and driver values. Exclude the run's outputs from its basis and retain zero-driver costs at source with an exception. Show quoted, committed, actual and estimated remaining job cost separately with drill-down to late bills and site cash.
+
 ### Finding an exchange rate
 
-For a pair of different currencies on a date, the first source that answers wins: [gap GD-A-030]
+For a pair of different currencies on a date, the first source with a usable rate within age wins. Try a stale fallback only after exhausting current paths: [gap GD-A-030] [review S1-130]
 
 | Order | Source | Rule |
 |---|---|---|
@@ -110,17 +116,17 @@ For a pair of different currencies on a date, the first source that answers wins
 | 2 | Rate table, reverse direction | Same search with the side swapped; use 1 ÷ rate |
 | 3 | Pegged currencies, if enabled | Both pegged: target N ÷ source N, times the rate between their base currencies on the date (1 if the base is the same). One pegged directly to the other: 1 ÷ N or N, as in [currency pegs](#currency-pegs). [gap GP-C-031] |
 
-An external provider, if enabled, is not a step in this order. It only loads the rate table, and posting never calls it, so posting gives the same journal every time. [decision CORE-1] When it loads rates, a successful rate is cached for six hours by date and pair, the request times out after a configurable 10 seconds, and peg ratios apply as in [currency pegs](#currency-pegs). [gap GP-C-033]
+An external provider, if enabled, is not a step in this order. It only loads the rate table, and posting never calls it, so posting gives the same journal every time. [decision CORE-1] When it loads rates, a successful rate is cached for six hours by tenant, provider, table version, rate type, side, date and ordered pair, the request times out after a configurable 10 seconds, and peg ratios apply as in [currency pegs](#currency-pegs). [gap GP-C-033] [review S1-30]
 
 - Purchases use the buying side and sales the selling side; a journal takes either.
 - A table rate is within the age limit only if it is dated later than the transaction date less the entity's maximum age in days (configurable default 7; it may be unlimited). [gap GL-A-084] The maximum rate age is a check at level warn; an entity may raise or lower it. A rate past the limit is not taken as current: the rules below for a missing rate apply. Using it is recorded as an override (who, when, what the check said, the reason) and shown on the exception list. [decision CORE-1]
 - Only an internal user or a system job may trigger a provider request. A rate that is not a finite number above zero is rejected.
 - A missing rate never stops a posting. If nothing within the age limit answers, a person posting is asked for a rate for that pair and date, and the rate they give is accepted and stored. [decision CORE-1]
 - An unattended posting (API, agent or batch) does not wait: it uses the latest earlier rate, found in the same order with the age limit set aside, marks the journal "rate provisional" and raises an exception (an item on a list that someone must look at and clear). [decision CORE-1]
-- If the pair has never had a rate, an unattended posting has no earlier rate to use. The document is accepted and kept in the state "[awaiting rate](/core/documents/#lifecycle)", an exception is raised, and it posts by itself as soon as a rate is entered. [decision CORE-1]
+- [review S1-30] If no usable positive rate exists on or before the required date, even if later quotes exist, an unattended posting has no earlier rate to use. The document is accepted and kept in the state "[awaiting rate](/core/documents/#lifecycle)", an exception is raised, and [review S1-130] it resumes automatically after rate entry under the document revalidation rules. [decision CORE-1]
 - The system must never substitute zero or 1. [gap GD-B-019]
 - A user may override the rate on a draft. The journal records the rate, where it came from (table entry, naming the provider where it loaded the entry, peg or manual) [decision CORE-1] and when it was obtained; an override also records the looked-up rate and who changed it. [gap GL-C-053]
-- A group-currency translation run with no rate for a period is not refused. It uses the latest earlier rate, marks the result provisional and raises an exception. [decision CORE-1] Where an entity's currency has no rate at all, the run completes for the other entities. That entity is left out and marked "awaiting rate", and an exception is raised. [decision CORE-1]
+- A group-currency translation run with no rate for a period is not refused. It uses the latest earlier rate, marks the result provisional and raises an exception. [decision CORE-1] Where an entity's currency has no current or earlier rate, the run completes for the other entities. That entity is left out and marked "awaiting rate", and an exception is raised. [decision CORE-1] [review S1-130]
 - A foreign-currency document with a rate of exactly 1 is a check at level warn, unless the rate table or a peg gives 1 for that pair and date. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. [gap GD-C-014] [decision SWEEP-R3-7]
 
 The provider, pegs and maximum age are settings changed by a holder of the permission [change accounting configuration](/multi-entity/access-and-approvals/#change-accounting-configuration); changes are dated and audited. [decision CORE-7]
@@ -128,13 +134,15 @@ The provider, pegs and maximum age are settings changed by a holder of the permi
 ### Currency pegs
 
 - A peg states that N units of the pegged currency equal one unit of its base currency. [gap GP-C-031] From the pegged currency to its base the rate is 1 ÷ N, and from the base to the pegged currency it is N. Tests must cover both directions for every peg path. [gap GP-C-031]
-- Each peg is an effective-dated record with a positive decimal N. A currency has at most one active peg on any date. [gap GP-C-032] Saving must be refused for a peg of a currency to itself, for a chain (a base that is itself pegged on those dates) and for a ratio that is zero, negative or not a number. [gap GP-C-032] The peg is read for the transaction date, and the journal keeps the rate used. [gap GP-C-032]
+
+[review S1-30] Resolve a single pegged leg through its base too, with N equal to one on the other leg. Warn on ambiguous or cyclic paths, retain them for repair and use the missing-rate path where no unique finite conversion exists.
+- Each peg is an effective-dated record with a positive decimal N. A currency has at most one active peg on any date. [gap GP-C-032] Keep the path unresolved for a peg of a currency to itself, for a chain (a base that is itself pegged on those dates) and for a ratio that is zero, negative or not a number. [gap GP-C-032] The peg is read for the transaction date, and the journal keeps the rate used. [gap GP-C-032] [review S1-30]
 - When loading a provider rate, ask for the pair with each pegged currency replaced by its base. [decision CORE-1] Then multiply by the target's N and divide by the source's N, taking N as 1 for a currency that is not pegged. [gap GP-C-033] The provider rate and the final rate must each be a finite number above zero. A peg path with no rate between the base currencies gives no answer, and the rules for a missing rate apply. [gap GP-C-033] [decision CORE-1]
 - Pegs ship as dated reference data in a pack, which a holder of the same permission may edit [decision CORE-7]. [gap GP-C-034]
 
 ### Bank statement lines in foreign currency
 
-A statement line must be in the currency of the bank account's ledger account. A journal created from a foreign line converts at the posting-date rate, which must be above zero, and rounds to currency precision before posting; a non-zero flow that rounds to zero is refused. Where the other account is in a second foreign currency, its amount is the functional amount divided by its rate and rounded, and the rate stored on that line is recomputed so the functional amount is kept. Any rounding difference is an explicit line. [gap GL-C-057]
+[review S1-31] Warn on another currency and retain original and bank-book amounts. A journal created from a foreign line converts at the posting-date rate, which must be above zero, and rounds to currency precision before posting; retain a rounded-zero flow in reconciliation with a rounding exception. Where the other account is in a second foreign currency, its amount is the functional amount divided by its rate and rounded, keeping the positive source rate even when the rounded amount is zero. Any rounding difference is an explicit line. [gap GL-C-057]
 
 ### One currency per party
 
@@ -142,10 +150,10 @@ The first posted receivable or payable line of a party in an entity fixes the pa
 
 ### Period-end revaluation
 
-**What is revalued.** Posting accounts of type asset, liability or equity, other than inventory, whose currency is not the functional currency, grouped by account, party and currency [decision CORE-2], from statutory-layer lines up to and including the run date. For each, the carrying rate is the functional balance ÷ the foreign balance, and the gain or loss is (foreign balance × rate on the run date, rounded) less (functional balance, rounded). Rows with no gain or loss are left out; with none left, no journal is made. [gap GL-A-080]
+**What is revalued.** Default to outstanding foreign monetary assets and liabilities, including foreign items on functional controls. Classify refundable deposits separately from advances for goods or services. Exclude historical-cost nonmonetary assets and equity. Group by account, branch, party, open item and exposure currency [decision CORE-2], from statutory-layer lines up to and including the run date. For a nonzero foreign balance, the carrying rate is the functional balance ÷ the foreign balance, and the gain or loss is (foreign balance × rate on the run date, rounded) less (functional balance, rounded). Rows with no gain or loss are left out; with none left, no journal is made. [gap GL-A-080] [review S1-32]
 
-- A rounding allowance from 0 up to but below 1 (default 0) treats balances at or below it as zero.
-- **One side zero.** Where only one of the two balances is zero, the other is cleared in a separate journal: a leftover functional amount is a realised difference, cleared to the realised exchange difference account and never auto-reversed; leftover foreign units are removed with no functional amount.
+- A rounding allowance from 0 up to but below 1 (default 0) flags small balances for review without erasing them. [review S1-32]
+- [review S1-32] With foreign units outstanding and zero carrying value, measure from zero. With no units, reconcile the functional residue to settlement evidence before clearing a realised difference. Never discard units or divide by zero. Use debit-positive signs. A positive change debits the control and credits unrealised gain, a negative change reverses sides. Post zero change in foreign units. On settlement release the related outstanding revaluation once or realise against adjusted carrying value. Prevent a later automatic reversal from releasing it twice.
 - Each line keeps its party. Apart from that realised clearance, it is offset against the unrealised exchange difference account. If that account, or the realised one, is not set or is not in the functional currency, the line posts to the unassigned postings account and an exception is raised; the run is not refused. [decision CORE-15] [decision SWEEP-R3-10]
 - The posting engine must have a revaluation event for a gain as well as for a loss.
 

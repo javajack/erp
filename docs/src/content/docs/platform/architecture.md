@@ -5,6 +5,8 @@ sidebar:
   order: 1
 ---
 
+[core] Shared infrastructure. Connected operations keep their [registered owner](/product/layer-map/#operation-contract).
+
 The architecture exists to protect three properties: **one command path** for every caller, **books that cannot be corrupted** by any caller, and **rules delivered as content**.
 
 ## System view
@@ -62,13 +64,13 @@ flowchart TB
 | API gateway | Authentication, token validation, scope check, rate limits, idempotency-key handling, version pinning | Stateless |
 | MCP server | Projects operations as tools, resources and prompts | Thin; calls the same gateway path |
 | Operation registry and command service | The single entry for every state change: validates input against schema, resolves scope, calls policy, runs the handler, writes audit | Source of the REST contract, MCP tools and forms |
-| Policy and approvals | Grants, segregation of duties, agent policy tables, approval routing | Deny when policy is missing; re-checked at commit |
+| Policy and approvals | Grants, segregation of duties, agent policy tables, approval routing | Missing grant denies access. Missing business setup uses provisional values or unassigned postings with a warning and task. Recheck at commit [review S5-27] |
 | Document service | Lifecycle, numbering, lineage, freeze levels, proposals | |
 | Rules engine and pack store | Decision tables, reference data, formulas, legal reference map, two-axis time selection | Packs are signed bundles; hot-loaded |
 | Tax engine | Five-step determination with stored trace | Deterministic |
 | Posting engine | Events to journals through versioned rules; preview and commit share code | Deterministic |
 | Ledger store | Journals and lines, append-only, hash-chained per entity | Relational database; constraints enforce balance at commit |
-| Projections | Balances, open items, registers, report cubes, search index | Rebuildable from the ledger; each returns a high-water mark |
+| Projections | Balances, open items, registers, report cubes, search index | Rebuildable from authoritative records [review S5-27]; each returns a high-water mark |
 | Audit and evidence store | Who did what, on whose behalf, with which inputs; source files with hashes | Write-once; cannot be disabled |
 | Outbox and event bus | Events written in the same transaction as the change, published after commit | At-least-once delivery |
 | Job runner | Imports, exports, reconciliations, report generation, scheduled work | Per-tenant concurrency limits |
@@ -104,13 +106,17 @@ No other path writes to the ledger store. There are no back-door scripts, no dir
 
 Within the commit: take locks in a stable order on the idempotency key and affected balance rows; re-check period state, permission and approval under the lock; validate all lines as a set; write journal and lines; update balance rows; append audit and outbox rows. Events are published only after commit. Tests must prove that interrupted writes, concurrent retries and stale approvals cannot create partial or duplicate journals.
 
+[review S5-27] The gateway lookup is a hint. Use one authoritative transaction for idempotency receipt, event uniqueness, document version, numbering, open-item allocations, balanced journal per entity and book, synchronous control totals, exceptions, audit and outbox. Lock in global order by tenant, entity, resource kind and id across posting, close, reversal and approval. Take chain heads last, in entity order, and compute each link from the committed predecessor while holding the head lock. Keep external work outside this critical section [review S5-92]. Create missing guard rows atomically or use serializable predicate checks for empty sets, overlapping dates and cumulative tax bases. Recompute affected decisions after waiting. Retry serialization failures and deadlocks with bounded jitter and the same intent. Test concurrent first use, close against post and two sibling reversals.
+
+Keep currency precision, round mode, calculation order, residual allocation and pack version in golden fixtures. Compare decimal results line by line across supported runtimes. Rebuild read models from immutable document, allocation and posting events. Advance checkpoints only over contiguous committed events, atomically with each idempotent projection update. A read-your-writes request supplies the commit position. Wait to a published timeout, then read authoritative state or return a pending handle.
+
 A limit on a balance, such as an account's [required side](/core/chart-of-accounts/#required-balance-side), must be tested inside the commit, after the locks are taken. The lock must cover everything the limit adds up, so two concurrent postings cannot each pass a limit that together they break. [gap GL-B-002]
 
-Posting never calls an outside exchange rate provider. The provider, where enabled, only loads the rate table, so posting gives the same journal every time. A missing rate never stops a posting: see [finding an exchange rate](/core/dimensions-and-books/#finding-an-exchange-rate). [decision CORE-1]
+Posting never calls an outside exchange rate provider. The provider, where enabled, only loads the rate table, so posting gives the same journal every time. Missing rates use a marked positive provisional rate and a warning with a clearance task. A supplied zero or negative rate is never used. Keep an indeterminate conversion as a draft for a positive rate [review S5-28]. See see [finding an exchange rate](/core/dimensions-and-books/#finding-an-exchange-rate). [decision CORE-1]
 
 Every other effect of a submission, including usage counters, loyalty points and order quantities and statuses, is written in this same transaction or not at all. Calls to outside systems leave through the outbox. [gap GD-C-008]
 
-A payment request's open balance must be reserved and reduced under a row lock, and an allocation that would take it below zero is refused; a cancellation adds it back. A gateway callback is deduplicated on provider and provider payment reference, so one payment settles once. Money reported against a cancelled, expired or already paid request settles nothing on it: it is recorded as unallocated and raised as a task. [gap GD-C-030]
+[review S5-28] Under lock reserve the available amount once. Consume the reservation on confirmation and release only the outstanding reservation on confirmed cancellation. Excess is a warn check and stays unallocated. Reverse a confirmed settlement only on a separate evidenced event. Deduplicate callbacks and payments independently by provider account and their respective ids as in [integrations](/platform/integrations/). Money reported against a cancelled, expired or already paid request settles nothing on it: it is recorded as unallocated and raised as a task. [gap GD-C-030]
 
 ## Technology choices
 
@@ -148,6 +154,10 @@ These are defaults to be confirmed at build time, chosen for boring reliability.
 | Ledger drill, one account, one year | Under 2 seconds |
 | Bulk import | 1,000 documents per minute per tenant without affecting others |
 | Preview | Same latency class as post |
+
+[review S5-29] Measure at the gateway through durable commit, excluding external delivery. Run 30 minutes with 100 concurrent writers in one entity sharing sales and tax accounts, 100 other tenants posting once a second, one bulk import and concurrent year drills over a million lines. Report throughput, p50, p95, p99, errors, lock waits and projection age per tenant against a no-import baseline. Apply the table's interactive and report targets at p95, with at most 10% p95 regression for neighbours. Publish hardware and repeat at each advertised scale.
+
+[review S5-92] Stress the busiest series and entity chain with 20,000 tills reconnecting across 5,000 branches. Simulate 50 queued documents per till with duplicates and late voids. Schedule fairly by tenant and device, measure time to drain, maximum age and interactive latency during replay. Report the saturation point and capacity required before promising this scale. Delay an early transaction past a later commit. Verify every event appears once in reconstructed totals even when an allocated sequence rolls back. Use commit-log positions or a gap-aware cursor, never the largest allocated sequence.
 
 ## Requirements
 

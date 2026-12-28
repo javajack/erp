@@ -1,11 +1,13 @@
 ---
 title: "Regulatory change model"
-description: "A taxonomy of how Indian tax and company law has actually changed, and the mechanism that absorbs each kind of change without a software release."
+description: "How Indian tax and company law change, which changes can ship as content and which need software."
 sidebar:
   order: 1
 ---
 
-Rules change often, at short notice, and sometimes backwards in time. The platform's answer is to classify changes by **what they do to software**, and to give every class a mechanism that is already built.
+[core] Rule infrastructure and jurisdiction content. [pack] Industry settings use published extension points.
+
+Rules change often, at short notice, and sometimes backwards in time. The platform's answer is to classify changes by **what they do to software**, and to identify the capabilities each change needs. [review S4-56]
 
 ## What history shows
 
@@ -15,7 +17,7 @@ The research traced dated changes across GST, direct tax and company law, and pa
 |---|---|---|
 | E-invoicing threshold | The turnover threshold fell in five steps from ₹500 crore (1 October 2020) to ₹5 crore (1 August 2023), tested on a PAN basis against any preceding year since 2017-18. A separate 30-day reporting limit applies from 1 April 2025 at a different threshold | Thresholds as dated data; a derived fact (turnover history) that is distinct from the rule; two rules with different scopes that are easy to conflate |
 | GST rate restructuring, September 2025 | FAQ on 3 September, rate notification on 17 September, IRIS rate master on 21 September and general start on 22 September (`10-165`, `10-180`, `10-032`, `10-166`); some goods were excluded from the general start; time-of-supply rules decide which rate applies when supply, invoice and payment straddle the date | Future-dated rate tables; date-selection rules; exceptions to a headline; products shipped support between the same day and several weeks later |
-| Income-tax Act 2025 | From 1 April 2026 a new Act with new section numbers, "tax year" in place of previous year and assessment year, and renumbered forms. Events before the cut-over stay under the old Act even when settled after it | Legal references as labels, not keys; two regimes live at once; old-period corrections on old schemas |
+| Income-tax Act 2025 | From 1 April 2026 a new Act with new section numbers, "tax year" in place of previous year and assessment year, and renumbered forms. Events before the cut-over stay under the old Act even when settled after it | Legal references as labels, not keys; two regimes live at once; historical form families with dated correction adapters [review S4-59] |
 
 Evidence: claims 10-078 to 10-085, 10-029, 10-030, 10-165 to 10-169, 10-180, 10-299, 10-022 to 10-026, 02-003 to 02-008. Change histories with counts by type are in [History of regulatory change](/evidence/regulatory-change-history/).
 
@@ -47,7 +49,9 @@ flowchart LR
 | **Regime** | A new tax; an Act replaced wholesale | A new pack or a new major pack version running beside the old one; stable concept codes with a dated legal reference map | New pack | Engine only if a new primitive is needed |
 | **Withdrawal** | A planned change put on hold; a provision omitted | A supersession record; enforcement switched off while captured data and history stay | Pack flag | No |
 
-Real instances for each class, from the evidence: a new 40% rate row (data, 10-032); relaxation of validation errors for one HSN line from a date (rule, 10-187); e-way bill number moving to 14 digits (schema, 10-276); portal multi-factor sign-in (workflow, 10-031); replacement of e-way bill authentication with full-payload encryption (integration, 10-217); new columns in GSTR-7 (report, 10-314, 10-382); reverse-charge self-invoice types with their own codes and validations (compound, 10-033 to 10-036); the July 2026 hold on mandatory ship-to GSTIN (withdrawal, 10-278).
+Read “No” as conditional on installed capabilities. Declare required facts, operators, state transitions, schemas, grants and connector versions. Rehearse with a fixed engine and adapter set. A new field mapped from an existing fact is data. A new authentication exchange, unavailable fact source or unsupported calculation needs an adapter or engine release. Until then show affected rows as unresolved, retain drafts, offer manual evidence or file handling and continue the books under the [shared checks](/compliance/pack-architecture/#shared-checks). [review S4-56]
+
+Real instances for each class, from the evidence: a new 40% rate row (data, 10-032); relaxation of validation errors for one HSN line from a date (rule, 10-187); sandbox testing of 14-digit e-way and 11-digit consolidated numbers (schema, `10-276`, `R-CMP-031`, production tracked separately) [review S4-57]; portal multi-factor sign-in (workflow, 10-031); replacement of e-way bill authentication with full-payload encryption (integration, 10-217); new columns in GSTR-7 (report, 10-314, 10-382); reverse-charge self-invoice types with their own codes and validations (compound, 10-033 to 10-036); the July 2026 hold on mandatory ship-to GSTIN (withdrawal, 10-278).
 
 ### How often each class occurs
 
@@ -73,10 +77,10 @@ Three design consequences follow. First, about half of all changes are a value o
 3. **Two time axes.** Each rule row has the period it applies to and the period during which it was the known rule. See [rule packs](/adaptability/rule-packs/#two-time-axes-for-rules).
 4. **Facts are separate from rules.** "Aggregate turnover in any year since 2017-18" is a maintained fact with its own history; the threshold it is compared with is data; the comparison is a rule.
 5. **Stable concept codes.** Sections, form numbers and notification numbers are labels attached by date.
-6. **Announcement is not law.** Recommendation, notified text, clarification, technical enforcement and withdrawal are distinct statuses of a source. Only notified text activates a rule; the rest create watch items.
+6. **Announcement is not law.** Recommendation, notified text, clarification, technical enforcement and withdrawal are distinct statuses of a source. Record instrument, authority, jurisdiction, clause, publication, commencement conditions, snapshot and supersession chain. Commenced law drives the statutory view. Link reviewed interpretations to that law. An advisory may change a connector check independently. A proposal alone stays in preview. [review S4-58]
 7. **Portals move separately from law.** A portal may enforce later, earlier or differently. Connector behaviour is versioned on its own dates.
-8. **Old periods stay on old rules and old schemas.** A correction to a 2025 statement in 2027 uses the 2025 form.
-9. **Incomplete facts stop automation.** If a rule cannot be decided (missing classification, conflicting evidence, two rows matching), the result is "needs review", never a default. The document is not held: it posts with the undecided item marked and an exception raised, and a person may decide it by hand with a reason [decision SWEEP-CMP-15].
+8. **Version the correction route.** Preserve the historical form, facts, rules and accepted payload for replay. Recompute the period under applicable amendments for correction. Resolve permitted windows and transmission schema by original period and submission date. Show conversion loss and offer an evidence packet if a route is unknown. [review S4-59]
+9. **Incomplete facts stop automation.** If a rule cannot be decided (missing classification, conflicting evidence, ambiguous hits after applying the declared hit policy), the result is "needs review", never a default. The document is not held: it posts with the undecided item marked and an exception raised, and a person may decide it by hand with a reason [decision SWEEP-CMP-15]. [review S4-58]
 10. **Nothing submitted is edited.** A correction is a new, linked submission.
 
 ## Readiness measures
@@ -87,10 +91,10 @@ The platform tracks four separate clocks for every change, because competitors' 
 |---|---|---|
 | Interpretation | Official publication | Reviewed pack draft |
 | Release | Reviewed draft | Pack available to tenants |
-| Activation | Pack available | Tenant running it (automatic for data and rules) |
+| Activation | Pack available | Tenant running it (automatic by default, pins and pending approvals shown) [review S4-60] |
 | Acceptance | Activation | First document accepted by the government system under the new rule |
 
-Target: data and rule changes interpreted and released before their effective date whenever the notification precedes it; same day otherwise.
+Target release before commencement when notice permits, otherwise by the end of publication day in the issuing jurisdiction. Report misses and separate retrospective cases. Record first attempt and first evidenced acceptance per version, operation and production endpoint. Mark no attempts, no external step and no response separately. Publish only authorised aggregates. [review S4-60]
 
 ## Requirements
 
@@ -101,6 +105,6 @@ Target: data and rule changes interpreted and released before their effective da
 | REG-03 | Date-selection rules with trace; overrides ask for a reason, and approval is optional [decision SWEEP-CMP-12] | P0 |
 | REG-04 | Maintained derived facts (turnover history, year-to-date payments) with their own history | P0 |
 | REG-05 | Source status model: recommended, notified, clarified, enforced, withdrawn | P1 |
-| REG-06 | Old-period corrections on the schema and rules of that period | P0 |
+| REG-06 | Corrections keep period semantics and a separate versioned submission route | P0 [review S4-59] |
 | REG-07 | "Needs review" outcome when a rule cannot be decided | P0 |
 | REG-08 | Four readiness clocks measured and published per change | P2 |

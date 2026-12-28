@@ -5,6 +5,8 @@ sidebar:
   order: 12
 ---
 
+[pack] SEC-JWL requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. See [operation owners](#what-the-pack-contains) for [module: inventory], [module: manufacturing], [module: point of sale]. Apply the [layer map](/product/layer-map/) across channels.
+
 Law is stated as on 27 December 2026. Every statutory figure is a rule-pack parameter with an effective date. Amounts and metal rates in the examples are illustrations, not market rates.
 
 Terms used on this page:
@@ -285,7 +287,7 @@ A stone or diamond sold loose takes its own rate; the same stone set in an ornam
 ### Old gold, reverse charge and margin scheme
 
 - Old gold sold by an individual is not a supply in the course of business, so the jeweller pays no reverse charge `S-JWL-009`.
-- The 2017 FAQ took a different view for an unregistered person selling in the course of business `S-JWL-010`. Section 9(4) has since been applied to notified classes, such as real estate promoters `S-JWL-011`. The pack must therefore treat this as a review case, not post reverse charge automatically.
+- The 2017 FAQ took a different view for an unregistered person selling in the course of business `S-JWL-010`. Section 9(4) has since been applied to notified classes, such as real estate promoters `S-JWL-011`. [core] The tax engine must therefore treat this as a review case, not post reverse charge automatically.
 - A dealer who resells second-hand goods as they are, or after minor processing that keeps their nature, may pay tax on the margin if no input credit was taken; a negative margin is ignored `S-JWL-012`. Matching purchases from unregistered sellers are exempt from reverse charge `S-JWL-013`. Gold that is melted and made into a new ornament is outside this description, so the new ornament is taxed on its full value.
 
 ### Special documents and movement
@@ -393,23 +395,23 @@ Nominated banks lend gold to jewellers. The December 2025 amendments, effective 
 
 ## What the pack contains
 
-| Capability | Provided by | Artefact | Priority |
+| Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Metal and purity masters, fine-weight arithmetic | Sector pack | Master extension | Day one |
-| Daily rate master with optional approval | Sector pack | Master extension | Day one |
-| Weight-based billing | Point of sale module plus sector pack | Document template, posting rule | Day one |
-| Tag-level stock | Inventory module plus sector pack | Master extension | Day one |
-| Old gold purchase and exchange | Sector pack | Document, posting rule, register | Day one |
-| Advances and rate booking | Core plus sector pack | Posting rule, register | Day one |
-| Savings schemes | Sector pack | Document, register, report | Next |
-| Karigar metal accounts | Manufacturing module plus sector pack | Register, posting rule | Next |
-| Margin scheme | Core tax engine plus sector pack | Rule-pack parameter | Next |
-| PAN, cash limits, AML registers | Core plus sector pack | Validation, report | Day one |
-| Hallmarking fields and district flag | Sector pack | Master extension, parameter | Day one |
-| State e-way bill for gold | India pack plus sector pack | Rule-pack parameter, integration | Next |
-| Gold metal loan | Core loans plus sector pack | Posting rule, report | Later |
-| Scale and tag printer integration | Sector pack | Integration | Next |
-| Agent skills: daily metal tally, karigar loss review, AML draft | Sector pack | Agent skill | Later |
+| Metal and purity masters, fine-weight arithmetic | [core] [module: inventory] | Field definitions | Day one |
+| Daily rate master with optional approval | [core] | Field definitions | Day one |
+| Weight-based billing | [core] [module: point of sale] | Document template, account bindings | Day one |
+| Tag-level stock | [module: inventory] | Field definitions | Day one |
+| Old gold purchase and exchange | [core] | Document template, account bindings, register | Day one |
+| Advances and rate booking | [core] | Account bindings, register | Day one |
+| Savings schemes | [core] | Document template, register, report | Next |
+| Karigar metal accounts | [module: manufacturing] | Register, account bindings | Next |
+| Margin scheme | [core] | Rule-pack parameter | Next |
+| PAN, cash limits, AML registers | [core] | Validation, report | Day one |
+| Hallmarking fields and district flag | [core] | Field definitions, parameter | Day one |
+| State e-way bill for gold | [core] | Rule-pack parameter, file map | Next |
+| Gold metal loan | [core] | Account bindings, report | Later |
+| Scale and tag printer integration | [core] [module: inventory] | File map | Next |
+| Agent skills: daily metal tally, karigar loss review, AML draft | [core] | Job template | Later |
 
 ## Requirements
 
@@ -520,7 +522,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | 10 | Karigar loss exceeds the permitted percentage | Excess goes to recoverable or abnormal waste; input credit review for lost goods (`01-217`) |
 | 11 | Tag missing at stock count | Hold as suspected theft; on write-off, which asks for a reason (approval is an option), Dr Loss, Cr Finished jewellery at cost, with input credit reversal review [decision SWEEP-SEC5-32] |
 | 12 | Old gold tests lower at the refiner than at the counter | Post the shortfall to purity variance; do not restate the seller's voucher |
-| 13 | Jeweller receives a customer's own gold to make bangles | Memorandum register only. Where the owner of the gold is a registered person, bill the making as job work at the job work rate `S-JWL-005`. Where the owner is an unregistered customer, the work is not job work as the Act defines it, and most guidance puts it at the residual rate for work on another person's goods, 18% and not 5%. The pack takes the rate from gst.rate by service class and the owner's registration status and flags the bill for review (see Not verified) |
+| 13 | Jeweller receives a customer's own gold to make bangles | Memorandum register only. Where the owner of the gold is a registered person, bill the making as job work at the job work rate `S-JWL-005`. Where the owner is an unregistered customer, the work is not job work as the Act defines it, and most guidance puts it at the residual rate for work on another person's goods, 18% and not 5%. [core] The tax engine takes the rate from gst.rate by service class and the owner's registration status and flags the bill for review (see Not verified) |
 | 14 | Company scheme member stops paying at month seven | Balance stays a liability; apply by the redemption date or refund; forfeiting without terms and review is a check at level ask for a reason by default `S-JWL-049`; the screen states in plain words that no terms and review are recorded for the forfeiture. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC5-44] |
 | 15 | Silver article sold without HUID | Allowed, silver hallmarking is voluntary `S-JWL-048` |
 | 16 | District is added to mandatory hallmarking with old stock on the shelf | On the effective date list every unmarked tag in that branch; selling one before it is marked or exempt warns [decision SWEEP-SEC5-39] |

@@ -5,7 +5,9 @@ sidebar:
   order: 33
 ---
 
-This page specifies the sector pack for information technology businesses. A sector pack is configuration and thin additions on the shared finance core: it never changes the kernel. The law is stated as on 27 December 2026. Statutory numbers are rule-pack parameters; the values shown are the current ones with their claim ids.
+[pack] SEC-ITS requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. See [operation owners](#what-the-pack-contains) for [module: trade], [module: payroll and HR]. Apply the [layer map](/product/layer-map/) across channels.
+
+This page specifies the sector pack for information technology businesses. A sector pack is configuration on the shared finance core: it never changes the kernel. The law is stated as on 27 December 2026. Statutory numbers are rule-pack parameters; the values shown are the current ones with their claim ids.
 
 Terms used on this page:
 
@@ -344,7 +346,7 @@ Cash limits, tax audit and advance tax follow the core tax pack. Presumptive sch
 | Payment aggregators | A PA-CB handles at most ₹25 lakh per transaction (`S-ITS-027`) |
 | Software technology park or zone unit | Declarations may go through the park authority or zone commissioner; unit-specific returns are not specified here |
 
-The exchange control period and the GST period are two different clocks. The pack keeps both on each export invoice.
+The exchange control period and the GST period are two different clocks. [core] The document service keeps both on each export invoice.
 
 ## Branches, chains and franchises
 
@@ -376,21 +378,21 @@ Multiple forms: Indian branches in several States (separate GST registrations an
 
 ## What the pack contains
 
-| Capability | Provided by | Kind of artefact | Priority |
+| Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| IT and SaaS overlay | Sector pack | Chart overlay | Day one |
-| Contract and billing basis | Selling module and sector pack | Master extension | Day one |
-| Deferred and unbilled schedules | Core and sector pack | Posting rule | Day one |
-| Export invoice and LUT | Core tax pack | Document template | Day one |
-| Reverse charge on foreign spend | Core tax pack and sector pack | Posting rule | Day one |
-| Export realisation and EDF tracker | Sector pack | Register | Day one |
-| Dated rates and thresholds | Rule pack | Rule-pack parameter | Day one |
-| Refund working | Sector pack | Report | Next |
-| Withholding and foreign tax credit register | Sector pack | Register | Next |
-| Billing system, gateway and bank imports | Integrations | Integration | Next |
-| Stock option schedule | Payroll module and sector pack | Register | Later |
-| Transfer pricing margin monitor | Sector pack | Report | Later |
-| Agent skill: match payouts and foreign receipts | Sector pack | Agent skill | Next |
+| IT and SaaS overlay | [core] | Chart overlay | Day one |
+| Contract and billing basis | [core] [module: trade] | Field definitions | Day one |
+| Deferred and unbilled schedules | [core] | Account bindings | Day one |
+| Export invoice and LUT | [core] | Document template | Day one |
+| Reverse charge on foreign spend | [core] | Account bindings | Day one |
+| Export realisation and EDF tracker | [core] | Register | Day one |
+| Dated rates and thresholds | [core] | Rule-pack parameter | Day one |
+| Refund working | [core] | Report | Next |
+| Withholding and foreign tax credit register | [core] | Register | Next |
+| Billing system, gateway and bank imports | [core] | File map | Next |
+| Stock option schedule | [module: payroll and HR] | Register | Later |
+| Transfer pricing margin monitor | [core] | Report | Later |
+| Agent skill: match payouts and foreign receipts | [core] | Job template | Next |
 
 ## Requirements
 
@@ -431,7 +433,7 @@ Checks use the levels of the [flexibility principle](/product/flexibility-princi
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-ITS-R-022 | The pack must build a monthly EDF list of export invoices with due dates by service type, showing for each whether an EDF must be filed or is deemed filed from the exporter's status, invoice date and the parameter remittance value. [India] | `08-117`, `08-118`, `S-ITS-023`, `S-ITS-038` |
+| SEC-ITS-R-022 | [core] The report service must build a monthly EDF list of export invoices with due dates by service type, showing for each whether an EDF must be filed or is deemed filed from the exporter's status, invoice date and the parameter remittance value. [India] | `08-117`, `08-118`, `S-ITS-023`, `S-ITS-038` |
 | SEC-ITS-R-023 | Advances must appear by the month the service invoice is raised. [India] | `08-119` |
 | SEC-ITS-R-024 | A receipt through a PA-CB above the parameter limit per transaction is a check at level warn. [India] | `S-ITS-027` |
 | SEC-ITS-R-025 | A receipt must be matched to invoices with its bank reference; an unmatched receipt stays in a holding account and keeps its date. | Design decision: rule F6 |

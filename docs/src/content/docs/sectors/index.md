@@ -11,7 +11,7 @@ A business does not buy a ledger. It buys something that already knows how a pha
 
 ~~~mermaid
 flowchart TB
-  SP["Sector pack: chart overlay, master fields, document templates, posting rules, rule-pack parameters, registers, reports, integrations, agent skills"]
+  SP["Sector pack: chart overlay, master fields, document templates, account bindings, tolerances, registers, report templates, file maps, job settings"]
   M["Modules: inventory, selling and buying, point of sale, manufacturing, payroll and HR, assets and projects"]
   C["Finance core: ledgers, posting engine, tax engine, documents, open items, banking, close, reports, India compliance"]
   SP --> M
@@ -19,19 +19,34 @@ flowchart TB
   M --> C
 ~~~
 
-A pack never changes the kernel. It may contain only these kinds of artefact:
+[pack] Use the [layer map](/product/layer-map/) and [MOD-CTR-R-023](/modules/module-contract/). A pack configures published capabilities. [core] The rule engine owns dated statutory content and posting behaviour. Each optional module owns its operational facts.
 
 | Artefact | What it is | Example |
 |---|---|---|
 | Chart overlay | Accounts added under the core groups | Aggregator receivable for a restaurant |
-| Master extension | Extra fields on item, party or other masters | Batch, expiry and drug schedule on a pharmacy item |
+| Master extension | Field definitions on existing [core] or module masters | Drug schedule label on an inventory item |
 | Document template | A layout with the statutory fields the sector must print | Drug licence numbers on a pharma invoice |
-| Posting rule | How a sector event becomes ledger entries | Marketplace payout with commission and tax deducted |
-| Rule-pack parameter | A dated statutory value | The room-tariff boundary for hotel GST |
+| Account binding | Choose roles on an existing [core] rule | Marketplace payout with commission and tax deducted |
+| Rule-pack parameter | A reference to a dated [core] statutory value | The room-tariff boundary for hotel GST |
 | Register | A record the law or a regulator requires | Schedule H1 register |
 | Report | A report the owner or accountant expects | Trip profit by vehicle |
-| Integration | A feed or connector | Aggregator settlement statement import |
-| Agent skill | A task a built-in agent can do in the sector | Match a payout to its orders |
+| File map | Columns for a [core] adapter | Aggregator settlement statement import |
+| Job template | Parameters for an existing [core] or module job | Match a payout to its orders |
+
+## Ranked deep dives
+
+[pack] The [priority study](/evidence/sector-priorities/#full-ranking) ranks pilot opportunities. Each guide links its operational steps to the shared specification.
+
+1. [E-commerce and direct-to-consumer sellers](/sectors/deep-dives/ecommerce-and-d2c-sellers/)
+2. [Wholesale trade and distribution](/sectors/deep-dives/wholesale-and-distribution/)
+3. [Exporters of goods](/sectors/deep-dives/exporters-of-goods/)
+4. [Restaurants and food service](/sectors/deep-dives/restaurants-and-food-service/)
+5. [Manufacturing and job work](/sectors/deep-dives/manufacturing-and-job-work/)
+6. [Construction, contractors and real estate](/sectors/deep-dives/construction-and-real-estate/)
+7. [Importers and traders of imported goods](/sectors/deep-dives/importers-and-import-traders/)
+8. [Textile and garment trade](/sectors/deep-dives/textile-and-garment-trade/)
+9. [Government contractors and suppliers](/sectors/deep-dives/government-contractors-and-suppliers/)
+10. [Transport and logistics](/sectors/deep-dives/transport-and-logistics/)
 
 ## The packs
 

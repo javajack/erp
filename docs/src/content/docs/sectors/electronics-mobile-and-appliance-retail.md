@@ -5,7 +5,9 @@ sidebar:
   order: 27
 ---
 
-This page specifies the pack for shops that sell phones, televisions, appliances, computers and accessories. It builds on the [retail counters and chains](/sectors/retail-counter-and-chains/) pack and adds what high-value, serial-numbered goods need. A sector pack is configuration and thin additions; it never changes the kernel. The law is stated as on 27 December 2026. Statutory numbers are rule-pack parameters; the values shown are the current ones with their claim ids.
+[pack] SEC-ELR requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. See [operation owners](#what-the-pack-contains) for [module: trade], [module: inventory], [module: point of sale]. Apply the [layer map](/product/layer-map/) across channels.
+
+This page specifies the pack for shops that sell phones, televisions, appliances, computers and accessories. It builds on the [retail counters and chains](/sectors/retail-counter-and-chains/) pack and adds what high-value, serial-numbered goods need. A sector pack is configuration; it never changes the kernel. The law is stated as on 27 December 2026. Statutory numbers are rule-pack parameters; the values shown are the current ones with their claim ids.
 
 | Term | Meaning |
 |---|---|
@@ -383,21 +385,21 @@ See [organisation patterns](/multi-entity/patterns/).
 
 ## What the pack contains
 
-| Capability | Provided by | Kind of artefact | Priority |
+| Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Serial and IMEI capture at purchase, sale and return | Inventory module and sector pack | Master extension | Day one |
-| Billing with serial, warranty and exchange | Point of sale module | Document template | Day one |
-| Finance and card EMI settlement | Core banking and sector pack | Posting rule, integration | Day one |
-| Brand schemes, price protection, claims | Buying module and sector pack | Register, posting rule | Day one |
-| Post-sale discount and offer valuation rules | India pack | Rule-pack parameter | Day one |
-| Cash receipt check | India pack | Rule-pack parameter | Day one |
-| Old goods and margin scheme | Sector pack | Posting rule, register | Next |
-| Protection plans, agent and principal | Selling module and sector pack | Posting rule | Next |
-| Warranty, DOA and demo movements | Inventory module and sector pack | Register, posting rule | Next |
-| Activation commission reconciliation | Sector pack | Integration, report | Next |
-| Record of the IMEI database check before purchase and sale | Sector pack | Register | Day one |
-| IMEI database check by integration | Sector pack | Integration | Later |
-| Agent skills: raise claims, match settlements, find stock exposed to a price cut | Sector pack | Agent skill | Next |
+| Serial and IMEI capture at purchase, sale and return | [module: inventory] | Field definitions | Day one |
+| Billing with serial, warranty and exchange | [core] [module: point of sale] | Document template | Day one |
+| Finance and card EMI settlement | [core] | Account bindings, file map | Day one |
+| Brand schemes, price protection, claims | [core] [module: trade] | Register, account bindings | Day one |
+| Post-sale discount and offer valuation rules | [core] | Rule-pack parameter | Day one |
+| Cash receipt check | [core] | Rule-pack parameter | Day one |
+| Old goods and margin scheme | [core] | Account bindings, register | Next |
+| Protection plans, agent and principal | [module: trade] | Account bindings | Next |
+| Warranty, DOA and demo movements | [module: inventory] | Register, account bindings | Next |
+| Activation commission reconciliation | [core] | File map, report | Next |
+| Record of the IMEI database check before purchase and sale | [core] | Register | Day one |
+| IMEI database check by integration | [core] | File map | Later |
+| Agent skills: raise claims, match settlements, find stock exposed to a price cut | [core] | Job template | Next |
 
 ## Requirements
 

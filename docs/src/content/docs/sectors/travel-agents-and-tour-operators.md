@@ -5,7 +5,9 @@ sidebar:
   order: 19
 ---
 
-This sector pack sits on the finance core. It adds accounts, master fields, documents, posting rules, rate parameters, registers and reports. It does not change the kernel. The law is stated as at 27 December 2026. Points that could not be confirmed are listed under [Not verified and open questions](#not-verified-and-open-questions).
+[pack] SEC-TRV requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. See [operation owners](#what-the-pack-contains) for [module: trade], [module: assets and projects]. Apply the [layer map](/product/layer-map/) across channels.
+
+This sector pack sits on the finance core. It adds account bindings, master fields, document templates, parameter references, registers and reports. It does not change the kernel. The law is stated as at 27 December 2026. Points that could not be confirmed are listed under [Not verified and open questions](#not-verified-and-open-questions).
 
 Terms used on this page:
 
@@ -299,7 +301,7 @@ The exempt part is the lower of 40% by days and 50% of the price (`S-TRV-013`).
 
 The 5% tour operator entry read for this page offers no 18% choice in its text; see Not verified.
 
-**Air travel agent valuation (rule 32(3)).** The agent may treat the value as 5% of basic fare for domestic bookings and 10% for international ones (`S-TRV-001`). It is an option. Otherwise value is the actual consideration. The pack stores the method and applies it consistently; whether commission and fees are wholly covered by the deemed value is not verified.
+**Air travel agent valuation (rule 32(3)).** The agent may treat the value as 5% of basic fare for domestic bookings and 10% for international ones (`S-TRV-001`). It is an option. Otherwise value is the actual consideration. [core] The tax engine stores the method and applies it consistently; whether commission and fees are wholly covered by the deemed value is not verified.
 
 **Money changing.** Value is the margin against the RBI reference rate (`S-TRV-003`), or on option the slab value: 1% up to ₹1 lakh with a ₹250 minimum, then ₹1,000 plus 0.5% up to ₹10 lakh, then ₹5,500 plus 0.1% of the amount above ₹10 lakh, with the value capped at ₹60,000 (`S-TRV-004`). This applies only where the business is itself authorised.
 
@@ -406,19 +408,19 @@ See [organisation patterns](/multi-entity/patterns/).
 
 ## What the pack contains
 
-| Capability | Provided by | Artefact | Priority |
+| Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Ledger, open items, banking, multi-currency, GST returns | Core | Existing | Day one |
-| Quote, order and invoice flow | Selling and buying module | Existing | Day one |
-| File (job) costing | Projects module or sector pack | Master extension | Day one |
-| Accounts overlay | Sector pack | Chart overlay | Day one |
-| Ticket and file records | Sector pack | Master extension, register | Day one |
-| Deemed-value, pure agent, package and pass-through posting | Sector pack | Posting rule | Day one |
-| Invoices, vouchers, credit notes | Sector pack | Document template | Day one |
-| Rates, TCS, limits | Sector pack | Rule-pack parameter | Day one |
-| BSP and supplier statement import and match | Sector pack | Integration | Next |
-| GDS or booking engine feed | Sector pack | Integration | Later |
-| Refund follow-up agent | Sector pack | Agent skill | Later |
+| Ledger, open items, banking, multi-currency, GST returns | [core] | Standard settings | Day one |
+| Quote, order and invoice flow | [core] [module: trade] | Standard settings | Day one |
+| File (job) costing | [module: assets and projects] | Field definitions | Day one |
+| Accounts overlay | [core] | Chart overlay | Day one |
+| Ticket and file records | [core] | Field definitions, register | Day one |
+| Deemed-value, pure agent, package and pass-through posting | [core] | Account bindings | Day one |
+| Invoices, vouchers, credit notes | [core] | Document template | Day one |
+| Rates, TCS, limits | [core] | Rule-pack parameter | Day one |
+| BSP and supplier statement import and match | [core] | File map | Next |
+| GDS or booking engine feed | [core] | File map | Later |
+| Refund follow-up agent | [core] | Job template | Later |
 
 ## Requirements
 

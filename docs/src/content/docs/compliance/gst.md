@@ -5,6 +5,8 @@ sidebar:
   order: 2
 ---
 
+[core] Statutory content and evidence. [pack] Sector profiles supply field mappings, labels and report templates.
+
 This page is the design. For the dated rules it implements (rates, thresholds, time limits, forms), see [GST rules in force](/evidence/gst-rules/); for how they have changed, see [regulatory change history](/evidence/regulatory-change-history/).
 
 ## Decision chain for one line
@@ -30,12 +32,18 @@ Each step is a decision table in the pack. Each stores the clause it selected. T
 |---|---|---|
 | Kind | Regular, composition, input service distributor, SEZ unit or developer, deductor, casual, non-resident | Which documents, returns and credit rules apply |
 | Filing frequency | Monthly, quarterly with monthly payment | Calendar; invoice-furnishing facility in the first two months |
-| E-invoice applicability | Derived from the turnover fact | A covered B2B invoice with no reference number posts, stays at e-invoice status pending with an exception, and warns that it is not yet a valid e-invoice [decision SWEEP-CMP-3] |
+| E-invoice applicability | Test issuer exclusions, document kind and supply direction. For covered B2B and exports use PAN turnover exceeding ₹5 crore in any preceding FY from 2017–18 (`R-CMP-033`, `R-CMP-034`, `R-CMP-035`, `01-077`, `01-081`). Missing evidence means unresolved | Post without an IRN as pending when required. Warn about validity and raise an exception [decision SWEEP-CMP-3] [review S4-42] |
 | Classification-code digits | Derived from turnover | Validation on invoices and summaries |
-| Annual return and reconciliation statement | Derived from turnover | Year-end obligations |
+| Annual return and reconciliation statement | Test coverage and exclusions per return. From FY 2024–25 annual turnover up to ₹2 crore is exempt from annual return. For covered filers GSTR-9C applies above ₹5 crore (`R-CMP-040`, `R-CMP-041`) | Use that FY's PAN total, then generate obligations per applicable registration [review S4-42] |
 | Dated history | Every element | Old periods replay correctly |
 
 One entity may hold several registrations in one state. Registrations of the same PAN are **distinct persons**: a movement of goods or services between them can be a taxable supply with its own invoice, valuation rule and credit on the other side, even though it disappears from the entity's profit and loss. See [inter-branch transactions](/multi-entity/inter-branch-and-inter-company/).
+
+### Dated rate tests
+
+[review S4-43] Resolve tariff description, conditions, exclusions, valuation basis and time of supply before selecting a rate. Test the seven original goods schedules at 22 September 2025, including IGST of 5%, 18%, 40%, 3%, 0.25%, 1.5% and 28% respectively. At 1 February 2026 close the 28% schedule and retest specified biris at 18% and specified tobacco at 40% (`R-CMP-016`, `R-CMP-017`). Version cess and retail-price valuation independently. The [rate playbook](/adaptability/change-playbooks/#playbook-1-a-rate-change-on-a-date) selects the date.
+
+From 1 November 2026 test the qualifying 5% accommodation entry with same-line input of ₹10,000 and IGST of ₹1,800. Debit service cost ₹11,300 and potential input credit ₹500, credit supplier ₹11,800. Apply remaining entitlement checks. Test the separate restaurant exception for same-line restaurant services procured outside specified premises (`R-CMP-018`, `01-279`).
 
 ## Outward side
 
@@ -43,17 +51,17 @@ One entity may hold several registrations in one state. Registrations of the sam
 |---|---|
 | Documents | Tax invoice, bill of supply, invoice-cum-bill of supply for taxable and exempt supplies by a registered supplier to an unregistered recipient (`11-002`), receipt voucher, refund voucher, credit note, debit note, delivery challan, self-invoice and payment voucher for reverse charge |
 | Invoice registration | Sub-states: not required, pending, registered (reference number, signed payload, code, acknowledgement stored together), failed with reason, cancelled within the allowed window. Posting to the ledger and registration are independent; a failure never blocks the books. Sending an unregistered invoice to the customer when registration is mandatory is a check at level warn that shows the consequence; the entity may raise it. The reference number only ever comes from the portal. [decision SWEEP-CMP-3] |
-| Reporting-age limit | Documents of entities at or above the higher threshold must be registered within the allowed days of the document date; the platform warns as the limit approaches. Creating a back-dated document that could no longer be registered is a check at level warn: the user is told before sending that the portal will not register it, and the document still stands in the books [decision SWEEP-CMP-4] |
+| Reporting-age limit | Separately at AATO of ₹10 crore or more, check IRP reporting for covered invoices and debit and credit notes within 30 days including the document day (`R-CMP-030`, `01-103`). Warn near expiry and before sending an overdue document. Explain rejection risk and keep the book entry [decision SWEEP-CMP-4] [review S4-42] |
 | Payment code on consumer invoices | A separate rule from invoice registration, with its own threshold |
-| Movement documents | Part A from the invoice, challan or bill of entry; Part B with transport details; validity, extension, cancellation and consolidation as timed actions; state-specific value limits as state content, with unverified states never auto-decided |
+| Movement documents | Build Part A from invoice, challan or bill of entry. Test consignment value above ₹50,000, tax and exempt components, interstate job work regardless of value, exemptions and dated state variations (`R-CMP-032`, `01-111`, `01-112`). Flag unknown state rules. Record Part B history, responsible transporter, mode, distance, portal validity, cancellation, consolidation and extension evidence. Check 180-day source age and 360-day extension cap separately from trip validity. Do not infer production support from the longer sandbox numbers or activate held closure and ship-to checks without a later release (`R-CMP-031`) [review S4-44] |
 | Advances | Tax on advances where the rule requires it, with adjustment on the final invoice through lineage |
-| Discounts | In-invoice discount reduces value. A later discount is either a **tax credit note** (reverse attributable credit actually taken before reducing tax. The old proof procedure was withdrawn. The platform can retain evidence (`01-071`, `01-289`, `01-340`)) or a **commercial credit note** (no tax effect). They are different document sub-types with different posting rules |
+| Discounts | Apply recorded invoice discounts in valuation. For later discounts select the governing version. From 1 November 2026 test the supplier credit note and attributable credit reversal under the revised route (`R-CMP-036`, `R-CMP-037`, `01-289`). Preserve earlier agreement and link tests for historical replay. Check incidence, time limit and credit actually taken before reducing output tax. Retain optional evidence (`01-071`, `01-340`). A commercial note alone changes settlement without reducing GST (`01-341`). Match supplier scheme and expiry claims to notes and clear any accrual once [review S4-45] |
 | Exports and SEZ | Zero-rating for exports and authorised SEZ operations. Use a bond or undertaking. Allow paid IGST refunds only where notified. Check exclusions and track shipping and realisation evidence (`01-293`, `01-390`, `01-391`) |
 | Marketplace sales | Settlement feed splits gross sales, returns, fees, tax collected at source by the operator, and supplies where the operator itself is liable |
 
 ## Inward side: the credit lifecycle
 
-Input credit is not one account. It moves through states, and each state has a ledger account per registration and tax head.
+Track amounts by source line, registration and head. The diagram shows possible events on one slice. Matching, IMS action, entitlement, claim, reversal and use are separate histories. Only a value movement changes a ledger balance. A utilised credit can still need reversal. Reclaimed credit can be used again within its restored balance. [review S4-46]
 
 ~~~mermaid
 stateDiagram-v2
@@ -63,8 +71,10 @@ stateDiagram-v2
   AwaitingSupplier --> Matched: appears and matches
   Booked --> Matched
   Matched --> Accepted: accept action (or deemed)
-  Matched --> Disputed: reject or keep pending
-  Accepted --> Claimed: taken in the summary return
+  Matched --> Disputed: reject
+  Matched --> Pending: defer where eligible
+  Pending --> Matched: review
+  Accepted --> Claimed: eligible and taken in return
   Claimed --> Reversed: rule-based reversal (non-payment in time, exempt use, credit note)
   Reversed --> Reclaimed: condition cured
   Claimed --> Utilised: set off against liability
@@ -72,26 +82,39 @@ stateDiagram-v2
 
 | Rule family | Model |
 |---|---|
-| Entitlement | Check registration and business use, prescribed document, receipt, applicable supplier reporting, unrestricted communicated credit, tax paid to government subject to §41, claimant’s §39 return, time limit and blocks (`01-209`, `01-211`) |
+| Entitlement | Check registration and business use, prescribed document, receipt, applicable supplier reporting, unrestricted communicated credit, tax paid to government subject to §41, claimant’s §39 return, time limit and blocks (`01-209`, `01-211`). Ordinarily use the earlier of 30 November after the invoice or debit note FY and filing the relevant annual return. Check relief separately (`R-CMP-026`, `01-213`). Flag an early annual filing that would shorten the window [review S4-47] |
 | Matching | Exact and suggested matches against the portal statement by supplier registration, document number, date, value and tax; tolerances by setting |
-| Invoice management actions | Accept or reject, keep pending only for eligible records within their window (`01-159`, `01-259`, `01-260`, `01-349`), with who and why; deemed acceptance if no action; recomputation after changes |
-| Temporary reversals | Supplier unpaid beyond the allowed days; reclaim on payment. Tracked per bill so a reclaim never exceeds its reversal. This stays because the same credit is never counted twice [decision SWEEP-CMP-6] |
-| Common credit | Apportionment between taxable and exempt use, with annual true-up |
+| Invoice management actions | Accept or reject, keep pending only for eligible records within their window (`01-159`, `01-259`, `01-260`, `01-349`), store actor, reason, period, portal revision and response. Separate routes for imports, ISD and registered RCM (`01-161`, `01-348`). Apply one-period pending only to specified records by cadence. Record inaction and deemed acceptance separately. Recompute 2B after changes before 3B and invalidate stale previews. Limit credit-note reduction to actual availment net of reversals (`R-CMP-038`) [review S4-47] |
+| Temporary reversals | Run the two clocks below. Cure by cause. Tracked per bill so a reclaim never exceeds its reversal. This stays because the same credit is never counted twice [decision SWEEP-CMP-6] [review S4-48] |
+| Common credit | Isolate exclusive taxable, exempt, non-business and blocked inputs before sharing the remainder. Record turnover numerator, denominator, exceptions, provisional share and annual difference. Keep capital goods on a separate per-asset monthly schedule with changes of use (`01-228`, `01-229`, `01-230`). Unknown or zero denominator opens a review, with no invented ratio [review S4-85] |
 | Capital goods | Credit tied to the asset. Credit is not available on a tax component claimed in depreciation; One tax amount is counted once: it sits in the depreciation base or in credit, never both. Claiming credit on tax already in the depreciation base, or depreciation on tax already taken as credit, is a check at level warn that shows the consequence; if the user goes on, a new entry moves that tax from the one to the other [decision SWEEP-CMP-5]. On covered supply after credit, pay the higher of prescribed reduced credit and transaction-value tax (`01-212`, `11-011`, `11-012`) |
-| Reverse charge | Liability paid in cash; the credit is a separate, later eligibility test. Self-invoice for applicable unregistered supplies and service imports. From January 2027 covered recipients register these with their own type codes. Registered suppliers report their own covered invoices (`01-058`, `01-309`, `01-327`) |
-| Input service distributor | Mandatory from April 2025 for offices receiving third-party service invoices for one or more distinct persons. Apply revised Rule 39 documentation from November 2026 (`01-175`, `01-179`, `05-071`). Split eligible and ineligible credit, distribute monthly to relevant recipients by turnover and file the ISD return. Assess internal services separately for cross charge |
-| Job work | Goods sent on challan are tracked against return deadlines; overdue items raise a deemed-supply review |
+| Reverse charge | Liability paid in cash; the credit is a separate, later eligibility test. Self-invoice for applicable unregistered supplies and service imports. Match foreign card expenses to service imports, self-invoices and cash settlements. Age missing links daily. From 1 January 2027 test covered recipients under INV-01 version 1.2, RCMDOM for unregistered domestic RCM and RCMIMP for service imports. Preview earlier without assuming a portal response (`R-CMP-021`). Link the existing expense so reporting creates no second purchase. [review S4-49] Registered suppliers report their own covered invoices (`01-058`, `01-309`, `01-327`) |
+| Input service distributor | Mandatory from April 2025 for offices receiving third-party service invoices for one or more distinct persons. Apply revised Rule 39 documentation from November 2026 (`01-175`, `01-179`, `05-071`). Trace same-state RCM transfer documents (`01-347`). Split eligible and ineligible pools by head each month. Allocate sole-beneficiary credit directly. Weight shared credit only across attributable operational recipients using prior FY turnover or the last available prior quarter for all if any lack prior FY turnover (`R-CMP-023`). A zero denominator leaves an unresolved pool. Allocate rounding by stable recipient ID, cap concurrent distributions at the available pool and unwind notes against original shares. Reconcile GSTR-6A and GSTR-6. From November 2026 omit GSTR-6 tables 7 and 11 (`R-CMP-022`, `01-180`). [review S4-50] Assess internal services separately for cross charge |
+| Job work | Track each challan by principal, worker, lot and deadline. Reconcile dispatch, onward movement, part returns, direct sales, evidenced loss and balance with the worker. Issue a confirmation statement and age open quantities ahead of deemed-supply review. Preserve original dispatch dates across transfers [review S4-85] |
+
+### Two reversal clocks
+
+* [review S4-48] Rule 37 checks unpaid value plus tax 180 days from invoice. Exclude reverse charge and account for deemed payments. Propose the proportionate adjustment and applicable interest in the following GSTR-3B period. Restore the eligible share on payment (`R-CMP-027`, `01-225`, `01-342`).
+* Rule 37A checks covered supplier reports against the corresponding supplier 3B through 30 September after the FY of availment. Reverse by 30 November, flag interest if late and retest on supplier filing (`R-CMP-028`, `01-227`).
+
+Lock the affected slices, record every active reason and move each rupee only once. If ₹100 claimed is half unpaid, reverse ₹50. If non-filing then covers all, reverse only ₹50 more. Paying the bill alone releases nothing while non-filing persists. Once all causes clear, propose up to ₹100 once. Reconcile opening, new reversals, permanent reductions, reclaims and closing balances to the portal (`01-238`).
 
 ## Tax ledgers
 
 Per registration and tax head the books mirror the portal: **cash ledger**, **credit ledger**, **liability ledger**, plus reverse-charge liability and reclaim balances. The monthly set-off follows the statutory order of utilisation as a pack rule, proposes the entry, and reconciles book balances to portal balances before the return is approved.
+
+Exhaust IGST credit on IGST then central and State or UT liabilities in either permitted order. Default to the order minimising cash and show both. Then use domestic credits on their own heads and remaining IGST in statutory order. Warn on central against State or UT set-off, the reverse direction, use of credit for cash-only dues and breaches of applicable cash floors (`R-CMP-039`, `01-232`, `01-234`, `01-236`, `01-237`). Debit cash ledger and credit bank on deposit. Debit liability and credit the applied cash or credit balance only on discharge. Serialize uses per GSTIN and head against the reconciled version. Show any disputed treatment separately from confirmed portal balances. [review S4-51]
+
+For illustrative reverse tax of ₹18 on a purchase already booked, debit pending input ₹18 and credit reverse-charge payable ₹18. On cash discharge debit that payable and credit the cash ledger ₹18. On eligible claim debit input credit and credit pending input. Transfer any ineligible share to cost instead. The supplier balance is unchanged. [review S4-86]
+
+For each marketplace payout link gross invoices less returns, fees, GST collections, income-tax deductions and other adjustments to the bank receipt. Match operator returns and actual portal credits separately. Show unmatched differences by order and age. Deduplicate imported payouts against the settlement feed. Reconcile seller-reported turnover separately from operator-paid tax.
 
 ## Returns workflow
 
 ~~~mermaid
 flowchart LR
   A[Books for the period] --> B[Outward return<br/>from tax lines]
-  B --> C[Amend through the<br/>amendment facility<br/>before the summary return]
+  B --> C[Optional amendment<br/>where available<br/>before the summary return]
   A --> D[Supplier-filing statement<br/>import and actions]
   C & D --> E[Summary return<br/>auto-populated vs books diff]
   E --> F[Set-off and payment challan]
@@ -103,12 +126,16 @@ flowchart LR
 |---|---|
 | Returns are generated from stored tax lines | No re-derivation from masters; what was invoiced is what is reported |
 | Three-way diff: books, outward return, summary return | Mismatches are the commonest notice trigger |
-| Where the portal locks auto-populated liability, the user is told | Corrections go through the amendment facility first. The close checklist shows the order, and going on out of order is at level ask for a reason; the entity may raise it [decision SWEEP-CMP-7] |
-| Period lock at tax level | After filing, a change to that period's tax data is never refused. An actor with the right to post there posts on the date; for anyone else it posts in the first open period, linked to the intended date, with a note. The filed return is not altered; the change goes to amendment documents in a later period [decision SWEEP-CMP-8] |
-| Filing bar | Returns older than the statutory limit cannot be filed; the calendar escalates before that |
+| Where the portal locks auto-populated liability, the user is told | Use optional GSTR-1A once after the later of GSTR-1 filing or due date and before that period's 3B. Propagate to supplier 3B and recipient next-period 2B (`R-CMP-029`). Route unsupported changes such as recipient GSTIN separately (`01-343`). [review S4-52] The close checklist shows the order, and going on out of order is at level ask for a reason; the entity may raise it [decision SWEEP-CMP-7] |
+| Period lock at tax level | After filing, a change to that period's tax data is never refused. An actor with the right to post there posts on the date; for anyone else it posts in the first open period, linked to the intended date, with a note. The filed return is not altered; propose the available amendment or separate remedy. Keep unresolved deltas visible after cut-off [decision SWEEP-CMP-8] [review S4-52] |
+| Filing bar | Track the three-year limit from the applicable due date per covered form, relief and portal enforcement separately (`R-CMP-026`, `01-165`, `01-168`). Warn and preserve books and drafts. For liability or credit discrepancy notices open linked pay or explain tasks with deadlines and likely downstream effects (`01-162`, `01-163`) [review S4-52] |
 | Annual return and reconciliation statement | Built from the same lines with a books-to-returns bridge |
 
 Every override of a check is recorded and shown on the exception list.
+
+Freeze each return by GSTIN, form, period and revision with ledger watermark, statement versions, line IDs and totals by tax head. Reconcile IFF lines already furnished against the quarterly return. New data before dispatch reopens the preview. Later changes enter a separate difference list. Race two signatories and expect one dispatch intent. Keep a rejected upload, its row errors and the replacement packet linked. [review S4-89]
+
+Issue distinct registration and cancellation intents. Reconcile timeouts, duplicate IRN responses and related movement documents against the original identifiers before retry. A book reversal leaves the last confirmed portal state visible until the issuer confirms cancellation. Surface separate reason and deadline tasks for outstanding actions.
 
 ## Sector cases the pack must carry
 
@@ -121,7 +148,7 @@ Every override of a check is recorded and shown on the exception list.
 | Works contracts and real estate | Advances, stage billing and retention as project inputs | Confirm any special scheme, timing and valuation before use |
 | Transporters | Check qualifying GTA freight and recipient for reverse charge (`11-104`, `11-117`). For the forward-charge exception check registration, option, invoice tax and Annexure III declaration (`01-055`, `01-384`) | Recipient-side liability and elections |
 | Exporters of services | Place of supply and realisation evidence | Zero-rating conditions |
-| Traders in notified scrap | Reverse charge and tax deduction on purchases | Supplier status drives the buyer's liability |
+| Notified waste and scrap | From 1 November 2026 test used cooking oil 1518, plastic 3915, tyres 4004 and electronic scrap 8549 for central RCM from unregistered to registered and GST deduction from registered to registered. Include metal scrap chapters 72 to 81 in the deduction list (`R-CMP-019`, `R-CMP-020`). Retain existing metal RCM tests | Check contract, location and exceptions before deduction. Link each deduction to its invoice, GSTR-7 and supplier cash ledger evidence separately from income tax (`01-346`, `01-187`) [review S4-53] |
 | Franchise networks | Royalty classification by contract (`01-203`, `12-031`), advertising funds tracked separately, transfers between own registrations (`05-118`) | Check related-party valuation |
 
 ## What the agents do
@@ -133,6 +160,12 @@ Every override of a check is recorded and shown on the exception list.
 | Tax preparer | Builds returns, the three-way diff, the set-off proposal and the challan; never files |
 | Controller | Flags invoices near the reporting-age limit, movement documents near expiry, credit near its time limit |
 | Regulatory watcher | Drafts pack changes from notifications and portal advisories |
+
+### Reconciliation operations
+
+[review S4-54] Use the [shared command contract](/compliance/pack-architecture/#commands-and-jobs) for intake, IMS, IRN, movement, refund and return actions. Preserve file, portal and source row IDs. Match a photo, XML or signed invoice and statement to one purchase draft with line, batch and price differences. Similar numbers alone ask for a reason. Version-check bulk decisions against the imported snapshot. Replaying an import or a late cancellation response cannot book another purchase or erase a confirmed registration.
+
+Match export invoices and GSTR-1 lines to shipping bills, remittances, bank certificates, fees and refund receipts, including split settlements. Surface number, port, value and tax differences before filing. Age unlinked records with owner and next action. Use the replacement RFD-01 from 1 December 2026. After ten days with neither RFD-02 nor RFD-03 track deemed acknowledgement separately from actual portal evidence (`R-CMP-022`, `R-CMP-042`). Never generate an acknowledgement number.
 
 ## Worked scenarios
 
@@ -173,13 +206,13 @@ The top-ranked user pains this pack answers: visibility of supplier-filing statu
 | GST-03 | Full set of statutory document types with pack-defined mandatory fields, checked at level warn [decision SWEEP-CMP-9] | P0 |
 | GST-04 | Invoice registration sub-states with atomic storage of reference, payload, code and acknowledgement | P0 |
 | GST-05 | Movement documents with timed actions and state limits | P0 |
-| GST-06 | Credit lifecycle states with per-state accounts | P0 |
+| GST-06 | Credit movements by account, registration and head with independent evidence and action states | P0 [review S4-46] |
 | GST-07 | Supplier-filing matching and invoice management actions | P0 |
 | GST-08 | Temporary reversal and reclaim tracked per bill | P0 |
 | GST-09 | Reverse charge with self-invoice, cash liability and later credit | P0 |
 | GST-10 | Tax ledgers per registration and head; set-off by statutory order; portal reconciliation | P0 |
 | GST-11 | Outward and summary returns from stored lines; three-way diff; amendment-first order shown in the close checklist [decision SWEEP-CMP-7] | P0 |
-| GST-12 | Tax-level period lock after filing; a later change is never refused and goes to amendment documents [decision SWEEP-CMP-8] | P0 |
+| GST-12 | Tax-level period lock after filing; a later change is recorded and routed to an available remedy [decision SWEEP-CMP-8] | P0 [review S4-52] |
 | GST-13 | Tax versus commercial credit notes as distinct sub-types | P0 |
 | GST-14 | Input service distributor pool and distribution | P1 |
 | GST-15 | Common-credit apportionment and capital-goods rules | P1 |
@@ -188,3 +221,7 @@ The top-ranked user pains this pack answers: visibility of supplier-filing statu
 | GST-18 | Composition scheme documents and statements | P1 |
 | GST-19 | Sector rule sets: hotels, restaurants, pharmacy, transport, jewellery, works contract | P1 |
 | GST-20 | Tax deduction and collection under GST (deductor and operator returns) | P2 |
+
+## Open questions from review
+
+[review S4-55] Which current state movement exemptions and limits have primary texts, especially Delhi and Tamil Nadu? Which production endpoints accept the longer e-way identifiers and Metro, and which 3B cells remain editable by period? How will each IRP handle January recipient reporting and transactions straddling commencement? Confirm product-level cess mapping and any additional ISD transition before automation.

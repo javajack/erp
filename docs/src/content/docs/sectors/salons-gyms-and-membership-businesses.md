@@ -5,7 +5,9 @@ sidebar:
   order: 18
 ---
 
-This sector pack sits on the finance core. It adds accounts, master fields, documents, posting rules, rate parameters, registers and reports. It does not change the kernel. The law is stated as at 27 December 2026. Points that could not be confirmed are listed under [Not verified and open questions](#not-verified-and-open-questions).
+[pack] SEC-MEM requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. See [operation owners](#what-the-pack-contains) for [module: inventory], [module: point of sale], [module: payroll and HR]. Apply the [layer map](/product/layer-map/) across channels.
+
+This sector pack sits on the finance core. It adds account bindings, master fields, document templates, parameter references, registers and reports. It does not change the kernel. The law is stated as at 27 December 2026. Points that could not be confirmed are listed under [Not verified and open questions](#not-verified-and-open-questions).
 
 Terms used on this page:
 
@@ -335,7 +337,7 @@ The 5% rate is without credit, so credit on inputs used for those services is no
 - E-invoicing applies to B2B supplies of a business above the notified turnover, currently ₹5 crore (`07-130`).
 - E-way bills arise only for movement of goods, under the core rules.
 - From 1 January 2027, a business covered by e-invoicing also reports its reverse-charge self-invoices for supplies from unregistered persons, such as rent, for e-invoice registration (`01-309`).
-- Where a booking or marketplace platform collects the money for services or goods sold through it, it collects GST at source under section 52 (central rate 0.25%, with a matching State rate) (`01-191`, `01-190`). The pack must record it for credit to the cash ledger. A composition taxpayer cannot supply services through such an operator (`S-MEM-001`).
+- Where a booking or marketplace platform collects the money for services or goods sold through it, it collects GST at source under section 52 (central rate 0.25%, with a matching State rate) (`01-191`, `01-190`). [core] The tax engine must record it for credit to the cash ledger. A composition taxpayer cannot supply services through such an operator (`S-MEM-001`).
 
 ### Place of supply
 
@@ -407,7 +409,7 @@ See [organisation patterns](/multi-entity/patterns/).
 | Franchisor operates, investor owns (managed) | Operator collects; settlement to owner by contract |
 | Chain-wide membership or card | Selling outlet holds the liability; the serving outlet earns it on redemption through an inter-outlet settlement |
 
-Where the selling and serving outlets are different legal persons, a brand-wide gift card pays for a third party's service. The closed system test (`S-MEM-028`) may then not be met. The pack must flag this; enabling it with no legal view recorded is a check at level warn, and the entity may raise it. [decision SWEEP-SEC4-36]
+Where the selling and serving outlets are different legal persons, a brand-wide gift card pays for a third party's service. The closed system test (`S-MEM-028`) may then not be met. [core] The tax engine must flag this; enabling it with no legal view recorded is a check at level warn, and the entity may raise it. [decision SWEEP-SEC4-36]
 
 ## Reports owners and accountants expect
 
@@ -434,23 +436,23 @@ Where the selling and serving outlets are different legal persons, a brand-wide 
 
 ## What the pack contains
 
-| Capability | Provided by | Artefact | Priority |
+| Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Ledger, GST returns, bank reconciliation | Core | Existing | Day one |
-| Retail and consumable stock | Inventory module | Existing | Day one |
-| Counter billing and split payment | Point of sale module | Existing | Day one |
-| Payroll for employed staff | Payroll module | Existing | Next |
-| Accounts overlay | Sector pack | Chart overlay | Day one |
-| Plans, packages, gift cards | Sector pack | Master extension | Day one |
-| Deferred revenue schedule and redemption | Sector pack | Posting rule, register | Day one |
-| Receipt, refund, credit note, gift receipt, contract | Sector pack | Document template | Day one |
-| Rates and thresholds | Sector pack | Rule-pack parameter | Day one |
-| Freeze, transfer, upgrade, cancel | Sector pack | Posting rule, approval | Day one |
-| Mandates and failed debits | Sector pack with payment provider | Integration | Next |
-| Commission, revenue share, chair rent | Sector pack | Posting rule, report | Next |
-| Franchise royalty and inter-outlet settlement | Sector pack on multi-entity | Posting rule | Next |
-| Appointment or access-control app feed | Sector pack | Integration | Later |
-| Liability and renewal agent | Sector pack | Agent skill | Later |
+| Ledger, GST returns, bank reconciliation | [core] | Standard settings | Day one |
+| Retail and consumable stock | [module: inventory] | Standard settings | Day one |
+| Counter billing and split payment | [core] [module: point of sale] | Standard settings | Day one |
+| Payroll for employed staff | [module: payroll and HR] | Standard settings | Next |
+| Accounts overlay | [core] | Chart overlay | Day one |
+| Plans, packages, gift cards | [core] | Field definitions | Day one |
+| Deferred revenue schedule and redemption | [core] | Account bindings, register | Day one |
+| Receipt, refund, credit note, gift receipt, contract | [core] | Document template | Day one |
+| Rates and thresholds | [core] | Rule-pack parameter | Day one |
+| Freeze, transfer, upgrade, cancel | [core] | Account bindings, review settings | Day one |
+| Mandates and failed debits | [core] | File map | Next |
+| Commission, revenue share, chair rent | [core] | Account bindings, report | Next |
+| Franchise royalty and inter-outlet settlement | [core] | Account bindings | Next |
+| Appointment or access-control app feed | [core] | File map | Later |
+| Liability and renewal agent | [core] | Job template | Later |
 
 ## Requirements
 
@@ -594,7 +596,7 @@ The levels named here are defaults; the entity may raise them.
 
 - Gym and fitness input credit: the 57th GST Council recommended limited same-line credit, but no notification was found (`S-MEM-055`). The official gazette text of Notification 06/2026 was not opened. Keep the credit parameter off until the group 99972 entry is amended.
 - A salon or gym that held input credit, stock of consumables or capital goods on 22 September 2025, when its services moved from 18% with credit to 5% without credit: whether and how much credit had to be reversed on that day was not researched. Found in audit; a CA must confirm before the opening balances of such a business are loaded.
-- Whether a prepaid package of named services is a voucher or an advance for GST. The pack treats it as an advance. A CA must confirm.
+- Whether a prepaid package of named services is a voucher or an advance for GST. [core] The tax engine treats it as an advance. A CA must confirm.
 - Instalment plans that straddle 22 September 2025: how section 14 applies to each periodic invoice of a continuous supply should be confirmed by a CA.
 - With the voucher time-of-supply rule omitted, whether money taken on a stored-value card can itself fix the time of supply before redemption. The pack taxes on redemption.
 - Whether chair rental is renting of immovable property or a support service, its rate, and the tax treatment of revenue-share arrangements (which party supplies the customer).

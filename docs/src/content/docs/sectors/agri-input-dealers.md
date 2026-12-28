@@ -5,7 +5,9 @@ sidebar:
   order: 29
 ---
 
-This page specifies the sector pack for agri-input dealers. A sector pack is configuration and thin additions on the shared finance core: it never changes the kernel. The law is stated as on 27 December 2026. Statutory numbers are rule-pack parameters; the values shown are the current ones with their claim ids. It follows the [flexibility principle](/product/flexibility-principle/).
+[pack] SEC-AGI requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. See [operation owners](#what-the-pack-contains) for [module: trade], [module: inventory]. Apply the [layer map](/product/layer-map/) across channels.
+
+This page specifies the sector pack for agri-input dealers. A sector pack is configuration on the shared finance core: it never changes the kernel. The law is stated as on 27 December 2026. Statutory numbers are rule-pack parameters; the values shown are the current ones with their claim ids. It follows the [flexibility principle](/product/flexibility-principle/).
 
 Terms used on this page:
 
@@ -264,7 +266,7 @@ A fertiliser heading that is clearly not to be used as fertiliser falls in the 1
 ### Value, exemption and credit
 
 - Government subsidy linked to price is not part of value; other price-linked subsidies are (`S-AGI-013`).
-- Late interest and penalty form part of value (`S-AGI-014`). On an exempt seed sale the pack treats it as exempt with the goods; confirm with the accountant.
+- Late interest and penalty form part of value (`S-AGI-014`). On an exempt seed sale [core] the tax engine treats it as exempt with the goods; confirm with the accountant.
 - A dealer selling exempt seeds and taxed goods takes credit only for the taxable share (`S-AGI-049`). The monthly apportionment is recalculated for the financial year by the September return following it, with interest on a short reversal from 1 April (`S-AGI-061`).
 - A discount after supply lowers the tax only if the recipient reverses the credit, or for an unregistered buyer the tax was not passed on; no prior agreement is needed from 1 November 2026 (`S-AGI-058`). A financial credit note changes no tax. Credit is also lost on goods destroyed, written off or given free (`01-217`).
 - Storage or warehousing of seeds for sowing is exempt as a service from 1 November 2026 (`S-AGI-046`).
@@ -332,19 +334,19 @@ A dealer with several shops needs a licence record for each place (`S-AGI-032`),
 
 ## What the pack contains
 
-| Capability | Provided by | Kind of artefact | Priority |
+| Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Batch, expiry and FEFO | Inventory module | Master extension | Day one |
-| Licence register and expiry reminders | Sector pack | Register | Day one |
-| Statutory memos | Sector pack | Document template | Day one |
-| Stock and price board, registers, returns | Sector pack | Report | Day one |
-| PoS reference capture and three-way stock match | Sector pack | Register, report | Day one |
-| Season credit and farmer ledger | Sector pack on core open items | Master extension, report | Day one |
-| Price ceiling and tagging checks | Sector pack | Rule-pack check | Day one |
-| Company schemes and expiry returns | Buying module | Posting rule, register | Next |
-| Exempt-credit reversal | India pack | Posting rule | Day one |
-| PoS file import and state portal returns | Sector pack | Integration | Later |
-| Recovery reminder agent | Sector pack | Agent skill | Later |
+| Batch, expiry and FEFO | [module: inventory] | Field definitions | Day one |
+| Licence register and expiry reminders | [core] | Register | Day one |
+| Statutory memos | [core] | Document template | Day one |
+| Stock and price board, registers, returns | [core] [module: inventory] | Report | Day one |
+| PoS reference capture and three-way stock match | [core] [module: inventory] | Register, report | Day one |
+| Season credit and farmer ledger | [core] | Field definitions, report | Day one |
+| Price ceiling and tagging checks | [core] | Rule-pack check | Day one |
+| Company schemes and expiry returns | [module: trade] | Account bindings, register | Next |
+| Exempt-credit reversal | [core] | Account bindings | Day one |
+| PoS file import and state portal returns | [core] | File map | Later |
+| Recovery reminder agent | [core] | Job template | Later |
 
 ## Requirements
 

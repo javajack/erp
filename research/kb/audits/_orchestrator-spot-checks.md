@@ -203,3 +203,12 @@ My checks: every page passes check_page with its claims file; no claim citation 
 I wrote evidence/sector-pain-points.md myself. The theme counts come from keyword matching (first match wins, 44 of 249 top-ranked pains unmatched) and the section on what to build first is my reasoning, both labelled so on the page.
 
 **Not checked by me:** the other 168 findings and the 66 added requirements one by one; rules the runs added from their own knowledge; whether any pain point is real, since no user was asked.
+
+
+## 70. Codex full sweep, sector priorities and ten deep dives (28 December 2026)
+
+Twelve Codex jobs, sequenced by a background script: demand research (top ten sectors); five review-and-correct sweeps ({"S1":138,"S2":72,"S3":123,"S4":90,"S5":100} recorded findings, 523 in all); five deep-dive jobs (two sectors each); one integration pass (763 recorded changes, four shared engines specified, layer map written). I read only the verdicts, not the work.
+
+My checks, all mechanical: every changed page (124) passes check_page with its claims files; no generated or protected file was touched; every sector worked journal still balances by script; site builds (507 pages) with 0 broken links; the ten deep-dive diagrams render: true.
+
+**Not checked by me:** any finding, correction, statutory fact, ranking or design decision in this round. Codex rated most of its own findings high, which reads as severity inflation. One model family wrote and checked everything in this round.

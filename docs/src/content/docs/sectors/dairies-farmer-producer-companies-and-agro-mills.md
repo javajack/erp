@@ -5,7 +5,9 @@ sidebar:
   order: 35
 ---
 
-This page specifies the sector pack for the first stage of farm produce: collecting it, pooling it and processing it. A sector pack is configuration and thin additions on the shared finance core: it never changes the kernel. The law is stated as on 27 December 2026. Statutory numbers are rule-pack parameters; the values shown are the current ones with their claim ids. Trading in produce as a commission agent is covered by the [agriculture and commodity trade pack](/sectors/agri-and-commodity-trade/).
+[pack] SEC-DFP requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. See [operation owners](#what-the-pack-contains) for [module: trade], [module: inventory], [module: manufacturing]. Apply the [layer map](/product/layer-map/) across channels.
+
+This page specifies the sector pack for the first stage of farm produce: collecting it, pooling it and processing it. A sector pack is configuration on the shared finance core: it never changes the kernel. The law is stated as on 27 December 2026. Statutory numbers are rule-pack parameters; the values shown are the current ones with their claim ids. Trading in produce as a commission agent is covered by the [agriculture and commodity trade pack](/sectors/agri-and-commodity-trade/).
 
 Terms used on this page:
 
@@ -330,20 +332,20 @@ A procurement manual describes collection slips and fat testing recorded in regi
 
 ## What the pack contains
 
-| Capability | Provided by | Kind of artefact | Priority |
+| Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Member sub-ledger and cycle payment | Core plus sector pack | master extension, posting rule | Day one |
-| Fat and SNF rate chart pricing | Sector pack | rule-pack parameter, posting rule | Day one |
-| Analyser and weighbridge feed | Sector pack | integration | Next |
-| Deductions and recoveries | Sector pack | posting rule, report | Day one |
-| Packed or loose tax test | Core tax engine plus pack | rule-pack parameter | Day one |
-| Milling batch with by-products | Manufacturing module plus pack | posting rule, report | Day one |
-| Third-party stock in custody | Inventory module | register | Day one |
-| Custom milling contract account | Sector pack | register, report | Next |
-| Share, patronage and reserve registers | Sector pack | register, document template | Next |
-| Market fee and commission | Sector pack | rule-pack parameter, report | Next |
-| Pledge loan and drawing power | Core banking plus pack | report | Next |
-| Season-end close agent | Core agent framework | agent skill | Later |
+| Member sub-ledger and cycle payment | [core] | Field definitions, account bindings | Day one |
+| Fat and SNF rate chart pricing | [core] [module: trade] | rule-pack parameter, account bindings | Day one |
+| Analyser and weighbridge feed | [core] | File map | Next |
+| Deductions and recoveries | [core] | Account bindings, report | Day one |
+| Packed or loose tax test | [core] | rule-pack parameter | Day one |
+| Milling batch with by-products | [module: manufacturing] | Account bindings, report | Day one |
+| Third-party stock in custody | [module: inventory] | register | Day one |
+| Custom milling contract account | [core] | register, report | Next |
+| Share, patronage and reserve registers | [core] | register, document template | Next |
+| Market fee and commission | [core] | rule-pack parameter, report | Next |
+| Pledge loan and drawing power | [core] | report | Next |
+| Season-end close agent | [core] | Job template | Later |
 
 ## Requirements
 

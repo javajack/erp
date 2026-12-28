@@ -5,6 +5,8 @@ sidebar:
   order: 1
 ---
 
+[core] The kernel owns the ledgers and operation registry. Each named module owns the business operations it submits. [pack] Configuration uses MOD-CTR-R-023.
+
 First-party modules are optional parts of the product, built on the same kernel as the books. They replace the outside stock, till, production, payroll and asset systems a business would otherwise need. The [feed path](/core/external-subledgers/) stays for a business that keeps such a system.
 
 What each module does is defined by the [domain specifications](/domain-specs/). Those pages describe how a mature open-source ERP behaves. This page says how a module attaches to our kernel. Where the two disagree, this page wins.
@@ -47,14 +49,24 @@ What each module does is defined by the [domain specifications](/domain-specs/).
 | Use the document engine for lifecycle, numbering, lineage and approval | Allocate legal numbers (except from a block the document engine has [reserved for an offline device](/core/documents/#numbering)) or run approvals itself |
 | Extend shared masters | Copy a party, item, unit, tax code or location |
 | Pass facts to the tax engine and store the returned lines | Compute or recompute tax |
-| Read statutory values from the pack in force on the business date | Hold a rate, threshold or due date in code or a setting |
+| Use the [core] rule version resolved for the applicable trigger date | Hold a rate, threshold or due date in code or a setting |
 | Register every action as an operation with preview | Offer a screen-only or script-only action |
+
+### Every module operation
+
+[review S2-1] Apply this contract to the operation tables below and on every module page, including imports, background work, cancellation and offline sync. For business checks use [F1 to F10](/product/flexibility-principle/). Offer off, inform, warn (default), ask for a reason (default for outside protection), ask for approval and stop (entity choice). Resolve conflicting levels permissively, show consequences and record the check, override, reason if supplied, actor, delegation, time and review status. Missing setup uses labelled provisional values or unassigned lines. None of this relaxes the five firm points.
+
+- Run the same side-effect-free preview for forms, REST and MCP. Bind its expiry, input digest, scope, document and balance versions, source assignment, locks, checks, approval and pack versions. Include proposed dates, entries, tax, allocations, exceptions and effects outside the system. Page long results against one snapshot.
+- At commit enforce current grants, field visibility, separation of duties and agent limits. Authorise before lookup and again before releasing a saved result. Scope retry keys to tenant, entity and operation. [review S2-61] Return the stored authorised result for the same key and canonical request even after preview expiry. Changed content gives a key conflict. For new work recheck versions under transaction protection. On material change give `STALE_PREVIEW` with permitted differences and refresh approval.
+- Independently claim the permanent business event once by tenant, entity, canonical origin, action and occurrence. Bind the source version to this claim. A version change needs a linked replacement, reversal or delta for prior effects. [review S2-61] Derive unique child keys for line, effect and book. A new client key, connector, file name or batch must not bypass this claim. Commit the claim, document transition, allocations, sub-ledger facts, all immediate postings, pending work, audit, response and outbound event records together. Concurrent losers read the winner or retry after rollback.
+- Deliver after commit. Consumers deduplicate by event id, detect aggregate version gaps and fetch missing versions. For unknown external outcomes query the provider against the original reference before any retry. Return real acknowledgements separately from local status.
+- Use [API problem details](/ai/api-design/#errors) in MCP too, including stable code, field path, permitted fix, correlation id and retry advice. Give each import row a result and durable origin. Resume failed independent rows without splitting a document. Test concurrent requests under different keys, lost responses and permission revocation before replay.
 
 ## Layers
 
 ~~~mermaid
 flowchart TB
-  SP["Sector packs: configuration, rules and documents on top of modules"]
+  SP["Sector packs: settings, formats and templates"]
   subgraph MOD["First-party modules (optional, per legal entity)"]
     M["Inventory, selling and buying, point of sale, manufacturing, payroll and HR, fixed assets, projects"]
   end
@@ -68,6 +80,7 @@ flowchart TB
   end
   EXT["Outside systems"]
   SP --> M
+  SP --> SH
   M --> DOC
   M --> TAX
   M -->|"business events"| PE
@@ -127,7 +140,7 @@ A sector pack states which modules it needs. The sector links in the diagram are
 
 ### Enabling and disabling
 
-- A module is enabled for a legal entity on any date. A date other than the first day of an accounting period is a check at level ask for a reason. Its required modules must already be enabled or be enabled in the same step. [decision SWEEP-R1-6]
+- A module is enabled for a legal entity on any date. A date other than the first day of an accounting period is a check at level ask for a reason. Offer to enable dependencies together. Missing ones ask for a reason and use the same core fallback as disabling. [review S2-2] [decision SWEEP-R1-6]
 - Enabling runs a guided setup: control accounts, number series, roles, opening balances and a tie-out. See [capabilities](/core/configuration-model/#capabilities-not-switches).
 - A module can be disabled on any date. A date other than a period boundary, an enabled module that requires it, an open document of it, or a sub-ledger balance that is neither zero nor handed to a feed with a matching opening balance is a check at level ask for a reason. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. [decision SWEEP-R1-6]
 - Open documents of a disabled module stay readable and are finished or cancelled in the core. Balances move by the cut-over entry on the chosen date. [decision SWEEP-R1-6]
@@ -178,6 +191,8 @@ Negative stock means that an outward movement takes more than is on hand. It is 
 
 The entity chooses perpetual or periodic accounting. Quantities and values are kept in the stock ledger either way. Under perpetual accounting, stock events post to the inventory accounts as they happen. Under periodic accounting, stock events and their adjustments post no journal to an inventory account. Purchases are expensed, and a closing stock entry at period end (the period-end stock entry, [`J227`](/core/posting-rule-catalogue/#periodic-stock-accounting)) brings each [inventory account](/core/chart-of-accounts/#inventory-accounts) to the stock value. [decision INV-7]
 
+[review S2-70] For periodic books reconcile each branch and control to the valuation at the same cutoff. Carry forward the posted opening or import it once with the balanced opening journal. Link quantity and value records to that balance without another financial opening. On handover bridge the existing feed balance once. Treat any unexplained difference as a warning and show the proposed adjustment. In-period movements and transfers update the stock ledger. Apply J227 only to the outstanding closing difference, including any feed contribution once. Split manual entries and prior closing deltas in the drill.
+
 ## One transaction through a module
 
 ~~~mermaid
@@ -205,7 +220,7 @@ sequenceDiagram
   P-->>C: document posted, entry and journal ids
 ~~~
 
-The document state change, stock entries and journal commit together or not at all. An event that moves stock without changing any account balance, such as a move between two locations that share a stock account, writes stock entries and no journal. The [ledger kernel](/core/ledger-kernel/) and [posting engine](/core/posting-engine/) pages speak of one journal per key and no posted document without a journal. Both need to allow this case.
+The document state change, stock entries and journal commit together or not at all. An event that moves stock without changing any account balance, such as a same-branch, same-registration move between locations sharing a stock account with no other financial effect, writes stock entries and no journal. Link the completed outcome to the [ledger kernel](/core/ledger-kernel/) and [posting engine](/core/posting-engine/) event identity even with zero monetary effect. [review S2-61] Record the completed stock-only event against its key. Check branch balancing, tax and clearing legs separately even on a shared account. [review S2-3]
 
 ## Back-dated stock movements
 
@@ -227,6 +242,8 @@ A back-dated movement is checked as follows. A lock date never refuses it; it ca
 
 A bill made offline that syncs for a locked date posts on the first open date, linked to the bill date, with a note. No approval is needed by default. Those allowed may reopen the period instead. [decision POS-5]
 
+[review S2-3] For a multi-leg movement find the first common permitted date across all touched stock and book locks, distinguishing soft exemptions from hard locks. Keep the intended date and tax facts. With no open date yet, accept a pending item and show its owner. Never post half a transfer.
+
 A late cost is not a movement. It needs only its own date to be open, even when the receipt it adds to is locked. A late cost dated in a closed or locked period is not refused. An actor with the right to post there posts on the date. For anyone else it posts in the first open period, linked to the intended date, with a note. [decision SWEEP-R1-2]
 
 ### What the engine does
@@ -238,7 +255,7 @@ A late cost is not a movement. It needs only its own date to be open, even when 
 5. Follows dependent movements: the receiving leg of a transfer, the output of a production, and a return priced from an issue.
 6. Posts the journal for each adjustment, using the same account roles, party and dimensions as the adjusted movement. Each adjustment has its own key, made of the causing event's key and the movement it adjusts, so one key still means one journal (invariant K9).
 
-The replay may stop early once running quantity, value and cost layers equal what they were before (INV-R-077).
+[review S2-4] Replay economic inputs in business order, including dated cost additions attributed to their receipts. Generated valuation deltas enter the comparison balance only. A same-position reversal pairs with its original before layer consumption. A later reversal unwinds the linked layers at its own position. Propagate both increases and decreases through transfers, repacks, production, returns and capitalisation. A replay may stop early only when quantity, value, layers, unresolved shorts and dependency versions match and no changed outgoing edge remains (INV-R-077).
 
 ### Date of an adjustment
 
@@ -265,11 +282,13 @@ Each adjustment already posted to the movement is reversed on that adjustment's 
 
 ### Stock counts
 
-A count states what was on the shelf at a time. A movement back-dated before a count is allowed and must not change that. The count is restated by a linked adjustment: the engine posts an adjustment against the count that carries the opposite quantity and its value, so the balance after the count stays as counted. The preview shows this with a warning, and the user gives a reason (level: ask for a reason). The reason is recorded with who and when, and shows on the exception list. Approval is needed only if the entity asks for it. [decision MC-1]
+A count states what was on the shelf at a time. A movement back-dated before a count is allowed and must not change that. The count is restated by a linked adjustment: for each counted identity recompute counted quantity less replayed pre-count quantity. Post only the change from the existing count effect, with the recomputed value. A count fixes quantity, and fixes value only for an explicit rate reset. Propagate the remaining difference to later counts. A late receipt of three before two unchanged counts reduces the first count entry by three and the second by zero. [review S2-4] The preview shows this with a warning, and the user gives a reason (level: ask for a reason). The reason is recorded with who and when, and shows on the exception list. Approval is needed only if the entity asks for it. [decision MC-1]
 
 ### Size and concurrency
 
-The engine locks the affected balances in a fixed order (INV-R-118). Up to a threshold number of affected movements, the movement and its adjustments commit together. The entity can change the threshold. It starts at 1,000 and is adjusted from measurement. Above it, the movement commits at once with a pending marker and the adjustments post as a resumable background job, one item at a time and each item atomically. The user's own posting never waits for the job. New movements of a pending item are accepted, and the job adjusts them with the rest where their value changes. [decision MC-2] A request to lock the period while an item is pending is accepted. The lock takes effect when the revaluation finishes, and the user is told. [decision SWEEP-R1-4] Recomputing "recalculated less current" makes a rerun safe: a completed item yields no new entry.
+The engine locks the affected balances in a fixed order (INV-R-118). Up to a threshold number of affected movements, the movement and its adjustments commit together. The entity can change the threshold. It starts at 1,000 and is adjusted from measurement. Above it, the movement commits at once with a pending marker and the adjustments post as a resumable background job, in bounded chunks, each balanced effect and its checkpoint atomic. The user's own posting never waits for the job. New movements of a pending item are accepted, and the job adjusts them with the rest where their value changes. [decision MC-2] A request to lock the period while an item is pending is accepted. The lock takes effect when the revaluation finishes, and the user is told. [decision SWEEP-R1-4] [review S2-5] Keep a durable earliest dirty position and increasing generation per valuation pool. In the posting transaction mark affected pools and append work, including new events during replay. Snapshot ordered inputs and dependencies. Use a lease with a fencing token. Before publishing each chunk recheck token, versions, lock dates and balances under ordered locks. On conflict restart from the earliest changed input. Coalesce paths reaching one movement before publishing its net delta. Use a new linked cause generation for a later correction, never reuse a committed key for changed amounts.
+
+[review S2-5] Queue dependent pools durably in the same commit. Bound retries on cyclic costing and flag unresolved amounts as provisional with an explained basis and a supervised adjustment path. Show progress, oldest cause, failure and resume on reports and API. Clear pending and activate a requested lock only under the same period guard used by postings, after checking all generations and downstream work. Test a crash after chunk commit, lease takeover, concurrent receipt and close against a single ordered replay. The final layers and accounts must agree and a clean rerun adds nothing.
 
 ### Worked example
 
@@ -335,7 +354,7 @@ Every module sub-ledger agrees with named general ledger control accounts (C4).
 | Payroll and HR | Employee balances | Salary payable, statutory payables, staff advances |
 | Fixed assets and projects | Asset register, project costs | Asset cost, accumulated depreciation, capital work in progress |
 
-Each module page names its accounts exactly. Stock events, the opening entry and their reversals post to a stock control account ([inventory accounts](/core/chart-of-accounts/#inventory-accounts)). The module's own events remain the normal way to change stock value. A manual journal to a stock control account is the exception route: it is allowed, with a warning, at level ask for a reason by default. An entity may raise or lower the level. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. The amount is shown as a "manual inventory adjustment" line on the stock-to-ledger reconciliation (the comparison of stock value with the stock account balances), so that the reconciliation still ties. [decision CORE-8] The "manual inventory adjustment" line applies to an entity on perpetual stock accounting. For an entity on periodic accounting, the period-end stock entry is worked out against the ledger balance and so absorbs a manual journal; no separate line is shown [decision CORE-8]. For an entity on periodic accounting the stock control account also accepts the period-end stock entry ([`J227`](/core/posting-rule-catalogue/#periodic-stock-accounting)), and it agrees with the stock ledger after that entry [decision INV-7]. The goods in transit account also accepts the feed's line for a [transfer with a feed branch](#transfers-between-a-module-branch-and-a-feed-branch) [decision MC-4]. A manual journal to another control account that a module owns is also allowed, with a warning and a reason, at level ask for a reason by default. Its amount is shown as an unallocated item (one not yet tied to a sub-ledger record) on that account's reconciliation until someone assigns it. Access rights still apply, including the special permission and the party and bill reference that a [manual journal](/workflows/journals-and-adjustments/#manual-journal) needs on a receivable or payable control account. [decision CORE-10] Invariant K6 requires a party only on party control accounts, so a stock control account carries none. [decision PAY-1] Salary payable that an entity keeps as a total may also carry no party. The per-employee detail is then in the payroll register. [decision PAY-1]
+Each module page names its accounts exactly. [review S2-70] Under perpetual accounting stock events, the opening entry and their reversals post to a stock control account ([inventory accounts](/core/chart-of-accounts/#inventory-accounts)). The module's own events remain the normal way to change stock value. A manual journal to a stock control account is the exception route: it is allowed, with a warning, at level ask for a reason by default. An entity may raise or lower the level. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. The amount is shown as a "manual inventory adjustment" line on the stock-to-ledger reconciliation (the comparison of stock value with the stock account balances), so that the reconciliation still ties. [decision CORE-8] The "manual inventory adjustment" line applies to an entity on perpetual stock accounting. For an entity on periodic accounting, the period-end stock entry is worked out against the ledger balance and so absorbs a manual journal; no separate line is shown [decision CORE-8]. For an entity on periodic accounting the stock control account also accepts the period-end stock entry ([`J227`](/core/posting-rule-catalogue/#periodic-stock-accounting)), and it agrees with the stock ledger after that entry [decision INV-7]. The goods in transit account also accepts the feed's line for a [transfer with a feed branch](#transfers-between-a-module-branch-and-a-feed-branch) [decision MC-4]. A manual journal to another control account that a module owns is also allowed, with a warning and a reason, at level ask for a reason by default. Its amount is shown as an unallocated item (one not yet tied to a sub-ledger record) on that account's reconciliation until someone assigns it. Access rights still apply, including the special permission and the party and bill reference that a [manual journal](/workflows/journals-and-adjustments/#manual-journal) needs on a receivable or payable control account. [decision CORE-10] Invariant K6 requires a party only on party control accounts, so a stock control account carries none. [decision PAY-1] Salary payable that an entity keeps as a total may also carry no party. The per-employee detail is then in the payroll register. [decision PAY-1]
 
 ## Single source per value stream
 
@@ -351,10 +370,10 @@ Each module page names its accounts exactly. Stock events, the opening entry and
 Rules:
 
 1. The platform records, per entity, value stream and branch, the source and the date from which it applies [decision SWEEP-R1-6]. One source for the whole entity is the default. A branch may have a different one, and each source is then reconciled for its own branches. [decision MC-4]
-2. The feed inbox refuses a message for a stream and branch whose source on that business date is a module. A module refuses to post a stream and branch whose source is a feed. [decision MC-4] This stays a refusal: one source per stream and branch prevents the same stock being posted twice. The entity changes the source by a cut-over, which is always available. [decision SWEEP-R1-5]
+2. Accept evidence from either channel. Route a distinct event through the dated owner or keep it in the unmatched inbox pending mapping. [review S2-2] [decision MC-4] Only a second posting of the same fact is refused. The entity changes the source by a cut-over, which is always available. [decision SWEEP-R1-5]
 3. A source changes by a cut-over on any date. A date other than a period boundary, or an outgoing source not yet reconciled to its control accounts up to that date, is a check at level ask for a reason. [decision SWEEP-R1-6]
 4. The incoming source starts with an opening balance that agrees with the control accounts. A difference is posted as an approved adjustment, never absorbed.
-5. Late items dated before the cut-over date belong to the outgoing source. After the cut-over they are entered as adjustments in the new source, dated in an open period. [decision SWEEP-R1-6]
+5. Use half-open business date intervals. Serialize cut-over against posting per branch and stream, pin the outgoing watermark and carry open references and origin keys forward. For a late pre-cut item compare with that closing manifest, including summary members. Post only the uncovered delta through the new owner on an open date with the original date and source link. Reconcile overlapping summaries by replacement delta, never add both. Unresolved coverage stays visible for attribution. [review S2-2] [decision SWEEP-R1-6]
 6. Streams are independent. An outside till may send sales by feed while inventory is the source of stock. The till then sends item quantities as stock issue requests, and its sales feed carries no stock value.
 
 ### Transfers between a module branch and a feed branch
@@ -395,10 +414,10 @@ A stock transfer may run between a branch that runs the module and a branch on a
 | MOD-CTR-R-016 | Module documents use the core lifecycle, numbering, lineage, approval and attachment services | C6 |
 | MOD-CTR-R-017 | Modules compute no tax | C7 |
 | MOD-CTR-R-018 | Enabling checks dependencies, takes effect on the chosen date and completes a tie-out. A date inside a period, or an unmet condition for enabling or disabling, is a check at level ask for a reason [decision SWEEP-R1-6] | C8 |
-| MOD-CTR-R-019 | One source per entity, value stream, branch and business date is enforced by the inbox and by the module [decision MC-4]. This stays a refusal, because one source per stream and branch prevents the same stock being posted twice; a cut-over changes the source [decision SWEEP-R1-5] [decision SWEEP-R1-6] | C8 |
+| MOD-CTR-R-019 | One source per entity, value stream, branch and business date is enforced by the inbox and by the module [decision MC-4]. Route evidence to the owner and prevent duplicate effects. A cut-over changes the source [review S2-2] [decision SWEEP-R1-5] [decision SWEEP-R1-6] | C8 |
 | MOD-CTR-R-020 | Disabling a module deletes no data | C8, C2 |
 | MOD-CTR-R-021 | Every module action is in the operation registry with preview, structured errors and a side-effect class | C9 |
-| MOD-CTR-R-022 | Statutory values are read from the pack in force on the business date | C10 |
+| MOD-CTR-R-022 | Pass dated facts to [core] [tax determination](/core/tax-engine/). Select statutory content at the applicable trigger, including supply, invoice or payment date | C10 |
 | MOD-CTR-R-023 | Sector packs use only published operations, events and extension points | C1, [rule packs](/adaptability/rule-packs/) |
 
 ## Decisions taken

@@ -5,6 +5,8 @@ sidebar:
   order: 1
 ---
 
+[core] Shared entity controls. [Module events](/modules/module-contract/) retain their original entity and branch.
+
 The [organisation model](/core/organisation-model/) is deliberately general. This page shows that it covers the structures found in the field. Each pattern is a configuration, not a different product.
 
 ## The three views
@@ -26,10 +28,10 @@ Common ownership alone does not make a consolidation, and a branch boundary alon
 | 1 | Owner-run shop | 1 | 0 or 1 | Defaults only: one book, one cash drawer, one bank |
 | 2 | One state, dependent stores | 1 | 1 shared | Stores as branches (tags); head office books everything; store-wise P&L |
 | 3 | Independent regional branch | 1 | 1 or more | Branch balancing on: own trial balance, inter-branch current accounts, transfer cut-off |
-| 4 | Two registered places in one state | 1 | 2 in the same state | Transfers between them are supplies between distinct persons with invoices |
+| 4 | Two registered places in one state | 1 | 2 in the same state | Evaluate distinct-person supply and invoice treatment per movement [review S1-108] |
 | 5 | Services firm with offices in several states | 1 | 1 per state where liable | Supplying office determined per invoice; state-wise returns; shared staff |
-| 6 | Head office buying shared services | 1 | Regular registrations plus a distributor registration | Third-party service credit distributed by rule; internal services cross-charged by invoice |
-| 7 | Group service company | 3 or more | Each its own | Service invoices between companies; related-party review; reciprocal matching |
+| 6 | Head office buying shared services | 1 | Regular registrations plus a distributor registration | Third-party service credit distributed by rule; assess internal services separately for cross-charge and valuation [review S1-108] |
+| 7 | Group service company | 2 or more [review S1-108] | Each its own | Service invoices between companies; related-party review; reciprocal matching |
 | 8 | Sibling companies under one owner | 2 or more | Each its own | Separate books and banks; an owner's combined view labelled as a combination, not a statutory consolidation |
 | 9 | LLP and private company together | 2 | Each its own | Different entity profiles and calendars; inter-entity rent and fees |
 | 10 | Parent with partly-held subsidiary | 2 or more | Each its own | Statutory consolidation with minority interest |
@@ -68,6 +70,8 @@ quadrantChart
 | **FOCO** franchisee owned, company operated | Whichever party controls the supply under the contract | By obligor, with recharge | Franchisee funds assets | Management fee, minimum guarantee or revenue share |
 | **FOFO** franchisee owned, franchisee operated | Franchisee | Franchisee | Franchisee | Royalty on a defined sales base; upfront fee; marketing fund; supply of goods |
 
+[review S1-109] These are presets. Record control assessment, seller, merchant collecting payment, stock owner and refund obligation per contract version, outlet and channel. Flag conflicting evidence. Default unclear collections to a payable or unassigned with review. Link the agent collection and principal sale by transaction share. Report the agent's own earned fee separately. Authorise network sharing independently.
+
 ### Royalty engine
 
 | Element | Detail |
@@ -77,12 +81,14 @@ quadrantChart
 | Rate | Flat, tiered, with minimums; different rates for different product groups |
 | Source | The franchisee's daily sales summaries, shared through the network link |
 | Statement | Period statement with the base, the tiers and the amount, visible to both sides |
-| Invoice | Royalty invoice from franchisor to franchisee with tax; payable on the other side |
+| Invoice | Royalty invoice from franchisor to franchisee with tax; proposed bill on the other side pending local acceptance [review S1-109] |
 | Late changes | A late refund recomputes the affected statement and raises a traceable adjustment |
-| Upfront fees | Recognised over the period the franchisor performs, by schedule |
+| Upfront fees | Allocate to promised services and release as each is delivered under the accounting policy [review S1-109] |
 | Marketing fund | Collected and spent through a separate fund account with its own reporting |
 
 A collector acting for another principal books a **payable** to that principal until settlement, never revenue. Network sales reports never add a principal's gross sales and an agent's collection of the same sales.
+
+[review S1-110] Store currency, time zone, statement period, included sale IDs and revisions, tax basis, minimum and rounding. Default to marginal tiers with each breakpoint included in the lower tier. For 5% on the first 100 and 8% above, sales of 150 yield 9 before minimum and tax. A retroactive tier on the full base is an option. Key a statement by contract, scope and period. On a late refund recompute under the original policy, compare with cumulative invoiced royalty and propose only the difference. Show disputed lines and both parties' acknowledgements.
 
 ## Industry examples
 

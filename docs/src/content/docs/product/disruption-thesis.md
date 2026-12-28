@@ -37,7 +37,7 @@ Three structural advantages are hard for incumbents to copy quickly:
 
 1. **A deterministic, explainable core designed for agents.** Preview, proposals, policy, reversibility classes and explain operations are properties of the kernel. Retrofitting them onto a desktop voucher model or a per-screen cloud app is a rewrite.
 2. **Compliance as data with two-axis time.** Rule packs with tests and history let the platform absorb change the day it is notified and replay any past period. Products with rates and forms in code ship statutory releases.
-3. **One open surface.** Every capability as an operation with REST, events and MCP, with fair limits. The ecosystem of vertical operational software (POS, PMS, pharmacy, clinic) becomes a distribution channel because it can finally post to and read from the books reliably.
+3. **One open surface.** Operations with authorised REST, event and MCP projections [review S5-65], with fair limits. The ecosystem of vertical operational software (POS, PMS, pharmacy, clinic) becomes a distribution channel because it can finally post to and read from the books reliably.
 
 ## Wedges
 
@@ -46,11 +46,13 @@ A new entrant does not win by matching fifty table-stakes features and waiting. 
 | Wedge | Entry user | First value | Expands to |
 |---|---|---|---|
 | **CA practice co-pilot** | CA firms | Cross-client supplier-filing reconciliation, withholding checks and return preparation on top of clients' existing Tally data through sync | Clients move their books to the platform; the firm standardises on it |
-| **Bank-first books** | Owners of service businesses | Connect the bank; agents draft the books from statements and forwarded bills; owner approves in chat | Invoicing, tax, payroll booking |
+| **Bank-first books** | Owners of service businesses | Connect the bank; agents draft the books from statements and forwarded bills; owner opens authenticated review from chat [review S5-65] | Invoicing, tax, payroll booking |
 | **Finance layer for vertical software** | POS, PMS, pharmacy and clinic software vendors | An embedded ledger and compliance engine through feeds and API | Their customers' full books and returns |
 | **Multi-outlet control tower** | Chains and franchisors | Daily sales and settlement reconciliation across outlets; royalty; branch results | Inter-company, consolidation, budgets |
 
 Recommended order: start with the CA co-pilot and the vertical-software finance layer in parallel, because both acquire many businesses per relationship and both exploit the two structural advantages incumbents lack (agent-operable compliance, open surface).
+
+[review S5-66] Test both channels with the same pilot books. For a practice, import a month and show supplier, tax and short-payment exceptions per client. For a vertical partner, capture a long bill, reconcile a till, match a net payout and chase a scheme credit. Compare minutes, rekeyed lines, unmatched value and repeat weekly use against the prior process. Expand on measured adoption. Full cross-client automation and return filing follow the [phase plan](/roadmap/phases/).
 
 ## Pricing posture
 
@@ -69,8 +71,8 @@ Detailed prices of competitors are in the evidence; this specification does not 
 |---|---|
 | Incumbents add AI features quickly | Their features sit on their existing cores; compete on safety, explainability and breadth of agent-operable operations, and on being open |
 | Trust: businesses will not let AI touch books | Proposals by default; visible evidence; autonomy earned per capability; CA in the loop |
-| Switching cost from Tally | Two-way sync and coexistence first; migration with tie-outs later |
-| Government API access is gated | Provider partnerships; file paths as the dependable fallback |
+| Switching cost from Tally | Read-only import and tie-outs first, controlled two-way exchange after parallel run [review S5-65] |
+| Government API access is gated | Provider partnerships; verified file paths or manual evidence capture [review S5-65] |
 | Statutory content is expensive to maintain | Watcher agent plus expert review; tests from history; CA-partner contribution model |
 | A wrong posting or filing damages reputation | Deterministic engines; human release of irreversible actions; sampled review; rapid reversal |
 | Model cost and latency | Structured sources before vision; small models for classification; caching; budgets per tenant |

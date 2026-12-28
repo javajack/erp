@@ -5,6 +5,8 @@ sidebar:
   order: 5
 ---
 
+[core] Dated statutory rules and tax trace. [module: payroll and HR] Employment inputs and payroll runs. A register feed uses the same [finance controls](/workflows/payroll-accounting/).
+
 The platform **books** payroll from a register ([payroll accounting](/workflows/payroll-accounting/)) at P0 and can **compute** statutory payroll in the optional [payroll and HR module](/modules/payroll-and-hr/) at P2. Either way the finance side needs a correct model of the liabilities, their bases and their due dates. For the dated figures see [payroll and labour rules](/evidence/payroll-and-labour-rules/).
 
 :::caution[Unsettled ground]
@@ -30,9 +32,9 @@ The same pay produces different bases for different purposes. The pack classifie
 
 | Purpose | Base | Note |
 |---|---|---|
-| Labour-code wages | Basic, dearness and retaining allowance, plus any excess of specified exclusions over half of total remuneration | The add-back raises the base when allowances are more than half of pay |
-| Provident fund and pension | Covered wages up to the statutory ceiling unless a higher base is opted | Ceiling and membership screening changed in September 2026 per the research; the month of change is split |
-| State insurance | Wages by its definition, with its own coverage ceiling | Contribution periods and benefit periods carry coverage forward |
+| Labour-code wages | Start with included remuneration, including basic, dearness and retaining allowance. Add the positive excess of exclusions (a) to (i) over the dated share of total remuneration, ordinarily half | Record both sets and avoid counting a component twice (`03-015`, `03-016`, `03-017`, `R-CMP-015`) [review S4-35] |
+| Provident fund and pension | Covered wages up to the statutory ceiling unless a higher base is opted | Screen continuing, newly covered and higher-base cases separately. Check pension membership independently. Use ₹15,000 through 16 September 2026 and ₹25,000 from 17 September as monthly ceilings. Calculate the two segments with their own service days within one September return (`R-CMP-012`, `03-078`) [review S4-36] |
+| State insurance | Wages by its definition, with its own coverage ceiling | From 21 November 2026 test entry against ₹21,000 monthly generally and ₹25,000 for the specified disability class (`R-CMP-013`). Track contribution continuity separately from the benefit period. Recheck on entry, wage changes and period rollover [review S4-37] |
 | Gratuity | Last drawn wages and qualifying service | Different formula for the accounting provision (actuarial) and the exit payment |
 | Bonus | Eligibility ceiling is one number; the calculation ceiling is another | Never collapse the two |
 | Income-tax salary | Annual projection under the chosen regime, with declarations, perquisites and previous-employer income | Deducted on payment; resets each tax year |
@@ -40,15 +42,18 @@ The same pay produces different bases for different purposes. The pack classifie
 | Welfare fund | State-specific amounts and months | State content |
 | Overtime, leave encashment, notice pay | Each by its own rule | |
 
+For the half test show the Ministry interpretation separately. Include overtime, statutory employer PF and pension, and statutory bonus in the working. Exclude ESI, gratuity and other retirement benefits (`R-CMP-011`). Store in-kind and reimbursed components separately. Detect a circular PF basis and show an unresolved calculation with manual input. With ₹20,000 included and ₹40,000 counted exclusions alone, total ₹60,000 gives a ₹10,000 add-back and ₹30,000 wages. Separately check deductions against 50% of wages per wage period, showing excess and recovery history (`R-CMP-015`). Departures affecting employee pay ask for a reason. [review S4-35]
+
 ## Components
 
 | Component | Employee | Employer | Period and due date | Return or file | Certainty |
 |---|---|---|---|---|---|
-| Provident fund | Yes | Yes, split between fund and pension | Monthly, by mid following month | Electronic challan-cum-return | Verified, with the 2026 ceiling change to re-confirm |
+| Provident fund | Yes | Yes, split between fund and pension | Monthly, by mid following month | Electronic challan-cum-return | EPFO transition guidance (`03-074`) [review S4-36] |
 | Pension scheme | No | Part of employer share, capped | With provident fund | Same file | Verified |
 | Deposit-linked insurance and administration charge | No | Yes | With provident fund | Same file | Verified |
-| State insurance | Yes | Yes | Monthly | Form 2 within 15 days of month-end for direct and contractor staff with contributions due. All returns within 45 days of contribution-period end or 15 days of permanent closure | Confirm November 2026 text (`03-199`, `03-200`, `03-202`) |
-| Salary withholding | Yes | No | Monthly by the 7th; March later | Quarterly statement; annual certificate | Verified under the new Act |
+| State insurance | Yes | Yes | Contributions within 15 days of calendar month end or permanent closure | Form 2 within 15 days of month end for direct and contractor staff with contributions due. All monthly returns within 45 days of contribution period end, or 15 days of permanent closure | Gazette `R-CMP-014` supersedes the evidence caveat (`03-199`, `03-200`, `03-202`) [review S4-37] |
+| ESI benefit return | Separate from contributions | Employer portal | At least monthly | Form 8B for insured workers certified unable to work or with covered benefits claimed or paid. Include a nil return when none qualify. Restrict medical evidence to authorised reviewers | `R-CMP-043` [review S4-80] |
+| Salary withholding | Yes | No | Use the payer's [deposit route](/compliance/calendar/) (`R-CMP-002`) | Quarterly statement; annual certificate | Verified under the new Act [review S4-38] |
 | Professional tax | Yes (and employer's own in some states) | State-specific | State-specific | State-specific | Mixed |
 | Labour welfare fund | Yes | Yes | Half-yearly or yearly by state | State-specific | Mixed |
 | Gratuity | No | Provision; paid on exit | On exit within 30 days | Payment evidence | Verified |
@@ -62,13 +67,17 @@ The same pay produces different bases for different purposes. The pack classifie
 | Liability per registration, component and month | Each payable is an [obligation](/compliance/pack-architecture/#obligations-and-the-calendar) with a due date |
 | Challan match | Each deposit is allocated to the month's lines; principal, interest and damages are separate |
 | Register tie-out | Gross, deductions, employer cost and net per run equal the journal; the test fixture in the research balances to the rupee |
-| Payment failures | A failed salary transfer returns to the employee payable, not to suspense |
+| Payment failures | A confirmed rejection leaves wages open. If settlement was posted, reverse only the failed allocation to employee payable against bank or clearing as evidenced. An unknown transfer stays in reconciliation without a second payment [review S4-40] |
 | Default cost | Interest and damages on late deposit are computed by rule and shown before the due date passes |
-| Contractor labour | Designated payers withhold on covered resident work contracts when the single or aggregate threshold is crossed (`03-221`); the principal employer's exposure for the contractor's statutory dues is tracked by requiring proof of deposit with the bill |
-| Final settlement | Wage, leave, notice and gratuity are separate dated tasks, because their deadlines differ |
+| Contractor labour | Designated payers withhold on covered resident work contracts when the single or aggregate threshold is crossed (`03-221`); the principal employer's exposure for the contractor's statutory dues is tracked per site and month. Compare attendance, wage register, customer bill and allocated PF and ESI deposits. Missing proof asks for a reason and leaves a chase task. Assemble a scoped licence, register and challan packet. Show missing periods and mask unrelated employees. Export or send only under separate grants [review S4-39] |
+| Wage and exit dates | Ordinarily pay monthly wages by the seventh of the following month. Track wages within two working days for removal, dismissal, retrenchment, resignation and qualifying closure, subject to applicable variations (`R-CMP-015`). Give leave, notice and gratuity separate tasks [review S4-38] |
 | Provisions | Gratuity and leave by monthly rule or from an actuarial figure supplied; bonus by accrual |
 | Cost allocation | Split by branch, department and project with deterministic rounding; liability stays with the employing entity and its registration |
 | Multi-entity payroll | One balanced batch per employing entity; shared staff are recharged by a cross-charge, not by splitting the liability. By default a reason is asked for; approval is an option the entity may set [decision SWEEP-CMP-12] |
+
+Use the [shared command contract](/compliance/pack-architecture/#commands-and-jobs) for register import, booking and deposit. Enforce one source per entity, branch and month across feed and module. Key each run and correction by stable source identity. Commit employee allocations, journal and liability movements together per employing entity. Replaying a re-export with a renamed file has no second effect. Reconcile corrections to prior deposits by worker and period. [review S4-40]
+
+Test gross ₹100, deductions ₹12 and employer cost above gross ₹8. Debit wages ₹100 and employer contributions ₹8. Credit employee payable ₹88, deducted liabilities ₹12 and employer dues ₹8. Use a prior provision before charging expense on settlement. An unexplained register difference warns and offers a balanced unassigned posting. Never silently change take-home pay.
 
 ## Salary withholding in outline
 
@@ -76,7 +85,7 @@ The same pay produces different bases for different purposes. The pack classifie
 |---|---|
 | Regime | The employee's choice recorded per tax year |
 | Projection | Annual taxable salary from current structure, year-to-date actuals, declared investments and other income, previous-employer figures |
-| Monthly amount | Remaining tax spread over remaining months; recomputed on any change |
+| Payment amount | At payment apply the annual average rate to taxable pay with a traced year-to-date adjustment for prior deductions. Reproject on bonuses, arrears, join, exit and off-cycle runs. Allocate any remaining adjustment over expected payments by taxable pay and show the final residual for review. No remaining pay creates an exception (`R-CMP-005`) [review S4-38] |
 | Proofs | Declarations versus verified proofs, with a cut-off. By default unverified items drop out of the projection; a user may keep one, which is a check at level warn that the entity may raise [decision SWEEP-CMP-13] |
 | Perquisites | Valued by rule, including employer-provided accommodation (`12-019`) |
 | Year-end | Statement, certificate, and the reconciliation of total deducted with total deposited |
@@ -114,3 +123,7 @@ Every override of a check is recorded and shown on the exception list.
 | PST-09 | State professional tax and welfare fund rule sets with certainty labels | P2 |
 | PST-10 | Gratuity, bonus and leave provisions and exit settlement tasks | P1 |
 | PST-11 | Statutory file generation in current formats | P2 |
+
+## Open questions from review
+
+[review S4-41] How should the inconsistent ₹40,000 and ₹56,000 figures in the earlier FAQ be reconciled with later Ministry guidance? Which remaining state schedules, ESI portal migration dates, above-ceiling contribution bases and circular PF calculations have authoritative examples? Can the September EPFO FAQ be cross-checked against the ceiling Gazette and later implementation circulars?

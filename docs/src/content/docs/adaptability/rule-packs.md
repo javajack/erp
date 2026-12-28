@@ -5,7 +5,9 @@ sidebar:
   order: 2
 ---
 
-A **pack** is a versioned bundle of everything jurisdiction- or industry-specific. The kernel, posting engine, tax engine and report engine are generic; packs give them content.
+[core] Rule infrastructure and jurisdiction content. [pack] Industry settings use published extension points.
+
+[core] A **rule pack** versions jurisdiction content, posting rules, tests and forms. [pack] A [sector pack](/sectors/) selects published parameters, account roles, names, formats and reports. It cannot supply a new calculation or posting path. The order below resolves data within the [three layers](/product/layer-map/).
 
 ## What a pack contains
 
@@ -31,12 +33,14 @@ A **pack** is a versioned bundle of everything jurisdiction- or industry-specifi
 flowchart TB
   Base[Base pack<br/>country-neutral accounting] --> IN[Country pack: India]
   IN --> ST[State content<br/>where states differ]
-  IN --> IND[Industry packs<br/>hotel, retail, pharmacy, manufacturing, services]
+  IN --> IND[Industry settings at published extension points]
   IND --> TEN[Tenant overrides<br/>at declared extension points]
   ST --> TEN
 ~~~
 
 A tenant never edits pack content. It overrides at **extension points** the pack declares (for example, "additional validation on purchase bills", "extra posting lines for sales", "custom approval rows"). Overrides live in the tenant's own layer, so pack updates apply cleanly and conflicts are detectable.
+
+At each extension point declare keys, type, scope, merge mode, effective interval, default and permitted writers. Resolve base then country, applicable state and industry rows, then tenant. Sibling value collisions need an explicit resolver or a visible unresolved result. Keep statutory results beside the elected treatment. For conflicting business checks use the more permissive level and record the conflict. Apply the [shared checks](/compliance/pack-architecture/#shared-checks) to tenant formulas too. [review S4-61]
 
 ## Two time axes for rules
 
@@ -45,7 +49,11 @@ Law changes prospectively, retrospectively, and sometimes after the fact (an ext
 | Axis | Field | Question it answers |
 |---|---|---|
 | Effective time | `valid_from`, `valid_to` | For a transaction dated D, which rule applies? |
-| Knowledge time | `published_at`, `superseded_at` | On day K, what did we believe the rule for D was? |
+| Knowledge time | `recorded_at`, `superseded_at` | Which version had the system recorded at instant K? [review S4-62] |
+
+Use inclusive starts and exclusive ends with open-ended nulls. Convert inclusive statutory end dates once. Resolve legal days in the jurisdiction's timezone and store recording instants in UTC with an ordered tie-breaker. Keep source `published_at` separate. Append supersessions, splitting only the affected effective interval. Apply both axes to facts, mappings and elections too.
+
+Record tenant activations. Bind each decision to immutable bundle and dependency digests, engine version, fact revisions, selected dates, settings, rounding and overrides. Replay as posted from those inputs. Re-evaluation as known later is a separate diff. Test an April-effective rule published in June, recorded in July and adopted in August. July's historical result must survive August activation.
 
 This makes three behaviours possible:
 
@@ -63,11 +71,11 @@ Legal references are labels, never keys. Each concept has a permanent internal c
 | `gst.rate_class.standard` | Rate that applied before a restructuring | Rate after it |
 | `form.wht.quarterly.non_salary` | Old form number | New form number |
 
-When an entire Act is replaced and every section renumbered, transactions, masters, rules and history keep working; only the map gains rows. Documents print the reference that was in force on their date.
+For pure renumbering add labels selected by legal event date. For a changed trigger, base, exemption, form or transition provision version the corresponding rules too. A split or merger keeps predecessor links and explicit predicates, with ambiguous mappings sent to review. Preserve original labels on historical copies. [review S4-63]
 
 ## The rules engine
 
-One engine evaluates all decision tables. Here PAN turnover must exceed the threshold held as `in.gst.einvoice_threshold` in any preceding financial year from 2017–18. Covered exports pass the buyer test (`01-076`, `01-084`).
+One engine evaluates all decision tables. Here PAN turnover must exceed the threshold held as `in.gst.einvoice_threshold` in any preceding financial year from 2017–18. Covered exports pass the buyer test (`01-076`, `01-084`, `R-CMP-033`, `R-CMP-034`, `R-CMP-035`). This historical example covers outward documents only. Derive exclusions by issuer and registration and coverage by dated document kind. Route recipient documents to the [GST rules](/compliance/gst/) separately. [review S4-64]
 
 ~~~yaml
 table: in.gst.einvoice_applicability
@@ -80,12 +88,13 @@ inputs:
   - document.type
   - party.kind
   - supply.is_export
-  - entity.exempt_class
+  - issuer.exempt_class
+  - document.covered_outward_kind
 hit_policy: first
 rows:
-  - when: { entity.exempt_class: true }
+  - when: { issuer.exempt_class: true }
     then: { applicable: false, reason: exempt_class }
-  - when: { document.type: [bill_of_supply] }
+  - when: { document.covered_outward_kind: false }
     then: { applicable: false, reason: document_type }
   - when: { supply.is_export: false, party.kind: [consumer, unregistered] }
     then: { applicable: false, reason: b2c }
@@ -93,7 +102,7 @@ rows:
     then: { applicable: true }
   - otherwise: { applicable: false, reason: threshold_not_exceeded }
 legal_ref: in.gst.notification.einvoice
-tests: [einv_threshold_boundary, einv_b2c, einv_exempt_bank]
+tests: [einv_threshold_boundary, einv_b2c, einv_exempt_bank, unknown_turnover, excluded_kind, export]
 ~~~
 
 | Property | Reason |
@@ -107,6 +116,12 @@ tests: [einv_threshold_boundary, einv_b2c, einv_exempt_bank]
 | No side effects | Rules decide; documents and engines act |
 
 Where a table is not expressive enough, a pack may include a **formula** in a restricted expression language (arithmetic, dates, lookups, no loops or I/O). Anything beyond that is a platform feature, released as software.
+
+### Deterministic evaluation
+
+[review S4-65] Use true, false and unknown. Missing input that could change the answer yields needs review, including before an otherwise row. Order first-match rows by priority and stable ID. Flag tied conflicting priorities. Unique expects one hit. Collect uses a named reducer and deduplicated row IDs. Trace rejected predicates and missing facts within the caller's grants. Use decimal units, explicit scale, tie rule and rounding stage. Zero divisors, overflows and cycles give unresolved results with manual or holding paths. Never use a non-positive FX rate.
+
+Compile dependencies once per digest. Index consumers by fact, scope, concept and date range. Recompute affected partitions from a consistent ledger watermark with stable cursors. Include newly qualifying records and previous non-matches. Catch up later events before applying results. A unique source, old result and target revision identify one adjustment proposal. Revalidate before posting and apply only the outstanding delta.
 
 ## Release pipeline
 
@@ -129,8 +144,12 @@ flowchart LR
 | Test | Pack tests, time-boundary tests, and replay against anonymised real documents to measure blast radius |
 | Stage | Version pinned per tenant; sandbox first |
 | Notify | Per-tenant impact: "37 items change rate; 4 recurring invoices will compute differently; your price-inclusive items will change margin" |
-| Activate | By effective date; no user action for data and rule changes |
-| Monitor | Portal error rates by rule version; one-step rollback to the previous version |
+| Activate | By effective date by default, subject to tenant policy and separate source status [review S4-66] |
+| Monitor | Compare rejects and calculation differences by version. Roll back the active pointer separately from remediation [review S4-66] |
+
+Bind expert review to a signed manifest listing component digests, dependencies, schema readers, engine minimum and connector capabilities. Verify publisher authority and integrity. Apply the [shared commands](/compliance/pack-architecture/#commands-and-jobs) to publish, pin, activate and withdraw. Swap the entire tenant manifest by expected revision. Readers pin one snapshot. Include tenant and digest in cache keys. A race with posting uses one complete version or returns a changed preview. An incompatible bundle leaves the last trusted version visible with a warning and manual path. [review S4-66]
+
+Rollback is a new activation event. Preserve old readers, approvals, submissions and replies. Reconcile unknown outcomes before another attempt. Show affected postings for linked adjustments. Test a crash between staging and activation and rollback after one acknowledgement.
 
 ## What tenants control
 
@@ -147,7 +166,7 @@ flowchart LR
 ### Whole-rupee GST amounts
 
 - The India pack must offer whole-rupee rounding of GST as an entity setting, changed by the entity's finance administrator, dated and audited. The pack names the default and the tie rule as dated parameters. [gap GL-C-032]
-- When on, the amount on each GST tax account is rounded to whole rupees, on the document and again after conversion to functional currency. It applies only to documents in rupees (no exchange rate, or a rate of 1) of an entity in India; other documents use currency precision. [gap GL-C-032]
+- When enabled for INR documents of an India entity with INR functional currency, round each document tax account total once from precise amounts. Allocate the difference to lines by largest remainder with stable line ID ties. A foreign currency at parity remains foreign. Other cases use currency precision with a positive conversion rate where needed. Balance any gross residual within the configured round-off bound or offer unassigned posting. Compute return rounding separately and show the bridge. [gap GL-C-032] [review S4-67]
 
 ## Requirements
 

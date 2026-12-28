@@ -5,6 +5,8 @@ sidebar:
   order: 2
 ---
 
+[core] Tenancy and synchronisation. [module: point of sale] The [counter](/modules/point-of-sale/) owns local checkout, tickets and shift actions.
+
 ## Tenant boundary
 
 A **tenant** is one customer security boundary. It may hold many legal entities, registrations and branches. Isolation between tenants is absolute; isolation inside a tenant is by [grants](/multi-entity/access-and-approvals/). A balanced journal never spans tenants.
@@ -15,9 +17,11 @@ A **tenant** is one customer security boundary. It may hold many legal entities,
 |---|---|---|---|
 | Shared schema with row-level security | Logical; every table, key and unique index carries the tenant id; database policies deny by default | Lowest; one upgrade for all | **Default pool** for small and mid-size tenants |
 | Dedicated database | Physical; own backups, keys and restore | Higher | Large chains, contractual or regulatory isolation, customer-managed keys |
-| Sharded pools | Tenants routed to a pool by an immutable directory | Medium | Growth beyond one database |
+| Sharded pools | Tenants routed to a pool by an versioned directory [review S5-30] | Medium | Growth beyond one database |
 
 A tenant can be **moved** from the pool to a dedicated database without a change in behaviour: freeze writes briefly or replay the change log, then compare counts, hashes, open items and trial balances before switching.
+
+[review S5-30] Bind writes and workers to the active routing epoch. Copy one consistent snapshot and catch up through a recorded commit position. Fence and drain the old writer, dispatchers and leases before switching authority atomically. Transfer identity indexes, number blocks, outbox, pending requests, consents and audit heads. Reject stale epochs at the store and retry through the directory with the original key. After any destination write, rollback requires reverse catch-up and a fresh fence. Test a late provider reply during failover and loss of the primary after commit.
 
 ### Isolation tests that gate every release
 
@@ -27,6 +31,8 @@ A tenant can be **moved** from the pool to a dedicated database without a change
 4. Background jobs, caches, search, exports and file storage are checked for cross-tenant reads, not only the main query path.
 5. A backup restored for one tenant contains only that tenant's rows and files.
 6. Support access is time-boxed, approved by the tenant and logged in the tenant's own audit trail.
+
+[review S5-31] Tenant and entity form part of foreign keys and object addresses. Include effective scope and grant revision in cache keys. Test joins, counts, embeddings, signed downloads, notifications and pooled connections after exceptions. A practice index holds minimal per-client references. Recheck live client grants before displaying even a count and invalidate cursors and pending exports on revocation. Record practice and client audit entries. No global practice credential.
 
 ## Growing with a customer
 
@@ -58,7 +64,7 @@ Every step is a configuration change. Identifiers for entity, registration and b
 | Hot spot | Remedy |
 |---|---|
 | Gapless number series under heavy concurrency | Allocation at commit under a short lock per series; high-volume counters get their own series; offline clients hold reserved blocks |
-| Balance rows for busy accounts (cash, sales, tax) | Balance rows keyed by account, period and dimensions; append-and-fold for the busiest |
+| Balance rows for busy accounts (cash, sales, tax) | Balance rows keyed by account, period and dimensions; append-and-fold for reporting only. Recheck synchronous controls against complete totals under lock [review S5-32] |
 | Month-end reporting peaks | Projections precomputed; heavy exports as jobs |
 | Return-filing days | Queueing with per-tenant fairness; government rate limits tracked per registration |
 | Large imports | Staged, validated and committed in chunks; resumable |
@@ -81,14 +87,20 @@ A substantial share of small establishments work with unreliable connectivity; i
 |---|---|
 | What works offline | Sales bills, receipts, expense capture, party and item lookup, printing |
 | What does not | Statutory registration of documents, payments, filings, approvals |
-| Numbering | Each device holds a reserved block from its series; unused numbers are returned and reported |
+| Numbering | Reserve non-overlapping ranges by entity, registration, series, financial year and device incarnation. Retire unused or lost ranges permanently and report gaps and cancellations. On exhaustion or year change offer a unique provisional reference with a warning and renumbering task [review S5-33] |
 | Sync | Each offline document is an idempotent command with a client-generated key; conflicts go to a review queue |
 | Trust | Device clock is not trusted for locks; the server applies period and rule checks at sync. A date in a closed or locked period is never refused: an actor with the right to post there posts on the date, and otherwise it posts in the first open period, linked to the intended date, with a note. A business check does not reject the document; it shows as an exception, and an override is recorded and shown on the exception list. A sync that fails technically is held as an exception, and nothing is dropped [decision SWEEP-PLT-2] |
-| Statutory documents | Created offline as drafts awaiting registration; the printed copy says so until the reference is obtained, where the law requires one |
+| Statutory documents | Capture offline and mark print as pending registration where required. Warn before issue with the portal consequence. Post the business event at sync regardless of registration. Show only issuer-supplied references [review S5-33] |
+
+[review S5-33] Use a time-limited signed offline scope for the named user and enrolled device, encrypted minimum local data and separate profiles on shared tills. Expiry ends privileged offline access. Revocation reaches disconnected devices on reconnect or local lease expiry. On reconnect recheck grants before upload and posting. Preserve unsent records from a revoked device for controlled recovery by an authorised user with original attribution.
+
+Persist receipt, input, device sequence, payload digest, dependencies and print number atomically before printing. Reprint as a copy. Resume per item through queued, sent, acknowledged, posted or review. Keep local evidence until durable receipt. Compare sequence gaps, shift totals and counts. A replay returns the same effect. For an unattended late till bill without a locked-period grant use the first open date with a note under [POS-5](/modules/point-of-sale/#decisions-taken). An authorised person can use the intended date under the period policy. A changed payload or cloned number needs identity repair with the original retained. Process late voids against their original once, reconcile late bills to the closed shift by adjustment and preserve printed and tax dates. Test battery loss, reversed arrival order, device replacement and long outages across a year boundary.
 
 ## Data portability
 
-A tenant can export everything at any time: ledgers, documents, attachments, chart, configuration, rule-pack versions used, approvals and filing acknowledgements, with row counts and hashes and a documented format that can be restored into a fresh tenant. Losing access to one's own data is among the blockers reported by users of existing products ([pain points](/evidence/pain-points/)).
+A holder of full export rights can export the tenant’s business data at any time [review S5-31]: ledgers, documents, attachments, chart, configuration, rule-pack versions used, approvals and filing acknowledgements, with row counts and hashes and a documented format that can be restored into a fresh tenant. Losing access to one's own data is among the blockers reported by users of existing products ([pain points](/evidence/pain-points/)).
+
+[review S5-31] Recheck export and field rights at download. Exclude credentials and live grants. Restore a pooled snapshot in isolation, extract only the selected tenant and verify referenced files, audit continuity and balances. Keep sends disabled in the copy. Reconcile post-snapshot events, erased data and provider outcomes before any authorised cut-over.
 
 ## Requirements
 

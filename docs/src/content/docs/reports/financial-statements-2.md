@@ -5,6 +5,8 @@ sidebar:
   order: 2
 ---
 
+[core] Report engine and standard views. [pack] Sector layouts use the same source positions and grants.
+
 This page continues [part 1](/reports/financial-statements/), which holds the entity-wise table, the common presentation rules, the statement mapping keys, the trial balance and the company formats. The law is stated as on 27 December 2026.
 
 The firm used below is the one whose trial balance is in [part 1](/reports/financial-statements/#trial-balance): two partners, A and B, sharing 60:40, year ended 31 March 2026, closing stock ₹6,80,000.
@@ -111,6 +113,10 @@ The previous year column of the profit and loss is required; it is left out of t
 | Cash flow statement | Not mandatory for a micro, small or medium non-company entity | `R-FS-061`, `R-FS-062` |
 
 An entity is micro, small or medium for this purpose if unlisted, not a bank, financial institution or insurer, with turnover up to ₹250 crore and borrowings up to ₹50 crore in the preceding year, and not a holding or subsidiary of a larger one (`R-FS-062`).
+
+[review S2-46] Each layout uses current and corresponding prior columns even where the specimen shows one. Distinguish first period, unavailable comparative and confirmed nil. Show mapping changes with a bridge to the previously issued figures. Warn on missing comparatives. Use the [common report contract](/reports/financial-statements/#reproducible-runs-and-issue) for the entire set.
+
+[review S2-46] Start from the trial balance before appropriation. Profit before the stock adjustment is ₹98,000. The ₹1,40,000 inventory increase gives ₹2,38,000. Apply either the proposed adjustment in a labelled working or the posted entry once. Current accounts of ₹8,52,000 less drawings ₹5,40,000 plus allocated profit ₹2,38,000 give ₹5,50,000. Suppress the separate current profit contribution after transfer. Preserve dated sharing ratios and deed amendments, prorate by agreed segments, and reconcile rounding to distributable profit. Warn on uncovered shares. Keep book remuneration, interest and tax adjustments distinct.
 
 ## Capital account and partners' capital and current account schedules
 
@@ -303,7 +309,7 @@ Two different documents come from the same ledger.
 | Standing | Law | Professional guidance |
 | When | Prepared within six months of year end and signed by designated partners (`R-FS-066`); filed within 30 days after those six months, that is by 30 October (`R-FS-102`) | With the accounts; phasing as for non-corporate entities (`R-FS-052`, `R-FS-065`) |
 | Format | Form 8 (`R-FS-069`, `R-FS-070`) | ICAI LLP Guidance Note (`R-FS-063`) |
-| Audit | Not required if turnover does not exceed ₹40 lakh or contribution does not exceed ₹25 lakh (`R-FS-068`) | Follows the same audit |
+| Audit | Record the audit determination under the rule (`R-FS-068`) separately from form certification [review S2-47] | Use the same recorded determination |
 | Books | Cash or accrual, double entry (`R-FS-067`) | Accounting Standards as applicable |
 | Purpose | Declare solvency and give the registrar a summary of accounts | Show position and performance to partners and lenders |
 | Source | Statement mapping keys, regrouped to Form 8 heads | Statement mapping keys; partner owner accounts |
@@ -312,7 +318,7 @@ Two different documents come from the same ledger.
 | Drill-down | Head to accounts to ledger lines | Line to note to ledger lines |
 | Options | Editable placements (below) | T-form supporting view; unit |
 
-The LLP balance sheet is the non-corporate face above with these owner lines: partners' funds, comprising partners' contribution, partners' current account, and reserves and surplus (`R-FS-063`). Partner notes are per partner for both accounts and disclose the agreed contribution (`R-FS-064`, `04-207`). The profit and loss face is the same, including the partners' remuneration line. The rule's words join the two audit limits with "or", while the form asks each limit separately; the platform raises the audit task when either limit is crossed and lets the professional confirm (design decision).
+The LLP balance sheet is the non-corporate face above with these owner lines: partners' funds, comprising partners' contribution, partners' current account, and reserves and surplus (`R-FS-063`). Partner notes are per partner for both accounts and disclose the agreed contribution (`R-FS-064`, `04-207`). The profit and loss face is the same, including the partners' remuneration line. The rule's words join the two audit limits with "or", while the form asks each limit separately; warn and request professional review when either limit is crossed. For Form 8 flag auditor certification if turnover exceeds ₹40 lakh or the partners' contribution obligation exceeds ₹25 lakh. Compare contribution received to Form 11 separately. The specimen crosses turnover alone. Show the likely filing consequence, leaving the books usable. `R-SW-024` [review S2-47]
 
 ### Statement of Account and Solvency, Part B
 
@@ -375,7 +381,7 @@ Profit transferred to partners' account                                  2,38,00
 Profit transferred to reserves and surplus                                      -
 ~~~
 
-The form has no line for partners' current accounts; the specimen includes their balances in reserves and surplus. That placement, and the choice of expense heads for partner remuneration and freight, are design decisions that the signing partner must be able to change. The form also attaches the micro, small and medium enterprise disclosure and a statement of contingent liabilities (`R-FS-071`). Previous-period income figures are required and omitted here.
+[review S2-47] The illustrated form has no line for partners' current accounts; the specimen includes their balances in reserves and surplus. That placement, and the choice of expense heads for partner remuneration and freight, are design decisions that the signing partner must be able to change. The form also attaches the micro, small and medium enterprise disclosure and a statement of contingent liabilities (`R-FS-071`). Previous-period income figures are required and omitted here.
 
 ## Trusts, societies and other non-profits
 
@@ -443,6 +449,8 @@ Receipts and payments account (custom; a cash summary, `04-155`):
 | Fees | 1,00,000 | | |
 | Total | 17,00,000 | Total | 17,00,000 |
 
+[review S2-48] For each grant show restriction, project, budget line, opening, receipts, releases, returns, transfers and closing. Under the illustrated release policy credit restricted funds 4,00,000 on receipt and release 2,50,000 to income as eligible cost is incurred. The 1,50,000 residual plus 3,00,000 surplus and 50,000 non-cash depreciation explain the cash increase of 5,00,000. Keep donor restrictions independent of the fund name. Ask for a reason on departures. Allocate shared vouchers by versioned shares. Each funded rupee contributes once across claims. Separate co-funding and memorandum totals from funded spend.
+
 ## Cash flow statement
 
 | Aspect | Specification |
@@ -451,7 +459,7 @@ Receipts and payments account (custom; a cash summary, `04-155`):
 | Who must | Companies following AS, except one person, small, dormant and start-up private companies (`R-FS-002`, `R-FS-051`). Non-company entities that are not micro, small or medium (`R-FS-061`, `R-FS-062`). Others may |
 | Method | Indirect by default; direct as an option (`R-FS-048`, `R-FS-049`) |
 | Source | Balance changes and profit and loss by mapping key; cash movements classified by the counter account for the direct method; fixed-asset, loan and investment registers for gross flows |
-| Classification | Interest paid and dividends paid are financing; interest and dividends received are investing; income tax is operating unless identified with another activity (`R-FS-099`, `R-FS-100`) |
+| Classification | Under AS 3 dividends paid are financing. For financial enterprises interest paid and interest and dividends received are operating. For others classify interest paid as financing and interest and dividends received as investing. Tax is operating unless specifically attributable elsewhere `R-SW-025` [review S2-49] (`R-FS-099`, `R-FS-100`) |
 | Cash equivalents | Normally maturity of three months or less from acquisition (`R-FS-101`), so not identical to the cash line of the balance sheet; the difference is reconciled in a note |
 | Sign | Outflows in brackets |
 | Periods, rounding | As the balance sheet, with previous year |
@@ -459,6 +467,8 @@ Receipts and payments account (custom; a cash summary, `04-155`):
 | Options | Indirect or direct; unit; monthly columns for management copies |
 
 Specimen for the company in part 1, ₹ in thousands:
+
+[review S2-49] Show borrowing receipts and repayments separately.
 
 ~~~text
 Cash flows from operating activities                                      2025-26
@@ -483,7 +493,7 @@ Cash flows from investing activities
   Net cash used in investing activities                           (B)     (2,100)
 Cash flows from financing activities
   Repayment of long-term borrowings                                       (1,500)
-  Short-term borrowings repaid (net)                                        (400)
+  Short-term borrowing repayment                                            (400)
   Interest paid                                                           (1,650)
   Dividends paid                                                            (500)
   Net cash used in financing activities                           (C)     (4,050)
@@ -503,6 +513,10 @@ The previous year column is required and omitted here. Direct method, operating 
 ~~~
 
 The specimen assumes other income of 600 made up of interest 150, gain on investments 80 and operating income 370.
+
+[review S2-49] Also test short-term liquidity, convertibility to known cash and insignificant value risk. `R-SW-026` Reconcile restricted balances, qualifying investments and any overdraft treatment to each bank ledger. Classify actual cash legs by purpose, split composite payments and exclude transfers within cash equivalents. Show gross advances and repayments by default, with the basis for any permitted net display. List non-cash acquisitions separately and bridge currency effects outside A, B and C. Compare direct and indirect operating totals.
+
+[review S2-49] In the specimen assume a single short-term repayment of 400. Of the 440 increase in other liabilities and provisions, 100 relates to tax. Operating movement is 340. Current tax 2,060 less that increase gives cash tax 1,960. PPE, intangibles and CWIP rose by 1,430 after 1,900 depreciation and amortisation, consistent with cash purchases 3,330 and no other movements.
 
 ## What the income-tax return and tax audit ask
 
@@ -526,6 +540,10 @@ ITR-3's balance sheet groups loans by secured and unsecured and shows current li
 | Drill-down | Field to accounts to ledger lines |
 | Options | Regular books or no-account case |
 
+[review S2-50] Return book fields from the signed statutory set. Keep a separate reconciliation of additions, deductions, timing differences and prior disallowances to tax figures. Never fold tax-block depreciation into audited book profit. Version every extract by year, taxpayer class, form, schedule, field code and schema. Distinguish missing, inapplicable and zero. Preserve changes and reviewer reasons.
+
+[review S2-50] For Form 26 show turnover, gross and net profit ratios to turnover, stock-in-trade to turnover and material consumed to finished goods produced for both years. Show underlying amounts and units. Flag a zero denominator as unavailable. Include the books at each address, accounting software, cloud storage IP and country, backup compliance and Indian backup address, accounting method and changes, finished goods and raw material valuation and adjustment working. Restrict infrastructure evidence to authorised readers. `R-SW-027` `R-SW-029`
+
 ## Report definitions
 
 ~~~yaml
@@ -548,7 +566,7 @@ rows: account_tree(mapping: familiar_groups, section: trading | pnl | appropriat
 columns: [debit_side, credit_side]
 measures: [closing_balance, net_movement]
 options: { layout: horizontal | vertical, order: permanence | liquidity, loss_side: assets | liabilities, partner_items: expense | appropriation, grouped_view: true }
-filters: { entity: param, layers: [statutory, management] }
+filters: { entity: param, layers: [statutory], management_overlay: optional }  # [review S2-46]
 drill: journal_lines
 ---
 report: llp_form8_part_b
@@ -577,7 +595,7 @@ report: income_tax_extracts
 rows: statutory_mapping(format: itr | form_3cd | form_26)
 columns: [current, previous]
 measures: [closing_balance, net_movement]
-filters: { entity: param, layers: [statutory, tax] }
+filters: { entity: param, layers: [statutory], separate_reconciliation: tax }  # [review S2-50]
 drill: accounts -> journal_lines
 ~~~
 
@@ -592,7 +610,7 @@ drill: accounts -> journal_lines
 | RPT-R-105 | T-form trading, profit and loss, appropriation and balance sheet must be available for proprietors and firms, horizontal by default | `R-FS-076`, `R-FS-081` |
 | RPT-R-106 | T-form and statutory views of one period must agree on every account balance, and on net profit after stating any amounts treated as appropriations | Design decision: one ledger |
 | RPT-R-107 | Gross profit must be carried down and brought down, using Direct groups for trading and Indirect groups for profit and loss | `R-FS-078`, `R-FS-079`, `R-FS-087` |
-| RPT-R-108 | Closing stock must come from the stock valuation feed or the closing adjustment, labelled with the method | [Inventory accounts](/core/chart-of-accounts/#inventory-accounts) |
+| RPT-R-108 | Use the dated module or feed stock valuation, tied to the ledger under the selected method. Identify any unposted adjustment [review S2-46] | [Inventory accounts](/core/chart-of-accounts/#inventory-accounts) |
 | RPT-R-109 | LLPs must get both the Form 8 Part B extract and the ICAI statements from one ledger, with the two reconciled | `R-FS-063`, `R-FS-069`, `R-FS-070` |
 | RPT-R-110 | The six-month preparation date, the 30-day filing date and the audit limits must feed the obligation calendar | `R-FS-066`, `R-FS-102`, `R-FS-068` |
 | RPT-R-111 | Judgmental placements in Form 8 must be editable with the change recorded | Design decision: the form has no matching lines |
@@ -600,23 +618,11 @@ drill: accounts -> journal_lines
 | RPT-R-113 | A receipts and payments account must be available from cash and bank ledger lines | `04-155` |
 | RPT-R-114 | The cash flow statement must be offered for every entity and required where the law or standard requires it | `R-FS-002`, `R-FS-061` |
 | RPT-R-115 | Cash flow must support indirect and direct methods and classify interest, dividends and tax as stated | `R-FS-048`, `R-FS-099`, `R-FS-100` |
-| RPT-R-116 | Cash equivalents must be decided by maturity at acquisition and reconciled to the balance sheet | `R-FS-101` |
+| RPT-R-116 | Cash equivalents must be tested for liquidity, value risk and maturity at acquisition [review S2-49] and reconciled to the balance sheet | `R-FS-101` |
 | RPT-R-117 | The ledger must carry secured or unsecured on loans and specified-person status on parties | `R-FS-092` |
 | RPT-R-118 | Income-tax extracts must be versioned by assessment year or tax year, so 3CD and Form 26 coexist | `R-FS-095`, `R-FS-096` |
 | RPT-R-119 | Turnover, gross profit, net profit, stock and consumption must be produced for two years with stated definitions | `R-FS-095`, `R-FS-096` |
 | RPT-R-120 | The T-form view must offer partners' interest and remuneration either in the profit and loss account or in an appropriation account, must offer the grouped view with the profit and loss balance on the balance sheet, and must reconcile its net profit to the vertical statement | Design decision: one ledger, two familiar presentations; `R-FS-105` |
-
-## Not verified and open questions
-
-- Form 8 was read from a third-party blank copy dated 2018. The current web form on the registrar's portal refused access, so later changes are possible.
-- Form 3CD clause 40 was read from secondary articles.
-- For a business with no regular books, one secondary explainer says ITR-3 asks for sundry debtors, sundry creditors, stock-in-trade and cash balance at 31 March (`R-FS-094`). This was not confirmed from the form.
-- TallyPrime's screen layouts are images in its help pages; the column positions and the captions "Gross Profit c/o" and "b/f" were not confirmed.
-- The ITR-3 headings rest on the department's validation rules, not on the notified form. ITR-5 and ITR-6 balance sheet headings, and presumptive cases other than the four balances, were not researched.
-- The ICAI non-profit guide read is the September 2023 reprint. A later guidance note for non-profits was searched for and not found.
-- Formats prescribed by state public trust, societies and co-operative laws are not covered; each needs a state pack.
-- TallyPrime's on-screen wording for gross profit carried forward and for the balance sheet profit line was not confirmed. NCERT textbooks could not be opened; the T-form rests on ICAI study material.
-- AS 3 was read from the ICAI text of the revised standard, not from the Gazette annexure.
 
 ## Verification
 
@@ -642,3 +648,19 @@ Independent check on 27 December 2026. Claims for this page and its companion (`
 - [Zoho Books reports](https://www.zoho.com/in/books/help/reports/business-overview.html)
 - [ITR-3 validation rules, AY 2026-27](https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-06/CBDT_e-filing_ITR-3_Validation%20Rules_V1.0_AY%2026-27.pdf), [notification report](https://taxguru.in/income-tax/cbdt-notifies-revised-itr-3-ay-2026-27.html), [no-account case](https://www.incorpx.io/blog/is-balance-sheet-mandatory-itr-3-freelancers)
 - [Income-tax Rules, 2026, Form 26](https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf), [Form 3CD summary](https://taxguru.in/income-tax/clause-wise-items-reportable-tax-audit-report-form-3ca-3cb-3cd.html), [clause 40 note](https://taxguru.in/income-tax/analysis-revised-form-no-3cd-clause-40-accounting-ratios-business-parameters.html)
+
+## Open questions from review
+
+[review S2-50] Confirm current Form 8 fields against the live utility, the audit conclusion where only one threshold is exceeded, exact ITR and tax audit utility validation by year, and regulator-specific non-profit layouts. The MCA instruction kit settles the webform certification test separately.
+
+### Not verified and open questions
+
+- Form 8 was read from a third-party blank copy dated 2018. The current web form on the registrar's portal refused access, so later changes are possible.
+- Form 3CD clause 40 was read from secondary articles.
+- For a business with no regular books, one secondary explainer says ITR-3 asks for sundry debtors, sundry creditors, stock-in-trade and cash balance at 31 March (`R-FS-094`). This was not confirmed from the form.
+- TallyPrime's screen layouts are images in its help pages; the column positions and the captions "Gross Profit c/o" and "b/f" were not confirmed.
+- The ITR-3 headings rest on the department's validation rules, not on the notified form. ITR-5 and ITR-6 balance sheet headings, and presumptive cases other than the four balances, were not researched.
+- The ICAI non-profit guide read is the September 2023 reprint. A later guidance note for non-profits was searched for and not found.
+- Formats prescribed by state public trust, societies and co-operative laws are not covered; each needs a state pack.
+- TallyPrime's on-screen wording for gross profit carried forward and for the balance sheet profit line was not confirmed. NCERT textbooks could not be opened; the T-form rests on ICAI study material.
+- AS 3 was read from the ICAI text of the revised standard, not from the Gazette annexure.

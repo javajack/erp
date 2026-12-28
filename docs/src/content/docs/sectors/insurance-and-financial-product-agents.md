@@ -5,7 +5,9 @@ sidebar:
   order: 22
 ---
 
-This sector pack sits on the finance core. It adds accounts, master fields, documents, posting rules, rate parameters, registers and reports. It does not change the kernel. The law is stated as at 27 December 2026. Points that could not be confirmed are listed under [Not verified and open questions](#not-verified-and-open-questions).
+[pack] SEC-FIN requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. Apply the [layer map](/product/layer-map/) across channels.
+
+This sector pack sits on the finance core. It adds account bindings, master fields, document templates, parameter references, registers and reports. It does not change the kernel. The law is stated as at 27 December 2026. Points that could not be confirmed are listed under [Not verified and open questions](#not-verified-and-open-questions).
 
 Terms used on this page:
 
@@ -34,7 +36,7 @@ The structure, books and visit columns are common practice, not sourced.
 | Loan DSA | Individual, or firm with sub-agents | Back-office staff | Monthly |
 | Stock broker's authorised person | Individual, firm, LLP or company | Owner or clerk | Quarterly |
 
-Many sellers hold several of these at once. One legal entity, one PAN, several principals and several tax treatments: that mix is what the pack must handle.
+Many sellers hold several of these at once. One legal entity, one PAN, several principals and several tax treatments: that mix is what the [core] party and tax services handle.
 
 An individual insurance agent may hold agency with at most one life, one general and one health insurer and one of each single-line insurer (`S-FIN-011`). An AP can be appointed by only one broker on the same exchange and needs the exchange's approval (`S-FIN-037`).
 
@@ -272,7 +274,7 @@ A registered supplier shows reverse-charge invoices in GSTR-1 with the indicator
 
 ### Individual life and health policies
 
-Since 22 September 2025 individual life and health insurance is exempt from GST (`S-FIN-048`). This exempts the premium, not the commission: the agent or broker's service is still taxed, and the insurer cannot take credit of it (`S-FIN-048`). The pack must not treat commission on an exempt policy as exempt.
+Since 22 September 2025 individual life and health insurance is exempt from GST (`S-FIN-048`). This exempts the premium, not the commission: the agent or broker's service is still taxed, and the insurer cannot take credit of it (`S-FIN-048`). [core] The tax engine must not treat commission on an exempt policy as exempt.
 
 ### Input credit
 
@@ -297,7 +299,7 @@ The 6% service scheme needs turnover of ₹50 lakh or less (`01-013`). A scheme 
 | Rewards and benefits | Section 393(1) (old 194R) | 10%, above ₹20,000 (`02-045`) |
 | No valid PAN | Section 397(2) | Higher rate (`02-113`) |
 
-The definition of commission in the Act excludes securities in one of its three limbs (`S-FIN-009`). Whether tax applies to an AP's brokerage share is a point for the accountant; the pack takes the principal's statement as fact and does not compute an expectation unless set.
+The definition of commission in the Act excludes securities in one of its three limbs (`S-FIN-009`). Whether tax applies to an AP's brokerage share is a point for the accountant; [core] the settlement matcher takes the principal's statement as fact and does not compute an expectation unless set.
 
 A resident individual may file a nil-deduction declaration covering insurance commission in Form 121 (`02-105`, `02-285`). A lower-deduction certificate is applied until it expires (`02-112`).
 
@@ -330,7 +332,7 @@ Agency business and commission are excluded from presumptive business taxation (
 - Mutual fund money and units move directly between investor and fund; distributors must not pool them (`S-FIN-034`).
 - An AP may not receive or pay money or securities in its own name (`S-FIN-035`), is paid only by the broker and must not charge clients (`S-FIN-036`).
 - Distributors must not rebate commission (`S-FIN-028`).
-- For insurance agents and DSAs no rule on handling premiums or borrower money was confirmed from a primary source. Design decision: by default the pack books no client money for them either; recording such a receipt is a check at level ask for a reason by default. [decision SWEEP-SEC5-29]
+- For insurance agents and DSAs no rule on handling premiums or borrower money was confirmed from a primary source. Design decision: by default [core] the posting engine books no client money for them either; recording such a receipt is a check at level ask for a reason by default. [decision SWEEP-SEC5-29]
 
 ### Mutual fund specifics
 
@@ -367,19 +369,19 @@ Context only.
 
 ## What the pack contains
 
-| Capability | Provided by | Artefact | Priority |
+| Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Commission, reversal and clawback accounts | Sector pack | Chart overlay | Day one |
-| Registrations, principals, business records | Sector pack | Master extension | Day one |
-| Statement import and matching | Sector pack | Integration, register | Day one |
-| Reverse and forward charge by principal and entity type | Core tax engine, sector rules | Rule-pack parameter, posting rule | Day one |
-| ITC apportionment counting reverse-charge turnover | Core tax engine | Posting rule | Day one |
-| TDS receivable and match | Core | Report | Day one |
-| Sub-agent payouts | Sector pack | Posting rule, document template | Day one |
-| Invoices with registration numbers | Core, sector pack | Document template | Day one |
-| Compliance calendar | Sector pack | Register | Next |
-| Insurer, registrar and lender feeds | Sector pack | Integration | Next |
-| Agent that explains short payments | Built-in agents | Agent skill | Later |
+| Commission, reversal and clawback accounts | [core] | Chart overlay | Day one |
+| Registrations, principals, business records | [core] | Field definitions | Day one |
+| Statement import and matching | [core] | File map, register | Day one |
+| Reverse and forward charge by principal and entity type | [core] | Rule-pack parameter, account bindings | Day one |
+| ITC apportionment counting reverse-charge turnover | [core] | Account bindings | Day one |
+| TDS receivable and match | [core] | Report | Day one |
+| Sub-agent payouts | [core] | Account bindings, document template | Day one |
+| Invoices with registration numbers | [core] | Document template | Day one |
+| Compliance calendar | [core] | Register | Next |
+| Insurer, registrar and lender feeds | [core] | File map | Next |
+| Agent that explains short payments | [core] | Job template | Later |
 
 ## Requirements
 

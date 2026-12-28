@@ -5,6 +5,8 @@ sidebar:
   order: 4
 ---
 
+[core] Rule infrastructure and jurisdiction content. [pack] Industry settings use published extension points.
+
 Configurability has a cost if it is unbounded: upgrades break, agents cannot reason about the system, and support becomes guesswork. The platform offers a ladder. Each rung is more powerful and more controlled than the last, and nothing on any rung can violate a kernel invariant.
 
 ## The ladder
@@ -22,23 +24,23 @@ flowchart TB
 |---|---|---|
 | 1. Settings and capabilities | Turn features on, choose behaviours, layer values by scope | Typed registry; statutory defaults from the pack, with the consequence shown on a change; preview and change sets [decision SWEEP-CMP-26] |
 | 2. Templates and table rows | Print layouts, message templates, approval rows, coding rules, bank rules, account determination rows | Tables have declared inputs and hit policies; conflicts detected; tests run on change |
-| 3. Custom fields and dimensions | Add typed fields to masters and documents; add dimensions with value lists and validity rules | Stable id, type, scale, sensitivity and visibility; exposed automatically in API, MCP, import and reports; never used in statutory logic unless mapped |
-| 4. Custom document types and workflows | Define a document with fields, number series, states and approvals; attach a posting template from allowed events | Must post through the posting engine; cannot write journals directly; statutory document types cannot be altered |
+| 3. Custom fields and dimensions | Add typed fields to masters and documents; add dimensions with value lists and validity rules | Stable id, type, scale, sensitivity and visibility; registered across surfaces under field grants. Statutory use needs a dated mapping [review S4-75] |
+| 4. Custom document types and workflows | Define a document with fields, number series, states and approvals; attach a posting template from allowed events | Use the posting engine. Extend statutory documents in a separate namespace. Keep the source definition and show differences from the official payload [review S4-75] |
 | 5. Formulas and functions | Computed fields, validations, allocation formulas; small functions reacting to events | Restricted expression language first. Functions run in an isolated sandbox with no ambient network, storage, clock or secrets; time and memory budgets per call and per tenant; reviewed before activation, which stays because it is a security control on running code [decision SWEEP-CMP-27] |
 | 6. Apps and connectors | External systems using REST, events and MCP; partner apps listed in a catalogue | OAuth scopes and grants; per-app rate limits; signed provenance, permission diff and revocation for listed apps |
 
-## What can never be customised
+## Firm points and configurable checks
 
-| Invariant | Reason |
+| Control | Treatment |
 |---|---|
 | Double-entry balance and immutability of posted journals | Kernel |
 | Period locks and freeze levels | Control. Customisation cannot bypass them. A posting for a locked date is never refused: an actor with the right to post there posts on the date, and for anyone else it posts in the first open period, linked to the intended date, with a note [decision SWEEP-CMP-8] |
 | The audit trail, including for custom objects and agent actions | Statute for companies; policy for all |
-| Statutory checks and statutory settings | Statute. Customisation cannot remove the check or its record. The check is at level warn, shows the consequence and lets the user go on; the entity may raise it [decision SWEEP-CMP-26] |
+| Statutory checks and statutory settings | Preserve source definitions and recorded history. An authorised entity can change every business level in either direction, including off. Default to warn or ask for a reason where others are protected. Show the consequence [decision SWEEP-CMP-26] [review S4-76] |
 | Tenant and entity isolation | Security |
-| Number-series gaplessness for statutory documents | Statute |
+| Number series | Gaps warn with a missing and voided number report. A series gap cannot be repaired by sharing an identity or reusing a voided number [review S4-76] |
 
-A narrower configuration layer may add restrictions and supply facts; it may not relax an invariant set above it. Every override of a check is recorded and shown on the exception list.
+Apply the five [firm points](/product/flexibility-principle/#what-stays-firm) on every rung. An app cannot supply an invented outside answer, bypass duties, repeat an event or calculate from an invalid exchange rate. Follow [shared checks](/compliance/pack-architecture/#shared-checks) for everything else, including conflicts between layers. Every override is recorded and shown on the exception list. [review S4-76]
 
 ## Custom fields in detail
 
@@ -57,13 +59,23 @@ history: keep_labels
 
 Changing a field from optional to required, or reducing its precision, runs a migration check against existing data and shows the records affected. Going on is a check at level warn; the entity may raise it. Old blank records stay blank, and a value on a posted document is never cut or rounded [decision SWEEP-CMP-28].
 
+Give fields permanent IDs. Renames retain aliases, incompatible types get successor IDs and deletions retire fields. Bind workflow instances to a definition revision. Preview a migration with state mappings, changed approvals and unmapped records. Leave unmapped instances on their original version with review tasks. Required-field checks default to warn. [review S4-77]
+
+Treat `show_on` as a display preference. Intersect app, user, delegated, entity and field grants before exposing schemas, enum values, formulas, tool descriptions, search counts, derived fields or copied data. Propagate sensitivity through dependencies. Refresh schema versions after activation or revocation. Test a cached MCP schema against a revoked payroll grant and treat tenant labels and imported values as data, never instructions.
+
 ## Configuration as code
 
-Everything on rungs 1 to 5 can be exported as a signed bundle of readable files, compared between tenants or between sandbox and production, and applied as a change set. Accounting practices and franchisors use this to maintain a standard setup across many clients or outlets, with drift reports showing where a tenant has departed from the standard.
+Portable definitions on rungs 1 to 5 can be exported [review S4-78] as a signed bundle of readable files, compared between tenants or between sandbox and production, and applied as a change set. Accounting practices and franchisors use this to maintain a standard setup across many clients or outlets, with drift reports showing where a tenant has departed from the standard.
+
+Exclude credentials, personal records, grants and approvals. Remap local references separately per authorised destination. Preview additions, conflicts, drift and permission changes against a pinned revision. Use the [shared commands](/compliance/pack-architecture/#commands-and-jobs) to apply one atomic change per target. A concurrent edit requires a fresh diff. Retrying a failed client leaves successful clients unchanged. [review S4-78]
 
 ## Why not a scripting language everywhere
 
 Incumbent desktop products owe much of their reach to deep customisation languages, and much of their upgrade pain to the same thing. The research on pain points records updates disrupting billing and customisations blocking upgrades (see [pain points](/evidence/pain-points/)). The ladder keeps the 95% case declarative so that pack updates, agents and support all see a system they can understand, and confines code to a sandbox with a contract.
+
+### Function failures
+
+[review S4-79] Pin the function digest, typed inputs and resource limits. Return proposals only. Deliver each event with a stable origin, handler and effect key. Deduplicate across retries and upgrades. Track the causal chain and cap depth and fan-out. On cycles, timeout or invalid output record a redacted failure and offer the normal manual or holding path. A required approval belonging to access rights remains with the authorised person. Test duplicate delivery and a function that triggers its own event.
 
 ## Requirements
 

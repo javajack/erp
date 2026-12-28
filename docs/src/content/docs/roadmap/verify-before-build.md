@@ -5,26 +5,30 @@ sidebar:
   order: 3
 ---
 
+[core] Statutory and integration verification. Each module retains its [operation scope](/product/layer-map/).
+
 This is the working list of doubts. Nothing here should be built into automation until it is settled from a primary source by someone qualified. Items come from three places: gaps the research itself flagged, corrections from the independent audit, and discrepancies found in spot checks.
 
 ## Highest priority
 
 | # | Item | Why it matters | Status |
 |---|---|---|---|
-| 1 | Provident fund wage ceiling of ₹25,000 from 17 September 2026 | Changes payroll contribution for many employees; September 2026 is a split month | PIB and the EPFO FAQ are primary entries (`03-073`, `03-074`, `03-078`); confirm against the gazette and EPFO circulars |
-| 2 | E-invoicing threshold at exactly ₹5 crore | "Exceeds" versus "at or above" decides who is covered | Notification wording uses "exceeds"; portal wording varies. Use strict greater-than and flag exact matches for review |
-| 3 | 30-day invoice registration limit (turnover ₹10 crore and above) | A late invoice cannot be registered at all | Confirmed in advisories; confirm any lowering of the turnover floor |
+| 1 | Provident fund wage ceiling of ₹25,000 from 17 September 2026 | Changes payroll contribution for many employees; September 2026 is a split month | PIB and the EPFO FAQ are primary entries (`03-073`, `03-074`, `03-078`); [review S5-83] Replay the two September segments in one ECR (`S-RSF-019`). Confirm gazette and later circulars |
+| 2 | E-invoicing threshold at exactly ₹5 crore | "Exceeds" versus "at or above" decides who is covered | [review S5-82] Test any preceding financial year from 2017-18. Exactly ₹5 crore alone does not exceed the threshold. Test ₹1 above, earlier qualifying years and exclusions separately (`S-RSF-012`, `S-RSF-013`, `S-RSF-014`). Warn on conflicting portal guidance |
+| 3 | 30-day invoice registration limit (turnover ₹10 crore and above) | Portal reporting may fail independently of coverage | [review S5-82] IRP guidance covers invoices and credit and debit notes (`S-RSF-020`). Warn before submission and preserve the books. Recheck current portal enforcement |
 | 4 | End of compensation cess | Affects rate tables and returns by period | Specified entries nil from 22 September 2025 (`01-271`), listed tobacco and pan masala entries nil from 1 February 2026 (`01-026`). Collection period through 31 March 2026 (`01-270`). Confirm product coverage |
 | 5 | Income-tax Act 2025 form numbers | Statement and certificate numbering changed from 1 April 2026 | Check reported discrepancies in form numbers against the notified rules. The ledger covers specified virtual digital asset cases in Form 141 (`02-098`) and certificates in `02-101` to `02-103` |
 | 6 | Timing of withholding on partner payments when only credited | Decides the deduction date | Statute and departmental guidance read differently; needs professional review |
 | 7 | Movement-document (e-way bill) changes announced for August 2026 and then put on hold | Validations may arrive at short notice | Hold advisory dated 29 July 2026; live API status unverified |
-| 8 | Self-invoice e-invoicing for reverse charge from 1 January 2027 | New document flow days after the research cut-off | Announced; transition treatment of documents straddling the date unverified |
+| 8 | Self-invoice e-invoicing for reverse charge from 1 January 2027 | New document flow days after the research cut-off | [review S5-82] Notified for covered recipients including qualifying unregistered reverse-charge supplies and service imports. Test INV-01 v1.2 separately (`R-CMP-021`, `S-RSF-015`, `S-RSF-016`). Transition cases remain open |
 | 9 | Labour code state rules | Wage definition, working hours and registers vary by state as rules are notified | Central rules notified May 2026; state positions mixed and partly unverified |
-| 10 | Personal-data rules main obligations on 13 May 2027 | Notice, consent, breach and retention duties | A shorter period was proposed (`12-033`). Check the reported January 2026 consultation and confirm the operative date (`10-009`, `10-189` audit) |
+| 10 | Phased personal-data duties under the November 2025 instruments [review S5-83] | Notice, consent, breach and retention duties | Compare immediate, one-year and 18-month Act groups with the Rules timetable (`S-RSF-004`, `S-RSF-005`). A shorter period was proposed (`12-033`). Check the reported January 2026 consultation and confirm the operative date (`10-009`, `10-189` audit) |
 
 ## By topic
 
 ### GST
+
+[review S5-82] Replay supply, payment and invoice dates across 22 September 2025 including listed exceptions (`S-RSF-018`). Compare the resulting time of supply and rates to the dated item notifications. For the 1 November 2026 Rule 54(1A) change test service attribution to one distinct person and to several (`S-RSF-017`). Reconcile allocations to one original credit.
 
 - State-level thresholds for intra-state movement documents: the only table found was a secondary source, marked unverified. Build as per-state pack data with a named source for each state.
 - Recommendations of the GST Council that are not yet law (return correction mechanism, rule changes targeted for April 2027): announced only.
@@ -37,7 +41,7 @@ This is the working list of doubts. Nothing here should be built into automation
 - Old-to-new section mapping is confirmed only for the subset in the official guide; other mappings come from secondary concordances.
 - The legacy collection-at-source sub-sections were mis-described in two claims (audit corrections 02-148, 02-235). Historical periods must be modelled from the legacy text.
 - Non-resident rates need a full review of treaty, surcharge and cess treatment. The ledger covers specific treaty cases (`02-061`, `02-066`).
-- Correction windows for old-regime statements after the transition.
+- [review S5-83] Replay the same employee across the 1 April 2026 transition. Keep the earlier forms on old-period corrections (`S-RSF-011`). Test new salary Forms 138 and 130, and perquisite reporting at and just above the salary boundary (`S-RSF-008`, `S-RSF-009`, `S-RSF-010`). Verify correction windows separately by original due period.
 - Small-supplier disallowance: the 2025 Act §37(1), (2)(g) and (3) records the actual-payment test from 1 April 2026 (`02-219`). Confirm its application.
 - Small-supplier half-yearly return: the 2024 Order and item 3 fields have primary sources (`02-221`, `02-222`). Verify the half-year due dates from the Order as `02-223` is secondary.
 - Registrar form versions, validation rules and periodic KYC cohorts.
@@ -48,7 +52,7 @@ This is the working list of doubts. Nothing here should be built into automation
 - The state table for professional tax and labour welfare fund is a research register: 61 of 321 payroll claims are low confidence, mostly here. Every state row needs local confirmation.
 - Overtime thresholds in state shops Acts after the labour codes.
 - Notified cap for leave encashment exemption; mixed-income surcharge cases.
-- Insurance-scheme benefit ceilings changed in 2026 (audit note on 03-051).
+- [review S5-91] Do not infer a benefit limit from a membership test. From 21 November 2026 the ESI membership ceiling is ₹21,000 monthly generally and ₹25,000 for the specified disability class (`S-RSF-024`). Test entry below, at and above both limits and a continuing member separately. Recheck the benefit issue in the audit note on 03-051.
 - Treatment of international workers.
 
 ### Accounting
@@ -90,7 +94,7 @@ This is the working list of doubts. Nothing here should be built into automation
 | Review | Chartered accountant or lawyer | Sign-off recorded on the pack version |
 | Label | System | Certainty moves from unverified or interpreted to verified |
 
-Until then the platform's own rule applies: unverified content may be shown to people with its label, but never drives posting, filing or blocking.
+[review S5-84] Show unverified content with its label. It cannot supply an automated determination. Keep the event, show a warning with reporting consequences, accept a manual value or a provisional holding entry with a task and record overrides. Use ask for a reason for F10.
 
 ## From the invoice and payables scenarios
 
@@ -145,3 +149,7 @@ Until then the platform's own rule applies: unverified content may be shown to p
 | [Accounting](/roadmap/verify-before-build/#accounting) | Which loss allowance model applies outside Ind AS, and when is incurred loss required? |
 | [Scope and non-goals](/start/scope-and-non-goals/) | Which licensing requirements apply separately to audit, advice and return filing? |
 | [Scope and non-goals](/start/scope-and-non-goals/) | Which lending and insurance activities need licences? The payment aggregator review covered a different activity. |
+
+## Open questions from review
+
+[review S5-84] Which transition rule covers a December self-invoice reported in January, and what does each IRP currently accept? Verify newer enforcement notices, item-level GST and state overlays, the remaining labour-code state rules, legacy correction windows and any revised DPDP commencement instrument.

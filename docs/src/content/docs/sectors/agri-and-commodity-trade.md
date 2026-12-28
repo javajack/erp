@@ -5,7 +5,9 @@ sidebar:
   order: 14
 ---
 
-This page specifies configuration and thin additions over the core books; the [posting engine](/core/posting-engine/) does not change. Law is as at 27 December 2026. Rates and limits are [rule-pack parameters](/adaptability/rule-packs/).
+[pack] SEC-AGR requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. See [operation owners](#what-the-pack-contains) for [module: inventory], [module: manufacturing]. Apply the [layer map](/product/layer-map/) across channels.
+
+This page specifies configuration over the core books; the [posting engine](/core/posting-engine/) does not change. Law is as at 27 December 2026. Rates and limits are [rule-pack parameters](/adaptability/rule-packs/).
 
 Terms used here. A commission agent (arhtiya) sells a farmer's produce for a commission. A mandi is a regulated market yard. SNF means solids-not-fat in milk. FPO means farmer producer organisation. RCM (reverse charge) means the buyer pays the GST.
 
@@ -296,19 +298,19 @@ Haryana's government forms show that dealers keep hand-numbered sale vouchers an
 
 ## What the pack contains
 
-| Capability | Provided by | Artefact | Priority |
+| Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Ledgers, documents, tax | Core | Configuration | Day one |
-| Agency accounting and settlement | Sector pack | Posting rules and voucher templates | Day one |
-| Lot, weighment and deductions | Inventory module plus pack | Extensions and register | Day one |
-| Farmer advances and interest | Sector pack | Sub-ledger and rules | Day one |
-| RCM and cash-limit checks | Core plus pack parameters | Rules | Day one |
-| State market fee and forms | State rule pack | Parameters and templates | Next |
-| Milk collection and rate chart | Sector pack | Register and integration | Next |
-| Storage billing and warehouse receipts | Inventory module plus pack | Register | Next |
-| Input dealer registers and PoS | Sector pack | Registers and integration | Next |
-| Mill job work and yield | Manufacturing module plus pack | BOM and registers | Later |
-| Agent skill for settlement and reminders | Sector pack | Agent skill | Later |
+| Ledgers, documents, tax | [core] | Configuration | Day one |
+| Agency accounting and settlement | [core] | Account bindings and voucher templates | Day one |
+| Lot, weighment and deductions | [module: inventory] | Extensions and register | Day one |
+| Farmer advances and interest | [core] | Statement and parameters | Day one |
+| RCM and cash-limit checks | [core] | Parameters | Day one |
+| State market fee and forms | [core] | Parameters and templates | Next |
+| Milk collection and rate chart | [core] | Register and File map | Next |
+| Storage billing and warehouse receipts | [core] [module: inventory] | Register | Next |
+| Input dealer registers and PoS | [core] | Registers and File map | Next |
+| Mill job work and yield | [module: manufacturing] | BOM and registers | Later |
+| Agent skill for settlement and reminders | [core] | Job template | Later |
 
 See [pack architecture](/compliance/pack-architecture/) and [external sub-ledgers](/core/external-subledgers/).
 
@@ -358,7 +360,7 @@ Checks named here are at the default level and the entity may raise them. When a
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-AGR-R-022 | [India] The pack must take produce rates from rule-pack parameters keyed by HSN and packaging state. | `S-AGR-001`, `S-AGR-002`, `S-AGR-007`, `S-AGR-008` |
+| SEC-AGR-R-022 | [India] [core] The tax engine must take produce rates from rule-pack parameters keyed by HSN and packaging state. | `S-AGR-001`, `S-AGR-002`, `S-AGR-007`, `S-AGR-008` |
 | SEC-AGR-R-023 | [India] Loose cereals must be exempt, pre-packaged and labelled packs up to 25 kg or 25 litre must be taxed (5%), and packs above 25 kg or 25 litre must be exempt. | `S-AGR-002`, `S-AGR-003`, `S-AGR-004`, `S-AGR-007` |
 | SEC-AGR-R-024 | [India] Seed must be exempt only when flagged as seed quality for sowing; the same commodity sold as grain must follow grain rules. | `S-AGR-005` |
 | SEC-AGR-R-025 | [India] Fertilisers, bio-pesticides and other pesticides must use separate rate parameters (5%, 5%, 18%). | `S-AGR-009`, `S-AGR-010` |

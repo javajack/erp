@@ -5,6 +5,8 @@ sidebar:
   order: 3
 ---
 
+[pack] SEC-PHA requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. See [operation owners](#what-the-pack-contains) for [module: trade], [module: inventory], [module: point of sale]. Apply the [layer map](/product/layer-map/) across channels.
+
 This page specifies the pharmacy sector pack. Figures are as the law and our sources stood on 27 December 2026. Every statutory number is a rule-pack parameter with effective dates, never a constant in code. See [Rule packs](/adaptability/rule-packs/).
 
 Terms used here:
@@ -114,7 +116,7 @@ See the [chart of accounts library](/core/chart-of-accounts/).
 ### Stock valuation and timing
 
 - Value stock by batch at cost. For income tax, inventory is at the lower of actual cost and net realisable value under notified standards (`15-130`); the listed cost formulae include specific identification, FIFO and weighted average (`15-132`).
-- FEFO is a picking order, not a valuation method. The pack keeps the two settings apart. Design decision.
+- FEFO is a picking order, not a valuation method. [module: inventory] Inventory keeps the two settings apart. Design decision.
 - Expired stock cannot be sold (`S-PHA-017`), so its net realisable value is only what can be recovered from the supplier.
 - Revenue is recorded at the counter sale or at despatch to the retailer. A supplier claim is recorded as an asset only when the supplier's terms allow it; otherwise the stock is written down. Design decision.
 
@@ -381,7 +383,7 @@ Schedule membership must therefore be an effective-dated table.
 - Stock moved between outlets on one GSTIN is a location transfer. Between GSTINs it is a supply (J10; `15-275`).
 - A chain buys centrally and moves short-dated stock between outlets (`05-193`, `15-067`). Moving drugs between two legal entities is a wholesale sale and needs the sender to hold a wholesale licence; this is our reading of the licence conditions and should be confirmed.
 - A franchisee is normally the seller of its own stock. The brand's royalty or fee is a service invoice. See [organisation patterns](/multi-entity/patterns/), patterns 13, 14 and 19.
-- A C&F agent's stock belongs to the principal until invoiced. The pack keeps it outside the agent's inventory value.
+- A C&F agent's stock belongs to the principal until invoiced. [module: inventory] Custody excludes it from the agent's inventory value.
 
 ## Reports
 
@@ -409,25 +411,26 @@ The prescriber and company-wise reports are common practice, not sourced.
 
 ## What the pack contains
 
-| Capability | Provided by | Kind of artefact | Priority |
+| Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Batch and expiry stock, FEFO | Inventory module | Master extension | Day one |
-| Counter billing with MRP and loose sale | Point of sale module | Document template | Day one |
-| Drug schedule master, salt and substitute search | Sector pack | Master extension | Day one |
-| Licence master and expiry alerts | Sector pack | Master extension | Day one |
-| Retail and wholesale memo formats | Sector pack | Document template | Day one |
-| Prescription, H1 and X registers | Sector pack | Register | Day one |
-| Price control checks | Sector pack | Rule-pack parameter | Day one |
-| Expiry and breakage returns, both routes | Sector pack on selling and buying | Posting rule, document | Day one |
-| Schemes, free quantity, claims | Selling and buying module plus sector pack | Posting rule | Day one |
-| Exempt drug flag and rule 42 | Core tax engine, sector data | Rule-pack parameter | Day one |
-| Chart overlay | Sector pack | Chart overlay | Day one |
-| Supplier invoice and price list import | Sector pack | Integration | Next |
-| Marketplace settlement feed | Core external feeds | Integration | Next |
-| C&F principal statements | Sector pack | Report | Next |
-| Barcode and QR capture | Inventory module | Integration | Next |
-| Narcotic forms for medical institutions | Sector pack | Register | Next |
-| Expiry claim and reorder agents | Sector pack | Agent skill | Later |
+| Batch and expiry stock, FEFO | [module: inventory] | Field definitions | Day one |
+| Counter billing with MRP and loose sale | [core] [module: point of sale] | Document template | Day one |
+| Drug schedule master, salt and substitute search | [core] | Field definitions | Day one |
+| Licence master and expiry alerts | [core] | Field definitions | Day one |
+| Retail and wholesale memo formats | [core] | Document template | Day one |
+| Prescription, H1 and X registers | [core] | Register | Day one |
+| Price control checks | [core] | Rule-pack parameter | Day one |
+| Expiry and breakage returns, both routes | [core] [module: trade] | Account bindings, document template | Day one |
+| Schemes, free quantity, claims | [core] [module: trade] | Account bindings | Day one |
+| Exempt drug flag and rule 42 | [core] | Rule-pack parameter | Day one |
+| Chart overlay | [core] | Chart overlay | Day one |
+| Supplier invoice import (SEC-PHA-R-060) | [core] [Bill capture](/core/documents/#purchase-bill-capture) | [pack] Supplier file map | Day one |
+| Price list import | [module: trade] | [pack] Column map | Next |
+| Marketplace settlement feed | [core] | File map | Next |
+| C&F principal statements | [core] | Report | Next |
+| Barcode and QR capture | [module: inventory] | File map | Next |
+| Narcotic forms for medical institutions | [core] | Register | Next |
+| Expiry claim and reorder agents | [core] [module: inventory] | Job template | Later |
 
 ## Requirements
 
@@ -488,7 +491,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-PHA-R-060 | A purchase bill must be enterable without retyping: from the supplier's file (CSV or spreadsheet), from the e-invoice data of a registered supplier, or from a photo or PDF read by the system. Each line is matched to an item by the supplier's code, then barcode, then name, pack and MRP; batch, expiry, MRP, PTR, free quantity and scheme discount are carried per line. A line that cannot be matched, or whose MRP, rate or expiry differs from the last purchase beyond a set tolerance, is shown for a person to confirm and is not posted silently. The same supplier bill number from the same supplier in the same year is a check at level warn. The bill total must agree with the supplier's total to the rupee or the difference is shown before posting. | Design decision: answers the daily purchase-entry load; added in audit |
+| SEC-PHA-R-060 | A purchase bill must be enterable without retyping: from the supplier's file (CSV or spreadsheet), from the e-invoice data of a registered supplier, or from a photo or PDF read by the system. Each line is matched to an item by the supplier's code, then barcode, then name, pack and MRP; batch, expiry, MRP, PTR, free quantity and scheme discount are carried per line. A line that cannot be matched, or whose MRP, rate or expiry differs from the last purchase beyond a set tolerance, is shown for a person to confirm and is not posted silently. For distinct bills with similar numbers [ask for a reason](/workflows/purchases-and-payables/) by default. Apply F5 on conflicting levels and record the override. One original still posts once. The bill total must agree with the supplier's total to the rupee or the difference is shown before posting. | Design decision: answers the daily purchase-entry load; added in audit |
 | SEC-PHA-R-032 | A purchase must record supplier licence number, batch, expiry and manufacturer per line, and give each purchase bill the licensee's own serial number in date order. A missing detail is marked "not recorded" and raised as an exception; the purchase is still booked. [decision SWEEP-SEC2-27] | `S-PHA-007`, `S-PHA-057` |
 | SEC-PHA-R-033 | Free quantity on an invoice must enter stock and spread the line cost over billed and free units. | Design decision: true unit cost |
 | SEC-PHA-R-034 | Schemes must be dated, by item and party, and must record who funds them so the claim on the company is raised. | `S-PHA-055`, Design decision: claim follows funding |
@@ -541,7 +544,7 @@ The entity may raise any check named below. Overrides are recorded as described 
 1. **Sale return after month end of a batch that has since expired.** Accept against the original bill, place in non-saleable stock by default; moving it back to saleable is a check at level ask for a reason by default, and the screen states that no drug may be sold or stocked after expiry (`S-PHA-017`). The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC2-12] Credit note within the time limit: Dr sales returns ₹200, Dr output CGST ₹5, Dr output SGST ₹5, Cr cash ₹210. Then claim on the supplier or write off.
 2. **Expiry return after the credit-note cut-off.** Supplier issues a financial note: Dr stockist payable ₹2,100, Cr expiry claims ₹2,000, Cr claim difference income ₹100 if the supplier pays tax-inclusive by agreement. No tax lines (`15-145`). The retailer still tests whether credit must be reversed on goods it no longer holds; a person decides.
 3. **Supplier accepts only 70% of the claim.** Dr stockist payable ₹1,470, Dr expiry loss ₹600, Cr expiry claims ₹2,000, Cr input CGST ₹35, Cr input SGST ₹35, when the credit note carries tax on ₹1,400. The ₹600 stock also needs its ₹30 credit reversed if destroyed (`01-217`).
-4. **Replacement instead of credit.** Receive new batches against the claim: Dr pharmacy stock ₹2,000, Cr expiry claims ₹2,000. The tax document for the replacement needs a decision; the pack must not post it silently.
+4. **Replacement instead of credit.** Receive new batches against the claim: Dr pharmacy stock ₹2,000, Cr expiry claims ₹2,000. The tax document for the replacement needs a decision; [core] the tax engine must not post it silently.
 5. **Same item with two MRPs after a price change.** Each batch keeps its MRP. The counter picks FEFO and prints the batch's MRP, subject to the lower current ceiling (`S-PHA-036`).
 6. **Ceiling price falls while old stock is on the shelf.** List affected batches. Billing above the new permitted price is a check at level ask for a reason by default (`S-PHA-031`, `S-PHA-036`); the screen states in plain words that the price is above the new permitted price. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC2-13]
 7. **Pharmacist absent.** Billing a prescription line is a check at level ask for a reason by default, and the screen states that the law requires prescription supply to be by or under a registered pharmacist; non-prescription items are sold without one (`S-PHA-001`). The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC2-30]

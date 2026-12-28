@@ -5,6 +5,8 @@ sidebar:
   order: 11
 ---
 
+[core] Finance workflow. Operational inputs follow the [module contract](/modules/module-contract/) or the assigned feed.
+
 ## Budgets
 
 | Feature | Detail |
@@ -39,6 +41,12 @@ The check counts actuals plus approved-but-unposted commitments. The level is se
 
 Forecasts state their assumptions in plain language and are regenerated on schedule. An agent maintains them and explains what moved since the last version.
 
+### Daily cash calendar
+
+[review S3-49] Start with reconciled available cash by account, separating restricted money, clearing, undrawn facilities and stale feeds. Show dated receipts by expected payment, promise and delay scenario against supplier deadlines, payroll, tax, BSP and loan dates. Replace each forecast slice as it becomes committed, paid or financed. Exclude internal transfers from consolidated flows. Show the first shortfall day, peak gap and eligible invoices for [financing](/workflows/loans-and-capital/#financing-an-invoice).
+
+Estimate each customer's funding cost by summing daily positive attributable outflows still unfunded times the stated annual funding rate divided by the day basis. Include tax paid before collection and credit receipts once. Label unassigned costs, uncertainty and assumed collection dates. Preserve forecast versions and compare each to bank actuals. Scenarios post no actual journals.
+
 ## Detailed rules
 
 The finance administrator sets budgets' control modes and the budget settings below; each change is dated and audited.
@@ -57,17 +65,18 @@ The finance administrator sets budgets' control modes and the budget settings be
 | Actuals | Debits less credits on the account and dimension |
 | This document | Its net debit |
 
+- [review S3-50] Compute the proposed state after releasing converted quantities in their original periods. For a 100 order partly billed for 40 at expected price, show 60 committed and 40 actual. Recheck all affected annual and period limits under ordered locks including overlapping scopes and the active version. Show each result. Apply the more permissive rule on conflicting controls with warning and audit. Never grant approval rights through a budget override.
 - The components in the table are added together and the sum is compared with the limit; they are never compared with it one by one. [gap GP-B-003]
 - Each commitment is placed in a period by its own date: the request date for a request and the order date for an order. [gap GP-C-004] A request quantity not yet ordered must be converted to the unit in which the estimated rate is stated before it is multiplied. [gap GP-C-004] A foreign amount is converted to functional currency at the order's rate for an order, and at the rate for the request date for a request. [gap GP-C-004] A commitment that is closed, stopped, rejected or cancelled releases its amount at once. [gap GP-C-004]
 - The annual test counts items dated within the fiscal year. The monthly test counts those from the start of the year to the end of the posting date's month, so later-dated actuals of the same fiscal year are left out. [gap GP-B-004] An amount that has moved from request to order to bill counts once. [gap GL-A-104]
 - A limit is exceeded only when the total less the limit, rounded to the currency precision, is above zero; reaching it exactly is allowed. A document that does not increase the amount used, such as a credit or reversal, is not tested. [gap GL-A-104]
-- The test runs when a request or order is approved and when a bill or journal posts. It runs inside that transaction with the budget's balances locked, so two concurrent documents cannot both use the same remainder; the later one is tested against the first. [gap GL-A-104] Where a clash between concurrent operations on the same budget stops one of them, it must return a distinct, retryable conflict result, never an over-budget refusal. Retrying with the same idempotency key must be safe. [gap GP-C-005]
+- The test runs when a request or order is approved and when a bill or journal posts. It runs inside that transaction with the budget's balances locked, so two concurrent documents cannot both use the same remainder; the later one is tested against the first. [gap GL-A-104] Where a clash between concurrent operations on the same budget stops one of them, it must return a distinct, retryable conflict result, never an over-budget refusal. [review S3-116] Retryable contention leaves the original command pending for resumption. Use the same key within the operation, including after worker replacement. Retrying with the same idempotency key must be safe. [gap GP-C-005]
 - Every change that increases an approved commitment (an amendment, an added line, a higher quantity or rate, or a re-opening) must be tested again for the increase. [gap GP-A-005]
 - The test applies to the final lines, after [splits](/core/dimensions-and-books/#splits-and-allocation-shares) and derived lines. It must not apply to closing journals or to reversals made by period close. [gap GP-A-006]
 
 ### Budget records and versions
 
-- A budget line must name accounts and dimension values that belong to its entity. Otherwise saving must be refused, naming the field. An amount of zero or less is a check at level warn. [gap GP-A-001] [decision SWEEP-WF-2]
+- A budget line must name accounts and dimension values that belong to its entity. Never apply another entity's records. Warn on missing mapping and keep a local draft with the unresolved field. [review S3-116] An amount of zero or less is a check at level warn. [gap GP-A-001] [decision SWEEP-WF-2]
 - Only one version of a budget controls at a time. A second budget for the same entity, account or account group, dimension values and period, overlapping even by one day, is a check at level warn; a revision of the same budget is not a second budget, and cancelled budgets are ignored. Where two such budgets cover a line, the one that leaves more remaining applies, and the result says so. Two concurrent saves must not leave one budget with two controlling versions. [gap GP-A-002] [decision SWEEP-WF-3]
 - While a revision is in draft or awaiting approval, the earlier approved version must keep controlling. Approving the revision switches control to it in one atomic step. [gap GP-B-006]
 - Activating a budget or a revision whose annual amount is below the amount already used (as counted in [what counts against a limit](#what-counts-against-a-limit)) must show the used amount. [gap GP-A-003] Activation is then a check at level warn by default: the user may go on, and the shortfall is recorded. An amount equal to the used amount passes. The test runs at every activation, revisions included. [gap GP-A-003] [decision SWEEP-WF-4]

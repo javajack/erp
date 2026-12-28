@@ -1,11 +1,13 @@
 ---
 title: "Migration and onboarding"
-description: "Getting a business from its current system to live books in a day, with proof that nothing was lost."
+description: "Moving from source books to live accounts with opening balances, exceptions and a signed reconciliation."
 sidebar:
   order: 5
 ---
 
-Switching cost is the incumbents' strongest defence. Onboarding is therefore a product, run by the Onboarding agent and verified by tie-outs a CA can sign.
+[core] Shared infrastructure. Connected operations keep their [registered owner](/product/layer-map/#operation-contract).
+
+[review S5-98] A clean opening can target same-day setup. Show rehearsal time, unresolved sources and rejected rows separately. An accepted difference remains a difference. Onboarding is therefore a product, run by the Onboarding agent and verified by tie-outs a CA can sign.
 
 ## Paths in
 
@@ -20,7 +22,7 @@ Switching cost is the incumbents' strongest defence. Onboarding is therefore a p
 
 ## What is migrated, and how deep
 
-The **cut-over date** is the first day on which the platform is the book of record. Balances are taken as at the end of the day before. An entity that turns on the [inventory module](/modules/inventory/) needs a cut-over date that starts a period.
+The **cut-over date** is the first day on which the platform is the book of record. Balances are taken as at the end of the day before. [review S5-46] For the [inventory module](/modules/inventory/) default to a period start. A different date is a check at level ask for a reason. Throughout, balances and stock at cut-over mean immediately before the first live business day. Include source vouchers strictly before that day and live activity from that day. Use one entity calendar and show the boundary in the signed report.
 
 The customer chooses one of three depths. The choice is recorded on the migration.
 
@@ -30,12 +32,13 @@ The customer chooses one of three depths. The choice is recorded on the migratio
 | Opening balances | As at the cut-over date | As at the start of the current financial year | As at the start of the earliest year imported |
 | Open bills | One unsettled item per party and side, with no bill detail | Bill by bill at the opening date, then every later allocation | Same, from the earliest year |
 | Stock with batches | Quantity and value at the cut-over date | Same, and earlier stock movements as read-only history | Same |
-| Vouchers | None | Current financial year up to the cut-over date | Every year the source holds |
+| Vouchers | None | Current financial year before cut-over | Every imported year before cut-over [review S5-46] |
 | Year-to-date figures for thresholds | Entered and confirmed | Derived from the imported vouchers | Derived |
 | Receivables and payables tie by | Party | Party and bill | Party and bill |
 
 - Design decision: the second depth is the default. It keeps ageing, statements and threshold tests working without bringing in old years.
 - Every depth keeps the source export files and their hashes with the migration. A registered person who must keep accounts under GST keeps them for 72 months from the annual return due date, longer while proceedings are open (`M-MIG-056`). The platform does not treat a partial import as a replacement for the source books.
+- [core] Apply [K5 to K7](/core/ledger-kernel/#invariants) to every imported opening, voucher and correction. Test a locked bill with and without backdating rights. Check the sub-ledger source, party and bill reference for AR and AP, tax identity for tax controls and special rights for manual control lines. Warn on missing detail and offer unassigned postings with a linked correction task. Archive read-only copies outside posting coverage. Never replay a balance covered by an opening.
 - Full history is loaded oldest year first: the opening entry, then that year's vouchers, then its [year-end close](/workflows/period-close/#year-end), then the next year. An opening entry entered after a year-end close is not refused. An actor with the right to post there posts it on its date; for anyone else it posts in the first open period, linked to the intended date, with a note ([opening entries](/core/posting-rule-catalogue/#opening-entries)). [decision SWEEP-R3-11]
 - Design decision: imported vouchers carry the accounts, amounts and tax lines recorded in the source. Posting rules and the tax engine do not recompute them. Each imported journal must still balance and satisfy the [ledger invariants](/core/ledger-kernel/#invariants).
 
@@ -58,7 +61,7 @@ flowchart LR
 |---|---|
 | Detect | Entity type, registrations, financial year, chart structure, voucher types, tax ledgers, bill-wise details, cost centres |
 | Map | The agent proposes account mappings to the template chart using names, groups and usage; suspense, miscellaneous and unmatched parents are never auto-mapped |
-| Preserve | Original ids, names, voucher numbers and dates are kept as external references, searchable forever |
+| Preserve | Original ids, names, voucher numbers and dates are kept as external references, searchable under retention and access policies [review S5-52] |
 | Order | Masters first, then opening balances, then open items, then vouchers |
 | Dry run | Everything is validated and posted in a scratch ledger; nothing touches the books |
 | Commit | One job, resumable, idempotent |
@@ -76,7 +79,7 @@ Rules for reading Tally:
 - Export masters first, then vouchers (`M-MIG-008`).
 - Where closing balances of one period are to load as opening balances of the next, use XML; the export option for this exists for XML only (`M-MIG-006`).
 - In Tally.ERP 9, switch on bill-wise, cost centre and inventory details before exporting vouchers (`M-MIG-007`). A voucher file in which a ledger that is kept bill-wise has no bill lines is not rejected. Those amounts are loaded as on-account balances (not set against any bill), with an exception (an item on a list that someone must look at and clear) [decision SWEEP-R4-15].
-- Resolve the source's data exceptions first. Records with exceptions do not take part in its reports and cannot be exported to another machine (`M-MIG-027`).
+- [review S5-98] Warn on source exceptions and list excluded counts and totals where known. Offer correction at source or a reconciled opening bridge. Records with exceptions do not take part in its reports and cannot be exported to another machine (`M-MIG-027`).
 - A live connector sends export requests only and always names the company. The same interface accepts imports that change the books (`M-MIG-010`), and a request with no company acts on whichever is active (`M-MIG-012`). The port is never opened to an untrusted network.
 - Changes after the first load are found by exporting the whole period again and comparing by voucher identifier (`M-MIG-014`). The marked-voucher export leaves out deletions (`M-MIG-028`), so it is not used alone.
 
@@ -162,7 +165,7 @@ Tally has 28 predefined groups, 15 primary and 13 sub-groups (`M-MIG-001`), with
 | Secured Loans | Loans (Liability) | L171, L172 or L174 | Current portion is derived from due dates |
 | Unsecured Loans | Loans (Liability) | L170, L173 or L175 | Related-party flag is asked |
 | Current Liabilities | Primary | Liability by ledger: L129 to L145 | Never mapped as a whole |
-| Duties & Taxes | Current Liabilities | Tax accounts by component: A043 to A051, L146 to L158, L160 to L162 | One source ledger may split by registration and component; debit balances may be credits receivable |
+| Duties & Taxes | Current Liabilities | Tax accounts by component: A043 to A057, L146 to L164. Separate tax suffered, deposits, refunds, collected tax and deductions payable by nature [review S5-48] | One source ledger may split by registration and component; debit balances may be credits receivable |
 | Provisions | Current Liabilities | L164, L178 to L184 | By ledger |
 | Sundry Creditors | Current Liabilities | Payable control L122 to L127 | Each ledger becomes a party, not an account |
 | Fixed Assets | Primary | Property and intangibles A080 to A113, with accumulated depreciation | An asset register is loaded as well |
@@ -174,7 +177,7 @@ Tally has 28 predefined groups, 15 primary and 13 sub-groups (`M-MIG-001`), with
 | Sundry Debtors | Current Assets | Receivable control A017 to A022 | Each ledger becomes a party |
 | Cash-in-hand | Current Assets | A001 or A002 | One cash account record per ledger |
 | Bank Accounts | Current Assets | A004 or A005 | Account number and IFSC are asked if absent |
-| Misc. Expenses (ASSET) | Primary | No library role | The CA decides the treatment before mapping |
+| Misc. Expenses (ASSET) | Primary | No library role | Propose for CA review, unassigned meanwhile [review S5-47] |
 | Suspense A/c | Primary | Never auto-mapped | Cleared in the source, or mapped by a person with a reason |
 | Branch / Divisions | Primary | A316 or L318 | A branch with its own company file is merged by entity and branch |
 | Sales Accounts | Primary | Income R216 to R221; returns R235 | By ledger and kind of goods |
@@ -184,10 +187,10 @@ Tally has 28 predefined groups, 15 primary and 13 sub-groups (`M-MIG-001`), with
 | Direct Expenses | Primary | X248 to X250, X252, X278 to X282 | By ledger |
 | Indirect Expenses | Primary | Expense X258 to X311 | By ledger; miscellaneous is reviewed |
 
-- A user-created group becomes a group account under the node its predefined ancestor maps to. A new primary group needs a person to give it a type.
+- A user-created group becomes a group account under the node its predefined ancestor maps to. Offer human classification of a new primary group. Carry unmapped amounts in unassigned postings with a warning and task [review S5-47].
 - A renamed predefined group is recognised by its reserved identity in the export where present, otherwise a person confirms it.
 - A ledger becomes a posting account, except party ledgers, which become [parties](/core/master-data/#party) on a control account.
-- The Profit & Loss A/c balance goes to retained earnings (E196) for a company, or to the owners' capital or fund for other entities.
+- Only brought-forward profit not already closed into capital or reserves goes to retained earnings (E196) for a company, or to the owners' capital or fund for other entities. Reconcile current profit to imported income and expense. Exclude a computed current profit subtotal from opening equity when those lines are loaded [review S5-48].
 
 ## Voucher types to documents
 
@@ -202,7 +205,7 @@ TallyPrime help gives 24 predefined voucher types and other pages give other cou
 | Receipt | Receipt | Allocations become settlements |
 | Payment | Payment | Same |
 | Contra | Own-account transfer | Between bank and cash accounts |
-| Journal | Manual journal | A journal that only allocates bills becomes a settlement and its journal |
+| Journal | Manual journal | Allocation alone links existing open items. Bring in only actual source ledger movements once [review S5-48] |
 | Sales Order, Purchase Order | Sales order, purchase order | Only open quantities are active; neither posts |
 | Delivery Note, Receipt Note | Delivery, goods receipt | Unbilled ones are carried as open at cut-over |
 | Rejections In, Rejections Out | Customer return, supplier return | |
@@ -233,10 +236,11 @@ The target is described in [open items](/core/open-items/).
 | Agst Ref with no matching bill | Held in review; never dropped and never matched by guess |
 | Voucher file with no bill lines for a bill-wise ledger | On-account balances on the party, with an exception [decision SWEEP-R4-15] |
 
+- [review S5-89] Replace the opening receivable or payable control total with its bill and on-account detail once, or clear an explicit opening bridge once. Test a ₹100 debit control with two open bills ₹60 and ₹30. Keep ₹10 on account and flag it. The ledger remains ₹100. Keep advances and opposite-side credits distinct. Do not layer detail on a second ₹100 opening.
 - An opening bill in Tally.ERP 9 takes the last date of the previous period as its bill date unless someone typed one (`M-MIG-021`). Bills on that date are flagged, because ageing may be wrong.
 - Migration never matches oldest-first on the source's behalf. An unallocated amount stays unallocated.
 - Opening items follow the [opening item rules](/core/open-items/#opening-items): a new party is created only after review, refused rows go to the rejection log, and the batch is compared with the control accounts; a difference follows the [gates on the final load](#gates-on-the-final-load) [decision SWEEP-R4-15].
-- A foreign-currency bill carries its original amount, currency and rate. Where the source gives only the rupee figure, a person supplies the currency amount.
+- A foreign-currency bill carries its original amount, currency and rate. Where the source gives only the rupee figure, keep that as the known book amount with a warning. Ask for the original currency amount and positive rate before conversion [review S5-47].
 
 ## Cost centres, godowns and batches
 
@@ -264,8 +268,8 @@ From TallyPrime 3.0 one company can hold several registrations (`M-MIG-026`). So
 |---|---|---|
 | Company with one registration | One legal entity, one registration | |
 | Company with several registrations | One legal entity, several registrations | Vouchers and series keep their registration |
-| Several companies with one PAN | One legal entity with several registrations or branches | A person confirms; balances between them are shown and eliminated by entry |
-| Companies with different PANs | Separate legal entities | Never merged |
+| Several companies with one PAN | Propose grouping only after checking legal identity and overlapping exports [review S5-89] | Confirm whether each file is a branch, registration, backup or separate book. Reconcile reciprocal balances and eliminate only evidenced internal pairs by linked entry |
+| Companies with different PANs | Default to separate legal entities [review S5-98] | A suspected identifier error asks for a reason and identity evidence. Preserve original identifiers. Only combine records established as the same entity within authorised scope |
 | Party ledger GSTIN and registration type | Party registration with state and validity | Format and checksum are tested; failures are reviewed |
 | Several party ledgers with one PAN | One party with several GSTINs, if a person accepts | Balances stay traceable to each source ledger |
 | GSTIN on a voucher | Kept on the imported document | It records what was billed, not today's master |
@@ -275,7 +279,7 @@ PAN, TAN, withholding categories, lower-deduction certificates and amounts alrea
 
 ## Opening position and stock
 
-The opening entry uses the opening import event (`J162` in the [posting rule catalogue](/core/posting-rule-catalogue/)). At the start of a year it carries no income or expense lines. A mid-year cut-over carries year-to-date income and expense. Any difference goes to the opening difference account. A balance left on that account at period close is a check at level ask for a reason by default: the close may go on, and the override is recorded (who, when, what the check said, the reason) and shown on the exception list. [decision CORE-15]
+The opening entry uses the opening import event (`J162` in the [posting rule catalogue](/core/posting-rule-catalogue/)). At year start income or expense lines are a check at warn. Show each line and retain the override [review S5-48]. A mid-year cut-over carries year-to-date income and expense. Only the net opening residual goes to opening difference [review S5-89]. A balance left on that account at period close is a check at level ask for a reason by default: the close may go on, and the override is recorded (who, when, what the check said, the reason) and shown on the exception list. [decision CORE-15]
 
 Where Tally integrates accounts and inventory, the stock balance comes from inventory records (`M-MIG-004`). A mid-year source trial balance can therefore show opening stock while the closing value sits outside the ledgers. An entity with perpetual accounting (the default) keeps perpetual stock from cut-over, so the opening entry converts it, as below. An entity may choose periodic accounting instead: quantities are still tracked, purchases are expensed and closing stock is posted by the [period-end stock entry](/core/posting-rule-catalogue/#periodic-stock-accounting). [decision INV-7]
 
@@ -283,7 +287,10 @@ Where Tally integrates accounts and inventory, the stock balance comes from inve
 |---|---|---|
 | Inventory at the cut-over value | 1,40,000 | |
 | Change in trading inventory (opening 1,00,000 less closing 1,40,000) | | 40,000 |
-| Net, equal to the source opening stock line | 1,00,000 | |
+| Illustrative opening capital, the only other source balance [review S5-49] | | 1,00,000 |
+| Total | 1,40,000 | 1,40,000 |
+
+[review S5-49] This simplified business has no other net movement. Replace the opening stock line once. In a full trial balance retain the actual counterpart balances instead of creating capital. If the source already recognises closing stock, omit the conversion. A decrease debits the inventory change account.
 
 - Stock value comes from the source's stock report at the cut-over date, by item, location and batch. The source valuation method is recorded.
 - Where history was imported and the stock accounts already hold the value, the stock ledger opening posts no second journal (the `J163` pattern). A difference at commit follows the [gates on the final load](#gates-on-the-final-load) [decision SWEEP-R4-15].
@@ -291,7 +298,9 @@ Where Tally integrates accounts and inventory, the stock balance comes from inve
 
 ## Cut-over sequence
 
-| Step | Action | Gate to pass before the next step |
+[review S5-46] Treat sequence and readiness targets as checks at warn unless a level is specified below. Allow a shorter parallel run at warn with a record for any entity. Keep all overrides on the exception list. Preserve actual approval rights and unique identities.
+
+| Step | Action | Readiness check [review S5-46] |
 |---|---|---|
 | 1. Prepare | Agree depth and cut-over date; clear suspense and source exceptions; review negative stock, which may be carried over [decision INV-1]; back up the source | Source trial balance balances |
 | 2. Trial load | Connect or upload; map; dry run in a scratch ledger | Rejection log reviewed; every ledger mapped or listed |
@@ -303,7 +312,9 @@ Where Tally integrates accounts and inventory, the stock balance comes from inve
 | 8. Switch | Set number series, filed-through markers and period locks; enable returns and feeds | No series repeats a number already used |
 | 9. After | Keep the source read-only | First period closed and first returns filed |
 
-Before any live posting, a failed commit is undone by reversing the whole migration batch. After live posting starts, errors are corrected by adjustment journals with a reason.
+[review S5-50] Use a stable origin per source instance, company, object type and native id across batches and connectors. For exports without reliable ids, retain reviewed identity mappings across files. A new hash alone never creates a new event. Snapshot or freeze through a manifest checkpoint, compare changes including deletions and bind approval to file, mapping and control hashes. Only scratch copies can be replaced. Import under the same accounting constraints as live work.
+
+Stage resumable chunks with per-origin receipts. Publish one complete checked generation by atomic switch, including numbering, evidence and obligations. Serialize with live writes and feed ownership changes. On interruption retry from durable progress or discard unpublished staging. Test duplicate files in a different order, an edited voucher and failure either side of activation. Before live posting, undo a published load by one idempotent batch of linked reversals. Retain consumed identities and evidence for any replacement. After live posting starts, errors are corrected by adjustment journals with a reason.
 
 ## Tie-outs
 
@@ -318,7 +329,7 @@ These are compared between the source and the platform. A difference in the tria
 | Bank | Book balance per account and the list of unreconciled items |
 | Fixed assets | Cost, accumulated depreciation and net value per asset or block |
 | Counts | Masters and vouchers by type, with a rejection log for anything not imported |
-| Year-to-date figures needed for thresholds | Turnover by registration; payments to each party subject to withholding |
+| Year-to-date figures needed for thresholds | Reconcile turnover by registration to entity and PAN totals for all applicable lookback years. Include prior credits, advances, payments, deductions, certificate usage and open adjustments by party and regime. Missing history is unknown with a warning and task [review S5-52] |
 
 A signed migration report lists each check, its result and any accepted difference with its reason.
 
@@ -335,19 +346,21 @@ A signed migration report lists each check, its result and any accepted differen
 | TDS and TCS | Payable, receivable and deposited amounts agree to challans and statements filed, by section and party | All |
 | Numbers and counts | Every source voucher is imported, excluded with a reason, or rejected | Current year and full history |
 
-Internal figures (trial balance, control accounts, open bills, stock) have no tolerance: any difference fails the check. A failed check does not stop the commit. The commit is at level ask for a reason by default, and an entity may raise or lower it. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. Differences in value post to the opening-balance difference account with an exception; a difference in stock quantity shows on the exception list [decision SWEEP-R4-15]. A difference against outside evidence, such as a filed return or a bank statement, may be accepted only with its reason, and it stays on the signed report. A difference is never absorbed into round-off or suspense.
+Internal figures (trial balance, control accounts, open bills, stock) have no tolerance: any difference fails the check. A failed check does not stop the commit. The commit is at level ask for a reason by default, and an entity may raise or lower it. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. [review S5-49] Only a net imbalance of the proposed opening entry gets a balancing line on opening difference with an exception. Never plug every comparison. A balanced source with a sub-ledger mismatch needs investigation and, where justified, a linked balanced adjustment. Show the bridge from source to converted balances and retain quantity discrepancies separately [decision SWEEP-R4-15]. A difference against outside evidence is a check at level ask for a reason by default [review S5-49], and it stays on the signed report. A difference is never absorbed into round-off or suspense.
 
-## Imported history is never reported again
+## Reporting imported history by covered effect
+
+[review S5-51] This applies to effects already reported. Reconcile each filing, deposit, registration and amendment separately. Track original regime, period, system of record, acknowledgement and line coverage, including omissions and partial rejections. Unknown coverage stays visible in preparation with a warning. Reconcile an uncertain submission before retrying the same effect.
 
 | Mark or rule | Content |
 |---|---|
 | Origin | Imported history, on every imported document, journal and open item; it cannot be edited or removed |
 | Lineage | Source product and release, company identifier, batch, file hash, source identifier, voucher type, number and date |
 | Filed-through marker | Per registration and return, and per deductor and statement: the last period filed outside the platform |
-| Reporting state | A document in a filed period is marked reported, filed outside, with its period; see [statutory sub-states](/core/documents/#statutory-sub-states) |
-| Portal identifiers | IRN, signed QR and e-way bill numbers are stored as data and never requested again |
-| Exclusion | Return preparation, e-invoice, e-way bill and withholding statements skip imported documents by origin, not by date alone |
-| Unfiled period | A document after the marker is held as not yet reported; a person decides for each period which system files it, and only that decision lets it into a return |
+| Reporting state | Only matched evidence of inclusion marks a document reported outside. A filed-through date alone is insufficient [review S5-51]; see [statutory sub-states](/core/documents/#statutory-sub-states) |
+| Portal identifiers | Keep source references as reported, verify against issuer evidence and reuse confirmed references [review S5-51] |
+| Exclusion | Suppress verified prior effects. Include missed or unfiled items once in the chosen return or correction route, including omissions before the marker [review S5-51] |
+| Unfiled period | [review S5-98] Include outstanding documents in preview. Default to the source before cut-over and this platform afterwards. A missing choice warns. Record the authorised filing route per obligation and retain one intent across route changes |
 | Corrections | A credit note, debit note or amendment made here is a new document, reported normally, quoting the original number and date |
 | Side effects | Import sends no invoice, reminder or payment, and raises no recurring bill |
 | Locks | Imported periods are locked after commit |
@@ -364,7 +377,7 @@ Design decision: the parallel run comes before cut-over. The source remains the 
 | Reload | Weekly; by source identifier, adding, changing and removing to match the source |
 | Compare | Trial balance, party balances, open bills, stock, tax summaries |
 | Exit | Two comparisons in a row with no unexplained difference, one of them at a month end |
-| Short path | A small business may skip it; the skip and the person who decided are recorded |
+| Short path | Any business may skip it at warn [review S5-46]; the skip and the person who decided are recorded |
 
 The first period after cut-over is compared once more with the old system's last reports.
 
@@ -395,7 +408,7 @@ A sole trader sees invoices, bills, bank, and "what do I owe the government". Br
 
 ## Leaving
 
-Export is the mirror of import: the full dataset in an open format and in Tally-compatible files, at any time, without a support ticket.
+Export is the mirror of import: the full authorised dataset in an open format plus Tally-compatible files with a separate report of unsupported fields and totals [review S5-52], at any time, without a support ticket.
 
 ## Requirements
 
@@ -417,13 +430,13 @@ Export is the mirror of import: the full dataset in an open format and in Tally-
 |---|---|---|
 | MIG-R-001 | The migration records depth, cut-over date, source product and release, and file hashes | Audit of what was moved |
 | MIG-R-002 | Every load can be previewed in a scratch ledger that touches no book | MIG-01 |
-| MIG-R-003 | Commit is one resumable, idempotent job keyed by batch and source identifier; a rerun creates nothing twice | Ledger invariant K9 |
+| MIG-R-003 | Commit is one resumable, idempotent job with durable source identities independent of batch [review S5-50]; a rerun creates nothing twice | Ledger invariant K9 |
 | MIG-R-004 | Every refused or excluded record appears in a downloadable rejection log with a reason | Tie-out of counts |
 | MIG-R-005 | Source identifiers, names, numbers and dates are preserved and searchable | MIG-04 |
 | MIG-R-006 | The Tally adapter reads XML masters and vouchers, and JSON where the release provides it | `M-MIG-005`, `M-MIG-013` |
 | MIG-R-007 | A live source connection is read-only, names the company and is not exposed to an untrusted network | `M-MIG-010`, `M-MIG-012` |
-| MIG-R-008 | A voucher file lacking cost centre or stock detail that the masters require is refused. One lacking bill lines is loaded as on-account balances, with an exception [decision SWEEP-R4-15] | `M-MIG-007` |
-| MIG-R-009 | Reloads add, change and remove by source identifier, including deletions | `M-MIG-014`, `M-MIG-028` |
+| MIG-R-008 | [review S5-47] Missing cost centre or stock detail is a warning. Keep known financial amounts, flag unknown splits and quantities and seek detail. Use unassigned postings for unmapped accounts or missing required control references, with later linked reclassification. No invented quantity. Load a voucher lacking bill lines as on-account balances [review S5-89], with an exception [decision SWEEP-R4-15] | `M-MIG-007` |
+| MIG-R-009 | Scratch reloads add, change and remove by source identifier, including deletions. Published history changes by linked entries [review S5-50] | `M-MIG-014`, `M-MIG-028` |
 | MIG-R-010 | All 28 predefined Tally groups have a mapping; suspense, miscellaneous and new primary groups need a person | `M-MIG-001` |
 | MIG-R-011 | Party ledgers become parties on control accounts, not separate accounts | Ledger invariant K6 |
 | MIG-R-012 | Every source voucher type maps to a document type, is excluded with a reason or is rejected | Completeness |
@@ -435,10 +448,10 @@ Export is the mirror of import: the full dataset in an open format and in Tally-
 | MIG-R-018 | A BUSY, Marg or Vyapar load is checked against that product's own trial balance, outstanding and stock figures | `M-MIG-031`, `M-MIG-035`, `M-MIG-050` |
 | MIG-R-019 | The Zoho Books connector respects rate limits and resumes without duplication | `M-MIG-044` |
 | MIG-R-020 | Voucher classes missing from a source export, such as receipts from a billing app, are stated before the load starts | `M-MIG-050` |
-| MIG-R-021 | Trial balance, control accounts, open bills and stock accounts are compared to the paisa before commit. A difference puts the commit at level ask for a reason by default and posts to the opening-balance difference account with an exception [decision SWEEP-R4-15] | Tie-outs |
+| MIG-R-021 | Trial balance, control accounts, open bills and stock accounts are compared to the paisa before commit. A difference puts the commit at level ask for a reason by default with an exception. Balance only the net opening residual as above [review S5-49] [decision SWEEP-R4-15] | Tie-outs |
 | MIG-R-022 | GST and TDS balances are compared with returns, statements and challans by registration and section | Tie-outs |
-| MIG-R-023 | Imported records carry a permanent origin mark and are excluded from every portal submission of history | No double reporting |
-| MIG-R-024 | Filed-through markers are set and approved before return preparation is enabled | No double reporting |
+| MIG-R-023 | Imported records carry a permanent origin mark and exclude only effects already reported from resubmission [review S5-51] | No double reporting |
+| MIG-R-024 | Allow preparation with provisional coverage and a warning. Record approved markers and unresolved items separately [review S5-51] | No double reporting |
 | MIG-R-025 | New number series cannot repeat a number used in the source in the same financial year | `M-MIG-055` |
 | MIG-R-026 | Import triggers no message, payment, reminder or recurring bill | Side effects |
 | MIG-R-027 | Imported periods are locked after commit, and later corrections are new entries | Ledger invariant K5 |
@@ -463,7 +476,7 @@ Export is the mirror of import: the full dataset in an open format and in Tally-
 
 | Open question | Recommendation |
 |---|---|
-| Imported history must post to control and inventory accounts, which accept their sub-ledger documents, the opening import and the manual journal cases [decision CORE-8] [decision CORE-10]; imported history as such is not one of these | Extend the opening import class in the [ledger kernel](/core/ledger-kernel/) to imported history |
+| How does imported history qualify for control accounts [decision CORE-8] [decision CORE-10] | Resolved under [K6 and K7](/core/ledger-kernel/#invariants). Classify by original effect, preserve required control detail and offer unassigned postings for missing references |
 | Should FIFO layers be rebuilt from history | No in the first release; show the customer the difference in method |
 | Is the second depth the right default | Yes; confirm with pilot users |
 | May the platform write back to Tally during a parallel run | No; export for the customer to load, never write directly |
@@ -480,3 +493,7 @@ Claim records are in the migration claims file and the competitor research claim
 | Zoho Books help and API | Export, backup, API, tags, locations | `M-MIG-042` to `M-MIG-049`, `06-234` |
 | Vyapar | Tally export, reports, backup | `M-MIG-050` to `M-MIG-054`, `06-253` |
 | NIC e-invoice portal and CGST Act as amended to 1 January 2022 | Duplicate IRN, retention | `M-MIG-055`, `M-MIG-056` |
+
+## Open questions from review
+
+[review S5-52] Which releases preserve stable source identities after a company split, restore or renumbering? Confirm using controlled exports with known duplicate-looking vouchers and cancellations.

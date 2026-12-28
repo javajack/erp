@@ -5,6 +5,8 @@ sidebar:
   order: 5
 ---
 
+[module: trade] Orders and pricing. [module: inventory] Stock operations. [module: manufacturing] Production. [module: point of sale] Checkout. [core] Use the [layer map](/product/layer-map/) for shared financial effects.
+
 ## How to read this page
 
 This page lists features that earlier research documented in competing products for inventory, selling and buying, and point of sale, and says where our specifications cover each one. Earlier competitor work compared only the finance core.
@@ -30,13 +32,13 @@ The coverage check searched the specifications by term and read the matching req
 
 | Verdict | Features | Table stakes | Differentiator | Niche |
 |---|---|---|---|---|
-| Covered | 57 | 18 | 19 | 20 |
-| Partly covered | 14 | 4 | 7 | 3 |
+| Covered | 58 | 19 | 19 | 20 |
+| Partly covered | 13 | 3 | 7 | 3 |
 | Not covered | 6 | 1 | 2 | 3 |
 | Deliberately different | 5 | 0 | 2 | 3 |
 | Total | 82 | 23 | 30 | 29 |
 
-The ten most important gaps, detailed under [Gaps to close first](#gaps-to-close-first):
+[review S5-69] The ten original priorities, including the phone requirement now specified, are detailed under [Gaps to close first](#gaps-to-close-first):
 
 1. Barcode generation and item label printing (table stakes).
 2. Billing on a phone (table stakes).
@@ -91,7 +93,7 @@ The ten most important gaps, detailed under [Gaps to close first](#gaps-to-close
 | Wastage and repacking | TallyPrime (`15-269`) | STK-R-012 to STK-R-014; MFG-R-018 | Covered | Niche |
 | Recipes and central kitchen supply | GoFrugal (`15-065`, `15-066`) | SEC-RST-R-041; outlet transfers on [restaurants](/sectors/restaurants-and-food-service/) | Covered | Niche |
 | Choice of valuation method, per item | TallyPrime (`15-029`, `15-031`), Marg ERP (`15-150`), BUSY (`15-041`), Vyapar (`15-053`), Zoho (`15-089`, `15-095`), LOGIC ERP (`15-316`), ERPNext (`15-003`), Odoo (`15-110`) | INV-R-060 to INV-R-064; INV-R-014 | Covered | Table stakes |
-| Valuation at last purchase rate, last sale rate or a self-entered rate | TallyPrime (`15-029`), BUSY (`15-041`), Marg ERP (`15-150`) | INV-R-060 offers Standard, moving average, FIFO and LIFO. Missing: these bases, even as a report-only view | Not covered | Differentiator |
+| Valuation at last purchase rate, last sale rate or a self-entered rate | TallyPrime (`15-029`), BUSY (`15-041`), Marg ERP (`15-150`) | Read INV-R-060 with the [module](/modules/inventory/) including specific identification and the statutory warning on LIFO [review S5-70]. Missing: these bases, even as a report-only view | Not covered | Differentiator |
 | Comparing closing stock value across methods | TallyPrime (`15-032`) | None found | Not covered | Niche |
 | Landed cost: freight, duty and insurance added to stock | ERPNext (`15-016`, `15-007`) | STK-R-130 to STK-R-132; added-cost events on [selling and buying](/modules/trade/); SEC-WHL-R-038 | Covered | Niche |
 | Back-dated entries revalue stock | RealBooks (`15-087`), ERPNext (`15-011`) | [Adjustment entries, not reposting](/modules/module-contract/#back-dated-stock-movements); posted figures are not rewritten | Deliberately different | Differentiator |
@@ -111,7 +113,7 @@ The ten most important gaps, detailed under [Gaps to close first](#gaps-to-close
 | Quotations and estimates converted to orders or invoices | Zoho Books (`06-012`), BUSY (`06-031`), Vyapar (`06-121`), Marg Books (`06-027`), Refrens (`06-050`), TallyPrime (`06-082`) | TRD-R-010 to TRD-R-017 | Covered | Table stakes |
 | Sales and purchase orders | Zoho Books (`06-012`), RealBooks (`15-086`), TallyPrime (`06-081`, `06-082`), Swipe (`06-177`) | TRD-R-018 to TRD-R-030, TRD-R-067 to TRD-R-077 | Covered | Table stakes |
 | Delivery notes with or without an order, partial quantities, linked to the invoice | TallyPrime (`15-230`), ERPNext (`15-020`) | TRD-R-039 to TRD-R-041, STK-R-150 to STK-R-157 | Covered | Differentiator |
-| Receipt with accepted and rejected quantities and a quality check | ERPNext (`15-018`), Unicommerce (`15-264`), Vinculum (`15-262`) | TRD-R-081, STK-R-160 to STK-R-167, STK-R-100 to STK-R-104 | Covered | Differentiator |
+| Receipt with accepted and rejected quantities and a quality check | ERPNext (`15-018`), Unicommerce (`15-264`), Vinculum (`15-262`) | TRD-R-081, STK-R-160 to STK-R-163, STK-R-165 to STK-R-167, STK-R-100 to STK-R-104 | Covered | Differentiator |
 | Sales and purchase returns at the original rate, with debit or credit note | ERPNext (`15-234` to `15-236`), TallyPrime (`15-230`, `15-038`), Vinculum (`15-262`) | TRD-R-093 to TRD-R-100; SEC-ECM-R-026, SEC-ECM-R-028 | Covered | Differentiator |
 | Price levels by customer class, with date and quantity breaks and group inheritance | TallyPrime (`15-022` to `15-024`) | INV-R-037 to INV-R-039, TRD-R-101 to TRD-R-118; SEC-WHL-R-001 | Covered | Niche |
 | Schemes and free quantity, such as one free on ten | Marg ERP (`15-062`), BUSY (`15-168`) | TRD-R-122, TRD-R-124, TRD-R-125; SEC-RET-R-031, SEC-PHA-R-033, SEC-WHL-R-005 | Covered | Differentiator |
@@ -136,7 +138,7 @@ The ten most important gaps, detailed under [Gaps to close first](#gaps-to-close
 | Feature | Products that have it (claim ids) | Our specification | Verdict | Importance |
 |---|---|---|---|---|
 | Billing offline with later synchronisation | Vyapar (`06-119`), Marg ERP (`06-106`, offline desktop) | MOD-POS-R-009 to MOD-POS-R-013; SEC-RET-R-016 | Covered | Differentiator |
-| Billing on a phone | Vyapar (`06-119`), myBillBook (`06-127`), Zoho Invoice (`06-181`), Marg Books (`06-027`), Swipe (`06-305`) | The counter is specified for tablet and desktop; simple mode (HUX-03) is for owners on mobile. Missing: a phone counter with camera or paired scanner | Partly covered | Table stakes |
+| Billing on a phone | Vyapar (`06-119`), myBillBook (`06-127`), Zoho Invoice (`06-181`), Marg Books (`06-027`), Swipe (`06-305`) | The [phone counter](/ai/human-experience/#mobile) supports camera and paired scans, offline receipts and shift reconciliation (HUX-03, HUX-06) [review S5-69] | Covered | Table stakes |
 | Several tenders on one bill, including cash and UPI | Vyapar (`06-123`), myBillBook (`06-346`) | MOD-POS-R-007; SEC-RET-R-017 | Covered | Differentiator |
 | UPI QR and payment links on bills | Vyapar (`06-151`), myBillBook (`06-346`), TallyPrime (`06-083`), Khatabook (`06-156`) | SAL-04 on [sales and receivables](/workflows/sales-and-receivables/); electronic tenders on [point of sale](/modules/point-of-sale/) | Covered | Table stakes |
 | Customer credit ledger at the counter (udhaar) | Khatabook (`06-156`, `06-269`) | SEC-RET-R-030; credit part of a bill on [point of sale](/modules/point-of-sale/) | Covered | Niche |
@@ -150,18 +152,18 @@ The ten most important gaps, detailed under [Gaps to close first](#gaps-to-close
 
 The order weighs importance first, then how much of a daily task is blocked. It is a judgement, not a measurement of demand.
 
-1. **Barcode generation and item label printing.** Proposed: the inventory module must generate unique item barcodes and print labels (item, barcode, price or MRP, batch and expiry) from an item, a goods receipt or a selection, on label and plain paper.
-2. **Billing on a phone.** Proposed: the counter must run on a phone with camera or paired-scanner entry, under the same offline, numbering and shift rules as other billing devices.
-3. **Margin report by item, invoice line and party.** Proposed: report sales, cost from the stock ledger, gross margin and margin percentage by item, invoice line, party, branch and period, showing cost changes from later adjustments.
+1. **Barcode generation and item label printing.** Proposed: the inventory module must generate fresh internal item barcodes. Keep supplied duplicates under the reason check above and disambiguate scans. Print labels [review S5-71] (item, barcode, price or MRP, batch and expiry) from an item, a goods receipt or a selection, on label and plain paper.
+2. **Billing on a phone.** Adopted [review S5-69]: the counter must run on a phone with camera or paired-scanner entry, under the same offline, numbering and shift rules as other billing devices.
+3. **Margin report by item, invoice line and party.** Proposed: report sales, cost from the stock ledger, gross margin and margin percentage by item, invoice line, party, branch and period, showing cost changes from later adjustments. [review S5-70] Use sales excluding tax less returns and discounts, less cost of the net units sold. Divide margin by net sales only when positive. Flag estimated costs at inform. Under periodic or external costing show the source and bridge provisional cost to actual after close. Do not value a missing cost as zero.
 4. **Low-stock and reorder-status list.** Proposed: one report must list items below reorder level by location, with on hand, reserved, on order and suggested quantity, and raise a purchase request proposal from selected lines.
 5. **Near-expiry warning and expiry report for every trade.** Proposed: warning days must be settable by item group in the inventory module, shown at billing and picking, with a stock report by expiry date range.
-6. **Online channel stock publishing and sync state.** Proposed: for each connected channel the platform must publish available quantity after reservations, show last successful sync and failed orders, and retry without duplicating stock.
-7. **Stock ageing report.** Proposed: report quantity and value by age bucket, item and location as at a date, tied to the stock control accounts.
+6. **Online channel stock publishing and sync state.** Proposed: for each connected channel the platform must publish available quantity after reservations, show last successful sync and failed orders, and retry without duplicating stock. [review S5-71] Publish absolute available quantity by item, location and channel with a monotone version. Reconcile acknowledgements and republish latest after stale replies. Compare channel orders to reserved and fulfilled lines by source id. Warn on oversell.
+7. **Stock ageing report.** Proposed: report quantity and value by age bucket, item and location as at a date, tied to the stock control accounts. [review S5-70] Reconcile movements and count differences by owner, holder and lot. Produce a shareable confirmation with agreed losses, returns, overdue units and disputed quantities. Show goods held for others separately. Bridge timing differences under periodic accounting.
 8. **Movement analysis and slow movers.** Proposed: report opening, inward, outward and closing by item and period, with a configurable rule for slow and non-moving stock.
 9. **Weighing scale at the counter.** Proposed: a counter must read weight from a connected scale into a weighed item line and print a prepacked label in the configured scale barcode layout.
 10. **Rack or shelf position.** Proposed: an item may carry a shelf position per location, shown on the bill line, pick list and count sheet, without creating a separate stock balance.
 
-The other partly covered or uncovered rows above are smaller items: valuation at last purchase rate, last sale rate or a self-entered rate, which could be offered as a comparison report that posts nothing; alternate-unit factor locked once the unit has been used; shared GS1 product barcode library; consignment and goods held by or for another party; counting on a phone; reorder quantity informed by sales and margin, or a replenishment planner; comparing closing stock value across methods; a scheme attached to a particular batch; splitting an order across warehouses with automatic warehouse choice; cash drawer connection.
+The other partly covered or uncovered rows above are smaller items: valuation at last purchase rate, last sale rate or a self-entered rate, which could be offered as a comparison report that posts nothing; alternate-unit factors versioned after use with a warning on changes and the original conversion retained [review S5-71]; shared GS1 product barcode library; consignment and goods held by or for another party; counting on a phone; reorder quantity informed by sales and margin, or a replenishment planner; comparing closing stock value across methods; a scheme attached to a particular batch; splitting an order across warehouses with automatic warehouse choice; cash drawer connection.
 
 ## What the research does not tell us
 

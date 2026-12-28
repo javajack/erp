@@ -5,6 +5,8 @@ sidebar:
   order: 9
 ---
 
+[core] Contract decisions apply to every module. Each module decision inherits its [owning layer](/product/layer-map/#capability-owners).
+
 This page lists the decisions the module pages had left open. All 52 were decided on 27 December 2026 under the [flexibility principle](/product/flexibility-principle/). The module pages and the [module contract](/modules/module-contract/) carry the detail.
 
 The last column says what kind of decision it is:
@@ -46,7 +48,7 @@ Each decision can be changed later. A changed decision is a new row here with it
 | [Point of sale](/modules/point-of-sale/#decisions-taken) 2 | Is offline billing in the first release | In the product from the first release. | Scope |
 | [Point of sale](/modules/point-of-sale/#decisions-taken) 3 | May offline billing require negative stock to be allowed at the counter's location | No special requirement. With negative stock at warn, an offline bill always syncs and posts in one commit; any shortfall shows as an exception. | Guide |
 | [Point of sale](/modules/point-of-sale/#decisions-taken) 4 | A synced bill whose tax differs from the platform's check: accept as printed, or hold | Accept as printed and raise an exception. | Guide |
-| [Point of sale](/modules/point-of-sale/#decisions-taken) 5 | A late bill for a locked period: post on the first open date, or reopen | Post on the first open date, linked to the bill date, with a note; no approval by default. Reopening the period stays available to those allowed. The tax return period follows the pack. | Guide |
+| [Point of sale](/modules/point-of-sale/#decisions-taken) 5 | A late bill for a locked period: post on the first open date, or reopen | Apply K5. Ordinary sync uses the first open date with a note. Authorised backdating uses the intended date. Reopening the period stays available to those allowed. The tax return period follows the pack. | Guide |
 | [Point of sale](/modules/point-of-sale/#decisions-taken) 6 | Cash refund without the original bill | Allowed with a reason. An entity may limit it to a voucher or ask for approval. | Guide |
 | [Point of sale](/modules/point-of-sale/#decisions-taken) 7 | Do loyalty points apply to core invoices outside the counter | Yes. Loyalty rules belong to the core and work with or without the counter. | Option |
 | [Point of sale](/modules/point-of-sale/#decisions-taken) 8 | Cancel a bill within an open shift, or returns only | Allowed with a reason; approval only if the entity asks for it. | Guide |
@@ -107,7 +109,7 @@ After the decisions were applied, four independent reviews read the pages in ful
 | SWEEP-R1-6 | Enabling or disabling a module only at a period boundary and only with conditions met | Allowed on any date at level "ask for a reason". Open documents stay readable and are finished or cancelled in the core; balances move by the cut-over entry on that date. | F1 |
 | SWEEP-R1-7 | A stock-to-ledger difference blocks the lock | Check at level "ask for a reason". | F2 |
 | SWEEP-R1-8 | Billing above the ceiling, and billing a quantity a second time | Check at level warn; the entity may raise it. | F2 |
-| SWEEP-R1-9 | Shift close waits until every bill has reached the platform | The shift can close with a warning. A bill that arrives later posts on the first open date, linked to its bill date. | F1 |
+| SWEEP-R1-9 | Shift close waits until every bill has reached the platform | The shift can close with a warning. A late bill enters a supplement under K5 on its intended date when authorised, otherwise on the first open date linked to the bill date. | F1 |
 | SWEEP-R1-10 | Offline counter: no credit sales, no redemption of points, vouchers or limited coupons, no return of a bill the device does not hold | Entity setting, allowed with a warning by default. They are accepted offline and checked at sync; a shortfall (points, voucher value, credit limit) shows as an exception. A return of a bill the device does not hold is handled as a refund without the original bill. | F1, F4 |
 | SWEEP-R1-11 | A duplicate device series or number, or the same idempotency key with different content | KEPT. Two different documents cannot share one identity; the caller gets the first document back or picks a new number. | firm: history |
 | SWEEP-R1-12 | Cash short or over above a set amount needs a second person | Default level "ask for a reason". Approval by a second person is an option the entity may set. | F2 |
@@ -125,9 +127,19 @@ After the decisions were applied, four independent reviews read the pages in ful
 | SWEEP-R2-10 | The stock-to-ledger check gates the year-end close | Check at level "ask for a reason". | F2 |
 | SWEEP-R2-11 | Disabling a module needs no open documents and zero or handed-over balances (three module pages) | Allowed at level "ask for a reason". Open documents stay readable and are finished or cancelled in the core; balances move by the cut-over entry. | F1 |
 
+## Clarifications dated 28 December 2026
+
+| Earlier decision | Current interpretation |
+|---|---|
+| SWEEP-R1-5, SWEEP-R1-8, SWEEP-R2-9 [review S2-36] | Accept distinct evidence and route it to the business-date owner. Preserve source identity across a handover. Over-billing warns on a separate commercial claim. Never reuse an already consumed movement, clear one accrual twice or post a second copy of a feed session. A replacement summary reverses or adjusts only the prior effect. |
+| Negative rates and SWEEP-R2-7 [review S2-36] | Negative commercial prices can warn. An exchange rate used in a calculation is always positive. Preserve original currency pending a usable rate. Balance residuals within the rounding bound or by the user's choice of unassigned posting, including a recorded standing choice. Otherwise keep the draft. |
+| POS-1 and POS-3 [review S2-36] | In summary mode sync records the issued bill and pending effects once. Post its stock and journal together as part of the sealed summary. Late bills are supplements. Offline stock shortages never discard a sale. |
+
 ## Posting rules accepted into the catalogue
 
 All 49 are accepted and are listed in the [posting-rule catalogue](/core/posting-rule-catalogue/) as `J181` to `J224`, or as variants of `J034`, `J036`, `J037`, `J151` and `J173`. Four more rules were added the same day: commission accrual (`J225`), the allocation of under-absorbed overhead (`J226`), the period-end stock entry for an entity on periodic stock accounting (`J227`) and the excess part of a refund, posted as a sales allowance (`J228`, with the new account role `R327`). "Changes" marks a variant of a rule that was already there, for an entity that runs the module. Roles are account roles; tax lines come from the [tax engine](/core/tax-engine/). An event raised by two modules is listed once. Where an entity has not mapped a role to an account, the line posts to the unassigned postings account and an exception is raised (rule F6).
+
+[review S2-37] Read the historical decisions above with these 28 December 2026 qualifications. Under AS 2 unallocated overhead remains expense. Limit the default J226 proposal to supported corrections, with idle capacity excluded. Debit the appropriate order, finished stock or sold cost share once. Show a warning on departure. `R-SW-002` The table illustrates perpetual stock. Use the module's periodic treatment and J227 for periodic inventory. Apply the separate contra balances on impaired asset transfers and splits.
 
 | Module | Event | Debit role | Credit role |
 |---|---|---|---|
@@ -136,14 +148,14 @@ All 49 are accepted and are listed in the [posting-rule catalogue](/core/posting
 | Inventory | Internal consumption | Expense | Inventory |
 | Inventory | Location transfer between stock accounts | Destination inventory | Source inventory |
 | Inventory | Count difference | Inventory (surplus), or stock adjustment (shortage) | Stock adjustment (surplus), or inventory (shortage) |
-| Inventory | Stock valuation adjustment | Same role as the adjusted movement | Same role as the adjusted movement |
+| Inventory | Stock valuation adjustment | Debit role of original for a cost increase, credit role for a decrease [review S2-37] | Opposite role, with method changes against stock adjustment |
 | Inventory (raised also by selling and buying) | Added cost on stock | Inventory | Charge clearing |
-| Inventory | Debit note that moves stock, with price difference (changes `J036`) | Payable; price difference | Inventory |
+| Inventory | Debit note that moves stock under `J036` | Payable plus signed price difference | Inventory and applicable reversed input. For a prior J191 movement use supplier return clearing |
 | Inventory | Standard cost revaluation | Inventory, or revaluation | Revaluation, or inventory |
 | Inventory | Opening stock | Inventory | Opening difference |
-| Inventory | Source cut-over from a feed | Inventory; stock adjustment for a shortfall | Inventory held for the feed |
+| Inventory | Source cut-over from a feed | Inventory; stock adjustment for a shortfall | Inventory held for the feed plus stock adjustment for a surplus under [J190](/core/posting-rule-catalogue/) |
 | Selling and buying | Bill match with price difference (changes `J034`) | Goods received not billed; input tax; charge clearing (purchase price difference for a standard-cost item) | Payable |
-| Selling and buying | Supplier return of stock | Goods received not billed; purchase price difference | Inventory |
+| Selling and buying | Supplier return of stock under J191 | Unbilled accrual before billing or supplier return clearing after billing, with signed price difference | Inventory |
 | Selling and buying | Supplier discount on stock held (changes `J037`), then added cost | Payable | Charge clearing; input tax |
 | Selling and buying | Delivered, not invoiced (reversed by the invoice) | Unbilled sales accrual | Revenue |
 | Selling and buying | Invoiced before delivery | Receivable | Deferred revenue; output tax |
@@ -164,13 +176,13 @@ All 49 are accepted and are listed in the [posting-rule catalogue](/core/posting
 | Manufacturing | Standard cost output with variance | Inventory at standard; production variance if adverse | Work in progress, order cost; production variance if favourable |
 | Manufacturing | Disassembly | Component inventory | Finished goods inventory |
 | Manufacturing | Job work receipt not yet billed | Processed inventory | Stock at job worker; goods received not billed |
-| Manufacturing | Goods returned to job worker | Stock at job worker; goods received not billed or the debit note | Processed inventory |
+| Manufacturing | Goods returned to job worker | Stock at job worker plus remaining unbilled accrual or billed AP under J210 | Processed inventory plus applicable input reversed by the billed note once |
 | Manufacturing | Abnormal loss from order cost (changes `J151`) | Abnormal waste | Work in progress, order cost |
 | Payroll and HR | Recoveries and claims in the register | Staff payable; salary payable | Salary payable; staff advance and staff loan |
 | Payroll and HR | Staff loan disbursed | Staff loan | Bank |
 | Payroll and HR | Staff loan interest | Staff loan | Interest income |
 | Payroll and HR | Benefit provision | Employee benefit expense | Gratuity, leave or bonus provision |
-| Payroll and HR | Provision used | Provision; expense for any shortfall | Salary payable; salary tax payable |
+| Payroll and HR | Provision used | Provision; expense for any shortfall | Gross salary payable. Ordinary salary tax arises at payment through J106 `R-SW-005` [review S2-37] |
 | Payroll and HR | Recovery at exit | Salary payable | Staff advance; recovery income |
 | Fixed assets and projects | Capitalising consumed items | Asset cost or capital work in progress; accumulated depreciation of a consumed asset | Inventory; consumed asset cost; service expense |
 | Fixed assets and projects | Tax layer adjustment (reversed if lower) | Depreciation expense, tax layer | Accumulated depreciation, tax layer |

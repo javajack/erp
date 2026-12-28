@@ -5,7 +5,9 @@ sidebar:
   order: 21
 ---
 
-This sector pack sits on the finance core. It adds accounts, master fields, documents, posting rules, rate parameters, registers and reports. It does not change the kernel. The law is stated as at 27 December 2026. Points that could not be confirmed are listed under [Not verified and open questions](#not-verified-and-open-questions).
+[pack] SEC-BRK requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. Apply the [layer map](/product/layer-map/) across channels.
+
+This sector pack sits on the finance core. It adds account bindings, master fields, document templates, parameter references, registers and reports. It does not change the kernel. The law is stated as at 27 December 2026. Points that could not be confirmed are listed under [Not verified and open questions](#not-verified-and-open-questions).
 
 Terms used on this page:
 
@@ -314,7 +316,7 @@ The broker deducts on sub-brokerage when it is a specified person. Ordinary depo
 
 ### Facilitation data for clients
 
-Brokers are often asked to help buyers and tenants with their own deduction. The pack prepares the data; the client pays and files.
+Brokers are often asked to help buyers and tenants with their own deduction. [core] The tax engine prepares the data; the client pays and files.
 
 | Case | Rate and test | Statement |
 |---|---|---|
@@ -322,7 +324,7 @@ Brokers are often asked to help buyers and tenants with their own deduction. The
 | Individual or HUF tenant, not a specified person | 2% where rent exceeds ₹50,000 a month, deducted on the last month of the tax year or tenancy (`02-026`) | Form 141 (`02-294`) |
 | Specified person as tenant | 10% on land or building, ₹50,000 a month or part (`02-027`) | Form 140 (`02-090`) |
 
-Consideration includes incidental charges such as club, parking and maintenance charges (`02-287`). Form 141 and the tax are due within 30 days of month end (`S-BRK-034`), and Form 132 follows within 15 days of that date (`S-BRK-035`). A non-resident seller falls under a different provision; from October 2026 Form 141 has a schedule for some such purchases (`02-149`). The pack must send these cases to the accountant.
+Consideration includes incidental charges such as club, parking and maintenance charges (`02-287`). Form 141 and the tax are due within 30 days of month end (`S-BRK-034`), and Form 132 follows within 15 days of that date (`S-BRK-035`). A non-resident seller falls under a different provision; from October 2026 Form 141 has a schedule for some such purchases (`02-149`). [core] The tax engine must send these cases to the accountant.
 
 ### Own return
 
@@ -367,7 +369,7 @@ A real estate agent with annual turnover of ₹20 lakh or more is a reporting en
 
 ## Branches, chains and franchises
 
-Branches in one State share a GSTIN; each State registration has its own invoice series and return. A RERA registration covers one State (`S-BRK-003`), so a firm working in two States holds two numbers. Franchise brokerages (common practice, not sourced) either bill the client from the franchisee and pay a royalty, or have the franchisor bill and share the fee. The pack records who the client's contract is with; that entity books the gross fee and the other books the royalty or the share. See [multi-entity patterns](/multi-entity/patterns/).
+Branches in one State share a GSTIN; each State registration has its own invoice series and return. A RERA registration covers one State (`S-BRK-003`), so a firm working in two States holds two numbers. Franchise brokerages (common practice, not sourced) either bill the client from the franchisee and pay a royalty, or have the franchisor bill and share the fee. [core] The document service records who the client's contract is with; that entity books the gross fee and the other books the royalty or the share. See [multi-entity patterns](/multi-entity/patterns/).
 
 ## Reports owners and accountants expect
 
@@ -396,21 +398,21 @@ Context only.
 
 ## What the pack contains
 
-| Capability | Provided by | Artefact | Priority |
+| Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Brokerage and clawback accounts | Sector pack | Chart overlay | Day one |
-| Developer terms, deal and project fields | Sector pack | Master extension | Day one |
-| Invoice and credit note with RERA numbers | Core and sector pack | Document template | Day one |
-| Place of supply from property | Core tax engine, sector pack rule | Posting rule | Day one |
-| Client money accounts and owner statements | Core banking, sector pack | Posting rule, report | Day one |
-| TDS both ways | Core tax engine | Rule-pack parameter | Day one |
-| Slabs, sanction notes, clawback | Sector pack | Register, posting rule | Day one |
-| Sub-broker splits | Sector pack | Posting rule | Day one |
-| PMLA register and report data | Sector pack | Register, report | Next |
-| Buyer and tenant TDS worksheets | Sector pack | Report, agent skill | Next |
-| Rent run for managed properties | Sector pack | Posting rule | Next |
-| Developer portal or CRM feed | Sector pack | Integration | Later |
-| Agent that drafts follow-ups and matches payouts | Built-in agents | Agent skill | Later |
+| Brokerage and clawback accounts | [core] | Chart overlay | Day one |
+| Developer terms, deal and project fields | [core] | Field definitions | Day one |
+| Invoice and credit note with RERA numbers | [core] | Document template | Day one |
+| Place of supply from property | [core] | Account bindings | Day one |
+| Client money accounts and owner statements | [core] | Account bindings, report | Day one |
+| TDS both ways | [core] | Rule-pack parameter | Day one |
+| Slabs, sanction notes, clawback | [core] | Register, account bindings | Day one |
+| Sub-broker splits | [core] | Account bindings | Day one |
+| PMLA register and report data | [core] | Register, report | Next |
+| Buyer and tenant TDS worksheets | [core] | Report, job template | Next |
+| Rent run for managed properties | [core] | Account bindings | Next |
+| Developer portal or CRM feed | [core] | File map | Later |
+| Agent that drafts follow-ups and matches payouts | [core] | Job template | Later |
 
 ## Requirements
 

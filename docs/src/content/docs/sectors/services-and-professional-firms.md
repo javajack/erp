@@ -5,7 +5,9 @@ sidebar:
   order: 9
 ---
 
-This sector pack sits on the finance core. It adds accounts, master fields, documents, posting rules, rate parameters, registers and reports. It does not change the kernel. The law is stated as at 27 December 2026. Points that could not be confirmed are listed under [Not verified and open questions](#not-verified-and-open-questions).
+[pack] SEC-SVC requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. See [operation owners](#what-the-pack-contains) for [module: trade], [module: assets and projects], [module: payroll and HR]. Apply the [layer map](/product/layer-map/) across channels.
+
+This sector pack sits on the finance core. It adds account bindings, master fields, document templates, parameter references, registers and reports. It does not change the kernel. The law is stated as at 27 December 2026. Points that could not be confirmed are listed under [Not verified and open questions](#not-verified-and-open-questions).
 
 Terms used on this page:
 
@@ -464,21 +466,21 @@ Context only.
 
 ## What the pack contains
 
-| Capability | Provided by | Kind of artefact | Priority |
+| Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Services chart overlay and engagement dimension | Sector pack | Chart overlay | Day one |
-| Client, engagement and partner fields | Sector pack | Master extension | Day one |
-| Time and expense capture | Projects module | Module | Day one |
-| Billing by time, milestone, retainer, subscription | Sector pack over selling module | Posting rule | Day one |
-| Unbilled and deferred schedules | Core | Posting rule | Day one |
-| Rate and reverse-charge tables | India pack with sector rows | Rule-pack parameter | Day one |
-| Export invoice, LUT and EDF tracker | Sector pack | Document template, register | Day one |
-| Form 168 and Form 131 matching | India pack | Report, integration | Day one |
-| Client money ledger | Sector pack | Register | Next |
-| Staffing billing from attendance and payroll | Payroll module plus sector pack | Posting rule | Next |
-| Partner remuneration and interest calculator | Sector pack | Report, agent skill | Next |
-| Refund working for zero-rated supplies | India pack | Report | Next |
-| Agent skills: draft month-end unbilled, chase missing credits, flag realisation limits | Sector pack | Agent skill | Later |
+| Services chart overlay and engagement dimension | [core] | Chart overlay | Day one |
+| Client, engagement and partner fields | [core] | Field definitions | Day one |
+| Time and expense capture | [module: assets and projects] | Standard settings | Day one |
+| Billing by time, milestone, retainer, subscription | [core] [module: trade] | Account bindings | Day one |
+| Unbilled and deferred schedules | [core] | Account bindings | Day one |
+| Rate and reverse-charge tables | [core] | Rule-pack parameter | Day one |
+| Export invoice, LUT and EDF tracker | [core] | Document template, register | Day one |
+| Form 168 and Form 131 matching | [core] | Report, file map | Day one |
+| Client money ledger | [core] | Register | Next |
+| Staffing billing from attendance and payroll | [core] [module: payroll and HR] | Account bindings | Next |
+| Partner remuneration and interest calculator | [core] | Report, job template | Next |
+| Refund working for zero-rated supplies | [core] | Report | Next |
+| Agent skills: draft month-end unbilled, chase missing credits, flag realisation limits | [core] | Job template | Later |
 
 ## Requirements
 

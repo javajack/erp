@@ -5,7 +5,9 @@ sidebar:
   order: 28
 ---
 
-This page specifies the sector pack for building-material dealers. A sector pack is configuration and thin additions on the shared finance core: it never changes the kernel. The law is stated as on 27 December 2026. Statutory numbers are rule-pack parameters; the values shown are the current ones with their claim ids. It follows the [flexibility principle](/product/flexibility-principle/).
+[pack] SEC-HBM requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. See [operation owners](#what-the-pack-contains) for [module: trade], [module: inventory]. Apply the [layer map](/product/layer-map/) across channels.
+
+This page specifies the sector pack for building-material dealers. A sector pack is configuration on the shared finance core: it never changes the kernel. The law is stated as on 27 December 2026. Statutory numbers are rule-pack parameters; the values shown are the current ones with their claim ids. It follows the [flexibility principle](/product/flexibility-principle/).
 
 Terms used on this page:
 
@@ -85,7 +87,7 @@ flowchart TD
 | Credit note | Return or price reduction | Link to original invoices (`01-069`) |
 | Quotation and proforma | Before sale | Units, rate, freight and unloading terms, validity. Not a tax document |
 | Site statement | On demand | Opening balance, supplies, receipts, returns, balance, ageing, by site |
-| E-way bill | Movement above the threshold | Issued by the portal; the pack stores the number and validity |
+| E-way bill | Movement above the threshold | Issued by the portal; [core] the document service stores the number and validity |
 
 Prices and quantities on quotations and cash memos must, in law, be in standard units. The law bars quoting a price or issuing an invoice or cash memo in non-standard units, except for exports (`S-HBM-028`); a first breach can now be met with an improvement notice, while repeat breaches still attract action (`S-HBM-029`). Square foot and running foot are everyday trade units, so the pack prints the standard unit, can show the trade equivalent beside it, and raises a check at level warn when a document would carry only a non-standard unit.
 
@@ -276,7 +278,7 @@ Bricks and roofing tiles also have a lower-rate option without input tax credit 
 
 ### Supply, value and special points
 
-- Goods with tinting, cutting, loading or delivery charged by the dealer: the pack treats them as one composite supply of the goods (`S-HBM-013`) with all such charges in value (`S-HBM-014`). Charges billed to the customer's own transporter or labourer by that person are not the dealer's supply. Whether tinting or cutting changes the classification is a question for the accountant.
+- Goods with tinting, cutting, loading or delivery charged by the dealer: [core] the tax engine treats them as one composite supply of the goods (`S-HBM-013`) with all such charges in value (`S-HBM-014`). Charges billed to the customer's own transporter or labourer by that person are not the dealer's supply. Whether tinting or cutting changes the classification is a question for the accountant.
 - Composition: a dealer within the ceiling may opt (₹1.5 crore, ₹75 lakh in listed States, `01-012`), pays 0.5% central tax on taxable turnover plus the State's share (`01-014`), collects no tax and takes no credit, and may not sell inter-State (`01-015`). Dealers selling to builders often stay regular because contractors want credit.
 - Reverse charge: freight from a GTA that has not charged tax itself is paid by the recipient if it is a registered person, factory, society, body corporate, partnership firm or casual taxable person (`S-HBM-026`), at 5% (`S-HBM-053`). Metal scrap bought from an unregistered person is also under reverse charge (`01-381`).
 - GST tax deducted on metal scrap: registered buyers of metal scrap (Chapters 72 to 81) from registered suppliers deduct under section 51 (`S-HBM-021`), at 1% central tax plus State tax where the contract value exceeds ₹2,50,000, and not where the supplier and the place of supply are in a State other than that of the buyer's registration (`S-HBM-020`). From 1 November 2026 scrap suppliers lose the registration exemption meant for reverse-charge-only supplies (`S-HBM-022`).
@@ -301,7 +303,7 @@ A company that delivers straight to the site on the dealer's direction makes a b
 | Payment for promotion work named in an agreement with a defined consideration | A service by the dealer (`S-HBM-019`) | Dealer's invoice |
 | Maker agrees a special price with the end customer and credits the dealer | The credit is part of the consideration for the dealer's sale to that customer (`S-HBM-055`) | Dealer's invoice and GSTR-1 |
 
-A tax credit note must be declared by the earlier of 30 November after the supply year and the annual return (`01-070`). Gifts, trips and other benefits from a company are not discounts: tax at source on benefits is 10% where the value crosses ₹20,000 (`02-045`), and the pack records them as benefit income with the tax credit.
+A tax credit note must be declared by the earlier of 30 November after the supply year and the annual return (`01-070`). Gifts, trips and other benefits from a company are not discounts: tax at source on benefits is 10% where the value crosses ₹20,000 (`02-045`), and [core] the posting engine records them as benefit income with the tax credit.
 
 ### Returns
 
@@ -370,21 +372,21 @@ Branches under one GST registration move stock on a delivery challan (`01-068`);
 
 ## What the pack contains
 
-| Capability | Provided by | Kind of artefact | Priority |
+| Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Multiple units with standard stock unit | Inventory module | Master extension | Day one |
-| Site accounts and site statements | Sector pack on core open items | Master extension, report | Day one |
-| Challan to invoice flow | Selling module | Document template, posting rule | Day one |
-| Freight and unloading lines | Sector pack | Posting rule | Day one |
-| Scheme credit notes, both directions | Selling and buying | Posting rule, register | Day one |
-| E-way bill and e-invoice | India pack | Integration | Day one |
-| Tinting desk | Sector pack | Master extension, posting rule | Next |
-| Breakage, cut pieces, shade lots | Inventory and sector pack | Register | Next |
-| Tax collected and deducted | India pack | Rule-pack parameter, register | Day one |
-| Micro and small supplier ageing | Core open items | Report | Day one |
-| Legal metrology unit check | Sector pack | Rule-pack check | Next |
-| Scheme tracking agent | Sector pack | Agent skill | Later |
-| Tinting machine file import | Sector pack | Integration | Later |
+| Multiple units with standard stock unit | [module: inventory] | Field definitions | Day one |
+| Site accounts and site statements | [core] | Field definitions, report | Day one |
+| Challan to invoice flow | [core] [module: trade] | Document template, account bindings | Day one |
+| Freight and unloading lines | [core] | Account bindings | Day one |
+| Scheme credit notes, both directions | [module: trade] | Account bindings, register | Day one |
+| E-way bill and e-invoice | [core] | File map | Day one |
+| Tinting desk | [core] | Field definitions, account bindings | Next |
+| Breakage, cut pieces, shade lots | [module: inventory] | Register | Next |
+| Tax collected and deducted | [core] | Rule-pack parameter, register | Day one |
+| Micro and small supplier ageing | [core] | Report | Day one |
+| Legal metrology unit check | [core] | Rule-pack check | Next |
+| Scheme tracking agent | [core] | Job template | Later |
+| Tinting machine file import | [core] | File map | Later |
 
 ## Requirements
 
@@ -459,7 +461,7 @@ Every check below has a level (off, inform, warn, ask for a reason, ask for appr
 | SEC-HBM-R-037 | Timber and scrap sales by a liable seller must compute collection at source on a dated parameter, with PAN capture and the higher rate when PAN is missing. A sale marked as retail for the buyer's personal consumption, or to a buyer type the rule pack lists as excluded, carries no collection by default; the mark is kept on the bill, and the customer type "counter" proposes it. [India] | `S-HBM-030`, `S-HBM-031`, `S-HBM-035`, `S-HBM-036` |
 | SEC-HBM-R-038 | A buyer declaration must be attachable with its validity; the pack must list declarations to forward by the deadline. [India] | `S-HBM-033`, `S-HBM-034` |
 | SEC-HBM-R-039 | Metal scrap bought or sold must be tagged so that the tax engine applies GST deduction and reverse charge where their conditions are met; leaving either out must be at level ask for a reason. [India] | `S-HBM-020`, `S-HBM-021`, `01-381` |
-| SEC-HBM-R-040 | The pack must warn when turnover nears the composition, e-invoice, HSN-digit and presumptive limits. [India] | `01-012`, `S-HBM-027`, `01-029`, `S-HBM-041` |
+| SEC-HBM-R-040 | [core] The tax engine must warn when turnover nears the composition, e-invoice, HSN-digit and presumptive limits. [India] | `01-012`, `S-HBM-027`, `01-029`, `S-HBM-041` |
 | SEC-HBM-R-041 | A composition dealer's documents must be bills of supply without tax, and an inter-State sale must raise a check showing that the option does not allow it. [India] | `01-015` |
 | SEC-HBM-R-047 | A purchase on which the seller collects tax at source, such as timber or scrap, must not also attract deduction on purchase of goods. [India] | `S-HBM-051` |
 | SEC-HBM-R-042 | Rates, thresholds and dates must be read from the rule pack by date of supply, never fixed in code. [India] | Design decision: rates changed in September 2025 |
@@ -482,7 +484,7 @@ Every check below has a level (off, inform, warn, ask for a reason, ask for appr
 | 4 | Contractor in another State, delivery to a site in the dealer's State | Where the goods go to the contractor's own site, the place of supply is where the movement ends, which is the dealer's State: central and State tax, even though the bill carries the contractor's GSTIN of another State, and the contractor cannot use that State tax as credit at home. The bill-to ship-to rule (`S-HBM-025`) applies only where the goods are delivered to a third person on the buyer's direction. The screen shows both addresses, the tax type and this consequence before saving; a user change is a check and is recorded (SEC-HBM-R-034). The first sentence is the reviewer's reading of IGST section 10(1)(a), added in audit |
 | 5 | Payment of ₹2,50,000 in cash for steel | Check at ask for a reason (`S-HBM-040`); the receipt posts if confirmed and shows on the exception list |
 | 6 | Same cheque recorded from two counters | Second entry with the same instrument identity is recognised as the same event and not posted twice |
-| 7 | Vehicle breaks down and the e-way bill will lapse | Warn before expiry; extension is done on the portal; the pack records the new validity only as returned |
+| 7 | Vehicle breaks down and the e-way bill will lapse | Warn before expiry; extension is done on the portal; [core] the document service records the new validity only as returned |
 | 8 | Steel billed at theoretical weight, weighbridge shows 1% less | Bill keeps both; a difference beyond tolerance raises a check; the adjustment is a credit note |
 | 9 | Tinted shade rejected by the customer | Refund by credit note; pack goes to clearance stock at realisable value, difference to loss |
 | 10 | Cement bags harden in the godown in the monsoon. Cost ₹3,000 | Dr Damage loss 3,540, Cr Stock 3,000, Cr Input CGST 270, Cr Input SGST 270 |

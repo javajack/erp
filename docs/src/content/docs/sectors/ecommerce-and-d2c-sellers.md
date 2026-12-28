@@ -5,7 +5,11 @@ sidebar:
   order: 10
 ---
 
-This sector pack sits on the finance core and the inventory and selling modules. It adds accounts, master fields, documents, posting rules, rate parameters, registers and reports. It does not change the kernel. The law is stated as at 27 December 2026. Points that could not be confirmed are listed under [Not verified and open questions](#not-verified-and-open-questions).
+[pack] SEC-ECM requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. See [operation owners](#what-the-pack-contains) for [module: trade], [module: inventory]. Apply the [layer map](/product/layer-map/) across channels.
+
+This pack configures the finance core and optional trade and inventory modules. It supplies account roles, field definitions, document formats, rule parameters, registers and reports. Outside systems can supply authoritative feeds. It does not change the kernel. The law is stated as at 27 December 2026. Points that could not be confirmed are listed under [Not verified and open questions](#not-verified-and-open-questions).
+
+[Open the build-ready deep dive](/sectors/deep-dives/ecommerce-and-d2c-sellers/) for layer ownership, flows, operation contracts and acceptance tests.
 
 Terms used on this page:
 
@@ -103,11 +107,11 @@ Start from the e-commerce overlay in the [chart of accounts library](/core/chart
 | Gateway settlement, gateway reserve | Clearing | Per gateway |
 | Courier COD receivable | Clearing | Per courier |
 | Marketplace reserve | Clearing | Held back against returns (`S-ECM-015`) |
-| GST operator TCS receivable, then GST cash balance | Tax credits | Moves on acceptance |
+| GST operator TCS receivable, then GST cash balance | Tax credits | Move only on confirmed cash credit after filing `D-ECM-010` |
 | TDS suffered | Income tax | By tax year |
 | Sales by channel, sales returns | Revenue | Returns shown separately |
 | Commission, fixed and closing fees, collection fees, shipping, return shipping, storage, advertising, penalties, gateway fees | Expenses | One account each |
-| Claims receivable (lost or damaged stock) | Other current assets | Until accepted |
+| Claims receivable (lost or damaged stock) | Other current assets | Track first, age recognised balances until settled |
 | Provision for expected returns, return asset | Liability, inventory | Where the policy requires it |
 | Stock at fulfilment centre, stock in transit | Inventory | Location, not a separate item |
 
@@ -149,7 +153,7 @@ Commission ₹1,000 and shipping ₹200, each plus 18% (shipping is assumed to b
 | TDS suffered | ₹11.80 | |
 | Marketplace settlement | | ₹11,800.00 |
 
-**3. TCS credit accepted into the cash ledger**
+**3. GST portal confirms cash ledger credit after filing the TDS/TCS Credit Received statement** (`D-ECM-010`)
 
 | Account | Debit | Credit |
 |---|---|---|
@@ -176,7 +180,7 @@ The operator recovers from the next payout.
 
 **5. Returned goods received damaged; cost ₹6,000 written off**
 
-Return to stock, then write off. Input credit on destroyed goods is reversed; here 18% on cost.
+Return to stock, then write off. Assume evidence of ₹1,080 previously credited on the destroyed units. Trace actual credit rather than deriving it from current cost.
 
 | Account | Debit | Credit |
 |---|---|---|
@@ -251,7 +255,7 @@ Receiving registration:
 | Input IGST | ₹18,000 | |
 | Inter-branch payable | | ₹1,18,000 |
 
-The inventory module moves the stock between locations; no revenue arises for the entity.
+This illustration uses the same transfer clearing account on both sides. For the [catalogue](/core/posting-rule-catalogue/) branch path use `J115` instead of those clearing legs. Credit origin goods ₹1,00,000 and debit destination goods in transit ₹1,00,000. On receipt `J116` moves transit to destination goods. Pair the ₹18,000 tax legs under `J117` and `J118`. Post one stock movement and no entity revenue.
 
 **11. Seller-funded promotion of ₹500 deducted as a fee by the operator, plus GST**
 
@@ -304,12 +308,12 @@ Rates come from `gst.rate` by HSN and date; goods schedules since September 2025
 | Enrolled unregistered seller | The operator collects no TCS on its supplies, but reports them in GSTR-8 | `S-ECM-023` |
 | Excluded | Services on which the operator itself pays tax under section 9(5) | `01-191` |
 | Operator's statement | GSTR-8, within ten days after month end | `01-191`, `01-192` |
-| Credit | Claimed by the supplier into the electronic cash ledger | `S-ECM-002` |
+| Credit | Accept, file the credit statement and match actual electronic cash ledger credit | `S-ECM-002`, `D-ECM-010` |
 
 ### Returns, discounts and credit notes
 
 - The tax adjustment on a credit note must be declared by 30 November after the financial year or the annual return date, whichever is earlier (`01-070`).
-- The reduction is barred where a registered buyer has not reversed credit or the tax has been passed on (`01-071`).
+- The reduction is barred where a registered buyer has not reversed attributable credit it availed or the tax has been passed on (`01-071`).
 - From 1 November 2026 a later discount reduces value where a credit note is issued and the recipient reverses the credit (`01-289`, `01-290`). A commercial credit note with no tax change needs no reversal (`01-341`).
 
 ### Input credit
@@ -321,7 +325,8 @@ Commission, shipping and gateway fees carry tax that is claimable subject to the
 | Item | Where | Basis |
 |---|---|---|
 | Inter-state unregistered sales above ₹1 lakh per invoice | Listed invoice-wise; others consolidated | `01-151` |
-| Supplies through TCS operators | GSTR-1 table 14, to GSTR-3B 3.1.1(ii) | `S-ECM-007` |
+| Section 52 supplies | Report liability in the applicable tables 4 to 10. Summarise by operator GSTIN in 14(a), with no automatic transfer from that summary to GSTR-3B | `D-ECM-009` corrects `S-ECM-007` |
+| Section 9(5) supplies where applicable | Supplier summary net of notes in 14(b) feeds GSTR-3B 3.1.1(ii) | `D-ECM-009` |
 | HSN summary | Split between business and consumer supplies | `01-031` |
 | Outward liability in GSTR-3B | Auto-filled from GSTR-1 and not editable | `01-157` |
 
@@ -377,47 +382,47 @@ Context only.
 - Flipkart settles periodically with detail at order-item level (`S-ECM-013`); Amazon payouts net fees, refunds, reserves and tax (`S-ECM-014`).
 - Couriers offer earlier COD remittance for a fee (`S-ECM-016`).
 - Gateways deduct refunds, fees and tax from settlements (`S-ECM-017`) and debit lost disputes (`S-ECM-018`).
-- Matching the order, payout and bank by hand is the usual burden (common practice, not sourced).
+- One accountant reports manual comparison across three portals (`D-ECM-001`). A seller disputes both the returned item and the credit (`D-ECM-002`).
 
 ## What the pack contains
 
-| Capability | Provided by | Kind of artefact | Priority |
+| Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Channel master and clearing accounts | Sector pack | Master extension, chart overlay | Day one |
-| Order and invoice import per operator | Sector pack | Integration | Day one |
-| Settlement parser and matching | Core feeds plus sector mappings | Integration, posting rule | Day one |
-| TCS, TDS credit tracking | India pack | Register, report | Day one |
-| GSTR-1 table 14 and B2C mapping | India pack | Rule-pack parameter | Day one |
-| Returns, RTO and credit notes | Selling and inventory modules | Posting rule | Day one |
-| Multi-registration stock transfers | Inventory module | Document template | Day one |
-| COD and gateway matching | Sector pack | Integration, report | Day one |
-| Fee audit and claims | Sector pack | Report, agent skill | Next |
-| Quick-commerce purchase-order flow | Selling module plus sector mapping | Document, integration | Next |
-| Registration watch and rule 14B checks | India pack | Agent skill | Next |
-| Expected-return provision | Core | Posting rule | Later |
+| Channel master and clearing accounts | [core] | Field definitions, chart overlay | Day one |
+| Order and invoice import per operator | [core] [module: trade] | Sector file maps | Day one |
+| Settlement parser and matching | [core] | File map, account bindings | Day one |
+| TCS, TDS credit tracking | [core] | Register, report | Day one |
+| GSTR-1 table 14 and B2C mapping | [core] | Rule-pack parameter | Day one |
+| Returns, RTO and credit notes | [module: trade] [module: inventory] | Account bindings | Day one |
+| Multi-registration stock transfers | [module: inventory] | Document template | Day one |
+| COD and gateway matching | [core] | Sector formats and report | Day one |
+| Fee audit and claims | [core] | Sector report and templates | Next |
+| Quick-commerce purchase-order flow | [module: trade] | Document template, file map | Next |
+| Registration watch and rule 14B checks | [core] | Job template | Next |
+| Expected-return provision | [core] | Account bindings | Later |
 
 Feeds follow the [external sub-ledger contract](/core/external-subledgers/).
 
 ## Requirements
 
-A check on this page is at level warn unless another level is stated; the entity may raise it. An override is recorded (who, when, what the check said and the reason) and shown on the exception list, as the [flexibility principle](/product/flexibility-principle/) requires.
+A check defaults to warn unless another level is stated. Checks protecting outside interests ask for a reason. The entity may raise or lower these levels. An override is recorded (who, when, what the check said and the reason) and shown on the exception list, as the [flexibility principle](/product/flexibility-principle/) requires.
 
 ### Channels and orders
 
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-ECM-R-001 | Each channel must record who sells, who collects and who invoices, and posting must follow that record | Design decision: principal and collector differ by channel |
-| SEC-ECM-R-002 | Orders must be keyed by channel, order id and order-item id; a repeat import must change nothing | Design decision: idempotency |
+| SEC-ECM-R-002 | Orders must be keyed by channel account, order id and order-item id; a repeat import must change nothing | Design decision: idempotency |
 | SEC-ECM-R-003 | An order line with an unmapped listing code must not be posted to a default item. The order is kept as a draft for completion with an exception; a user may post it before mapping, and no stock moves for that line until the code is mapped. [decision SWEEP-SEC1-2] | Design decision: stock accuracy |
 | SEC-ECM-R-004 | Sales must post gross of operator fees, at the value on the seller's invoice. A discount shown on that invoice reduces the sale; fees and promotions the operator bills or deducts must post to expense accounts | Design decision: the seller is principal, and netting hides turnover |
 | SEC-ECM-R-005 [India] | An unregistered buyer's place of supply must come from the recorded invoice address state | `01-037` |
-| SEC-ECM-R-006 [India] | Operator-generated invoices must be imported with their number and not renumbered. The imported invoice attaches to its order line (SEC-ECM-R-002) and posts one sale; an order line that already has a posted invoice does not post a second one | `01-062` |
+| SEC-ECM-R-006 [India] | Operator-generated invoices must be imported with their number and not renumbered. The imported invoice attaches to its order line (SEC-ECM-R-002) and posts one sale; a previously invoiced quantity share does not post a second sale. Separate invoices may cover separate fulfilled shares | `01-062` |
 
 ### Settlements and clearing
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-ECM-R-007 | A settlement whose lines do not add to its net to the paisa is kept unposted with the difference shown. A user may post it with the difference on the unassigned postings account, with a reason; an API caller may ask for the same. A feed message that does not meet its control totals is still refused, as for every [feed](/core/external-subledgers/). [decision SWEEP-SEC1-3] | Design decision: control totals |
+| SEC-ECM-R-007 | A settlement whose lines do not add to its net to the paisa is kept unposted with the difference shown. A user may post it with the difference on the unassigned postings account, with a reason; an API caller may ask for the same. The [feed inbox](/core/external-subledgers/) retains control mismatches at warn and offers the same balancing choices. [decision SWEEP-SEC1-3] | Design decision: control totals |
 | SEC-ECM-R-008 | Every deduction code must map to an account and tax treatment. A line with an unknown code posts to the unassigned postings account, with tax marked undetermined and an exception asking for the mapping. [decision SWEEP-SEC1-4] | Design decision: no silent expense |
 | SEC-ECM-R-009 | The system must show delivered orders with no settlement after the channel's cycle | Design decision: finds unpaid orders |
 | SEC-ECM-R-010 | Reserves held and released must be tracked separately from fees | `S-ECM-015` |
@@ -444,7 +449,7 @@ A check on this page is at level warn unless another level is stated; the entity
 | SEC-ECM-R-021 [India] | Turnover against the threshold must be tracked per PAN, with a warning when it reaches a set share of the threshold (default 80%) and again when it is crossed | `S-ECM-005`, `01-002` |
 | SEC-ECM-R-022 [India] | For a composition seller profile, an inter-state order is a check at level warn that shows the consequence. [decision SWEEP-SEC1-5] | `S-ECM-004` |
 | SEC-ECM-R-023 [India] | For a rule 14B registration the system must check, at level warn, that a home-state registration exists, that the sale is through an operator and that there is only one such registration per state; warn before the cap in `gst.rule14b.cap`; and flag a withdrawn warehouse consent with its amendment due date. [decision SWEEP-SEC1-6] | `01-018`, `S-ECM-024` |
-| SEC-ECM-R-024 [India] | GSTR-1 must classify operator supplies into table 14 by operator GSTIN and avoid counting them twice in the totals | `S-ECM-007` |
+| SEC-ECM-R-024 [India] | Classify operator supplies by operator GSTIN and liability. Use 14(a) for section 52 and 14(b) for section 9(5). Only the latter feeds 3.1.1(ii). Count each supply once | `D-ECM-009` supersedes `S-ECM-007` |
 | SEC-ECM-R-025 [India] | Large inter-state consumer invoices must be listed by the dated threshold | `01-151` |
 
 ### Returns, credit notes and stock
@@ -473,7 +478,7 @@ A check on this page is at level warn unless another level is stated; the entity
 |---|---|---|
 | SEC-ECM-R-036 | A platform purchase order must be matched to invoice, goods receipt and payment, with each variance typed | `S-ECM-020` |
 | SEC-ECM-R-037 | Deductions on a platform payment must become draft debit or credit notes. Posting one is at level ask for a reason; approval is an option the entity may set. [decision SWEEP-SEC1-8] | Design decision: no silent write-off |
-| SEC-ECM-R-038 | Agents may parse reports and propose matches and claims, but must not submit returns or write off beyond their autonomy level | Design decision: control |
+| SEC-ECM-R-038 | Agents may parse reports and propose matches and claims, and propose filings. A person signs every filing and releases every payment. Reversible write-offs follow the agent grant and policy | Design decision: control |
 | SEC-ECM-R-039 | Every report figure must drill to the order line and source file | Design decision: audit |
 | SEC-ECM-R-047 | The system must report contribution per order line, item and channel: sale value less returns, cost of goods, operator fees, shipping and return shipping, gateway or collection fees, write-offs of returned stock, and advertising spend allocated by the campaign or item it was spent on, or by sales value where no link exists. Each figure drills to its settlement line. | Design decision: an owner needs profit per item after returns and fees to decide what to list; common practice, not sourced |
 | SEC-ECM-R-040 | A social-channel UPI receipt with no matching order is kept as an unallocated advance with an exception. A user may record it as a sale without an order, after a check at level warn. That sale takes up the advance, and an order recorded later is linked to it, so no second sale is booked. [decision SWEEP-SEC1-9] | Design decision: avoids unexplained receipts |
@@ -507,7 +512,7 @@ A check on this page is at level warn unless another level is stated; the entity
 | 12 | Promotion shared between operator and seller | Book only the seller-funded part; the operator-funded part is the operator's |
 | 13 | Payout arrives in the next financial year | Sale stays in the year of supply; receivable carries over |
 | 14 | Price changed between order and dispatch for a rate change | Apply the change-of-rate rule (`01-045`) |
-| 15 | Same order settled twice in two files | A line already posted from the first file (same settlement reference, order item and line type) is counted once and listed. If it arrives again with a different amount it is a correction: the first is reversed and reposted, not added to. A second line under a different settlement reference is a check at level warn [decision SWEEP-SEC1-13] |
+| 15 | Same order settled twice in two files | A line already posted from the first file (same provider account, settlement and stable component occurrence, even on another export) is counted once and listed. If it arrives again with a different amount it is a correction: the first is reversed and reposted, not added to. A distinct but similar line warns. A reference change cannot repeat the same underlying effect [decision SWEEP-SEC1-13] |
 
 ## Not verified and open questions
 
@@ -522,6 +527,8 @@ A check on this page is at level warn unless another level is stated; the entity
 - How operator-funded discounts appear for GST in each operator's invoicing.
 
 ## Verification
+
+On 28 December 2026 the [GSTN table advisory](https://tutorial.gst.gov.in/downloads/news/updated_advisory_new_table1415_cr23892_sj_10.01.2024.pdf#page=1) corrected the earlier interpretation of `S-ECM-007`. Use `D-ECM-009` and the [cash credit guide](https://tutorial.gst.gov.in/userguide/inputtaxcredit/manual_tds_and_tcs_credit_received.htm) `D-ECM-010` for implementation. The historical counts below predate this check.
 
 Checked on 27 December 2026. 15 statutory claims were re-opened: 13 confirmed, 2 corrected, 0 unconfirmed. Three claims were added (`S-ECM-023` to `S-ECM-025`).
 

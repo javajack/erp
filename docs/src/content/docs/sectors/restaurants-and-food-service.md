@@ -5,7 +5,9 @@ sidebar:
   order: 5
 ---
 
-This sector pack sits on the finance core. It adds accounts, master fields, documents, posting rules, rate parameters, registers and reports. It does not change the kernel. The law is stated as at 27 December 2026. Points that could not be confirmed are listed under [Not verified and open questions](#not-verified-and-open-questions).
+[pack] SEC-RST requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. See [operation owners](#what-the-pack-contains) for [module: trade], [module: inventory], [module: manufacturing], [module: point of sale]. Apply the [layer map](/product/layer-map/) across channels.
+
+This sector pack sits on the finance core. It adds account bindings, master fields, document templates, parameter references, registers and reports. It does not change the kernel. The law is stated as at 27 December 2026. Points that could not be confirmed are listed under [Not verified and open questions](#not-verified-and-open-questions).
 
 Terms used on this page:
 
@@ -17,6 +19,8 @@ Terms used on this page:
 | Specified premises | A hotel premises that meets the test in the GST section; it changes the rate on food served there |
 | Restaurant service | Supply of food or drink by a restaurant, mess or canteen, eaten there or taken away (`S-RST-009`) |
 | Recipe | The list of ingredients and quantities for one portion or batch of a menu item |
+
+[Build guide and acceptance scenarios](/sectors/deep-dives/restaurants-and-food-service/)
 
 ## Who this covers
 
@@ -244,12 +248,12 @@ Amounts are illustrations. Rates are read from the parameters in the GST section
 | Composition tax | ₹15,000 | |
 | Composition tax payable | | ₹15,000 |
 
-**J13. Central kitchen sends a gravy base to an outlet under another GSTIN in another state.** Value ₹20,000, IGST at an illustrative 5%.
+**J13. Central kitchen sends a gravy base to an outlet under another GSTIN in another state.** Cost and separately determined taxable value both ₹20,000 in this example. IGST at an illustrative 5% is denied to the recipient. This combines dispatch and receipt under `J115` to `J118` with branch balancing.
 
 | Books | Account | Debit | Credit |
 |---|---|---|---|
 | Kitchen registration | Inter-branch receivable | ₹21,000 | |
-| Kitchen registration | Inter-branch transfers out | | ₹20,000 |
+| Kitchen registration | Food stock | | ₹20,000 |
 | Kitchen registration | Output IGST | | ₹1,000 |
 | Outlet registration | Food stock | ₹21,000 | |
 | Outlet registration | Inter-branch payable | | ₹21,000 |
@@ -296,7 +300,7 @@ A premises is specified for a financial year if any accommodation unit there had
 
 ### Goods or service
 
-Food served or taken away from a restaurant is restaurant service (`S-RST-009`); food supplied as part of a service is a service, but liquor is excluded from that rule (`S-RST-012`). A parlour selling ready-made ice cream without cooking sells goods (`S-RST-011`); the circular also states an 18% rate, which the September 2025 goods schedule has since replaced (`S-RST-040`). For a sweet shop with a restaurant, one appellate advance ruling treats sales through the restaurant as restaurant service and counter sales as goods, with separate records (`S-RST-043`). It binds only the applicant, so the pack keeps the channel on each line and lets the accountant set the position.
+Food served or taken away from a restaurant is restaurant service (`S-RST-009`); food supplied as part of a service is a service, but liquor is excluded from that rule (`S-RST-012`). A parlour selling ready-made ice cream without cooking sells goods (`S-RST-011`); the circular also states an 18% rate, which the September 2025 goods schedule has since replaced (`S-RST-040`). For a sweet shop with a restaurant, one appellate advance ruling treats sales through the restaurant as restaurant service and counter sales as goods, with separate records (`S-RST-043`). It binds only the applicant, so [core] the document service keeps the channel on each line and lets the accountant set the position.
 
 ### Composition
 
@@ -345,7 +349,8 @@ Movement within one GSTIN is not a sale: use a challan (`S-RST-029`). Movement t
 | Flow | GSTR-1 | GSTR-3B |
 |---|---|---|
 | Own taxable sales | Tables 4, 5 or 7; HSN summary split into business and consumer (`01-031`) | 3.1(a) |
-| App restaurant sales | 14(b) | 3.1.1(ii) |
+| Operator-paid restaurant lines only | 14(b) net of notes | 3.1.1(ii) `S-RST-037` |
+| Restaurant-liable app lines | Ordinary supply tables plus 14(a) summary where the operator collects under section 52. Amend summaries in the corresponding 14A part `D-RST-007` | Ordinary liability once |
 | Nil-rated goods | Table 8 | 3.1(c) |
 | Liquor | Non-GST column of Table 8 | 3.1(e) |
 | Advances | Advance tables, then adjustment | 3.1(a) |
@@ -404,7 +409,7 @@ A restaurant must not add a service charge by default, collect it under another 
 | Company outlet run by another | Depends on who the principal is | Principal or agent setting per contract |
 | Cloud kitchen with several brands | One entity, one or more aggregator accounts per brand | Brand dimension; payout split by brand |
 
-See [organisation patterns](/multi-entity/patterns/) for the royalty engine. Reports of network sales must not add a franchisee's sales to the franchisor's own revenue. Common-owner software may show franchisee sales without computing royalty (`08-168`), so the pack computes it from the contract.
+See [organisation patterns](/multi-entity/patterns/) for the royalty engine. Reports of network sales must not add a franchisee's sales to the franchisor's own revenue. Common-owner software may show franchisee sales without computing royalty (`08-168`), so [core] the [royalty engine](/multi-entity/patterns/) computes it from the contract.
 
 ## Reports
 
@@ -427,6 +432,7 @@ See [organisation patterns](/multi-entity/patterns/) for the royalty engine. Rep
 
 | Pain point or tool | Note | Basis |
 |---|---|---|
+| Reconciliation | Petpooja advertises it in Operations Manager. A reviewer describes manually entering delayed app orders | `D-RST-008`, `D-RST-004` |
 | Point of sale with recipes | Recipes deduct stock automatically, as the vendor describes it | `S-RST-056` |
 | KOT and billing | Separate KOT and bill printing by station | `S-RST-057` |
 | Accounting link | A vendor advertises syncing point-of-sale sales to accounts | `08-081`, `08-082` |
@@ -436,22 +442,22 @@ See [organisation patterns](/multi-entity/patterns/) for the royalty engine. Rep
 
 ## What the pack contains
 
-| Capability | Provided by | Artefact | Priority |
+| Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Restaurant chart | Sector pack | Chart overlay | Day one |
-| Premises status and rate choice | Sector pack | Master extension, rule-pack parameter | Day one |
-| Bills and KOT | Point of sale module | Document template | Day one |
-| Day-close posting | Core feed | Posting rule | Day one |
-| Aggregator settlement and 9(5) split | Sector pack on core feed | Posting rule, report, integration | Day one |
-| FSSAI, composition and best-before print fields | Sector pack | Document template | Day one |
-| Recipes, consumption, wastage | Inventory and manufacturing modules | Master extension, report | Next |
-| Banquet bookings and vouchers | Sector pack | Document, posting rule | Next |
-| Liquor stock and state VAT | Sector pack with state content | Register, parameter | Next |
-| Central kitchen transfers | Inventory module | Posting rule, document | Next |
-| Franchise royalty | Core multi-entity | Posting rule, report | Next |
-| Menu calorie and allergen data | Sector pack | Master extension | Later |
-| Payout-matching agent | Sector pack | Agent skill | Next |
-| Food-cost variance agent | Sector pack | Agent skill | Later |
+| Restaurant chart | [core] | Chart overlay | Day one |
+| Premises status and rate choice | [core] | Field definitions, rule-pack parameter | Day one |
+| Bills and KOT | [module: point of sale] | Document template | Day one |
+| Day-close posting | [core] [module: point of sale] | Per bill by default in the module, optional shift summary | Day one |
+| Aggregator settlement and 9(5) split | [core] | Account bindings, report, file map | Day one |
+| FSSAI, composition and best-before print fields | [core] | Document template | Day one |
+| Recipes, consumption, wastage | [module: inventory] [module: manufacturing] | Field definitions, report | Next |
+| Banquet bookings and vouchers | [core] [module: trade] | Sector fields and templates | Next |
+| Liquor stock and state VAT | [core] [module: inventory] | Register, parameter | Next |
+| Central kitchen transfers | [module: inventory] | Account bindings, document template | Next |
+| Franchise royalty | [core] | Account bindings, report | Next |
+| Menu calorie and allergen data | [core] | Field definitions | Later |
+| Payout-matching agent | [core] | Sector file maps and dispute template | Next |
+| Food-cost variance agent | [core] [module: inventory] | Sector report and tolerances | Later |
 
 ## Requirements
 
@@ -484,8 +490,8 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-RST-R-016 | It must add no service charge by default. A configuration that adds one automatically is a check at level warn that shows what the consumer protection rule forbids. [India] [decision SWEEP-SEC2-46] | `S-RST-044` |
 | SEC-RST-R-017 | A tip given voluntarily must be recorded outside the bill value as a payable to staff, with a payout register; it must not be posted to income. | `S-RST-047`; Design decision: it is not the restaurant's money |
 | SEC-RST-R-018 | A complimentary item or void is a check at level ask for a reason, with approval an option the entity may set, and must still consume recipe stock if the food was made. [decision SWEEP-SEC2-41] | Design decision: food cost control |
-| SEC-RST-R-065 | A bill cancelled or reduced after it was printed or settled, a discount above the limit set for the user's role, a change of tender after settlement and a reprint of a settled bill are each a check at level ask for a reason, with approval an option the entity may set. A printed or settled bill is corrected by a credit note or a reversing entry and keeps its number; it is never deleted. The day-close report must list these events by user with count and value, and the owner can receive the list each day. | Design decision: the commonest counter theft is a bill cancelled, discounted or reprinted after the cash is taken; common practice, not sourced |
-| SEC-RST-R-066 | Cash paid out of the till (a market purchase, a supplier paid at the door, a staff advance, a refund) must be entered as a payout voucher with payee, purpose and amount, and an optional photo of the cash memo. A missing bill or an unregistered supplier does not stop the entry. The payout reduces the cash expected at day close, posts to the account chosen or to the unassigned postings account, and counts toward the per-payee daily limit in SEC-RST-R-055. Payouts with no supporting document are listed for review. | Design decision: daily market purchases are paid in cash from the till and are the main reason day-close cash does not agree; common practice, not sourced |
+| SEC-RST-R-065 | A bill cancelled or reduced after it was printed or settled, a discount above the limit set for the user's role, a change of tender after settlement and a reprint of a settled bill are each a check at level ask for a reason, with approval an option the entity may set. A printed or settled bill is corrected by a credit note or a reversing entry and keeps its number; it is never deleted. The day-close report must list these events by user with count and value, and the owner can receive the list each day. | Design decision: retain the trail of cash and later changes. No theft rate verified |
+| SEC-RST-R-066 | Cash paid out of the till (a market purchase, a supplier paid at the door, a staff advance, a refund) must be entered as a payout voucher with payee, purpose and amount, and an optional photo of the cash memo. A missing bill or an unregistered supplier does not stop the entry. The payout reduces the cash expected at day close, posts to the account chosen or to the unassigned postings account, and counts toward the per-payee daily limit in SEC-RST-R-055. Payouts with no supporting document are listed for review. | Design decision: show how each documented cash outflow affects the count. Frequency unverified |
 
 ### Aggregators and settlements
 
@@ -497,12 +503,12 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-RST-R-022 | An order with restaurant food and other goods must be split, with tax and collection at source handled per line. [India] | `S-RST-036` |
 | SEC-RST-R-023 | Sales on which the operator pays must count towards aggregate turnover. [India] | `S-RST-035` |
 | SEC-RST-R-024 | It must report them in GSTR-1 Table 14(b) and GSTR-3B 3.1.1(ii), by operator GSTIN. [India] | `S-RST-037` |
-| SEC-RST-R-025 | A payout import must match by order identifier. A statement whose lines do not add to the net amount is kept unposted with the difference shown. A user may post it with the difference on the unassigned postings account, with a reason; an API caller may ask for the same. A corrected statement can be loaded at any time. A feed message that does not meet its control totals is still refused, as for every [feed](/core/external-subledgers/). [decision SWEEP-SEC2-47] | Design decision: control totals, as in [external sub-ledgers](/core/external-subledgers/) |
+| SEC-RST-R-025 | A payout import must match by order identifier. A statement whose lines do not add to the net amount is kept unposted with the difference shown. A user may post it with the difference on the unassigned postings account, with a reason; an API caller may ask for the same. A corrected statement can be loaded at any time. The [feed inbox](/core/external-subledgers/) retains a mismatch at warn and previews the same balancing choices. Corrections to posted shares are linked adjustments. [decision SWEEP-SEC2-47] | Design decision: control totals, as in [external sub-ledgers](/core/external-subledgers/) |
 | SEC-RST-R-026 | It must show commission, advertising, penalties, GST on fees, tax deducted and tax collected as separate lines. | `S-RST-058` |
 | SEC-RST-R-027 | It must check tax deducted against the dated `it.tds.eco` rate and raise an exception for a difference above one rupee. | `02-046`; Design decision: tolerance is a setting |
 | SEC-RST-R-028 | It must age unsettled orders against the contract payout cycle and warn before the dispute window closes. | `08-172`, `S-RST-058` |
 | SEC-RST-R-029 | Re-importing the same statement must not post twice. An app order that reaches the books both through the point of sale day close and through the operator's order list or payout statement must post one sale, identified by the operator's order identifier; the second arrival links to the first. | Design decision: idempotency; an event is counted once |
-| SEC-RST-R-064 | Each app order must hold the menu value, the discount funded by the restaurant, the discount funded by the operator, and the packing and delivery charges as separate amounts. The sale posts net of the restaurant-funded discount only. The payout match (SEC-RST-R-025) must show, per order, the discount the operator charged to the restaurant against the campaign the restaurant agreed to, and raise an exception for a difference above the tolerance in SEC-RST-R-027. | Design decision: a seller-funded discount is a reduction of the sale, and the commonest payout dispute is a discount charged to the wrong party; common practice, not sourced |
+| SEC-RST-R-064 | Each app order must hold the menu value, the discount funded by the restaurant, the discount funded by the operator, and the packing and delivery charges as separate amounts. The sale posts net of the restaurant-funded discount only. The payout match (SEC-RST-R-025) must show, per order, the discount the operator charged to the restaurant against the campaign the restaurant agreed to, and raise an exception for a difference above the tolerance in SEC-RST-R-027. | Design decision: a seller-funded discount is a reduction of the sale, and funding disputes are a test case. Owners also report ad disputes `D-RST-001` and `D-RST-002` |
 
 ### Input tax credit
 
@@ -599,7 +605,7 @@ The entity may raise any check named below. Overrides are recorded as described 
 | Official gazette copy of Notification 06/2026 (central tax) | The full text was read in a privately hosted copy (`S-RST-006`, `S-RST-038`); compare with the Gazette before release. |
 | 5% and 18% catering entries | Rests on a CBIC FAQ reproduced by a tax portal and one explainer. |
 | Official notification of the 2025 explanation that stand-alone restaurants cannot opt in | Only the Council release was read. |
-| Voluntary tips and GST | No source read. The pack posts them outside the bill; an accountant should confirm. |
+| Voluntary tips and GST | No source read. [core] J055.2 tracks custody separately. Confirm the tax treatment with an accountant. |
 | Whether a restaurant must also deduct tax on aggregator commission (old 194H) | Not confirmed against the e-commerce deduction rule. |
 | Tax deducted on royalty excluding GST | J14 deducts on the value without GST; no source was opened. |
 | State VAT rates, excise licences, liquor registers | Only reported or single-state examples. Each state needs its own research. |

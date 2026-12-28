@@ -5,7 +5,9 @@ sidebar:
   order: 34
 ---
 
-This page specifies the sector pack for non-profit bodies and religious trusts. A sector pack is configuration and thin additions on the shared finance core: it never changes the kernel. The law is stated as on 27 December 2026. Statutory numbers are rule-pack parameters; the values shown are the current ones with their claim ids. Schools, colleges and coaching are covered by the [education and trusts pack](/sectors/education-and-trusts/).
+[pack] SEC-NGO requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. See [operation owners](#what-the-pack-contains) for [module: trade], [module: inventory], [module: assets and projects]. Apply the [layer map](/product/layer-map/) across channels.
+
+This page specifies the sector pack for non-profit bodies and religious trusts. A sector pack is configuration on the shared finance core: it never changes the kernel. The law is stated as on 27 December 2026. Statutory numbers are rule-pack parameters; the values shown are the current ones with their claim ids. Schools, colleges and coaching are covered by the [education and trusts pack](/sectors/education-and-trusts/).
 
 Terms used on this page:
 
@@ -345,7 +347,7 @@ State laws on public trusts and religious endowments differ. For example, a Guja
 - It is used for the purpose received, not for speculation `S-NGO-055`, and only for activities in India `S-NGO-074`.
 - Shares and mutual funds count as speculative for foreign contribution, even where the income-tax law permits mutual fund units; debt-based secure investments do not `S-NGO-073`.
 - Registration is now purpose and State specific `S-NGO-059`; a holder must have used at least ₹10 lakh in two years to show reasonable activity `S-NGO-060`; later instalments under prior permission need 75% use of the earlier one and a field inquiry `S-NGO-061`.
-- A further amendment Bill is before a Joint Parliamentary Committee `S-NGO-063`. It is not law and the pack must not act on it.
+- A further amendment Bill is before a Joint Parliamentary Committee `S-NGO-063`. It is not law and [core] the agent must not act on it.
 
 ### CSR grants
 
@@ -378,21 +380,21 @@ The research notes an illustrative need: tell the trustees what cash can be spen
 
 ## What the pack contains
 
-| Capability | Provided by | Kind of artefact | Priority |
+| Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Fund and grant dimensions | Core | chart overlay, master extension | Day one |
-| Donation receipts and donor register | Sector pack | document template, register | Day one |
-| Hundi count and cash custody | Sector pack | register, posting rule | Day one |
-| Bill of supply, taxable bookings, religious rent test | Core tax engine plus pack | rule-pack parameter | Day one |
-| FCRA account separation and FC books | Sector pack | chart overlay, posting rule, report | Day one |
-| Income-tax application and accumulation computation | Sector pack | report, rule-pack parameter | Day one |
-| Form 113 and 114 data | Sector pack | report, integration | Next |
-| Grant budgets and utilisation certificates | Projects module plus pack | report, document template | Next |
-| Valuables weight ledger | Inventory module plus pack | register | Next |
-| Seva and room booking | Selling module plus pack | document template | Next |
-| Online donation gateway feed | Core external feed | integration | Next |
-| State trust and endowment filings | Sector pack | rule-pack parameter | Later |
-| Compliance calendar agent | Core agent framework | agent skill | Next |
+| Fund and grant dimensions | [core] | chart overlay, field definitions | Day one |
+| Donation receipts and donor register | [core] | document template, register | Day one |
+| Hundi count and cash custody | [core] | register, account bindings | Day one |
+| Bill of supply, taxable bookings, religious rent test | [core] | rule-pack parameter | Day one |
+| FCRA account separation and FC books | [core] | chart overlay, account bindings, report | Day one |
+| Income-tax application and accumulation computation | [core] | report, rule-pack parameter | Day one |
+| Form 113 and 114 data | [core] | report, file map | Next |
+| Grant budgets and utilisation certificates | [module: assets and projects] | report, document template | Next |
+| Valuables weight ledger | [module: inventory] | register | Next |
+| Seva and room booking | [module: trade] | document template | Next |
+| Online donation gateway feed | [core] | File map | Next |
+| State trust and endowment filings | [core] | rule-pack parameter | Later |
+| Compliance calendar agent | [core] | Job template | Next |
 
 ## Requirements
 

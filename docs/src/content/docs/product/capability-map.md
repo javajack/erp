@@ -25,10 +25,10 @@ Two readings of the Parity column matter. High parity means **entry ticket**: cu
 | **P0 core** | Anything other capabilities depend on (kernel); or statutory with reach of at least ●●; or table stakes with reach ●●●; or a top-25 pain that the thesis depends on |
 | **P1** | Needed by a large minority, or statutory for a narrower group, or a differentiator that builds on P0 |
 | **P2** | Narrow reach, or deferrable because a manual path exists |
-| **Sector pack** | Specific to one or two business types; delivered as an industry overlay |
+| **Sector pack** | [pack] Configuration of an existing capability for an industry |
 | **Module** | A [first-party optional module](/modules/module-contract/) on the same kernel; not scored here |
 
-Scores are judgments made from the evidence, recorded here so they can be challenged. Reach percentages weight the 30 business types equally and are **not** market shares; actual prevalence was not verifiable from public sources and should be tested in customer interviews.
+[review S5-67] Bands are planning judgments. Mandate rates the underlying duty, never a legal requirement for this particular design. Preserve original survey scores separately from sector hypotheses. The dependency rule takes precedence. Where a module or feed can provide the data, P0 covers the accounting outcome. Optional calculation, asset lifecycle and full claims processing can follow. Scores are judgments made from the evidence, recorded here so they can be challenged. Reach percentages weight the 30 business types equally and are **not** market shares; actual prevalence was not verifiable from public sources and should be tested in customer interviews.
 
 ## The map
 
@@ -59,8 +59,8 @@ Scores are judgments made from the evidence, recorded here so they can be challe
 | Cash | [Bank statement import and feeds](/workflows/banking-and-cash/) | ●●● | ●● | ●● | ● | **P0** |
 | Cash | [Bank reconciliation with rules and agent matching](/workflows/banking-and-cash/) | ●●● | ●● | ●●● | ●● | **P0** |
 | Cash | [Cash, petty cash and counter day-close](/workflows/banking-and-cash/) | ●● | ● | ●● | ● | **P0** |
-| Cash | [Card, wallet, gateway and marketplace settlement clearing](/core/external-subledgers/) | ● | ●● | ● | ● | **P1** |
-| Cash | [Short-term cash forecast](/workflows/budgets-and-forecasts/) | ●●● | ● | ● | · | **P1** |
+| Cash | [Card, wallet, gateway and marketplace settlement clearing](/core/external-subledgers/) [review S5-68] | ● | ●● | ● | ● | **P0** |
+| Cash | [Short-term cash forecast](/workflows/budgets-and-forecasts/) [review S5-68] | ●●● | ● | ● | · | **P0** |
 | Spend | [Expense capture and employee claims](/workflows/expenses-and-reimbursements/) | ●●● | ● | ●● | · | **P1** |
 | Assets | [Fixed-asset register with book and tax depreciation](/workflows/fixed-assets/) | ●●● | ● | ●● | ●●● | **P1** |
 | Capital | [Loans, owner capital, partner accounts](/workflows/loans-and-capital/) | ●● | ● | ● | ●● | **P1** |
@@ -115,7 +115,9 @@ Scores are judgments made from the evidence, recorded here so they can be challe
 | Modules | [Fixed assets and projects](/modules/assets-and-projects/) | not scored | not scored | not scored | not scored | **Module** |
 | Sectors | [Sector packs](/sectors/) on top of the core and modules | not scored | not scored | not scored | not scored | **Sector** |
 
-**Totals:** 50 capabilities in P0, 20 in P1, 1 in P2, 1 sector-specific. The module and sector-pack rows at the end of the table are not scored and are outside these counts.
+[review S5-67] The map has 53 capabilities in P0, 18 in P1, 1 in P2 and 1 sector-specific. The module and sector-pack rows at the end of the table are not scored and are outside these counts.
+
+[review S5-68] Two P0 exceptions to the original scores are shared settlement clearing and a short cash forecast. Include a claims register in P0 bill capture and open items, usable without the trade module. Accept the same claim ids from that module or external files. Include custodian reconciliation in day close. These are pilot priorities from [sector hypotheses](/evidence/sector-pain-points/). Test uptake before adding specialist adapters.
 
 ## What the map says
 
@@ -152,7 +154,7 @@ quadrantChart
 
 ## The universal core, from the use-case research
 
-Thirty-eight finance workflows are needed by at least 24 of the 30 business types studied. They map onto P0 as follows.
+Thirty-eight finance workflows are needed by at least 24 of the 30 business types studied. These map to the following outcomes. P0 can use a receipt captured as a bill, an external asset register with journals and a short cash calendar. Richer workflows follow their own bands [review S5-67].
 
 | Area | Universal workflows | Covered by |
 |---|---|---|
@@ -162,7 +164,7 @@ Thirty-eight finance workflows are needed by at least 24 of the 30 business type
 | Expenses | Receipt capture and coding | Expenses |
 | Cash | Feed or statement file; matching; charges and interest; unmatched items and sign-off; available funds and upcoming dues | Banking and cash |
 | People | Payroll accrual and clearing | Payroll accounting |
-| Assets | Capital-or-expense review; register and depreciation | Fixed assets |
+| Assets | Capital-or-expense review and depreciation entries | [core] Accounting with [module: assets and projects] or register feed |
 | Compliance | Dated rule selection; evidence register and reminders; output tax summary; input tax reconciliation | Tax engine, GST pack, calendar |
 | Close | Sub-ledger to ledger controls; accruals and prepayments; trial balance checks; period lock and reopen; statements with comparatives; audit export and change log | Period close, reporting |
 | Analysis | Weekly owner cash and exceptions; margin by dimension; rolling cash forecast | Reporting, forecasts |
@@ -171,7 +173,9 @@ Two boundary cases flagged by the research: input-tax reconciliation sits exactl
 
 ## Sector packs
 
-| Pack | Adds | For |
+See the [layer map](/product/layer-map/) for the core and module owners of these capabilities.
+
+| [pack] Profile | Configures | For |
 |---|---|---|
 | Retail and chains | Counter tender reconciliation; outlet P&L; store float; scheme and promotion claims | Kirana, retail chains, electronics, textiles |
 | Pharmacy and distribution | Batch and expiry credit handling; supplier claim ageing; schedule-register pointers | Pharmacies, pharma and FMCG distributors |

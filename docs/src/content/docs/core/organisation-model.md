@@ -5,6 +5,8 @@ sidebar:
   order: 1
 ---
 
+[core] Financial records and checks. [Module events](/modules/module-contract/) enter through the same interfaces.
+
 An Indian business has three structures that rarely line up: the **legal** structure (who owns the books), the **tax** structure (who files which return) and the **operating** structure (where work happens). Most accounting products force them into one "company" record with a few extra fields. This platform models each one separately and links them with dated relationships.
 
 ## The model
@@ -31,12 +33,14 @@ flowchart TD
 | Level | What it is | Examples | Owns | Must its books balance? |
 |---|---|---|---|---|
 | Tenant | One customer account. The isolation, identity and billing boundary | A family business, a CA practice, a startup | Users, roles, agents, groups, subscriptions | Not applicable |
-| Group | A set of legal entities reported together | A holding company and subsidiaries; a promoter's three firms | Ownership percentages, consolidation rules, shared masters | Only after eliminations |
+| Group | A set of legal entities reported together | A holding company and subsidiaries; a promoter's three firms | Ownership percentages, consolidation rules, shared masters | Before and after each balanced adjustment [review S1-94] |
 | Legal entity | A person in law that keeps books | Private limited company, LLP, partnership firm, proprietor, HUF, trust | PAN, fiscal year, functional currency, chart of accounts, ledgers | Always |
 | Tax registration | A number issued by an authority under which returns are filed or dues paid | GSTIN, TAN, PF establishment code, ESI code, professional tax number | Tax ledgers, return periods, filing status, credentials | Tax accounts are tracked per registration |
 | Branch | A place or unit where business happens | Store, hotel property, factory, depot, clinic, office | Address, cash and bank accounts, staff, number series | Optional, per entity (see below) |
 
 Departments, cost centres, projects, brands and regions are **not** levels in this tree. They are [dimensions](/core/dimensions-and-books/) that tag ledger lines, because they cut across branches and entities.
+
+[review S1-94] Every entity belongs directly to one tenant. Group membership is optional and effective-dated. Use tenant and owner IDs on all foreign keys. Keep a versioned local time zone per establishment for business-day cutoffs and UTC for evidence. A reporting hierarchy never grants access by itself. Resolve DAG or alternate paths into distinct entity and branch IDs before summing.
 
 ## Tax registrations are first-class
 
@@ -51,7 +55,7 @@ A registration is a typed record, not a column on the company. New laws bring ne
 | Professional tax (employer and employee) | Legal entity by workplace and assessing authority | State, frequency `03-248` `03-278` | Payroll pack |
 | Labour welfare fund | Legal entity per state | State, frequency | Payroll pack |
 | Shops and establishment | Branch link as configured | Renewal date where applicable (Kolkata example `12-024`) | Compliance calendar |
-| Udyam | Legal entity | Class (micro, small, medium) | MSME payables logic on the buyer side, benefits on the seller side |
+| Udyam | Legal entity | Class (micro, small, medium) | Supplier party's dated status for the buyer's payables, benefits on the seller side [review S1-95] |
 | IEC | Legal entity record | Exemption status | Import and export documents where required (`12-001`) |
 | Sector licences (FSSAI, drug licence, trade licence) | Configurable premises links (food licensing example `12-034`) | Number, expiry if any | Optional printing and reminders (`08-106` for food licensing) |
 
@@ -61,11 +65,13 @@ Each registration has its own lifecycle (applied, active, suspended, cancelled),
 
 A branch is **covered by** registrations through dated links:
 
-- A branch is covered by exactly one GSTIN at any time. Two branches in the same state normally share one GSTIN; a qualifying place of business may register separately in that state (`05-066`, `05-119`). One GSTIN per branch at a time stays because each tax line needs one registration to be worked out [decision SWEEP-CMP-30].
-- A branch may be covered by one TAN, one PF code, one ESI sub-code, one professional-tax registration and any number of licences.
+- [review S1-95] Distinguish no registration, pending and registered. Keep dated candidates by purpose, including regular and distributor roles at one office. Two branches in the same state normally share one GSTIN; a qualifying place of business may register separately in that state (`05-066`, `05-119`). Resolve one registration per applicable tax line [decision SWEEP-CMP-30].
+- A branch may be covered by separate links by deductor, establishment and employer or employee purpose and any number of licences. [review S1-95]
 - Links carry `valid_from` and `valid_to`. When a company takes a new GSTIN for a new state on 1 July, branches there switch on that date and earlier documents keep the old treatment.
 
 The posting engine reads the coverage link on the **document date** to decide which registration a tax line belongs to. By default no user picks a GSTIN on a voucher. Where the real document carries another of the entity's registrations, the user may choose it: a check at level warn that the entity may raise. [decision SWEEP-CMP-31] Every override of a check is recorded and shown on the exception list.
+
+[review S1-95] Use inclusive coverage dates. Test overlapping defaults and gaps under a scoped version lock. Warn on ambiguity, offer the eligible choices and route unresolved tax postings through holding with original evidence. Pin the registration version, branch, tax point and selection reason. Never infer portal status from an application. Keep only credential references in the model.
 
 ## Balancing levels
 
@@ -74,9 +80,11 @@ Every journal balances for its legal entity. Whether it must also balance for ea
 | Setting `branch_balancing` | Meaning | Suits | Effect on posting |
 |---|---|---|---|
 | `none` | Branch is a tag on lines. Branch P&L is available; a branch balance sheet is not | Small firms, dependent branches, service companies | No extra lines |
-| `full` | Each branch keeps self-balancing books | Independent branches, hotel properties, factories, franchise outlets run as profit centres with their own bank and cash | Engine adds inter-branch due-to and due-from lines whenever a journal touches two branches |
+| `full` | Each branch keeps self-balancing books | Independent branches, hotel properties, factories, franchise outlets run as profit centres with their own bank and cash | Engine adds inter-branch due-to and due-from lines only for residual branch imbalances [review S1-96] |
 
 The setting is effective-dated, so a firm can start with `none` and move to `full` from a new fiscal year.
+
+[review S1-96] At activation capture a cut and show opening debit less credit per branch, including an unallocated branch for missing tags. Offset prior differences by reciprocal opening dues in a transition journal under the prior policy, preserving entity totals. Recheck on late postings affecting that cut. Show unreconciled openings until cleared.
 
 ## Networks: links across tenants
 
@@ -100,10 +108,12 @@ Reports need groupings that differ from the legal tree: by region, brand, owners
 | Open a branch | Create the branch, link coverage, create number series and cash account from the template, set access scopes |
 | New state registration | Add GSTIN, re-link branches from a date, create tax accounts for the registration, start return periods |
 | Close a branch | A new document dated after the close date is a check at level ask for a reason, which the entity may raise; reversals, settlements and corrections always post. Transfer or settle balances, keep history readable [decision SWEEP-CMP-32] |
-| Branch becomes its own company | Cut-over wizard: closing balances of the branch become opening balances of the new entity, open items move with a link to their origin |
+| Branch becomes its own company | Use the agreed transfer schedule to prepare opening balances. Link transferred open shares to their origin [review S1-97] |
 | Change of constitution (proprietorship to company, firm to LLP) | If the PAN changes, create a new legal entity (`12-002`); slump-sale or succession entries; open receivables and payables carried with lineage; old entity retained. A new posting in it is a check at level ask for a reason; corrections always post [decision SWEEP-CMP-32] |
-| Company-owned outlet sold to a franchisee, or bought back | Branch moves between tenants through a network link; assets and stock transferred by documents on both sides |
+| Company-owned outlet sold to a franchisee, or bought back | Create a new receiving branch and exchange consented transfer evidence through a network link; assets and stock transferred by documents on both sides [review S1-97] |
 | Entity joins or leaves a group | Ownership percentage dated; consolidation includes it only for the period held |
+
+[review S1-97] Snapshot source scope, cut, unresolved allocations and agreed consideration. Pair authorised local transfer entries to the successor's opening records by transfer ID. Reconcile stock, bank, assets, liabilities, tax status and outstanding shares separately. Keep unaccepted transfers in transit and expose one collection owner per transferred share. Route late returns to the historical issuer. Do not copy credentials or grants.
 
 ## Worked shapes
 
@@ -128,6 +138,8 @@ The finance administrator creates and changes fiscal years and the settings belo
 - A regular year ends one year after its start, less one day. A regular year of another length is a check at level warn that suggests marking it short [decision SWEEP-CMP-34]. A year marked as short (a first year or a change of year end) skips only this length test. An end before the start is always refused, because it is not valid input [decision SWEEP-CMP-36]. [gap GL-A-029]
 - A daily job creates the next year when the latest year, if not short, ends within the lead time (configurable default 30 days) or has already ended. It starts the next day and runs one year less a day. It repeats until the lead time is covered and never creates a duplicate. [gap GL-A-029]
 - A failure to create a year raises a task and is never skipped silently. The year after a short year is created by a person, and the job raises a task when it is due. [gap GL-A-029]
+
+[review S1-98] Serialize date-range changes by entity calendar revision and check overlap in the transaction. Preserve prior calendar assignments for posted lines. Wake waiting documents by stable source ID, rechecking approvals, locks and rates. Duplicate job delivery returns the existing result.
 
 ## Requirements
 

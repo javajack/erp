@@ -5,6 +5,8 @@ sidebar:
   order: 17
 ---
 
+[pack] SEC-EXP requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. See [operation owners](#what-the-pack-contains) for [module: trade]. Apply the [layer map](/product/layer-map/) across channels.
+
 Law is stated as on 27 December 2026. Every statutory figure is a rule-pack parameter with an effective date. Amounts and exchange rates in the examples are illustrations.
 
 Terms used on this page:
@@ -16,6 +18,8 @@ Terms used on this page:
 - **e-BRC**: electronic bank realisation certificate.
 - **IEC**: importer-exporter code, needed to import or export (`12-001`).
 - **FOB** and **CIF**: price terms under which the seller's price stops at loading (FOB) or includes insurance and freight to the destination port (CIF).
+
+[Build guide and acceptance scenarios](/sectors/deep-dives/exporters-of-goods/)
 
 ## Who this covers
 
@@ -41,7 +45,8 @@ flowchart LR
   S --> E["EDPMS entry at AD bank"]
   I --> R["Inward remittance"]
   R --> E
-  E --> B["e-BRC"]
+  R --> B["e-BRC evidence"]
+  S --> B
   S --> N["Drawback and RoDTEP"]
   R --> F["Exchange difference and loan repayment"]
 ~~~
@@ -83,7 +88,7 @@ flowchart LR
 | E-way bill | For road movement to the port | Port address as ship-to (`13-227`); generated with or after the invoice reference (`01-416`) |
 | Shipping bill | Received from customs | Number, date, port, invoice references, FOB value, scheme codes |
 | Transport document and insurance | Received | Number, date; on-board date drives realisation due date |
-| e-BRC and remittance advice | Received | Amount, currency, rate, charges, shipping bill linked `S-EXP-030` |
+| Remittance advice and separate self-certified e-BRC record `D-EXP-005` | Received or generated | Amount, currency, rate, charges, shipping bill linked `S-EXP-030` |
 
 For e-invoice-covered suppliers, export invoices are within e-invoicing; the turnover threshold is in `07-130`. The retail payment QR code rule does not extend to exports (`01-090`).
 
@@ -111,7 +116,7 @@ For e-invoice-covered suppliers, export invoices are within e-invoicing; the tur
 
 - Books use the exchange rate on the transaction date `S-EXP-038`. GST value of goods uses the customs-notified rate for the date of time of supply `S-EXP-003`. The two differ, so the invoice stores both.
 - Foreign currency monetary balances are restated at the closing rate on each balance sheet date `S-EXP-039`. An advance to be settled by delivering goods is not an amount receivable or payable in money `S-EXP-044`; keep it at the receipt rate (Design decision: follows from that definition).
-- A forward held to fix the rupee amount of a booked receivable: amortise the inception premium or discount and take exchange differences to profit or loss `S-EXP-040`. Forwards on firm commitments or forecast sales fall outside that treatment `S-EXP-041`; the pack records them off the ledger and asks for the entity's hedge policy.
+- A forward held to fix the rupee amount of a booked receivable: amortise the inception premium or discount and take exchange differences to profit or loss `S-EXP-040`. Forwards on firm commitments or forecast sales fall outside that treatment `S-EXP-041`; [core] the document service records them off the ledger and asks for the entity's hedge policy.
 - Revenue follows transfer of significant risks and rewards (`04-058`). The Incoterm and transport document are evidence; the pack sets the recognition event per Incoterm and the accountant confirms it.
 - Stock shipped but not yet sold stays in inventory, at the lower of cost and net realisable value (`04-052`).
 - Export incentives are recognised when collection is reasonably certain `S-EXP-042`. Where the incentive scheme has ended or its rate is unknown, nothing accrues by itself; a user may enter an accrual by hand with a reason. [decision SWEEP-SEC1-14]
@@ -243,8 +248,10 @@ Where the bank nets the subvention, the bank line is ₹5,08,610 and no receivab
 |---|---:|---:|
 | Export agent commission | ₹42,500 | |
 | Payable to agent | | ₹42,500 |
-| Input IGST | ₹7,650 | |
+| Reverse charge pending | ₹7,650 | |
 | IGST payable under reverse charge | | ₹7,650 |
+
+For J16 use `J040` and `J041`. On evidenced payment use `J042`, then move the supported share to input credit under `J043` and denied amounts to cost under `J044`.
 
 ## GST
 
@@ -259,7 +266,7 @@ An export of goods is zero-rated. The exporter picks a route per shipment.
 | Cash effect | No tax paid on output | Tax paid, then refunded |
 | Conditions to watch | Export within three months of invoice, else tax and interest within fifteen days `S-EXP-002`; a default suspends the facility (`01-407`) | Shipping bill and GSTR-1 must agree (`01-295`) |
 
-Rule 96(10), which closed the IGST route to users of certain concessional procurement schemes, was omitted by notification from 8 October 2024. CBIC Circular 264/10/2026 of 26 October 2026 now treats the omission as effective from 23 October 2017 for pending proceedings `S-EXP-006`. The pack must not apply the restriction when recomputing an open period; concluded cases need accountant review.
+Rule 96(10), which closed the IGST route to users of certain concessional procurement schemes, was omitted by notification from 8 October 2024. CBIC Circular 264/10/2026 of 26 October 2026 now treats the omission as effective from 23 October 2017 for pending proceedings `S-EXP-006`. [core] The tax engine must not apply the restriction when recomputing an open period; concluded cases need accountant review.
 
 ### Refund of accumulated credit
 
@@ -272,7 +279,7 @@ Rule 96(10), which closed the IGST route to users of certain concessional procur
 
 ### Reconciliation: shipping bill, GSTR-1 and customs
 
-GSTR-1 Table 6A carries each export invoice with shipping bill number, date and port, and GSTR-3B shows zero-rated supply in 3.1(b) (`01-388`). Customs matches the two. The pack keeps one row per invoice with these states: invoiced, e-invoiced, shipping bill linked, export manifest filed, reported in GSTR-1, transmitted, refunded, or held with reason. A mismatch is corrected by amending GSTR-1 where the shipping bill cannot be changed (Design decision: the customs record is the outside fact).
+GSTR-1 Table 6A carries each export invoice with shipping bill number, date and port, and GSTR-3B shows zero-rated supply in 3.1(b) (`01-388`). Customs matches the two. Show an invoice summary over the line allocations in SEC-EXP-R-010. Track registration, manifest, return version, transmission, validation, scroll, receipt and any hold independently. A filer saw different validation results by month while still awaiting a scroll `D-EXP-001`. At warn, compare both records and offer a linked amendment on the side with the error.
 
 ### Special supplies
 
@@ -337,7 +344,7 @@ The period in force is chosen by shipment date; older shipments keep the rule th
 | EPCG | Duty saved, six times obligation in six years `S-EXP-029` | Operating |
 | Interest subvention (MSME) | 2.75% on listed tariff lines `S-EXP-035`, ₹50 lakh a year ceiling `S-EXP-036` | Notified January 2026 |
 
-The pack must not accrue RoDTEP or RoSCTL by itself on a shipping bill dated 1 January 2027 or later until a parameter says the scheme continues. A hand entry is allowed with a reason. [decision SWEEP-SEC1-14]
+[core] Warn before accrual and default to tracking RoDTEP or RoSCTL by itself on a shipping bill dated 1 January 2027 or later until the dated rule confirms continuation. A hand entry is allowed with a reason. [decision SWEEP-SEC1-14]
 
 ### Export finance and insurance
 
@@ -366,28 +373,28 @@ Exporters rarely run franchises. Multi-location exporters may have several GSTIN
 
 ## Pain points and tools in use today
 
-- Refunds stall when the invoice data in GSTR-1 and the shipping bill disagree; the pack's job is to catch this before filing (`01-295`).
+- Refunds stall when the invoice data in GSTR-1 and the shipping bill disagree; [core] [claim review](/core/tax-engine/#evidence-by-tax-share) warns before filing (`01-295`).
 - The realisation period moved during 2026: regulations notified in January set fifteen months and a September amendment made it nine `S-EXP-013`.
 - RoDTEP has been extended in short steps, so exporters cannot be sure of the rate on future orders `S-EXP-024`.
-- General accounting tools cover multi-currency export invoices and GSTR-1 (`06-293`); the shipment-to-remittance-to-refund chain is what the pack adds (Design decision).
-- Auditor judgement on 28 December 2026, not researched: money is received but the shipping bill stays open at the bank because the remittance was never tagged to it (SEC-EXP-R-051), and drawback and refund credits land as lump sums that nobody can trace to a shipping bill (SEC-EXP-R-052).
+- General accounting tools cover multi-currency export invoices and GSTR-1 (`06-293`); the [core] [evidence chain](/core/documents/#evidence-and-mandates) links shipments, remittances and refunds (Design decision).
+- An exporter reports a closure request after full payment `D-EXP-002`. Missing tagging is one possible cause to investigate (SEC-EXP-R-051). Pooled credits remain a design assumption (SEC-EXP-R-052). Shipzora already advertises tracking across portals `D-EXP-007`.
 
 ## What the pack contains
 
-| Capability | Provided by | Artefact | Priority |
+| Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Multi-currency ledger, open items, restatement | Core | Posting rules | Day one |
-| Export accounts | Sector pack | Chart overlay | Day one |
-| IEC, AD code, LUT, shipment fields | Sector pack | Master extension | Day one |
-| Export invoice, proforma, packing list | Selling module and sector pack | Document template | Day one |
-| Shipment tracker and shipping bill register | Sector pack | Register, report | Day one |
-| Table 6A, refund working | Core tax engine with sector parameters | Rule-pack parameter, report | Day one |
-| Realisation and EDPMS tracking | Sector pack | Register, report | Day one |
-| Incentive accrual and scrip ledger | Sector pack | Posting rule, register | Next |
-| Authorisation obligation register | Sector pack | Register | Next |
-| Packing credit and forwards | Core treasury with sector pack | Posting rule | Next |
-| Bank, ICEGATE and e-BRC imports | Sector pack | Integration | Next |
-| Mismatch diagnosis and claim drafting | Sector pack | Agent skill | Later |
+| Multi-currency ledger, open items, restatement | [core] | Account bindings | Day one |
+| Export accounts | [core] | Chart overlay | Day one |
+| IEC, AD code, LUT, shipment fields | [core] | Field definitions | Day one |
+| Export invoice, proforma, packing list | [core] [module: trade] | Document template | Day one |
+| Shipment tracker and shipping bill register | [core] | Register, report | Day one |
+| Table 6A, refund working | [core] | Rule-pack parameter, report | Day one |
+| Realisation and EDPMS tracking | [core] | Register, report | Day one |
+| Incentive accrual and scrip ledger | [core] | Account bindings, register | Next |
+| Authorisation obligation register | [core] | Register | Next |
+| Packing credit and forwards | [core] | Account bindings | Next |
+| Bank, ICEGATE and e-BRC imports | [core] | File maps | Next |
+| Mismatch diagnosis and claim drafting | [core] | Checklists and templates | Later |
 
 ## Requirements
 
@@ -482,7 +489,7 @@ A check on this page is at level warn unless another level is stated; the entity
 | SEC-EXP-R-048 | Imports from the bank, customs or e-BRC files must be idempotent. An unmatched line does not post by itself: it is kept with an exception until it is matched or a user posts it to the unassigned postings account. [decision SWEEP-SEC1-22] | Design decision: same rules as external feeds. |
 | SEC-EXP-R-049 | An agent may draft refund claims and explain mismatches but must not file, extend a LUT or write off a receivable. | Design decision: these carry legal responsibility. |
 | SEC-EXP-R-050 | For an e-invoice-covered entity, a self-invoice for import of services (such as overseas agent commission) dated on or after the parameter effective date must be queued for an invoice reference number. [India] | `S-EXP-048` |
-| SEC-EXP-R-051 | Each inward remittance must carry the bank's remittance reference and be allocated to shipping bills. The system must list shipping bills that the books show as realised but the bank's file still shows open in EDPMS, and those open on both, with age, and draft from that list the request to the AD bank to tag remittances to shipping bills. The EDPMS status shown is only what the bank's file or advice says; the system never works it out (firm point: an outside system's answer is not invented). [India] | `S-EXP-030`, `S-EXP-016`; Design decision: auditor judgement, not researched; untagged remittances keep bills open at the bank |
+| SEC-EXP-R-051 | Each inward remittance must carry the bank's remittance reference and be allocated to shipping bills. The system must list shipping bills that the books show as realised but the bank's file still shows open in EDPMS, and those open on both, with age, and draft from that list the request to the AD bank to tag remittances to shipping bills. The EDPMS status shown is only what the bank's file or advice says; the system never works it out (firm point: an outside system's answer is not invented). [India] | `S-EXP-030`, `S-EXP-016`; Design decision informed by `D-EXP-002` and `D-EXP-004`. Check the actual bank reason |
 | SEC-EXP-R-052 | Drawback and IGST refund credits that reach the bank as one sum for several shipping bills must be matched to shipping bills from the customs scroll or the exporter's own list, clearing each bill's receivable once. An unmatched part stays on an exception, and a shipping bill with no credit after a number of days the entity sets is listed with its last recorded customs status. [India] | `S-EXP-005`, `S-EXP-026`; Design decision: auditor judgement, not researched; credits arrive without the shipping bill named |
 
 ## Edge cases and scenarios
@@ -492,7 +499,7 @@ A check on this page is at level warn unless another level is stated; the entity
 | 1 | Buyer pays USD 9,500 against USD 10,000 (value ₹8,50,000) after a quality claim, rate unchanged | AD bank allows reduction on declaration `S-EXP-017`. Dr Bank ₹8,07,500, Dr Sales allowance ₹42,500, Cr receivable ₹8,50,000. Review refund and incentive repayment on the short part `S-EXP-004` `S-EXP-026`. |
 | 2 | Goods return after export | Credit note with original references; record re-import on a bill of entry; repay drawback, scrip and refund as the customs rules require. Accountant review; the re-import conditions were not verified. |
 | 3 | Shipment not sailed within three months under LUT | Pay tax and interest within fifteen days unless extended `S-EXP-002`. Dr IGST paid recoverable, Dr Interest, Cr Bank. |
-| 4 | Invoice number on shipping bill differs from GSTR-1 | Refund held; amend GSTR-1. No journal. |
+| 4 | Invoice number on shipping bill differs from GSTR-1 | Warn of a possible hold. Verify the error and prepare a linked correction. Keep the latest actual customs response. No journal. |
 | 5 | Courier parcel of ₹15 lakh | Accept; no courier value cap `S-EXP-032`. Refund and incentive follow the declaration type. |
 | 6 | Shipped on 28 March, on-board dated 3 April | Recognition follows the Incoterm event and evidence; realisation and refund clocks use the export date. |
 | 7 | Advance received, order cancelled and advance cannot be refunded | AD bank may close the advance entry on reasons. Dr Advance, Cr Other income, at level ask for a reason; approval is an option the entity may set [decision SWEEP-SEC1-8] |

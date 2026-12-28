@@ -13,6 +13,10 @@ The finance core is **not** a full ERP. Inventory, selling and buying, point of 
 
 ## The system on one page
 
+The [layer map](/product/layer-map/) separates ownership from architecture. [core] Finance owns money, shared evidence, dated rules and operations. [module: trade] Orders are one example of optional operations attached through the module contract. [pack] An industry selects fields, formats and values.
+
+[review S5-53] All inputs, including feeds, enter through authorised operations. The registry controls which actions each channel can expose.
+
 ~~~mermaid
 flowchart TB
   subgraph Users[People and machines]
@@ -29,7 +33,7 @@ flowchart TB
   end
   subgraph Packs[Rule packs: dated, tested, layered]
     direction LR
-    G[GST] ~~~ W[Withholding] ~~~ L[Company law] ~~~ PY[Payroll] ~~~ I[Industry overlays]
+    G[GST] ~~~ W[Withholding] ~~~ L[Company law] ~~~ PY[Payroll] ~~~ I[Sector settings]
   end
   subgraph Kernel[Accounting kernel]
     direction LR
@@ -37,15 +41,15 @@ flowchart TB
   end
   F[External feeds from outside systems: stock values, daily sales, settlements, payroll registers]
   Users --> Surface --> Flows -- rules applied --> Packs --> Kernel
-  F -- values in --> Kernel
+  F -- validated intake --> Surface
 ~~~
 
-| Layer | What it is | Changes how often | Pages |
+| Component | What it is | Changes how often | Pages |
 |---|---|---|---|
 | Kernel | Organisation model, configuration, documents, posting engine, ledger, open items, tax engine | Rarely; guarded by invariants | [Core](/core/ledger-kernel/) |
-| Rule packs | Statutory and industry behaviour as versioned data: rates, thresholds, decision tables, posting rules, return layouts, due dates | Constantly; several times a year | [Compliance](/compliance/pack-architecture/), [Adaptability](/adaptability/rule-packs/) |
+| Rule packs | [core] Statutory behaviour as versioned data: rates, thresholds, decision tables, posting rules, return layouts, due dates | Constantly; several times a year | [Compliance](/compliance/pack-architecture/), [Adaptability](/adaptability/rule-packs/) |
 | Workflows | Sales, purchases, banking, expenses, assets, loans, close, reporting | With product evolution | [Workflows](/workflows/sales-and-receivables/) |
-| Modules and sector packs | Optional first-party modules on the kernel, with industry packs on top | With product evolution | [Modules](/modules/module-contract/), [Sector packs](/sectors/) |
+| Modules and sector packs | Optional first-party operations under C1 to C11, with [pack] configuration on top | With product evolution | [Modules](/modules/module-contract/), [Sector packs](/sectors/) |
 | Multi-entity | Branch balancing, inter-company, consolidation, access | Rarely | [Multi-entity](/multi-entity/patterns/) |
 | Surface | One registry of operations exposed as API, MCP tools and forms | With every feature, automatically | [AI, API and MCP](/ai/principles/) |
 | Feeds | Summarised values from operational systems | Per integration | [External sub-ledgers](/core/external-subledgers/) |
@@ -59,7 +63,7 @@ What sits at the centre is not the "accounting module" of a traditional suite, w
 Three findings from the research support this:
 
 1. **The universal needs are accounting needs.** Of 102 finance use cases studied across 30 kinds of business, 38 are needed by at least four in five. All 38 are kernel, cash, tax or close functions. What differs by industry is operations, which optional modules and sector packs cover, or an outside system that sends feeds. See the [capability map](/product/capability-map/).
-2. **In India, compliance is welded to the ledger.** Invoice registration is required for validity under Rule 48(4) only for covered supplies and issuer classes meeting the turnover test after exclusions (`01-074` to `01-077`, `01-397`); input credit depends on what the supplier filed; withholding is decided at the moment of booking or payment; companies must keep an audit trail that cannot be switched off. None of this can live in a separate module that reads the books afterwards. See [GST](/compliance/gst/).
+2. **In India, compliance is welded to the ledger.** [review S5-54] Test Rule 48(4) coverage by class, turnover, exclusions and supply. Rule 48(5) gives the invoice consequence (`01-074` to `01-077`, `01-397`). Warn before issue, keep the books and mark registration pending until verified. Check credit eligibility separately from supplier visibility. Evaluate withholding by applicable trigger and period (`S-RSF-011`). Companies using accounting software need a non-disableable trail for the covered financial years (`S-RSF-021`, `S-RSF-022`). None of this can live in a separate module that reads the books afterwards. See [GST](/compliance/gst/).
 3. **The hard part of multi-branch and multi-company is accounting.** One legal entity may hold several tax registrations and many branches; a group has several entities; a franchise spans unrelated owners. Balancing, transfers, eliminations and access all resolve at the ledger. See [organisation model](/core/organisation-model/).
 
 The qualification: quantity and operations have their own records. A production order, a room folio or a payroll run is not accounting. A [first-party module](/modules/module-contract/) sends its events to the posting engine, and the kernel keeps the stock ledger beside the general ledger. From an outside system the kernel takes *values* through defined feeds and refuses to guess.
@@ -70,7 +74,7 @@ The qualification: quantity and operations have their own records. A production 
 |---|---|
 | Company is the unit; branches and registrations are add-ons | Entity, registration and branch are separate from the first day |
 | Tax logic in program code; updates ship as releases | Tax logic in dated rule packs with tests; history can be replayed |
-| API added later, covering part of the product | Every operation defined once; API, MCP tools and forms are generated from it |
+| API added later, covering part of the product | Every operation defined once. Generate permitted API, MCP and form projections from it [review S5-53] |
 | AI as an assistant bolted onto screens | Agents are principals with identity, scope, autonomy levels and a review queue |
 | Some edits overwrite history. ERPNext posts reversals on cancellation and Odoo links reversals (`09-130`, `09-132`) | Append-only ledger; corrections are reversals; every figure explains itself |
 | Settings scattered across screens | One typed settings registry with layers, effective dates and an "explain" for any value |

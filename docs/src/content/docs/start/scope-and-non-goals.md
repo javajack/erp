@@ -10,10 +10,10 @@ sidebar:
 | Area | Included |
 |---|---|
 | Books | Chart of accounts, journals, ledgers, open items, dimensions, multiple books, period close, year-end |
-| Money in | Quotes to invoices, credit and debit notes, receipts, payment links and QR, reminders, advances, deferred and milestone revenue schedules |
+| Money in | Invoice entry directly or from a trade module or external quote [review S5-59], credit and debit notes, receipts, payment links and QR, reminders, advances, deferred and milestone revenue schedules |
 | Money out | Supplier bills, expense claims, payment proposals and release, advances, small-supplier payment tracking |
 | Cash | Bank and cash accounts, statement import and feeds, reconciliation, clearing accounts for cards, wallets, gateways and marketplaces, cash forecast |
-| Assets and capital | Fixed-asset register and depreciation, loans, owner and partner capital, share capital |
+| Assets and capital | Asset balances and depreciation journals from the optional register or an external source [review S5-59], loans, owner and partner capital, share capital |
 | Tax and law | GST documents, registration and returns preparation; withholding and collection at source; entity-law formats and registers that depend on the books; compliance calendar |
 | People | Payroll registers, statutory payables, employee advances and claims in the core; HR and payroll calculation in a module |
 | Structure | Several branches, registrations and legal entities; inter-branch and inter-company; consolidation; franchise networks; practice access for chartered accountants |
@@ -33,9 +33,11 @@ These are optional, enabled per legal entity, and built on the same kernel as th
 | [Manufacturing](/modules/manufacturing/) | Bills of material, production, work in progress, job work |
 | [Payroll and HR](/modules/payroll-and-hr/) | Employee records, leave and attendance, claims, payroll calculation with statutory rule packs |
 | [Fixed assets and projects](/modules/assets-and-projects/) | Asset life cycle and depreciation, project costing and billing. Fixed assets and projects are two separate switches [decision AST-5] |
-| [Sector packs](/sectors/) | Industry rules, documents and workflows on top of the core and modules |
+| [Sector packs](/sectors/) | [pack] Settings, labels, templates, file maps and reports on [shared operations](/product/layer-map/) |
 
 A business that keeps an outside system for any of these sends its values through a [feed](/core/external-subledgers/) instead. For one value stream of one entity, at one branch, in one period, only one of the two is the source. The source may differ by branch; one source for the whole entity is the default. [decision MC-4]
+
+[review S5-59] Give each entity, branch and value stream a dated source with explicit cut-over and retained origin ids. Switch at a period boundary by default. A mid-period change asks for a reason and shows the last included events, remaining balances and handover differences. Reserve non-overlapping coverage atomically. Detail for a posted summary supplies evidence only. Send late corrections through the original lineage and bridge the difference once. The billing catalogue can carry quantities on invoices without maintaining stock.
 
 ## Out of scope, by design
 
@@ -91,8 +93,12 @@ flowchart LR
 
 ## Geography and time
 
-India first: rules as in force on 26 December 2026, with announced 2027 changes marked. The kernel is country-neutral; everything Indian is in the India pack, so another country is another pack, not a fork.
+[review S5-60] India first. Select dated law by event. Distinguish proposals, notified future changes and current rules. See [verification work](/roadmap/verify-before-build/) for limits. The kernel is country-neutral; everything Indian is in the India pack, so another country is another pack, not a fork.
 
 ## Domains and modules
 
 The behaviour of items, stock, selling and buying, manufacturing, HR, payroll and GST as implemented in code is set out in the [domain specifications](/domain-specs/), written from a rule-by-rule reading of mature open-source ERP code. The evidence behind them is in the [source knowledge base](/kb/). The module pages say how that behaviour attaches to this kernel, and where it is changed.
+
+## Open questions from review
+
+[review S5-60] Which activities in audit, advice, filing, financing and insurance may each proposed partner perform? Verify separately before advertising a service.

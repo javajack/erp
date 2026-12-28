@@ -5,6 +5,8 @@ sidebar:
   order: 0
 ---
 
+[core] Finance workflow. Operational inputs follow the [module contract](/modules/module-contract/) or the assigned feed.
+
 A finance team's work is a rhythm, not a list of features. This page sets out what a typical Indian small or medium business does **every day, week, month, quarter and year**, who does it, what the platform and its agents take over, and which tax rule drives each step. It is the index into the detailed pages: every row links to where the process is specified.
 
 Statutory dates below are taken from the audited research and carry claim identifiers; they are the ordinary dates for an ordinary filer on 26 December 2026. Extensions, state differences and special classes exist. In the product, dates come from the [compliance calendar](/compliance/calendar/) pack, never from this page.
@@ -52,7 +54,7 @@ gantt
 
 | Day (month after the period) | Obligation | Evidence |
 |---|---|---|
-| 7th | Deposit tax deducted or collected at source for the month (March: by 30 April) | `02-096` |
+| 7th | Ordinary non-government deposit of income tax deducted or collected at source for the month, subject to special cases and approved exceptions [review S3-1] (March: by 30 April) | `02-096` `R-WF-004` [review S3-39] |
 | 7th | Pay monthly wages | `03-026` |
 | 10th | GST deducted or collected at source returns, for the few who must file them (GSTR-7, GSTR-8) | `01-199`, `01-191` |
 | 11th | Outward supplies statement GSTR-1, monthly filers (13th after the quarter for quarterly filers) | `01-140` |
@@ -97,7 +99,7 @@ For worked examples, see the [sales and receivables scenarios](/workflows/sales-
 
 | Step | When | What happens | Evidence |
 |---|---|---|---|
-| Deposit tax deducted and collected | By the 7th | Liability by section from the withholding ledger; challan created; payment approved by a person; challan reference stored | `02-096` |
+| Deposit tax deducted and collected | Ordinary non-government cycle above, including its March exception [review S3-1] | Liability by section from the withholding ledger; challan created; payment approved by a person; challan reference stored | `02-096` |
 | Payroll booking | After the payroll run | Register arrives from the payroll module or by feed; salary, deductions and employer contributions posted; statutory payables set up | [Payroll accounting](/workflows/payroll-accounting/) |
 | Provident fund and state insurance | By the 15th | Payables matched to challans from the payroll module or external payroll system | `03-070`, `03-089` |
 | Outward statement | By the 11th | Books, e-invoice records and the draft statement compared three ways; differences cleared; a person files | `01-140` |
@@ -117,12 +119,14 @@ For worked examples, see the [sales and receivables scenarios](/workflows/sales-
 | Lock | Period soft-locked, then hard-locked after returns | [Period close](/workflows/period-close/) |
 | Report | Profit and loss, balance sheet, cash flow, ageing, branch results to the owner | [Reporting](/workflows/reporting/) |
 
+[review S3-120] At the Income-tax Act 2025 cutover keep trigger, tax year, provision, form and pack version together. For an earlier-of rule, a March 2026 credit followed by April payment remains on its original regime. Test a new April obligation separately. Route corrections back to the original statement and do not deduct again on payment (`02-001`, `02-003`, `02-005`, `R-WF-024`). Show separate queues for old-year filing and current-year deductions.
+
 ## Every quarter
 
 | Routine | When | Evidence |
 |---|---|---|
 | Withholding statements (salary, non-salary, non-resident, collection at source) | 31 July, 31 October, 31 January, 31 May | `02-095`, `03-131` |
-| Withholding certificates to payees | 15 August, 15 November, 15 February, 15 June | `02-102`, `02-308` |
+| Ordinary quarterly non-salary deduction and collection certificates, with special cases on their own calendar [review S3-1] | 15 August, 15 November, 15 February, 15 June | `02-102`, `02-308` |
 | Advance income tax: cumulative 15%, 45%, 75%, 100% | 15 June, 15 September, 15 December, 15 March | `02-124` |
 | Quarterly GST filers: outward statement and summary return | 13th; 22nd or 24th by state | `01-140`, `01-144` |
 | Composition taxpayers: quarterly payment statement | 18th after the quarter | `01-169` |
@@ -134,7 +138,7 @@ For worked examples, see the [sales and receivables scenarios](/workflows/sales-
 | Routine | When | Evidence |
 |---|---|---|
 | Return for specified companies with micro or small supplier payments pending over 45 days from acceptance or deemed acceptance | 30 April and 31 October | `02-221` `02-223` |
-| Minimum-wage revision check | Before 1 April and 1 October | `03-025` |
+| Central variable dearness allowance check. Track applicable State revisions separately `R-WF-003` [review S3-39] | Before 1 April and 1 October | `03-025` |
 | New financial year: numbering series, opening balances, rate and threshold review, turnover tests for the coming year (e-invoicing, audit, filing frequency) | 1 April | [Change playbooks](/adaptability/change-playbooks/) |
 | Salary certificates to employees | By 15 June | `03-126` |
 | Annual composition return | 30 June | `01-170` |
@@ -142,7 +146,7 @@ For worked examples, see the [sales and receivables scenarios](/workflows/sales-
 | LLP annual return; LLP statement of account and solvency | 30 May; 30 October | `02-201`, `02-202` |
 | Tax audit report where applicable | One month before the return is due (30 September for 31 October, 31 October for 30 November) | `02-132` `02-133` `02-135` |
 | Income-tax return, by class of taxpayer | 31 July, 31 August, 31 October or 30 November | `02-135` |
-| Company financial statements and annual return after the annual general meeting | Within 30 and 60 days of the meeting | `02-175`, `02-179` |
+| Company financial statements and annual return after the annual general meeting | Ordinarily within 30 and 60 days respectively. For unadopted statements track provisional filing and a fresh 30 days from the adjourned adoption meeting (`R-WF-005`). For a One Person Company use 180 days after year-end for statements (`R-WF-002`) [review S3-39] | `02-175`, `02-179` |
 | GST annual return (exempt for a year with turnover up to ₹2 crore) and reconciliation statement (above ₹5 crore) | 31 December | `01-172`, `01-173` |
 | Statutory bonus | Within eight months of year-end | `03-046` |
 | Year-end close: stock value from the inventory module or external system, provisions, tax computation, statutory formats, audit support | March to September | [Period close](/workflows/period-close/), [entity packs](/compliance/company-law-and-entities/) |
@@ -190,8 +194,25 @@ flowchart LR
 | Checklists | Templates for daily close, weekly run, month-end and year-end, tailored by entity profile and editable; each step links to the screen or operation that completes it and records who did it |
 | Reminders | To the person responsible, then their backup, then the owner, on in-app and messaging channels |
 | Cost of delay | Late fee and interest rules from the pack shown beside an overdue obligation |
-| Practice view | A CA sees the same readiness across all clients |
+| Practice view | A CA sees readiness only for clients and scopes with active grants. Recheck on drill, export and dispatch [review S3-119] |
 | Agents | Run the preparatory steps on schedule and stop at the approval the policy requires; filing and payment release always wait for a person |
+
+### Calendar changes
+
+[review S3-2] Keep one obligation per entity, registration, form, period and event where applicable. On a pack change show the old and new due dates, coverage, source and affected reminders. Retain completed work and create linked amendment tasks. Distinguish expected data from fetched data and submitted from acknowledged. A portal outage leaves an ageing task with a retry time and manual evidence route. Warn on missing coverage, including local wage revisions. The chart is a planning example. Compare the close date to statement availability and refresh the provisional management pack after late return evidence. [review S3-119] A delayed statement never proves a nil period.
+
+### Workflow contract
+
+[review S3-3] Apply this contract to every workflow and scenario here, including imports, schedules and callbacks. The same server operation serves the screen, REST and MCP. Business checks default to warn, or ask for a reason when protecting outside interests. Use the stated level for a named exception. Support off, inform, warn, ask for a reason, ask for approval and stop. Only the entity selects stop. Show consequences and the more permissive choice on conflicts. Record actor, delegated principal, time, rule version, result, reason and evidence on each override and keep it open for review. Preserve work with a named provisional value, holding account or pending task when setup is missing.
+
+| Step | Observable result |
+|---|---|
+| Preview | Return scope, source versions, journal and open-item deltas, tax basis, checks, approval route, next actions and expiring `preview_id`. No number, reservation, message, payment or portal call. Treat document text as data only. |
+| Commit | Bind the preview and approvals to amounts, payee, destination, evidence and policy. Check tenant, entity, branch, registration, field and action access and delegated limits again. Preserve separation of duties. A changed basis returns `409 STALE_PREVIEW` and a permitted diff. |
+| Replay | Bind `Idempotency-Key` to tenant, entity, operation and canonical input. Return the recorded result within current rights, conflict on changed input. Keep source system and event identity unique even after key expiry. A correction is a new linked event. |
+| Race | In a stable key order serialize affected balances, identities and period versions. Recheck under lock and commit document, balanced journal, allocations, audit and outbox together. Never use a nonpositive exchange rate. Use bounded batches, stable cursors and per-item results. A resumed job skips successes. |
+| Delivery | Deduplicate event IDs, compare aggregate versions and fetch missing history on gaps. For uncertain external outcomes retain the intent and reconcile by provider reference before retry. Never infer success from a timeout, a file or a screenshot. Only the issuer supplies an acknowledgement. |
+| Error | Return [problem details](/ai/api-design/#errors) with `code`, `field`, `rule`, `fix_hints`, `retryable`, `retry_after` and `trace_id`. MCP carries the same structured result. Redact inaccessible objects even on replay. Test simultaneous UI and agent submission, a crash after commit, revoked access and out-of-order callbacks. Each event has one effect. |
 
 ## Requirements
 
@@ -204,4 +225,4 @@ flowchart LR
 | RTN-05 | Escalating reminders with backup owners | P1 |
 | RTN-06 | Event-triggered tasks for the cases in "When something happens" | P1 |
 | RTN-07 | Practice-wide readiness view across client books | P1 |
-| RTN-08 | Agents run scheduled preparation for each routine within their autonomy policy | P0 |
+| RTN-08 | Agents prepare scheduled work within grant. Default external communication to draft. A scoped standing grant may authorise a specified message under SWEEP-WF-27. Recheck operation, destination, template, expiry and usage limits at dispatch. Only authorised people release payments and filings [review S3-119] | P0 |

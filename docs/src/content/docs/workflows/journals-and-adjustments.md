@@ -5,6 +5,8 @@ sidebar:
   order: 7
 ---
 
+[core] Finance workflow. Operational inputs follow the [module contract](/modules/module-contract/) or the assigned feed.
+
 Most ledger lines should come from documents and feeds. Manual journals are the exception path and are treated as such: fewer are better, and each one is explained.
 
 ## Manual journal
@@ -15,7 +17,7 @@ Most ledger lines should come from documents and feeds. Manual journals are the 
 | Restrictions | A manual journal may post to any control account. Receivable, payable and tax control accounts keep their existing conditions: the special permission, the party or tax registration, and on receivable and payable accounts a bill reference. Every other control account (bank, employee, fixed asset, accrual, clearing, till, voucher, loyalty, work in progress per order) accepts a manual journal line with a warning and a reason, at level ask for a reason by default. The override is recorded and shown on the exception list. An amount not tagged with its party, asset or other reference is an unallocated item (an amount not yet assigned) on that account's reconciliation until someone assigns it. Inventory accounts follow their own manual journal rule [decision CORE-10]. A line on a receivable or payable control account creates or settles an open item through its bill reference, and is a sub-ledger entry under [K6](/core/ledger-kernel/#invariants) [gap GD-B-018] [decision CORE-10] |
 | Bank lines | A manual journal line on a bank ledger appears as a book entry to be matched in reconciliation, with the warning and reason in the row above [decision CORE-10] |
 | Inventory accounts | A manual journal to an inventory account is allowed, with a warning, at level ask for a reason by default. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. The amount is shown as a "manual inventory adjustment" line on the stock-to-ledger reconciliation (the comparison of stock value with the inventory account balances), so that the reconciliation still ties [decision CORE-8]. The "manual inventory adjustment" line applies to an entity on perpetual stock accounting. For an entity on periodic accounting, the period-end stock entry is worked out against the ledger balance and so absorbs a manual journal; no separate line is shown [decision CORE-8] |
-| Reason and evidence | A reason code and narration are mandatory, because they are the recorded reason for the journal [decision SWEEP-R4-8]; attachments encouraged and required above an amount. Generated reference text is added as extra narration and never replaces what the user typed [gap GD-B-021] |
+| Reason and evidence | Ask for a reason by default and warn on missing narration. Preserve the original text [decision SWEEP-R4-8]; warn on absent evidence above the configured amount [review S3-46]. Generated reference text is added as extra narration and never replaces what the user typed [gap GD-B-021] |
 | Approval | By decision table; a manual journal above a threshold, or touching sensitive accounts, needs a second person |
 | Templates | Saved patterns with fixed accounts and variable amounts |
 | Auto-reversing | Posts its reversal on a chosen date, normally the first day of the next period |
@@ -44,19 +46,19 @@ Keyboard-first entry, account lookup by typing, repeat-last-narration, quick par
 | Adjustment | Driven by | Journal pattern |
 |---|---|---|
 | Accrued expense | Service received, bill not yet in | Dr expense, Cr accrued expenses; reverses when the bill posts or on the first day of the next period |
-| Prepaid expense | Bill covers future periods | On bill: Dr prepaid; each period: Dr expense, Cr prepaid by schedule |
+| Prepaid expense | Bill covers future periods | On bill Dr prepaid, Cr supplier for the net service. Account separately for tax and withholding per P24. [review S3-47] Each period Dr expense, Cr prepaid by schedule |
 | Accrued income | Earned, not invoiced | Dr unbilled revenue, Cr revenue; reverses on invoice |
-| Deferred income | Invoiced or received in advance | On invoice: Cr deferred revenue; each period: Dr deferred revenue, Cr revenue |
+| Deferred income | Invoiced or received in advance | On invoice Dr customer, Cr deferred revenue and applicable output tax. [review S3-47] Each period Dr deferred revenue, Cr revenue |
 | Depreciation | Asset register | See [Fixed assets](/workflows/fixed-assets/) |
 | Provision for doubtful debts | Ageing rule or specific identification | Dr provision expense, Cr provision |
 | Employee benefit provisions | Payroll module, external payroll system or actuary | Dr employee cost, Cr provision for gratuity or leave |
 | Bonus and incentives | Policy rate on wages or scheme | Dr employee cost, Cr bonus payable |
-| Interest | Loan and deposit schedules | Dr or Cr interest accrued |
-| Exchange revaluation | Open foreign-currency items and balances | Dr or Cr unrealised exchange difference |
+| Interest | Loan and deposit schedules | Dr accrued interest receivable, Cr interest income or Dr interest expense, Cr accrued payable. Clear prior accruals on settlement [review S3-47] |
+| Exchange revaluation | Open foreign-currency items and balances | For an asset increase Dr valuation adjustment, Cr unrealised gain. Reverse for a loss or a liability increase [review S3-47] |
 | Inventory | Inventory module, stock feed or count | See [External sub-ledgers](/core/external-subledgers/#stock-valuation-movement) |
 | Income-tax provision | Computation from statutory and tax layers | Dr tax expense, Cr provision for tax; advance tax and tax credits set off |
-| Deferred tax | Timing differences between layers | Dr or Cr deferred tax |
-| Prior-period items | Errors found after the year is locked | Posted in the current year to a prior-period account with disclosure |
+| Deferred tax | Timing differences between layers | For an increase in recognised deferred tax liability Dr tax expense, Cr liability. For an asset Dr asset, Cr tax benefit. Follow the underlying equity or reserve route where applicable [review S3-47] |
+| Prior-period items | Errors found after the year is locked | Show the applicable framework's current adjustment or restatement route including opening equity and comparatives. Keep issued figures and post linked corrections only [review S3-47] |
 
 Each scheduled adjustment is a **schedule** document: it has a basis, a start and end, a method, and produces dated journals that can be traced back to it.
 
@@ -80,13 +82,13 @@ Each scheduled adjustment is a **schedule** document: it has a basis, a start an
 
 ### Amounts and balance
 
-Each line's amount in its own currency is rounded to that currency's precision first, then converted and rounded again. The journal must balance in functional currency after this. A difference within the bound for [round-off and conversion residue](/core/posting-engine/#round-off-and-conversion-residue) is posted as an explicit round-off line [decision CORE-14]; For a larger difference, the user may choose to place it on a line to the unassigned postings account (a holding account on every chart), with a reason; an API caller may ask for the same. The journal still balances. Without that choice the journal is returned for correction, showing the difference, including on imports [decision SWEEP-R3-9]. A line with no amount is dropped, and the user is informed [gap GD-C-017] [decision SWEEP-R4-8]
+Each line's amount in its own currency is rounded to that currency's precision first, then converted and rounded again. The journal must balance in functional currency after this. A difference within the bound for [round-off and conversion residue](/core/posting-engine/#round-off-and-conversion-residue) is posted as an explicit round-off line [decision CORE-14]; For a larger difference, the user may choose to place it on a line to the unassigned postings account (a holding account on every chart), with a reason; an API caller may ask for the same. The journal still balances. Without that choice the journal is returned for correction, showing the difference, including on imports [decision SWEEP-R3-9]. [core] Ignore an entirely empty row at level inform. Warn on an economic line missing its amount, retain the row and source in draft and offer a computable provisional amount with an exception. Never infer zero or post invented figures [gap GD-C-017] [decision SWEEP-R4-8]
 
-A foreign-currency line with no rate does not stop the journal. A person is asked for a rate, and the rate they give is accepted and stored. An unattended posting (API, agent or batch) uses the latest earlier rate, marks the journal "rate provisional" and raises an exception (an item on a list that someone must look at and clear). The maximum rate age is a check at level warn ([finding an exchange rate](/core/dimensions-and-books/#finding-an-exchange-rate)) [decision CORE-1]. If the pair of currencies has never had a rate, there is no earlier one to use: the journal is kept as "awaiting rate" and posts when a rate is entered [decision CORE-1]
+A foreign-currency line with no rate does not stop the journal. A person is asked for a rate, and only a positive rate is used [review S3-46]. An unattended posting (API, agent or batch) uses the latest earlier rate, marks the journal "rate provisional" and raises an exception (an item on a list that someone must look at and clear). The maximum rate age is a check at level warn ([finding an exchange rate](/core/dimensions-and-books/#finding-an-exchange-rate)) [decision CORE-1]. If the pair of currencies has never had a rate, there is no earlier one to use: the journal is kept as "awaiting rate" and posts when a rate is entered [decision CORE-1]
 
 ### Lines that refer to a document
 
-A journal line that names an order, invoice or earlier journal is a settlement and is tested against the limits below. Going above an order total or an open balance is a check at level warn by default, not a refusal. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. An entity may raise or lower the level [gap GD-A-055] [decision SWEEP-R4-7]
+Separate informational links from settlement instructions. Only an explicit settlement consumes a balance. Warn on closed, unapproved, unposted or wrong-side references below and offer an unapplied item with its own identity. Keep control-account permissions firm. [review S3-46] An explicit allocation is tested against the limits below. Going above an order total or an open balance is a check at level warn by default, not a refusal. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. An entity may raise or lower the level [gap GD-A-055] [decision SWEEP-R4-7]
 
 | Reference | Rule |
 |---|---|
@@ -101,9 +103,11 @@ Document holds apply too (see [holds](/workflows/purchases-and-payables/#holds-o
 
 A journal has at most one posted whole reversal, keeping its original rates (see [reversal](/core/ledger-kernel/#reversal)). A partial reversal of named lines, which only an operation on the source document may ask for, reverses each line only once. A draft reversal does not count. A reversal journal is not itself reversed; post a new journal instead [gap GD-A-058]
 
+[review S3-48] Lock original lines across whole, partial, scheduled and document-triggered reversals. Reverse a balanced remaining set only. For expense accrued 100 and invoice covering 60, reverse 60 on matching and leave 40 due. If an automatic reversal already cleared 100, release nothing again. Recheck withholding at accrual and invoice against one cumulative base. Track input eligibility separately. A cancellation or recode appends allocation movements, preserving the earlier as-of view.
+
 ### Posting in the background
 
-A large journal (more lines than a configurable default of 100) may be posted or cancelled in the background. The document then shows **posting pending** or **cancellation pending**, and the call returns a job handle. It is not posted until the journal is written. Settlement, reversal, cancellation and other dependent actions are refused until then. A repeated request adds no second job; a failure returns the document to its previous state with the error [gap GD-A-008]
+A large journal (more lines than a configurable default of 100) may be posted or cancelled in the background. The document then shows **posting pending** or **cancellation pending**, and the call returns a job handle. It is not posted until the journal is written. [review S3-115] Record dependent requests as waiting with a warning. On completion recheck balances and rights against the committed version. A failed prerequisite leaves a review task. A repeated dependent command cannot post twice. A repeated request adds no second job; a failure returns the document to its previous state with the error [gap GD-A-008]
 
 ### Revaluation runs
 

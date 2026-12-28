@@ -5,7 +5,9 @@ sidebar:
   order: 15
 ---
 
-This page specifies configuration and thin additions over the core books; the [posting engine](/core/posting-engine/) does not change. Law is as at 27 December 2026. Rates and limits are [rule-pack parameters](/adaptability/rule-packs/).
+[pack] SEC-AUT requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. See [operation owners](#what-the-pack-contains) for [module: trade], [module: inventory]. Apply the [layer map](/product/layer-map/) across channels.
+
+This page specifies configuration over the core books; the [posting engine](/core/posting-engine/) does not change. Law is as at 27 December 2026. Rates and limits are [rule-pack parameters](/adaptability/rule-packs/).
 
 Terms used here. OEM means the vehicle manufacturer. Floor-plan finance is a lender's funding of dealer stock. A pure agent pays a cost for the customer and recovers only that cost. A margin scheme taxes the dealer's margin on a used vehicle.
 
@@ -300,19 +302,19 @@ Lenders offer inventory funding per dealer `S-AUT-031`. Dealer software vendors 
 
 ## What the pack contains
 
-| Capability | Provided by | Artefact | Priority |
+| Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Ledgers, tax, documents | Core | Configuration | Day one |
-| Serialised vehicle stock | Inventory module plus pack | Master extension | Day one |
-| On-road price and collections | Sector pack | Document template and posting rules | Day one |
-| Vehicle rates and collection at source | Core plus pack parameters | Rules | Day one |
-| Margin scheme | Sector pack | Posting rules and register | Day one |
-| Job card | Selling module plus pack | Document type | Day one |
-| Floor-plan funding | Sector pack | Register and accrual | Next |
-| Warranty claims and contracts | Sector pack | Register and schedules | Next |
-| Scheme tracking | Sector pack | Accrual report | Next |
-| Manufacturer and RTO imports | Sector pack | Integration | Later |
-| Agent skill for pending registration and claims | Sector pack | Agent skill | Later |
+| Ledgers, tax, documents | [core] | Configuration | Day one |
+| Serialised vehicle stock | [module: inventory] | Field definitions | Day one |
+| On-road price and collections | [core] | Document template and Account bindings | Day one |
+| Vehicle rates and collection at source | [core] | Parameters | Day one |
+| Margin scheme | [core] | Account bindings and register | Day one |
+| Job card | [module: trade] | Document template type | Day one |
+| Floor-plan funding | [core] | Register and accrual defaults | Next |
+| Warranty claims and contracts | [core] | Register and schedules | Next |
+| Scheme tracking | [core] | Accrual report | Next |
+| Manufacturer and RTO imports | [core] | File map | Later |
+| Agent skill for pending registration and claims | [core] | Job template | Later |
 
 Manufacturer systems feed daily summaries as [external sub-ledgers](/core/external-subledgers/). See [pack architecture](/compliance/pack-architecture/).
 

@@ -5,7 +5,9 @@ sidebar:
   order: 20
 ---
 
-This sector pack sits on the finance core. It adds accounts, master fields, documents, posting rules, rate parameters, registers and reports. It does not change the kernel. The law is stated as at 27 December 2026. State law differs widely. Maharashtra co-operative housing societies are the worked example; no rule of that State applies elsewhere unless a State pack says so. Points that could not be confirmed are listed under [Not verified and open questions](#not-verified-and-open-questions).
+[pack] SEC-SOC requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. See [operation owners](#what-the-pack-contains) for [module: point of sale]. Apply the [layer map](/product/layer-map/) across channels.
+
+This sector pack sits on the finance core. It adds account bindings, master fields, document templates, parameter references, registers and reports. It does not change the kernel. The law is stated as at 27 December 2026. State law differs widely. Maharashtra co-operative housing societies are the worked example; no rule of that State applies elsewhere unless a State pack says so. Points that could not be confirmed are listed under [Not verified and open questions](#not-verified-and-open-questions).
 
 Terms used on this page:
 
@@ -104,7 +106,7 @@ Societies under the Maharashtra model bye-laws prepare a receipts and payments s
 
 ### Fund treatment
 
-The pack credits fund contributions straight to the fund account, not to income. Use of a fund asks for a resolution reference, and going on without it is a check at level ask for a reason by default [decision SWEEP-SEC1-41]; the spend is charged to income and expenditure and an equal transfer is taken from the fund. For that check the screen states in plain words that the fund is restricted and that no resolution is recorded for this use. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. This is a design decision. Whether a given auditor prefers routing contributions through income must be settled per society.
+[core] The posting engine credits fund contributions straight to the fund account, not to income. Use of a fund asks for a resolution reference, and going on without it is a check at level ask for a reason by default [decision SWEEP-SEC1-41]; the spend is charged to income and expenditure and an equal transfer is taken from the fund. For that check the screen states in plain words that the fund is restricted and that no resolution is recorded for this use. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. This is a design decision. Whether a given auditor prefers routing contributions through income must be settled per society.
 
 ### Worked journals
 
@@ -224,7 +226,7 @@ The 18% is an example rate; a club's restaurant, room or liquor supply takes its
 - The Kerala High Court held this unconstitutional for club supplies; the Supreme Court has issued notice on the Union's petition (`S-SOC-008`).
 - On 23 December 2026 the GST Appellate Tribunal at Mumbai held that a demand on a housing society could not be sustained on that provision. It also excluded electricity and water recovered at cost, and held in the alternative that only the excess over the limit is taxable (`S-SOC-009`).
 
-The pack must not decide this. It applies the statute by default and offers a recorded position per registration, with the tax computed either way for disclosure. Setting it with no adviser approval on record is at level ask for a reason. [decision SWEEP-SEC1-42]
+[core] The tax engine must not decide this. It applies the statute by default and offers a recorded position per registration, with the tax computed either way for disclosure. Setting it with no adviser approval on record is at level ask for a reason. [decision SWEEP-SEC1-42]
 
 ### Exemption, limit and registration
 
@@ -304,7 +306,7 @@ The Maharashtra Co-operative Societies (Amendment) Rules, 2026 were notified on 
 | Education and training fund | ₹10 per member per month | `S-SOC-018` |
 | Entrance and transfer receipts | Reserve fund | `S-SOC-019` |
 
-The 2014 model bye-laws allow 21% interest (`S-SOC-021`). A society's registered bye-laws may still say so. The pack applies the lower cap by default from the commencement date the adviser confirms, and a higher rate is a check at level warn. [decision SWEEP-SEC1-43]
+The 2014 model bye-laws allow 21% interest (`S-SOC-021`). A society's registered bye-laws may still say so. [core] The tax engine applies the lower cap by default from the commencement date the adviser confirms, and a higher rate is a check at level warn. [decision SWEEP-SEC1-43]
 
 ### Transfer premium
 
@@ -359,20 +361,20 @@ The gaps targeted here are apportionment by several bases in one bill, fund back
 
 ## What the pack contains
 
-| Capability | Provided by | Artefact | Priority |
+| Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Ledger, open items, banking, close, reports | Core | Existing | Day one |
-| Accounts and funds overlay | Sector pack | Chart overlay | Day one |
-| Unit, member and charge-head masters | Sector pack | Master extension | Day one |
-| Bill run and interest | Sector pack | Posting rule | Day one |
-| Bill, receipt, statement | Sector pack | Document template | Day one |
-| State rates and caps | Sector pack (State) | Rule-pack parameter | Day one |
-| GST limit and turnover watch | Sector pack | Rule, report | Day one |
-| I, J, nomination and fund registers | Sector pack | Register | Next |
-| Annual statements and general body pack | Sector pack | Report | Next |
-| UPI and virtual account collection | Sector pack with bank | Integration | Next |
-| Club point of sale and rooms | Point of sale module | Existing | Next |
-| Recovery follow-up agent | Sector pack | Agent skill | Later |
+| Ledger, open items, banking, close, reports | [core] | Standard settings | Day one |
+| Accounts and funds overlay | [core] | Chart overlay | Day one |
+| Unit, member and charge-head masters | [core] | Field definitions | Day one |
+| Bill run and interest | [core] | Account bindings | Day one |
+| Bill, receipt, statement | [core] | Document template | Day one |
+| State rates and caps | [core] | Rule-pack parameter | Day one |
+| GST limit and turnover watch | [core] | Rule references, report | Day one |
+| I, J, nomination and fund registers | [core] | Register | Next |
+| Annual statements and general body pack | [core] | Report | Next |
+| UPI and virtual account collection | [core] | File map | Next |
+| Club point of sale and rooms | [module: point of sale] | Standard settings | Next |
+| Recovery follow-up agent | [core] | Job template | Later |
 
 ## Requirements
 
@@ -382,7 +384,7 @@ A check on this page is at level warn unless another level is stated; the entity
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-SOC-R-001 | The pack must keep organisation type and State, and load only that State's rule pack. | Design decision: co-operative law is State law |
+| SEC-SOC-R-001 | [core] The organisation registry must keep organisation type and State, and load only that State's rule pack. | Design decision: co-operative law is State law |
 | SEC-SOC-R-002 [India] | Each charge head must have one stated basis. A unit missing the data for it does not stop the bill run: the other units are billed, that unit's bill is kept as a draft and an exception asks for the data. [decision SWEEP-SEC1-44] | `S-SOC-010`, `S-SOC-011`, `S-SOC-013` |
 | SEC-SOC-R-003 [India] | For Maharashtra societies, service charges must default to equal per flat. | `S-SOC-010` |
 | SEC-SOC-R-004 [India] | Sinking and repair contributions must be checked against the minimum percentages of certified construction cost. A lower rate is a check at level warn. [decision SWEEP-SEC1-45] | `S-SOC-014`, `S-SOC-015` |
@@ -430,7 +432,7 @@ A check on this page is at level warn unless another level is stated; the entity
 | SEC-SOC-R-029 | Completing a transfer with unpaid dues is at level ask for a reason; approval is an option the entity may set. [decision SWEEP-SEC1-8] | Design decision: dues recovery |
 | SEC-SOC-R-030 [India] | The pack must produce receipts and payments, income and expenditure, balance sheet and the debtor, creditor and investment schedules. | `S-SOC-025` |
 | SEC-SOC-R-031 [India] | Year close must appropriate the reserve share of business profit by parameter. | `S-SOC-043` |
-| SEC-SOC-R-032 [India] | The pack must remind of the accounts, audit, meeting and return dates. | `S-SOC-025`, `S-SOC-031`, `S-SOC-027`, `S-SOC-026` |
+| SEC-SOC-R-032 [India] | [core] The compliance calendar must remind of the accounts, audit, meeting and return dates. | `S-SOC-025`, `S-SOC-031`, `S-SOC-027`, `S-SOC-026` |
 | SEC-SOC-R-033 [India] | The I register and J list must be produced from the member master with history. | `S-SOC-028` |
 | SEC-SOC-R-034 | A payment must need the authorised signatories set for its amount. This stays because it is an access right the entity sets. [decision SWEEP-SEC1-50] | Design decision: committee control |
 | SEC-SOC-R-035 [India] | Cash in hand above the limit must be flagged with the date by which to bank it. | `S-SOC-029` |

@@ -25,7 +25,7 @@ sidebar:
 
 ## Requirement identifiers
 
-Each page ends with a requirements table. Identifiers are a page prefix and a number, for example `LED-03` (ledger kernel), `GST-07` (GST pack), `AGT-02` (agent model). They are stable handles for backlog items and tests.
+[review S5-57] Requirements tables appear on many pages. Interpret narrative and generated source behaviour under the [flexibility principle](/product/flexibility-principle/). Preserve decision and gap tags. A review tag identifies a change in a review ledger. It does not certify legal accuracy. Identifiers are a page prefix and a number, for example `LED-03` (ledger kernel), `GST-07` (GST pack), `AGT-02` (agent model). They are stable handles for backlog items and tests.
 
 ## Priority bands
 
@@ -37,7 +37,7 @@ Each page ends with a requirements table. Identifiers are a page prefix and a nu
 | **Sector** | Delivered as an industry overlay |
 | **Module** | Delivered as a first-party optional module; not scored |
 
-The reasoning behind each band is in the [capability map](/product/capability-map/).
+[review S5-57] Priority describes importance. Phase describes delivery order. The [phase plan](/roadmap/phases/) distinguishes a pilot from complete coverage. The reasoning behind each band is in the [capability map](/product/capability-map/).
 
 ## Three kinds of statement
 
@@ -66,6 +66,7 @@ Results, including what failed, are in the [validation report](/evidence/validat
 | Verified | Matched to a primary source (statute, notification, official portal) |
 | Interpreted | From professional commentary or vendor documentation |
 | Unverified | Reported but not confirmed; never drives automation |
+| Notified for later | Published instrument with future commencement. Test in preview and select by applicable event date, separately from portal readiness (`S-RSF-015`) [review S5-58] |
 | Announced | Published intention with a future date; not yet in force |
 
 ## Diagrams
@@ -74,4 +75,4 @@ Diagrams are drawn with Mermaid and render in the browser. They illustrate; wher
 
 ## Dates
 
-Research cut-off: **26 December 2026**. The financial year is April to March. "Tax year" follows the Income-tax Act 2025 usage.
+[review S5-58] Original research cut-off **26 December 2026**. Review on 28 December 2026 rechecked selected items. Open questions are outside the rule set. The financial year is April to March. "Tax year" follows the Income-tax Act 2025 usage.

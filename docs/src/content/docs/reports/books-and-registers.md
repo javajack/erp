@@ -5,6 +5,8 @@ sidebar:
   order: 3
 ---
 
+[core] Report engine and standard views. [pack] Sector layouts use the same source positions and grants.
+
 This page specifies the accounting books and the receivable and payable reports. An accountant who knows Tally-class tools must recognise each one at once. All of them are views over the [ledger](/core/ledger-kernel/) and [open items](/core/open-items/), built by the one report engine in [Reporting](/workflows/reporting/). Financial statements and the trial balance are specified separately in [Financial statements](/reports/financial-statements/).
 
 Rule ids such as (E-ACC-RPT-CORE-1-085) describe how a mature open-source ERP computes a report. They are evidence of logic, not our design. Where they differ from our core pages, the core pages win.
@@ -32,15 +34,17 @@ This is an extract. Capital, stock and the other balances of the books are not s
 | Period | From and to dates, inclusive. The default is the current financial year, April to March. A period may not cross a financial year in a book that shows an opening balance, unless the user asks for it |
 | Date | Posting date. Back-dated entries are visible through recorded time |
 | Order | Posting date, then voucher type series, then voucher number; ties by recorded sequence |
-| Opening balance | All posted lines before the from date plus opening entries. Income and expense accounts start at zero each financial year |
+| Opening balance | Count each opening entry once. Use the prior cutoff balance plus later posted movements before the range or replay from origin. Treat a start-date opening import as opening only. Restart income and expense each year, marking year breaks [review S2-51] |
 | Dr and Cr | Balances carry a Dr or Cr suffix. Debit and credit columns hold positive figures only. A zero balance is blank |
 | Digit grouping | Indian: 12,34,567.00. Paise are kept. Books are never rounded to thousands or lakhs |
-| Voucher number | The legal series number, allocated at posting and without gaps. Cancelled numbers stay on record |
+| Voucher number | Display the actual series and number or provisional id. Explain gaps, reservations and unused blocks by device and registration. [review S2-51] Cancelled numbers stay on record |
 | Narration | Printed under the line when the option is on |
 | Particulars | The opposite account. With several, show the party or largest opposite account and "(as per details)", which expands to all lines |
 | Cancellation | Posted lines are never removed. The original and its reversal both appear, marked and linked |
-| Provisional entries | Excluded unless the user asks; then the report says so in its header |
+| Provisional entries | Exclude unposted proposals by default. Always include posted estimates and holding-account entries in the books, labelled separately [review S2-51] |
 | Drill-down | Every figure opens the ledger lines behind it, then the voucher, then the source document and evidence |
+
+[review S2-51] Apply the [statement run contract](/reports/financial-statements/#reproducible-runs-and-issue) through the last page, print, drill and export. Use numeric order within a series, then recorded sequence and immutable line id. A cursor carries the last key and running balance at the same snapshot. Suppress misleading balances on partial filters. Test a back-dated voucher inserted between pages. Refresh shows the new row once and pagination of the original run stays unchanged.
 
 ### Print and export header
 
@@ -62,18 +66,18 @@ The reports are how the books are read and produced. The platform must hold the 
 |---|---|---|---|---|
 | Companies Act | Every company | Money received and spent, sales and purchases, assets and liabilities, cost items where prescribed (`R-BK-001`); relevant vouchers | Accrual and double entry at the registered office or another notified place in India (`R-BK-002`); electronic books allowed (`R-BK-004`) with India access, daily backup and audit trail (`02-153`, `02-154`, `02-156`) | At least eight preceding financial years (`R-BK-003`) |
 | LLP Act and Rules | Every LLP | Money, assets and liabilities, cost and inventory statements (`R-BK-006`) | Cash or accrual, double entry, registered office (`R-BK-005`) | Eight years (`R-BK-007`) |
-| Income-tax Act 2025, section 62 and rule 46 | Specified professions; others above the limits (`R-BK-009`, `R-BK-010`) | Whatever lets total income be computed. The professions listed in rule 46(2) also have a named list (`R-BK-012`) | Written, electronic, cloud or print-out (`R-BK-008`). Electronic books of anyone under rule 46: India access and daily backup (`R-BK-013`) | Seven tax years from the end of the tax year, for every person keeping books under rule 46 (`R-BK-014`) |
+| Income-tax Act 2025, section 62 and rule 46 | Specified professions, threshold cases and specified lower-than-deemed income cases [review S2-52] (`R-BK-009`, `R-BK-010`) | Whatever lets total income be computed. The professions listed in rule 46(2) also have a named list (`R-BK-012`) | Written, electronic, cloud or print-out (`R-BK-008`). Electronic books of anyone under rule 46: India access and daily backup (`R-BK-013`) | Seven tax years from year end for the records in rule 46(1), (4) and (6) (`R-BK-014`, `R-SW-028`) [review S2-52] |
 | Income-tax Rules, rule 187 | Registered non-profit organisations | Its own list (`R-BK-015`) | As the rule says | See the rule |
 | CGST Act and Rules | Registered persons | Section 35 accounts (`R-BK-016`) and rule 56 accounts below | Principal and additional places of business (`R-BK-024`); edit log (`R-BK-023`); digital signature (`R-BK-025`); back-up (`R-BK-026`) | 72 months from the annual return due date, longer in disputes (`R-BK-017`) |
 
 A company that is also registered under GST follows all the rows that apply to it. Obligations that arose under the earlier income-tax law are preserved (`02-357`). See also [Company law and entities](/compliance/company-law-and-entities/).
 
-The income limits for who must keep books are:
+[review S2-52] Test specified professions separately. Also check lower profit claims in the circumstances listed in section 62(2)(c) even below turnover limits. Show each trigger and evidence. Use professional review for unresolved thresholds. `R-SW-041`
 
-| Person | Income from business or profession over | Or turnover over | Test |
+| Person | Income from business or profession over | Turnover over [review S2-52] | Test |
 |---|---:|---:|---|
-| Individual or HUF (non-specified) | 2,50,000 | 25,00,000 | Any one of three preceding tax years; likely figure if newly set up (`R-BK-009`) |
-| Others (non-specified) | 1,20,000 | 10,00,000 | Same |
+| Individual or HUF (non-specified) | 2,50,000 | 25,00,000 | Show both tests for any of three prior years or likely figures for new business. Warn on a single crossing and disclose the interpretation question below (`R-BK-009`, `R-SW-042`) [review S2-52] |
+| Others (non-specified) | See source discrepancy below | 10,00,000 | Compare income and turnover independently for the same periods. Flag the disputed income band for review [review S2-52] |
 | Specified professions | No limit in the Act | No limit | Rule 46 gives a ₹1,50,000 receipts exception for its named list (`02-317`) |
 
 The list in rule 46(2) is not the same as the specified professions of section 62(4). It names authorised representatives and film artists, and does not name information technology or company secretaries (`R-BK-010`, `R-BK-012`). A medical practitioner on the list also keeps a daily case register and an inventory of drugs and consumables (`R-BK-083`).
@@ -89,7 +93,7 @@ The list in rule 46(2) is not the same as the specified professions of section 6
 | Names and addresses of suppliers, recipients, storage places | Party and location lists | `R-BK-022` |
 | Agents: stock and dealings for each principal. Manufacturers: monthly production accounts. Service suppliers: goods used and services supplied. Works contractors: accounts for each contract | Stock, job and project reports, outside this page | `R-BK-078` |
 
-Persons registered under rule 14B, inserted in 2026, keep books for each such registration at the principal place of business in the home State (`R-BK-080`).
+For rule 14B retain separate books per registration at the home State principal place and provide a registration-specific rule 56 evidence export on demand (`R-BK-080`, `R-SW-030`). [review S2-53]
 
 ## Day book
 
@@ -129,7 +133,7 @@ rows: vouchers
 columns: [date, particulars, voucher_type, number, debit, credit]
 measures: [voucher_total]
 filters: { entity: param, from: param, to: param, voucher_type: optional, branch: optional, layers: [statutory] }
-order: [posting_date, sequence]
+order: [posting_date, series, voucher_number, recorded_sequence, line_id]  # [review S2-51]
 options: [detailed, narration, include_provisional]
 drill: voucher
 ~~~
@@ -190,7 +194,7 @@ Each register has its own totals. The purchase register also shows the supplier'
 | Debit note | 1 | 23,600 |
 | **Total** | **14** | **9,98,090** |
 
-The list also reports, per series, the first and last number, issued, cancelled and net. It must agree with the documents-issued table of the outward return.
+[review S2-53] Show first and last numbers, issued, cancelled and net per series. Bridge only reportable document classes to the outward return. A receipt, contra or journal in this list need not be an outward document. Show reserved numbers and voids separately. For shift summaries drill to individual bills. Count the journal once in day book totals and the individual documents once in registers. Keep stock-only events separately identifiable.
 
 ### Verification
 
@@ -212,6 +216,8 @@ Independent check on 27 December 2026. Claims (`R-BK`): 67 confirmed, 5 correcte
 | Purchase | Purchase bills: `pl.purchases`, `pl.materials`, expense or asset lines and input tax (A043 to A047) | Debit |
 | Debit note | Debit notes to suppliers: purchase returns (X253) and tax reversal | Credit |
 | Journal | Journals not made by another document type | Both |
+
+[review S2-53] Distinguish supplier-issued debit notes increasing purchases, supplier credit notes reducing them and the buyer's internal debit notes. Match DN/0001 to supplier evidence. The specimen assumes the tax reduction is supported. Prevent a second credit reversal on import. Keep commercial-only adjustments out of tax totals. Show original reference, amendment version, document and posting dates, counterparty GSTIN, place of supply, IRN status, tax period, taxable value, tax by component and gross. Count documents distinctly when expanding lines.
 
 Options: month-wise or voucher-wise, columnar, extract, narration, item lines, party GSTIN, ledger or group as a column, include reversed. Drill-down: month to voucher list to voucher.
 
@@ -246,7 +252,7 @@ Date    Particulars                 Vch Type     Vch No.       Debit      Credit
 
 | Item | Rule |
 |---|---|
-| Opening balance | Net of lines before the from date and opening entries (E-ACC-RPT-CORE-2-135) |
+| Opening balance | Net before the range, counting the opening exactly once [review S2-51] (E-ACC-RPT-CORE-2-135) |
 | Running balance | Previous balance plus debit less credit; positive is shown as Dr (E-ACC-RPT-CORE-2-139). The running balance is shown on request in TallyPrime (`R-BK-054`); we default it on |
 | To and By | Optional prefixes: To for a debit line, By for a credit line. Design decision: familiar book-keeping usage |
 | Foreign currency | A party or account in another currency shows that currency and its own running balance beside the rupee columns. Both are summed separately and never converted afresh |
@@ -342,7 +348,7 @@ Date    Particulars            Vch No.      Cash (₹)     Bank (₹)
 |---|---|
 | Negative cash | Show in red and list the days (`R-BK-056`); offer the daily breakup (`R-BK-057`) |
 | Overdraft | A credit bank balance prints as Cr, not as a minus figure |
-| Bank date | Optional column; reconciliation itself is in [Banking and cash](/workflows/banking-and-cash/) |
+| Bank date | [core] Expand each bank leg into dated matches with statement ID, amount, value date, reversal link and balance at the report cut. Show multiple dates for partial clearance. Of 100 booked with 60 cleared, 40 stays outstanding. See [bank reconciliation](/workflows/banking-and-cash/) |
 | Post-dated vouchers | Excluded until their date; an option lists them below the closing balance (`04-354`) |
 
 ~~~yaml
@@ -469,6 +475,19 @@ The view by bill groups the settlements of one bill under it. Payables use the s
 | Unbalanced books | The report total must equal the control account balances; show any difference. Sharing a report that shows one is a check at level ask for a reason (E-ACC-RPT-CORE-1-114 computes such a difference) [decision SWEEP-WF-20] |
 | Options | By party, bill or due date; only overdue (`R-BK-065`); post-dated receipts as a separate column; disputed and on-hold flags; salesperson and branch grouping |
 
+### Daily collections and settlement workbench
+
+[review S2-54] Offer the following as saved report definitions and scoped MCP and API queries. Drill right from a phone to the outstanding bill and next action.
+
+| View | Rows and actions |
+|---|---|
+| Collections | Group instalments by collector, beat, broker, town, site, flat, student, season, traveller or cost centre. Show promise date, last contact, proof of delivery, dispute, retention, withholding and genuine collectible remainder. A promise or post-dated cheque does not settle a bill. Propose a reminder with a preview of recipient and amount |
+| Field cash | Roll custody forward by collector from issued receipts through cancellations, hand-ins, counted differences and bank deposits. Show late hand-ins and unbanked bags with signed acknowledgements. Ask for a reason on third-party money discrepancies |
+| Settlement | Import payer advice, bank certificates and remittances. Allocate by source line to one or many bills, trips, stays, orders, claims, shipping bills or bills of entry. Keep unmatched bank cash and unexplained deductions separate. Show fees, GST, withholding, commission and reserves, original currency and exchange difference. Match both statement and bank evidence to a single settlement |
+| Funding | Compare opening available cash and expected collections with dated payroll, GST, loan, supplier and platform payments. Project daily close and earliest deficit, with scenarios for late collection. Show customer financing cost by outstanding days and rate. Offer an evidence pack for eligible invoice discounting with buyer acceptance and already-financed status. Financing is separate from collection |
+
+[review S2-54] Test a settlement of 1,000 with cash 850, evidenced tax 100 and fee 30. Apply 980 and leave 20 disputed. Reimport must change nothing. Reconcile withholding credits to certificates and statements separately. Rank exceptions by age, value and owner across missing foreign-card reverse charge, export mismatches, unreleased retention, uncredited deductions and missing site evidence.
+
 ## Ageing
 
 **Purpose.** Outstanding split by how old it is. **Who.** Management; Schedule III for companies. **Basis.** Bill date or due date, chosen by the user (`R-BK-063`). **Buckets.** Configurable upper limits; the default is 30, 60, 90, 180. An amount falls in the first bucket whose upper limit is not below its age in days (E-ACC-RPT-CORE-1-085). By due date, anything not yet past due is in "Not due". The source ERP differs on the boundary: an amount due on the as-on date is aged at 0 days into the first bucket, and only a later basis date counts as not yet aged (E-ACC-RPT-CORE-1-085, E-ACC-RPT-CORE-1-086). Advances and on-account amounts are not aged; they have their own column.
@@ -514,7 +533,7 @@ drill: settlements
 | Balances | All, debit only, credit only (`R-BK-066`) |
 | Method | Bill by bill (default), or on the running ledger balance |
 
-Formula per slice: principal × rate × days ÷ 365. Count the days after the due date. A receipt date counts on the old principal; the reduced principal starts the next day. Design decision: one fixed convention so that results repeat.
+[review S2-55] For actual/365 use principal × annual rate as a fraction × days ÷ 365. Split on dated rate changes, settlements and grace expiry. For actual/actual split calendar years and use 365 or 366. For monthly calculation use the annual fraction divided by 12 and prorate partial months by the selected actual or 30-day convention. Record basis and rounding. The example totals rounded slices. Count the days after the due date. A receipt date counts on the old principal; the reduced principal starts the next day. Design decision: one fixed convention so that results repeat.
 
 ~~~text
 Interest on Bharat Retail, ST/25-26/0874, 18% p.a., 365-day year, up to 30-Apr-2026
@@ -538,9 +557,11 @@ drill: settlements
 
 ## Payables to micro and small enterprises
 
-**Purpose.** Watch the 45-day limit, prepare disclosures and find the tax effect. **Who.** Every buyer must pay in time; audited buyers disclose; specified companies file Form MSME I (`02-221`). **Source.** Payable open items of suppliers whose dated status is micro or small (roles L122 and L123).
+**Purpose.** Watch the 45-day limit, prepare disclosures and find the tax effect. **Who.** Every buyer must pay in time; audited buyers disclose; specified companies file Form MSME I (`02-221`). **Source.** All eligible supplier bills and settlements, including paid items and balances outside L122 and L123, by evidenced status at supply. [review S2-56]
 
-The appointed day follows 15 days from acceptance (`R-BK-029`). A written agreed date cannot exceed 45 days from acceptance or deemed acceptance (`R-BK-030`). The Micro, Small and Medium Enterprises Development (Amendment) Act, 2026, partly in force from 15 October 2026, did not amend sections 15, 16, 22 or 23 (`R-BK-034`). It replaced the penalty section: a buyer who does not make the section 22 disclosure is warned the first time, then pays a penalty of ₹10,000 to ₹50,000, and from the third time a fine of ₹50,000 to ₹1,00,000 (`R-BK-079`).
+The appointed day follows 15 days from acceptance (`R-BK-029`). A written agreed date cannot exceed 45 days from acceptance or deemed acceptance (`R-BK-030`). The Micro, Small and Medium Enterprises Development (Amendment) Act, 2026 did not amend sections 15, 16, 22 or 23 (`R-BK-034`). [review S2-66] Warn if the provision-specific commencement record is missing and show the enacted exposure separately. Under the replacement penalty text a buyer who does not make the section 22 disclosure is warned the first time, then pays a penalty of ₹10,000 to ₹50,000, and from the third time a fine of ₹50,000 to ₹1,00,000 (`R-BK-079`).
+
+[review S2-56] Start with delivery or service evidence. A written objection within fifteen days moves acceptance to its removal by the supplier. Record both dates and age unresolved objections separately. Without such objection use deemed acceptance. Without written terms show the last day before the appointed day. With written terms take the earlier of the agreed date and day 45. Separate principal by part-payment, dated bank rate and monthly rest. Warn on missing evidence. `R-SW-031`
 
 ### 45-day watch list, as on 30 April 2026
 
@@ -550,7 +571,7 @@ The appointed day follows 15 days from acceptance (`R-BK-029`). A written agreed
 
 The list also shows paid bills, split into paid within and paid after the limit, as TallyPrime's annexure does for bills within or after 45 days (`06-320`). Interest under the Act is compound, with monthly rests, at three times the bank rate (`R-BK-031`). The rate table is dated data. Interest is shown apart from commercial overdue interest and is not deductible (`R-BK-033`).
 
-**Tax effect.** An amount owed to a micro or small enterprise beyond the section 15 limit is deductible only when paid (`02-219`); for earlier years the corresponding rule is section 43B(h) (`02-218`).
+**Tax effect.** An amount owed to a micro or small enterprise beyond the section 15 limit is deductible only when paid (`02-219`); for earlier years the corresponding rule is section 43B(h) (`02-218`). For section 37(2)(g) the filing due date concession does not apply. Reconcile disallowed principal, later actual payment and release once. Review bills still within time at year end against subsequent payments. Keep non-deductible interest separate. `R-SW-007` [review S2-56]
 
 ### Schedule III payables ageing
 
@@ -564,6 +585,8 @@ The statute ages from the due date, or from the transaction date where there is 
 | (iv) Disputed dues, others | - | - | - | - | - | - | - |
 | **Total** | **-** | **2,12,400** | **59,000** | **-** | **-** | **-** | **2,71,400** |
 
+[review S2-55] Management buckets are independent of statutory ageing. Use calendar anniversaries from the applicable base, clamping to month end. Put exactly six months for receivables, one year and two years at the start of their respective bands. Exactly three years stays in 2 to 3. Test a leap day and split instalments. Assign unbilled first, then not due, then overdue. Rebuild disputes, allowances and settlements using effective and recorded dates. Show gross, allowance, advances, foreign exchange and other reconciling items through to face and ledger.
+
 The illustration is as on 30 April; the statutory schedule is as at the balance sheet date, with the previous year.
 
 ### Schedule III receivables ageing
@@ -576,7 +599,7 @@ The illustration is as on 30 April; the statutory schedule is as at the balance 
 | (iv) Disputed, considered doubtful | - | - | - | - | - | - | - | - |
 | **Total** | **-** | **1,69,200** | **1,36,000** | **-** | **-** | **-** | **-** | **3,05,200** |
 
-The rows and buckets are statutory (`R-BK-036`). The gross 3,05,200 is not reduced by the 50,000 on account, which is shown as an advance from a customer. Design decision, open below. Net 2,55,200 is the ledger balance.
+These are the Division I rows (`R-BK-036`). For Division II expand the credit risk categories in [financial statements](/reports/financial-statements/#division-ii-rows). [review S2-55] The gross 3,05,200 is not reduced by the 50,000 on account, which is shown as an advance from a customer. Design decision, open below. Net 2,55,200 is the ledger balance.
 
 The five MSMED disclosures (`R-BK-032`) print as a note under the statements:
 
@@ -591,7 +614,8 @@ The five MSMED disclosures (`R-BK-032`) print as a note under the statements:
 ~~~yaml
 report: msme_payables
 parameters: { view: watch_list | schedule_iii | disclosures }
-rows: open_item_instalments(supplier_status: micro | small)
+rows: supplier_transactions_by_view  # [review S2-56]
+scope: { watch_list: eligible_paid_and_open, disclosures: eligible_paid_and_open, schedule_iii: all_trade_balances }
 columns: [supplier, registration, bill, accepted_on, agreed_date, lawful_date, pending, days_late, act_interest]
 measures: [pending, act_interest]
 filters: { entity: param, as_on: param }
@@ -601,6 +625,22 @@ drill: settlements
 ## Sales and purchase summaries for GST
 
 **Purpose.** Show that books and returns agree before filing and at year end. **Who.** Registered persons; the return layouts and rules are in [GST returns](/domain-specs/gst-returns/) and are not repeated here. **Source.** Stored tax lines, never recomputed. **Periods.** Return period, per registration. **Rounding.** Paise; return rounding follows the return page.
+
+### From book lines to filing tables
+
+[review S2-57] Keep one taxable base per document line and tax treatment, with separate IGST, central, State or UT and cess amounts. Two tax components on 1,000 still give taxable value 1,000. Sum quantities only within compatible units. Preserve original, amendment, cancellation and credit-note links. Keep supply, invoice, payment, book and return dates separate. Report the change from the last accepted version once, with original and amended figures where the filing layout needs both.
+
+[review S2-57] Test the general 22 September 2025 change separately from deferred categories. Include a dated heading 2202 case under notification 01/2026 Central Tax (Rate), amending 09/2025. Pass dates, classification, conditions and evidence to the engine. Neither reprice history nor infer the applicable rate from a broad sample HSN. `R-SW-032` `R-SW-033`
+
+| Working | Required breakdown by GSTIN and return period |
+|---|---|
+| GSTR-1 and amendment comparison `R-SW-034` | 4 and 6B/6C registered supplies including SEZ and deemed export distinctions, 5 interstate large consumer invoices, 6A exports, 7 other consumer totals by place and rate, 8 nil/exempt/non-GST, 9A corrected invoices, 9B notes, 9C corrected notes, 10 corrected consumer aggregates, 11 advances and adjustments with amendments, 12 HSN by buyer class, 13 issued documents, 14 and 15 supplier and operator details with amendments. Keep e-commerce cross-references out of additive turnover |
+| GSTR-3B liability `R-SW-035` | 3.1(a) ordinary taxable outward, (b) zero-rated, (c) nil and exempt, (d) inward reverse charge, (e) non-GST outward. Separate 3.1.1 operator and supplier rows for section 9(5). Reconcile 3.2 interstate place-of-supply subsets for unregistered, composition and UIN recipients without adding liability again |
+| GSTR-3B credit `R-SW-036` | 4A imports of goods, imported services, other reverse charge, ISD and other credit. Split 4B permanent and reclaimable reversals. 4C equals A less B. Link reclaims to prior reversals, claim once in 4A(5) and disclose in 4D(1). Show unavailable credit in 4D(2) separately |
+| Inward and payment `R-SW-035` `R-SW-037` | 5 exempt, nil and non-GST inward split by interstate and intrastate, 5.1 interest and late fee, 6.1 payment by head, credit and cash. For delayed returns from January 2026 compare interest with the portal working including minimum electronic cash balance from due date to debit |
+| GSTR-9 working `R-SW-043` | 4 taxable and 5 non-taxable supplies, 6 credit taken, 7 reversed and ineligible, 8 credit reconciliation including document-level 8A, 9 tax paid, 10 to 13 subsequent-year declarations, 14 differential payment, 15 demands and refunds, 16 composition purchases, job work and approval items, 17 and 18 outward and inward HSN. Use the selected year's applicable fields |
+
+[review S2-57] Show booked, portal draft, proposed adjustment, filed, difference, reason and owner by field. Reconcile GSTR-1, IFF and 1A versions to 3B. Compare inward books to 2B, IMS actions and import records by supplier, document, amendment and tax head. Distinguish timing, blocked credit, missing documents, reverse charge, reversals and later reclaims. Show payment evidence and the closing credit roll-forward. For 9C bridge audited turnover and tax to each registration, annual return and credit by expense head. Keep unallocated amounts explicit. Warn before sending and display only observed acknowledgements.
 
 ### Tax-rate-wise, outward, April 2026
 
@@ -656,8 +696,8 @@ The books also keep the advance register that rule 56 asks for (`R-BK-020`): dat
 ~~~yaml
 report: tax_summary
 parameters: { side: outward | inward, view: rate | b2b_b2c | hsn | advances | documents }
-rows: tax_lines
-columns: [rate, kind, hsn, uqc, quantity, taxable, igst, cgst, sgst, cess, total]
+rows: document_tax_bases_with_component_totals  # [review S2-57]
+columns: [rate, kind, hsn, uqc, quantity, taxable, igst, cgst, sgst, utgst, cess, total]
 measures: [taxable_sum, tax_sum, count]
 filters: { entity: param, registration: param, period: param }
 checks: [agrees_with_tax_ledgers, hsn_equals_rate_total]
@@ -675,6 +715,10 @@ drill: voucher
 | | **Total** | | | **3,00,000** | | **14,000** | | |
 
 This table is a separate illustration, not part of the specimen books, and its rates are illustrative. An outstanding view shows total pending, due date and overdue days, by category or party, as TallyPrime does (`R-BK-071`).
+
+[review S2-58] Route by the liability's tax event and applicable law. Keep legacy statements and their corrections under the original version. For the 2026 framework use salary 138 (formerly 24Q), resident non-salary 140 (26Q), non-resident non-salary 144 (27Q) and collections 143 (27EQ). Reconcile salary certificate 130 with the deduction detail. Keep special categories in their own dated templates. `R-SW-008` `R-SW-009` `R-SW-038` `R-SW-039`
+
+[review S2-58] Show deductor registration, recipient and masked identifier, residency, statutory reference and table row, credit and payment dates, trigger, base, accumulated threshold, certificate relief, expected and actual amount, deposit due and paid, challan id and balance, quarter, original and correction references, acceptance, certificate and shortfall. Lock allocations against remaining challan and liability shares. Reconcile opening plus deductions or collections less payments and adjustments to closing. Show unmatched customer deductions separately as credit claims with statement year, follow-up and ageing.
 
 ~~~yaml
 report: withholding_register
@@ -695,12 +739,12 @@ Stock registers, valuation and ageing are in [Inventory](/domain-specs/inventory
 | Linen | 1,00,000 | - | 44,000 | 56,000 |
 | **Total** | **3,00,000** | **1,80,000** | **1,40,000** | **3,40,000** |
 
-This table is illustrative. The closing value must equal the stock control accounts on the same date. The user can drill from group to item to monthly summary to stock vouchers; TallyPrime shows quantity, rate and value (`R-BK-072`).
+This table is illustrative. [review S2-59] Add a separate signed value-only movement column for revaluation and late costs. Exclude custody-only goods and internal transfers from entity turnover. Bridge gross stock to net allowance and show pending replay. In perpetual mode reconcile daily against controls with manual entries shown separately. In periodic mode show the expected J227 delta until posted. Ask for a reason on unexplained differences. The user can drill from group to item to monthly summary to stock vouchers; TallyPrime shows quantity, rate and value (`R-BK-072`).
 
 ~~~yaml
 report: stock_value_summary
 rows: stock_group
-columns: [opening_value, inward_value, outward_value, closing_value]
+columns: [opening_value, inward_value, outward_value, value_adjustments, closing_value]  # [review S2-59]
 measures: [opening, movement, closing]
 checks: [equals_inventory_accounts]
 filters: { entity: param, from: param, to: param, warehouse: optional }
@@ -715,8 +759,8 @@ drill: stock_ledger
 |---|---|---|
 | RPT-R-200 | Every report must be a report definition run by the one engine, never separate code per report | Design decision: same question, same number ([Reporting](/workflows/reporting/)) |
 | RPT-R-201 | Every figure must drill to the ledger lines, the voucher and the source document | Design decision: accountants verify figures at source |
-| RPT-R-202 | Books must use posted journals of the statutory layer; provisional entries only on request and labelled | Design decision: [ledger kernel](/core/ledger-kernel/) |
-| RPT-R-203 | Opening balance must be all lines before the from date plus opening entries, with income and expense restarting each financial year | (E-ACC-RPT-CORE-2-135); Design decision for the yearly restart |
+| RPT-R-202 | Books must use posted journals of the statutory layer; posted provisional values included and labelled, unposted simulations separate [review S2-51] | Design decision: [ledger kernel](/core/ledger-kernel/) |
+| RPT-R-203 | Compute opening once under the common convention [review S2-51], with income and expense restarting each financial year | (E-ACC-RPT-CORE-2-135); Design decision for the yearly restart |
 | RPT-R-204 | Balances must show Dr or Cr; debit and credit columns must hold no negative figures | Design decision: [ledger kernel](/core/ledger-kernel/) records sides, not signs |
 | RPT-R-205 | Amounts must use Indian digit grouping and keep paise | Design decision: familiar books; rounding is for statements only |
 | RPT-R-206 | Print and export must carry entity name, address, GSTIN, report name, period, basis, print time and page numbers, with carried-forward totals | Design decision: a loose page must identify itself |
@@ -785,24 +829,7 @@ drill: stock_ledger
 | RPT-R-302 | Summaries must tie to output and input tax ledgers and show each difference by voucher | `R-BK-021` |
 | RPT-R-303 | An advance register must show receipt or payment, tax, adjustment and balance | `R-BK-020` |
 | RPT-R-310 | The withholding register must show deduction, challan and statement status for each line | Design decision: [withholding lifecycle](/compliance/withholding-tax/) |
-| RPT-R-320 | The stock value summary must equal the inventory control accounts for the same date | Design decision: the statements take closing stock from it |
-
-## Not verified and open questions
-
-- The CGST Act copy read is as amended to 1 January 2022 and the Rules copy is the 2021 consolidation. Later amendments to sections 12, 13, 15, 35, 36 or rules 56 and 57 were not excluded. Notification 05/2026-Central Tax is reported to insert rule 14B without changing the text of rule 56; this rests on a secondary report.
-- The Income-tax Act text read is as enacted in 2025. Finance Act 2026 changes to section 62 could not be opened from an official copy.
-- Rule 46(2) does not name information technology or company secretaries, which section 62(4) treats as specified professions. Whether rule 46 retention reaches them needs a tax professional's view.
-- Companies (Accounts) Rules rule 3 rests on secondary-source claims already recorded. No later amendment was found, but the official text was not opened in this session.
-- The section 37(2)(g) effect needs a tax professional's check for bills that straddle 1 April 2026.
-- Some sections of the MSMED Amendment Act, 2026 (mediation, recovery and pre-deposit) were reported as not yet in force.
-- Section 62(2)(d) raises the limits for individuals and HUFs. This page reads it as keeping the "either limit" test; some commentary reads that both must be crossed.
-- Day book columns rest on a training explainer. Tally prints its footer balances under the debit and credit columns as far as the help text goes; column positions were not confirmed. The exact screen layouts of Tally, BUSY and Zoho Books were not seen; their help text rarely lists columns. Marg documentation was not reached.
-- "To" and "By", "(as per details)" and "(C)" are familiar usage adopted as design, not sourced.
-- Whether on-account money should be netted against the same party's receivable in the Schedule III ageing, or shown as an advance, needs an accountant's decision.
-- Whether Schedule III ageing applies unchanged to LLP and non-corporate formats was not examined.
-- Whether GST is due on overdue interest when the debit note is raised or only on receipt: the Act gives receipt as the time of supply; the accounting entry and the invoice document need a tax review.
-- Monthly rests for Act interest (calendar month or monthly from the appointed day) are not defined here.
-- Whether GSTN's Table 12 value checks still only warn was not confirmed.
+| RPT-R-320 | Tie the stock summary to controls under the selected accounting mode [review S2-59] | Design decision: the statements take closing stock from it |
 
 ## Sources
 
@@ -820,3 +847,26 @@ drill: stock_ledger
 | [TallyHelp](https://help.tallysolutions.com/), [BUSY](https://busy.in/faqs/accounting-reports/account-books/86/), [Zoho Books](https://www.zoho.com/us/books/help/reports/receivables.html) | Familiar layouts |
 
 Each claim id on this page is recorded with its source and locator in the research claims files.
+
+## Open questions from review
+
+[review S2-60] Section 62(2)(a) shows ₹1,20,000 in the Gazette and department extract but ₹12,00,000 in the searchable amended Act. Is the extra zero a transcription error? Confirm against the operative text and resolve the individual and HUF single-limit question before certifying coverage. `R-SW-040` `R-SW-041` `R-SW-042`
+
+[review S2-60] Confirm the current GST portal validation severity, complete 2026 rate and corrigendum chain, annual form utility fields, which MSMED provisions took effect on 15 October 2026 or later, monthly interest rest convention and transitional deductions. The register examples are test data.
+
+### Not verified and open questions
+
+- The CGST Act copy read is as amended to 1 January 2022 and the Rules copy is the 2021 consolidation. Later amendments to sections 12, 13, 15, 35, 36 or rules 56 and 57 were not excluded. The rule 14B records provisions were checked against the Gazette. [review S2-53]
+- The amended department text and the Gazette give conflicting searchable figures for section 62. See the discrepancy above. [review S2-52]
+- Rule 46(2) does not name information technology or company secretaries, which section 62(4) treats as specified professions. Whether rule 46 retention reaches them needs a tax professional's view.
+- Companies (Accounts) Rules rule 3 rests on secondary-source claims already recorded. No later amendment was found, but the official text was not opened in this session.
+- The section 37(2)(g) effect needs a tax professional's check for bills that straddle 1 April 2026.
+- Some sections of the MSMED Amendment Act, 2026 (mediation, recovery and pre-deposit) were reported as not yet in force.
+- Section 62(2)(d) raises the limits for individuals and HUFs. The interaction between its wording and the alternatives in (a) and (b) needs confirmation. [review S2-52]
+- Day book columns rest on a training explainer. Tally prints its footer balances under the debit and credit columns as far as the help text goes; column positions were not confirmed. The exact screen layouts of Tally, BUSY and Zoho Books were not seen; their help text rarely lists columns. Marg documentation was not reached.
+- "To" and "By", "(as per details)" and "(C)" are familiar usage adopted as design, not sourced.
+- Whether on-account money should be netted against the same party's receivable in the Schedule III ageing, or shown as an advance, needs an accountant's decision.
+- Whether Schedule III ageing applies unchanged to LLP and non-corporate formats was not examined.
+- Whether GST is due on overdue interest when the debit note is raised or only on receipt: the Act gives receipt as the time of supply; the accounting entry and the invoice document need a tax review.
+- Monthly rests for Act interest (calendar month or monthly from the appointed day) are not defined here.
+- Whether GSTN's Table 12 value checks still only warn was not confirmed.

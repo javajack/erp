@@ -1,0 +1,112 @@
+[
+  {
+    "rank": 1,
+    "slug": "ecommerce-and-d2c-sellers",
+    "title": "E-commerce and direct-to-consumer sellers",
+    "why": "A multi-marketplace merchant can check the result against bank cash in one payout cycle. The same matching work carries into food delivery.",
+    "wedge": "Replay one payout from each of two portals. Join order, fee, tax, return and bank lines. Draft the split and show how long each item has been open.",
+    "top_pains": [
+      "Net payouts obscure fees and tax credits.",
+      "A debit for a return can survive a disputed parcel."
+    ]
+  },
+  {
+    "rank": 2,
+    "slug": "wholesale-and-distribution",
+    "title": "Wholesale trade and distribution",
+    "why": "A distributor has to decide whether to supply the next order while the last one is still part-paid. Every collection visit can make the balance harder to explain.",
+    "wedge": "Import a route sheet and distributor export. Apply split receipts by bill and show stock returns and principal credits separately.",
+    "top_pains": [
+      "Retailer debt rolls forward between visits.",
+      "Stock returns and balances can stay unsettled when a principal exits."
+    ]
+  },
+  {
+    "rank": 3,
+    "slug": "exporters-of-goods",
+    "title": "Exporters of goods",
+    "why": "The receipts team and refund team can both think an export is finished while different records are still open. The buyer can attach a value and age to each exception.",
+    "wedge": "Build a shipment file from invoice, shipping bill, refund status and bank advice. Suggest remittance splits and list missing evidence.",
+    "top_pains": [
+      "A document mismatch can leave a refund open.",
+      "Buyer payment and bank closure are separate tasks."
+    ]
+  },
+  {
+    "rank": 4,
+    "slug": "restaurants-and-food-service",
+    "title": "Restaurants and food service",
+    "why": "A delivery-heavy outlet needs to distinguish a low margin from an unexpected advertising debit. The seller settlement engine can answer that without changing the till.",
+    "wedge": "Tie platform orders and ad periods to the weekly statement, POS totals and bank. Produce a dispute file and a net channel margin.",
+    "top_pains": [
+      "Advertising deductions are hard to trace to agreed periods.",
+      "Order totals and net receipts diverge."
+    ]
+  },
+  {
+    "rank": 5,
+    "slug": "manufacturing-and-job-work",
+    "title": "Manufacturing and job work",
+    "why": "The finance error starts when the shop cannot distinguish its own inputs from a customer’s material. This is a narrower first sale than replacing production planning.",
+    "wedge": "Read inward and outward challans. Maintain owner, location and quantity through partial returns. Compare physical and financial stock before estimating job margin.",
+    "top_pains": [
+      "Production, stock and invoices diverge.",
+      "Customer material risks being counted in owned stock."
+    ]
+  },
+  {
+    "rank": 6,
+    "slug": "construction-and-real-estate",
+    "title": "Construction, contractors and real estate",
+    "why": "Multiple live jobs make the cost of late site records visible before the next quote. A specific contractor asks for this report and a second prospective user discusses paying for support.",
+    "wedge": "Turn supervisor receipts into site-tagged drafts. Compare advances used, certified work, outstanding bills and margin by project.",
+    "top_pains": [
+      "Project profit still needs spreadsheet work.",
+      "Costs and open balances are hard to review across sites."
+    ]
+  },
+  {
+    "rank": 7,
+    "slug": "importers-and-import-traders",
+    "title": "Importers and traders of imported goods",
+    "why": "One late broker bill can change many item margins. An importer with regular shipments can reuse the export document work and check the result at its next close.",
+    "wedge": "Parse the entry and broker bills. Allocate charges by a visible basis, draft a late-cost adjustment and show customs credit differences.",
+    "top_pains": [
+      "Broker charges are hard to classify.",
+      "Stock valuation and tax records can disagree with import paperwork."
+    ]
+  },
+  {
+    "rank": 8,
+    "slug": "textile-and-garment-trade",
+    "title": "Textile and garment trade",
+    "why": "Broker-led garment sales turn later returns and rate cuts into a collections problem. A generic ageing list loses the reason for a short receipt.",
+    "wedge": "Show invoice, lot, broker, buyer and return together. Split deductions from unpaid principal and send a statement grouped by broker for review.",
+    "top_pains": [
+      "Long credit periods absorb cash.",
+      "Late returns or deductions can erase the sale margin."
+    ]
+  },
+  {
+    "rank": 9,
+    "slug": "government-contractors-and-suppliers",
+    "title": "Government contractors and suppliers",
+    "why": "A supplier needs to separate money still due for delivery from money held as security. Both consume working capital but require different follow-up.",
+    "wedge": "Read the award, acceptance, bill, deduction and guarantee. Produce a receipt bridge and release calendar by contract.",
+    "top_pains": [
+      "Payment can stall after delivery.",
+      "Retention and tax deductions are hard to separate from unpaid amounts."
+    ]
+  },
+  {
+    "rank": 10,
+    "slug": "transport-and-logistics",
+    "title": "Transport and logistics",
+    "why": "A fleet owner can test a trip result against freight received and the next fuel bill. Driver expenses also exercise the same capture tools as site cash.",
+    "wedge": "Match fuel, toll, driver advances and proof of delivery to a trip. Roll trip contribution into monthly vehicle profit with fixed costs shown separately.",
+    "top_pains": [
+      "Diesel and running costs can absorb nearly all freight.",
+      "The owner needs vehicle economics after repairs and driver pay."
+    ]
+  }
+]

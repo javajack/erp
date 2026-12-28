@@ -170,7 +170,7 @@ The Employees’ Provident Fund Organisation (EPFO) uses the Universal Account N
 
 The EPFO study’s monthly ECR example has 11 fields separated by #~#. Do not infer the arrear file layout from this example. (`03-061`, [pdunass.epfo.gov.in](https://pdunass.epfo.gov.in/wp-content/uploads/pdunass-documents/research/study-reports/cbt-adhoc-committee-coverage-litigation.pdf))
 
-<details><summary>Monthly ECR example in the EPFO study</summary>
+#### Monthly ECR example in the EPFO study
 
 | Position | Field | Evidence |
 | --- | --- | --- |
@@ -186,7 +186,6 @@ The EPFO study’s monthly ECR example has 11 fields separated by #~#. Do not in
 | 10 | `NCP_DAYS` | `03-062`, [pdunass.epfo.gov.in](https://pdunass.epfo.gov.in/wp-content/uploads/pdunass-documents/research/study-reports/cbt-adhoc-committee-coverage-litigation.pdf) |
 | 11 | `REFUND_OF_ADVANCES` | `03-062`, [pdunass.epfo.gov.in](https://pdunass.epfo.gov.in/wp-content/uploads/pdunass-documents/research/study-reports/cbt-adhoc-committee-coverage-litigation.pdf) |
 
-</details>
 
 ### Interest, damages and default
 
@@ -207,13 +206,13 @@ ESIC means Employees’ State Insurance Corporation. The guide refers to registr
 | First Schedule IV | Ten persons, excluding seasonal factories. One employee can suffice in notified hazardous or life-threatening occupations. There is a plantation option. | `03-080`, [meglc.gov.in](https://meglc.gov.in/labour_codes/THE%20CODE%20ON%20SOCIAL%20SECURITY,%202020.pdf) |
 | New employers and branches | The ESIC guide describes automatic ESIC registration for employers registered with the Registrar of Companies via MCA after 23 February 2020. Register branches through the ESIC portal using the primary code. | `03-091`, [dcdelhi.esic.gov.in](https://dcdelhi.esic.gov.in/attachments/publicationfile/6f673bcd3d6110170f790d2909767b4f.pdf) |
 | Earlier guide | The guide also describes separate office sub-codes. | `03-207`, [dcdelhi.esic.gov.in](https://dcdelhi.esic.gov.in/attachments/publicationfile/6f673bcd3d6110170f790d2909767b4f.pdf) |
-| Wage ceilings | The ordinary monthly ESI ceiling rose from ₹15,000 to ₹21,000 on 1 January 2017. Under S.O. 6339(E) the general ceiling remains ₹21,000 and qualifying persons with disabilities have a ₹25,000 ceiling. | `03-081`, [pib.gov.in](https://www.pib.gov.in/newsite/printrelease.aspx?lang=2&reg=48&relid=190452) |
+| Wage ceilings | The ordinary monthly ESI ceiling rose from ₹15,000 to ₹21,000 on 1 January 2017. Under S.O. 6339(E) the general ceiling remains ₹21,000 and qualifying persons with disabilities have a ₹25,000 ceiling. | `R-CMP-013`, `03-081`, [pib.gov.in](https://www.pib.gov.in/newsite/printrelease.aspx?lang=2&reg=48&relid=190452) |
 | New and existing employees | The FAQ applies the wage test to new and existing employees alike. Use ₹21,000 generally and ₹25,000 for qualifying persons with disabilities. Coverage continues through period-end if wages cross the ceiling after the period begins. | `03-238`, [labour.gov.in](https://www.labour.gov.in/static/uploads/2026/12/c04cb2d8b2c5c0cf867ffa37f23f7f43.pdf) |
 | Wage definition | The ministry cites the 20 November 2026 notification for ₹21,000 coverage and §2(88) wages for calculation. | `03-085`, [labour.gov.in](https://www.labour.gov.in/static/uploads/2026/12/c04cb2d8b2c5c0cf867ffa37f23f7f43.pdf) |
 | Central rule 19 | Central rule 19 retains 3.25% employer and 0.75% employee, each rounded upward in rupees. | `03-083`, [meglc.gov.in](https://meglc.gov.in/labour_codes/Social%20Security%20(Central)%20Rules,%202026.pdf) |
 | Disability relief | Rule 19(2) provides qualifying disability employer-share relief up to three years or specified period. | `03-084`, [meglc.gov.in](https://meglc.gov.in/labour_codes/Social%20Security%20(Central)%20Rules,%202026.pdf) |
 | Contribution and benefit periods | April–September contributions map to January–June benefits. October–March maps to July–December. | `03-087`, [esic.gov.in](https://esic.gov.in/press/ESIC_FAQ_booklet.pdf) |
-| General Regulations | ESIC ratified the General Regulations 2026 published 21 November. See the separate review of return formats below. | `03-199`, [pib.gov.in](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2349449&lang=2&reg=48) |
+| General Regulations | ESIC ratified the General Regulations 2026 published 21 November. See [forms, filing and remittance](#esi-returns-and-older-guidance). | `03-199`, [pib.gov.in](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2349449&lang=2&reg=48) |
 
 ## Gratuity, leave and separation
 
@@ -371,7 +370,7 @@ HUF means Hindu undivided family. (`03-221`, [incometaxindia.gov.in](https://www
 | By day seven of the next month | Pay monthly wages. | `03-026`, [meglc.gov.in](https://meglc.gov.in/labour_codes/THE%20CODE%20ON%20WAGES,%202019.pdf) |
 | Within seven days after deduction month-end | Ordinary non-government salary TDS, March by 30 April, subject to special arrangements. | `03-132`, [incometaxindia.gov.in](https://www.incometaxindia.gov.in/documents/d/guest/en-notified-it-rules-2026-20-03-2026-pdf) |
 | Within 15 days after month-end | Check EPF reporting, contribution and charge payment, ordinary EPS remittance, EDLI payment and upload. | `03-070`, `03-192`, `03-186`, [pdunass.epfo.gov.in](https://pdunass.epfo.gov.in/wp-content/uploads/pdunass-documents/research/e-resources/labour-codes/schemes-2026/epf-scheme-2026.pdf) |
-| ESI employer guide | Monthly employee-level online filing and payment within 15 days of the following month. Review the later regulations before relying on the guide. | `03-089`, `03-199`, [dcdelhi.esic.gov.in](https://dcdelhi.esic.gov.in/attachments/publicationfile/6f673bcd3d6110170f790d2909767b4f.pdf) |
+| ESI employer guide | Monthly employee-level online filing and payment within 15 days of the following month. Use the [General Regulations](#esi-returns-and-older-guidance) for separate filing and payment obligations. | `03-089`, `03-199`, [dcdelhi.esic.gov.in](https://dcdelhi.esic.gov.in/attachments/publicationfile/6f673bcd3d6110170f790d2909767b4f.pdf) |
 | Before 1 April and 1 October | Compute the central minimum wage adjustment. | `03-025`, [meglc.gov.in](https://meglc.gov.in/labour_codes/Code%20on%20Wages%20(Central)%20Rules,%202026.pdf) |
 | 31 July, 31 October, 31 January and following 31 May | File Form 138 with Annexure I. Include applicable II and III only in the fourth quarter. | `03-131`, [incometaxindia.gov.in](https://www.incometaxindia.gov.in/documents/d/guest/form-138-faqs) |
 | Following 15 June | Issue Form 130 for the tax year of payment and deduction. | `03-126`, [incometaxindia.gov.in](https://www.incometaxindia.gov.in//documents/d/guest/form-130-faqs) |
@@ -440,7 +439,7 @@ Article 276(2) caps professional tax at ₹2,500 annually per person per relevan
 
 Dates below identify the period affected, a publication or an individual deadline, as indicated. A one-off filing extension applies only to the period shown.
 
-<details><summary>Full change log, 2014–2026</summary>
+#### Full change log, 2014–2026
 
 | Date or period | Reference type | Change | Evidence |
 | --- | --- | --- | --- |
@@ -451,7 +450,7 @@ Dates below identify the period affected, a publication or an individual deadlin
 | 2014-10-16 | Filing | EPFO launches Universal Account Number programme. | `03-050`, [pib.gov.in](https://www.pib.gov.in/newsite/PrintRelease.aspx?lang=2&reg=48&relid=155874) |
 | 2015-07-01 | Threshold | Historical national floor level increased from ₹137 to ₹160 daily. | `03-093`, [pib.gov.in](https://www.pib.gov.in/newsite/printrelease.aspx?lang=2&reg=48&relid=123038) |
 | 2016 | Threshold | PIB reported an EDLI maximum increase from ₹3.6 lakh to ₹6 lakh in 2016. Under the 2026 scheme the qualifying continuous-service benefit has a ₹7 lakh ceiling. | `03-051`, [pib.gov.in](https://www.pib.gov.in/newsite/PrintRelease.aspx?lang=2&reg=48&relid=155874) |
-| 2017-01-01 | Threshold | The ordinary monthly ESI ceiling rose from ₹15,000 to ₹21,000 on 1 January 2017. Under S.O. 6339(E) the general ceiling remains ₹21,000 and qualifying persons with disabilities have a ₹25,000 ceiling. | `03-081`, [pib.gov.in](https://www.pib.gov.in/newsite/printrelease.aspx?lang=2&reg=48&relid=190452) |
+| 2017-01-01 | Threshold | The ordinary monthly ESI ceiling rose from ₹15,000 to ₹21,000 on 1 January 2017. Under S.O. 6339(E) the general ceiling remains ₹21,000 and qualifying persons with disabilities have a ₹25,000 ceiling. | `R-CMP-013`, `03-081`, [pib.gov.in](https://www.pib.gov.in/newsite/printrelease.aspx?lang=2&reg=48&relid=190452) |
 | 2017-06-01 | Threshold | The historical national floor level reached ₹176 daily. | `03-095`, [labour.gov.in](https://www.labour.gov.in/static/uploads/2025/06/ef67cd1e69e23cff9bf792a6f526f41a.pdf) |
 | 2018 | Rate | 2018 review records EPF administration falling from 0.65% to 0.50%. | `03-052`, [pib.gov.in](https://www.pib.gov.in/newsite/PrintRelease.aspx?lang=2&reg=48&relid=186346) |
 | 2018 | Threshold | 2018 review records gratuity cap rising from ₹10 lakh to ₹20 lakh. | `03-094`, [pib.gov.in](https://www.pib.gov.in/newsite/PrintRelease.aspx?lang=2&reg=48&relid=186346) |
@@ -514,7 +513,6 @@ Dates below identify the period affected, a publication or an individual deadlin
 | 2026-12-01 | Rules | Maharashtra Industrial Relations Rules take effect on publication. | `03-013`, [labour.maharashtra.gov.in](https://labour.maharashtra.gov.in/sites/default/files/2026-12/part-i-l-ext-no-102.pdf) |
 | 2026-12-01 | Rules | Maharashtra Social Security Rules commence on publication. | `03-014`, [labour.maharashtra.gov.in](https://labour.maharashtra.gov.in/sites/default/files/2026-12/mahaaraasatara-saamaajaika-saurakasaa-naiyama-2026.pdf) |
 
-</details>
 
 ## Unverified or conflicting
 
@@ -524,7 +522,7 @@ Use this section for review. **Unverified** marks a secondary lead, a gap or a c
 
 Amounts are in rupees. Read each successive salary band above the preceding limit. In a PT column, a pair such as 30,000 / 180 gives the upper limit followed by the tax. M means monthly, H half-yearly and Y annual. Welfare amounts are employee / employer unless stated otherwise. Each row lists its claim IDs and links to one source. See the local decisions above and disputed entries below for additional source links.
 
-<details><summary>All 28 states and 8 union territories, including unverified entries</summary>
+#### All 28 states and 8 union territories, including unverified entries
 
 | State or union territory | Salary PT bands | Registration, payment or return | LWF shares and cycle | Evidence |
 | --- | --- | --- | --- | --- |
@@ -565,7 +563,6 @@ Amounts are in rupees. Read each successive salary band above the preceding limi
 | Lakshadweep | **Unverified** no PT on publisher’s list | Unverified | Unverified | `03-155`, [indtaxes.in](https://indtaxes.in/articles/professional-tax-slabs) |
 | Puducherry | H municipal maxima through 99,999 nil, then 200,000 / 250, 300,000 / 500, 400,000 / 750, 500,000 / 1,000, above 1,250 | Specified public organisations deduct quarterly and remit locally within 15 days | **Unverified** no general fund reported | `03-285`, `03-286`, `03-183`, [styandptg.py.gov.in](https://styandptg.py.gov.in/2017/May/EXTRAORDINARYPART-II/1/25-PART-II%20No%2025%20dated%2011-5-2017.pdf) |
 
-</details>
 
 ### Local qualifications before using the register
 
@@ -588,7 +585,7 @@ Amounts are in rupees. Read each successive salary band above the preceding limi
 
 ### ESI returns and older guidance
 
-Publication of the General Regulations does not independently confirm the reported filing formats, continuity of exempt-employee tests or activation of regulations 29A–B. The newer procedures below remain unverified. (`03-199`, `03-200`, `03-201`, [pib.gov.in](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2349449&lang=2&reg=48))
+[core] For the [payroll calendar](/compliance/payroll-statutory/), use the primary [membership notification](https://egazette.gov.in/WriteReadData/2026/278112.pdf) (`R-CMP-013`) and [General Regulations](https://egazette.gov.in/WriteReadData/2026/278125.pdf) (`R-CMP-014`, `R-CMP-043`). The monthly filing and payment clocks are separate. The older return guide is historical. Portal formats, exempt-employee continuity and activation of regulations 29A–B still need verification. (`03-199`, `03-200`, `03-201`, [pib.gov.in](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2349449&lang=2&reg=48))
 
 | Evidence status | Description requiring confirmation | Evidence |
 | --- | --- | --- |
@@ -596,9 +593,9 @@ Publication of the General Regulations does not independently confirm the report
 | Earlier calculation | The legacy guidance describes contribution on total wages without a ceiling. Current above-ceiling calculation remains open. | `03-311`, [esic.gov.in](https://esic.gov.in/press/ESIC_FAQ_booklet.pdf) |
 | Older return guide | An online return generated from monthly filings within 42 days of half-year end, 11 November and 12 May. | `03-090`, [dcdelhi.esic.gov.in](https://dcdelhi.esic.gov.in/attachments/publicationfile/6f673bcd3d6110170f790d2909767b4f.pdf) |
 | Secondary account | KPMG reports a continuing reference to 1950 Central rule 52 for exempt employees and deferred regulations 29A–B. | `03-201`, [assets.kpmg.com](https://assets.kpmg.com/content/dam/kpmgsites/in/pdf/2026/12/aau-accounting-and-auditing-update-december-2026.pdf.coredownload.inline.pdf) |
-| Reported Form 2 | File ESI Form 2 monthly within 15 days of month-end for direct and contractor employees with contributions payable. File all monthly returns within 45 days of contribution-period end, or within 15 days of permanent closure. | `03-202`, [scribd.com](https://www.scribd.com/document/1101350527/Employees-State-Insurance-General-Insurance-Regulations-2026-pdf) |
-| Reported payment | Unless otherwise provided, pay ESI electronically to a ESIC-authorised bank within 15 days of the end of the calendar month when contributions fall due. On permanent closure pay all contributions within 15 days of closure. | `03-203`, [scribd.com](https://www.scribd.com/document/1101350527/Employees-State-Insurance-General-Insurance-Regulations-2026-pdf) |
-| Reported Form 8B | File Form 8B through the employer portal at least monthly for insured persons certified unable to work or with covered benefits claimed or paid. File a nil return if none qualify. | `03-204`, [scribd.com](https://www.scribd.com/document/1101350527/Employees-State-Insurance-General-Insurance-Regulations-2026-pdf) |
+| Gazette, Form 2 (`R-CMP-014`) | File ESI Form 2 monthly within 15 days of month-end for direct and contractor employees with contributions payable. File all monthly returns within 45 days of contribution-period end, or within 15 days of permanent closure. | `03-202`, [scribd.com](https://www.scribd.com/document/1101350527/Employees-State-Insurance-General-Insurance-Regulations-2026-pdf) |
+| Gazette, payment (`R-CMP-014`) | Unless otherwise provided, pay ESI electronically to a ESIC-authorised bank within 15 days of the end of the calendar month when contributions fall due. On permanent closure pay all contributions within 15 days of closure. | `03-203`, [scribd.com](https://www.scribd.com/document/1101350527/Employees-State-Insurance-General-Insurance-Regulations-2026-pdf) |
+| Gazette, Form 8B (`R-CMP-043`) | File Form 8B through the employer portal at least monthly for insured persons certified unable to work or with covered benefits claimed or paid. File a nil return if none qualify. | `03-204`, [scribd.com](https://www.scribd.com/document/1101350527/Employees-State-Insurance-General-Insurance-Regulations-2026-pdf) |
 | Reported damages | KPMG reports 1% of arrears monthly, hearing, cap at contribution and separate interest. | `03-205`, [assets.kpmg.com](https://assets.kpmg.com/content/dam/kpmgsites/in/pdf/2026/12/aau-accounting-and-auditing-update-december-2026.pdf.coredownload.inline.pdf) |
 | Reported entry rule | For a first-time covered employee, start the first contribution period at entry into covered employment within the running period. The corresponding benefit period starts on expiry of nine months from that date. | `03-206`, [scribd.com](https://www.scribd.com/document/1101350527/Employees-State-Insurance-General-Insurance-Regulations-2026-pdf) |
 
@@ -612,7 +609,7 @@ Publication of the General Regulations does not independently confirm the report
 
 ## Validation of this page
 
-Counts cover the topic ledger. The machine compared quoted text with the linked pages. The independent audit checked failures and a sample of other claims. A matching quotation alone does not establish the scope of a rule.
+Counts cover the original topic ledger. The three Gazette cross-references from the compliance review sit outside that count. The machine compared quoted text with the linked pages. The independent audit checked failures and a sample of other claims. A matching quotation alone does not establish the scope of a rule.
 
 | Check | Claims |
 | --- | ---: |

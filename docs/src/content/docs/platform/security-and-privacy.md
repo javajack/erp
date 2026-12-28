@@ -5,18 +5,20 @@ sidebar:
   order: 3
 ---
 
+[core] Shared infrastructure. Connected operations keep their [registered owner](/product/layer-map/#operation-contract).
+
 This page lists the obligations that shape the platform and the control that answers each. Legal references are from the research in [platform evidence](/evidence/platform-and-integrations/) and must be confirmed with counsel before launch; items the research could not verify from a primary source are marked.
 
 ## Obligations and controls
 
 | Source of obligation | What it requires | Platform control |
 |---|---|---|
-| Companies Act, books of account kept electronically | Books accessible in India at all times; backups kept on servers physically in India, on a **daily** basis; with annual financials disclose provider name, IP, applicable location and cloud address. For overseas providers include the India controller's name and address (`02-155`) | Primary and backup storage in Indian regions; daily backup proof per company; an annual "service provider details" report the company can file; restore drills |
-| Companies Act, retention | Books and vouchers for at least eight preceding financial years; longer under investigation | Retention by financial year with legal hold; nothing in a retained year can be purged |
-| Companies (Accounts) Rules, audit trail | Accounting software used by companies records an edit log of each change with date, and the log cannot be disabled | Kernel-level audit trail on every change by a person, import, API call or agent; no setting turns it off; applied to all entity types as policy |
-| Income-tax rules on electronic books | Similar India-based backup expectations | Same control; longest applicable retention wins |
-| CERT-In directions, 2022 | Report listed incident types within **6 hours** of noticing; keep system logs for a rolling 180 days within India; synchronise clocks to the specified time sources; name a point of contact | Incident runbook with a 6-hour clock that starts at first notice; log retention in India; time-source configuration; this clock runs independently of any personal-data breach duty |
-| Digital Personal Data Protection Act and Rules | Notice and consent or another lawful basis; processor contracts; security safeguards; prompt notice to affected people and initial Board notice without delay, with Board details within 72 hours of awareness unless extended (`10-009` to `10-011`); retention and deletion duties including processor erasure (`10-385`, `12-020`); possible transfer restrictions. The main obligations are scheduled to apply from **13 May 2027** | Purpose register per data category; consent and withdrawal records; processor register covering model providers; breach workflow; deletion schedules that respect statutory retention |
+| Companies Act, books of account kept electronically | Books accessible in India at all times; backups kept on servers physically in India, on a **daily** basis (`S-RSF-023`) [review S5-90]; with annual financials disclose provider name, IP, applicable location and cloud address. For overseas providers include the India controller's name and address (`02-155`) | Primary and backup storage in Indian regions; daily backup proof per company; an annual "service provider details" report the company can file; restore drills |
+| Companies Act, retention | Keep books and related vouchers for at least eight preceding financial years or all preceding years for a younger company. A Central Government direction on investigation may extend this (`S-RSF-001`) [review S5-40] | Retention by financial year with legal hold; nothing in a retained year can be purged |
+| Companies (Accounts) Rules, audit trail | [review S5-90] For financial years starting on or after 1 April 2023 a company keeping books with accounting software needs a transaction audit trail and dated edit log that cannot be disabled (`S-RSF-021`, `S-RSF-022`) | Kernel-level audit trail on every change by a person, import, API call or agent; no setting turns it off; applied to all entity types as policy |
+| Income-tax rules on electronic books | Under Income-tax Rules 2026 rule 46(8) to (10), covered records under sub-rules (1), (4) and (6) need seven tax years after the relevant tax year. Retain records held at reopening through completion. Electronic records need continuous India access and daily backup on servers physically in India (`S-RSF-002`, `S-RSF-003`) [review S5-40] | Same control; longest applicable retention wins |
+| CERT-In directions, 2022 | Report listed incident types within **6 hours** of noticing or being notified (`S-RSF-007`) [review S5-41]; keep system logs for a rolling 180 days within India; synchronise clocks to the specified time sources; name a point of contact | Incident runbook with a 6-hour clock that starts at first notice; log retention in India; time-source configuration; this clock runs independently of any personal-data breach duty |
+| Digital Personal Data Protection Act and Rules | Notice and consent or another lawful basis; processor contracts; security safeguards; prompt notice to affected people and initial Board notice without delay, with Board details within 72 hours of awareness unless extended (`10-009` to `10-011`); retention and deletion duties including processor erasure (`10-385`, `12-020`); possible transfer restrictions. Commencement is phased. The November 2025 instruments schedule the main processing duties and rules 3, 5 to 16, 22 and 23 at 18 months from publication (`S-RSF-004`, `S-RSF-005`) [review S5-41] | Purpose register per data category; consent and withdrawal records; processor register covering model providers; breach workflow; deletion schedules that respect statutory retention |
 | Information Technology Act, sensitive personal data rules | Reasonable security practices for financial information until superseded | Kept through the transition |
 | Reserve Bank rules, where the platform or a partner touches payments, lending or account-aggregator data | Payment data stored in India; payment aggregation needs authorisation; account-aggregator data only to regulated users under consent | The platform does not hold customer funds or act as an aggregator; it integrates with authorised partners; consent artefacts are stored and honoured |
 
@@ -55,6 +57,10 @@ flowchart LR
 
 Several model providers document India-region processing for some models (claims 09-243 to 09-246, 09-306). End-to-end India-only custody for a whole AI stack was **not verified** and must be tested per provider and model before it is promised.
 
+[review S5-41] Track fiduciary or processor role per purpose. When applicable, rule 8(3) requires the fiduciary to retain personal data, related traffic data and processing logs, including those held by processors, for Seventh Schedule purposes for at least one year from processing, then ensure erasure subject to further legal or notified retention (`S-RSF-006`). Calculate each due date independently. Restrict retained copies to the permitted purpose. Keep a minimal proof of disposal. Apply deletion schedules to files, search, caches, model traces and processors. Reapply erasures and holds before restored data becomes accessible.
+
+Capture first notice, awareness time, reporter, severity, scope, duty owner and independent deadlines. Page the incident lead immediately, record submissions, receipts and follow-ups and test a processor report arriving after hours. Give people an authenticated route for access, correction, withdrawal and grievances. Correct posted history by linked entry.
+
 ## Identity and access
 
 | Control | Detail |
@@ -64,7 +70,7 @@ Several model providers document India-region processing for some models (claims
 | Agents and integrations | Own principals; short-lived, audience-bound tokens; no shared keys |
 | Authorisation | Grants and policy evaluated on every call; default deny |
 | Segregation of duties | Maker and checker distinct; beneficiary editor and payment releaser distinct; an agent cannot approve its own proposal; a person cannot approve through an agent what they could not approve directly |
-| Sole owner | Where a business has one person, the platform labels approvals as single-person and records them as such |
+| Sole owner | Label ordinary single-person actions honestly. Check distinct human identities behind accounts and delegations for separated duties. A sole maker can prepare and record a payment made externally with evidence or appoint a distinct authorised checker. No self-release or self-approval of a personal claim [review S5-42] |
 | Sessions and devices | Device list, remote sign-out, offline device revocation |
 | Support access | Requested, approved by the tenant, time-boxed, logged in the tenant's audit trail |
 
@@ -79,9 +85,13 @@ Several model providers document India-region processing for some models (claims
 | Integrity | Hash chain over journals per entity; content hashes on evidence files; periodic verification job |
 | Backups | Daily, in India, restore-tested; tenant-level restore to a quarantine area |
 
+[review S5-43] Capture insertions, changes and removals including drafts, masters and policy with server time, actor chain, protected before and after values or immutable references, reason and command id. Store secrets separately and log only versions. Anchor daily audit and ledger heads in separate immutable storage. Alert on a gap or mismatch. Produce a period export including attempted privilege changes and integrity results.
+
+Design for zero lost acknowledged postings on failover and recovery within four hours. Use synchronous durable replication before acknowledgement, fenced promotion and point-in-time recovery. During loss of quorum offer local capture with explicit pending status. Verify daily backup manifests per entity and alert on misses. Quarterly restore drills test key recovery, evidence hashes, ledger totals, pending commands and external reconciliation without re-sending.
+
 ## Signing and filing
 
-Digital signature certificates, portal one-time codes and return submission stay under a person's control. The platform prepares a frozen packet (totals, sources, validations), the authorised signatory reviews and signs on a trusted page, and the acknowledgement is archived. An agent never holds a signing credential. The GST return flow itself asks for an authorised signatory and a signature or verification code (claim 09-228).
+Digital signature certificates, portal one-time codes and return submission stay under a person's control. [review S5-42] Bind a single-use, expiring approval to entity, registration, beneficiary and account version where applicable, amount, currency, documents, period and payload digest. Any change requires fresh review. The platform prepares a frozen packet (totals, sources, validations), the authorised signatory reviews and signs on a trusted page, and the acknowledgement is archived. An agent never holds a signing credential. The GST return flow itself asks for an authorised signatory and a signature or verification code (claim 09-228).
 
 ## AI-specific controls
 
@@ -92,6 +102,8 @@ Digital signature certificates, portal one-time codes and return submission stay
 | Unexplained actions | Every agent action has a trace: inputs, tools called, policy decision, model and version |
 | Model change altering behaviour | Evaluation gates before a model or prompt change reaches production; shadow runs |
 | Professional accountability | Filings released by a named person; the reviewer's decision is recorded |
+
+[review S5-43] Apply region and purpose policy to OCR, embeddings, traces, support and model subprocessors too. Permit only approved endpoints for the data class. Keep payment data in India even when a tenant permits foreign inference. If routing or masking fails offer manual processing and a visible exception.
 
 ## Assurance
 
@@ -106,7 +118,7 @@ Digital signature certificates, portal one-time codes and return submission stay
 
 - Exact scope of transfer restrictions under the personal-data rules for model inference abroad: unverified; treat as restricted until notified.
 - Whether any sector regulator of a customer (insurance, securities) adds cloud conditions: check per customer segment.
-- Final text of the instrument deferring the audit-trail requirement's start date could not be retrieved from a primary source; the control is applied regardless.
+- [review S5-90] For businesses changing software mid-year, test continuity of earlier edit logs through source archive and export. Record gaps at warn without inventing prior edits.
 
 ## Requirements
 
@@ -114,11 +126,15 @@ Digital signature certificates, portal one-time codes and return submission stay
 |---|---|---|
 | SEC-01 | India-region primary and backup storage with daily per-company backup proof | P0 |
 | SEC-02 | Non-disableable audit trail covering people, imports, API and agents | P0 |
-| SEC-03 | Eight-year retention with legal hold | P0 |
+| SEC-03 | Record-specific retention clocks, preceding financial years for companies and legal holds [review S5-40] | P0 |
 | SEC-04 | Incident process meeting the 6-hour reporting clock; 180-day logs in India | P0 |
-| SEC-05 | Personal-data purpose register, consent records, processor register and breach workflow ahead of May 2027 | P1 |
+| SEC-05 | Personal-data purpose register, consent records, processor register and breach workflow from first live processing [review S5-41] | P0 |
 | SEC-06 | Field-level encryption and masking for bank and identity data | P0 |
 | SEC-07 | Vaulted connector credentials never exposed to APIs or models | P0 |
-| SEC-08 | Tenant policy for model provider and region; no silent fallback | P1 |
+| SEC-08 | Tenant policy for model provider and region; no silent fallback [review S5-43] | P0 |
 | SEC-09 | Human-controlled signing and filing | P0 |
-| SEC-10 | Journal hash chain with periodic verification | P1 |
+| SEC-10 | Journal hash chain with periodic verification [review S5-43] | P0 |
+
+## Open questions from review
+
+[review S5-44] Did a later notification change the DPDP publication-based timetable or processor scope? Confirm the exact first applicable day, sector cloud terms and end-to-end model custody with counsel and providers.

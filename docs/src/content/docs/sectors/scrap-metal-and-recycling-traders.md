@@ -5,7 +5,9 @@ sidebar:
   order: 30
 ---
 
-This page specifies the scrap and recycling sector pack. A sector pack is configuration and thin additions on the shared finance core: it never changes the kernel. The law is stated as on 27 December 2026. Statutory numbers are rule-pack parameters; the values shown are the current ones with their claim ids.
+[pack] SEC-SCR requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. See [operation owners](#what-the-pack-contains) for [module: inventory], [module: manufacturing]. Apply the [layer map](/product/layer-map/) across channels.
+
+This page specifies the scrap and recycling sector pack. A sector pack is configuration on the shared finance core: it never changes the kernel. The law is stated as on 27 December 2026. Statutory numbers are rule-pack parameters; the values shown are the current ones with their claim ids.
 
 GST on this trade changed on 1 November 2026. Reverse charge, registration and tax deduction at source now reach used cooking oil, plastic, tyre and electronic waste as well as metal scrap (`S-SCR-001`, `S-SCR-002`, `S-SCR-003`). Every rule that reads these must be dated.
 
@@ -386,21 +388,21 @@ Common forms are several yards under one registration, yards in different States
 
 ## What the pack contains
 
-| Capability | Provided by | Kind of artefact | Priority |
+| Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Scrap chart accounts | Sector pack | Chart overlay | Day one |
-| Grade, supplier, vehicle and weighbridge fields | Sector pack | Master extension | Day one |
-| Weighment slip and weighbridge feed | Sector pack on inventory module | Document template, integration | Day one |
-| Daily rate card | Sector pack | Register | Day one |
-| Reverse charge, self-invoice, payment voucher | Core tax engine | Posting rule, rule-pack parameter | Day one |
-| GST TDS both sides and GSTR-7 | Core; sector pack parameters | Posting rule, register | Day one |
-| TCS and declarations | Core; sector pack | Posting rule, register | Day one |
-| Supplier compliance checks and IMS matching | Core | Report, agent skill | Day one |
-| Segregation and yield | Manufacturing or inventory module | Posting rule, report | Next |
-| Buyer claim handling | Sector pack | Register, posting rule | Next |
-| EPR quantity and certificate ledger | Sector pack | Register, report | Next |
-| Portal return preparation for waste rules | Sector pack | Report | Later |
-| Weighbridge capture from scale hardware | Integration | Integration | Next |
+| Scrap chart accounts | [core] | Chart overlay | Day one |
+| Grade, supplier, vehicle and weighbridge fields | [core] | Field definitions | Day one |
+| Weighment slip and weighbridge feed | [core] [module: inventory] | Document template, file map | Day one |
+| Daily rate card | [core] | Register | Day one |
+| Reverse charge, self-invoice, payment voucher | [core] | Account bindings, rule-pack parameter | Day one |
+| GST TDS both sides and GSTR-7 | [core] | Account bindings, register | Day one |
+| TCS and declarations | [core] | Account bindings, register | Day one |
+| Supplier compliance checks and IMS matching | [core] | Report, job template | Day one |
+| Segregation and yield | [module: inventory] [module: manufacturing] | Account bindings, report | Next |
+| Buyer claim handling | [core] | Register, account bindings | Next |
+| EPR quantity and certificate ledger | [core] | Register, report | Next |
+| Portal return preparation for waste rules | [core] | Report | Later |
+| Weighbridge capture from scale hardware | [module: inventory] | File map | Next |
 
 ## Requirements
 

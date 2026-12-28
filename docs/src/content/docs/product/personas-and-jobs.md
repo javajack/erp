@@ -12,6 +12,8 @@ sidebar:
 | **Owner** | Runs the business; often on a phone; not an accountant | Know cash and dues today; get paid; pay the right people on time; stay out of trouble; decide with numbers | Minutes per week on books; no penalties; days to collect |
 | **In-house accountant** | Keys entries all day; lives on the keyboard | Enter fast and accurately; reconcile; prepare returns; close the month; answer the owner and the CA | Entries per hour; unreconciled items; days to close |
 | **Counter staff** | Bills customers; variable connectivity | Bill quickly; take payment; close the day | Seconds per bill; cash variance |
+| **Collector or site cashier** [review S5-63] | Intermittent signal, many small cash events | Allocate by bill, record spend, print receipts, hand cash in and prove receipt | Unacknowledged handovers, value and age |
+| **Claims accountant** | Supplier schemes, principal deductions and partial notes | Reconcile statement to bill, challenge shortages and chase expiry | Unrecovered value by age and deadline |
 | **External CA or tax practitioner** | Serves tens to hundreds of clients | Get clean books without re-entry; reconcile and file on time; advise; spot problems early | Clients per staff member; rework; missed dates |
 | **Finance head of a group** | Several entities and branches | Control, consolidate, allocate, forecast; satisfy auditors and lenders | Close time; inter-company differences; audit adjustments |
 | **Branch or outlet manager** | Responsible for one location | Day close, petty cash, local purchases, branch results | Variances; approvals turnaround |
@@ -46,13 +48,15 @@ The ranking uses the pain-point ledger (independent accounts and severity). It r
 | 6 | Get paid without awkward chasing | Owner | Collections agent; payment links; reminders set while billing |
 | 7 | Stop re-typing | Accountant, counter staff | Intake agent; spreadsheet paste and import; line duplication |
 | 8 | Work from anywhere | Owner | Cloud, mobile, chat |
-| 9 | Not be disrupted by updates | Everyone | Server-side pack updates; no client upgrades; previews of changes |
-| 10–12 | Not be blocked at the moment of invoicing or dispatch | Counter staff, accountant | Pre-validation of everything the portals check |
+| 9 | Not be disrupted by updates | Everyone | Server-side pack updates; offline queue preserved through client upgrades [review S5-64]; previews of changes |
+| 10–12 | Not be blocked at the moment of invoicing or dispatch | Counter staff, accountant | Preview known checks with version and untested fields. Show actual portal errors separately [review S5-64] |
 | 13 | Fix a filed statement cleanly | Accountant, CA | Corrections as linked versions with default estimates |
 | 14 | Run batch work without hitting a wall | Developer, CA | Jobs with generous quotas; published limits |
 | 15 | Keep billing when the internet drops | Counter staff | Offline billing |
 | 16–17 | Never lose my data or access to it | Owner | Export; hosted backups; no licence lock |
 | 22 | Trace a correction through to returns | Accountant, CA | Lineage and amendment-first ordering |
+
+[review S5-63] Test the [sector hypotheses](/evidence/sector-pain-points/) separately from this ranking. At day end the owner should trace every short till, manual discount and refund to its actor and next action on a phone. At month end the accountant should tie the same cases to balances, compare tax expected with filed evidence and issue a statement by beat, site or broker without retyping. Count unexplained rupees, duplicate entries and minutes to resolve against the old workflow.
 
 ## What people like today and must keep
 

@@ -5,7 +5,11 @@ sidebar:
   order: 32
 ---
 
-This page specifies the sector pack for businesses whose customer is the government. A sector pack is configuration and thin additions on the shared finance core: it never changes the kernel. The law is stated as on 27 December 2026. Statutory numbers are rule-pack parameters; the values shown are the current ones with their claim ids. A government contract is also a contract: where the tender or agreement says something different from the model clauses quoted here, the contract terms are what the pack records.
+[pack] SEC-GVC requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. See [operation owners](#what-the-pack-contains) for [module: assets and projects]. Apply the [layer map](/product/layer-map/) across channels.
+
+[Build guide and acceptance tests](/sectors/deep-dives/government-contractors-and-suppliers/)
+
+This page specifies the sector pack for businesses whose customer is the government. A sector pack is configuration over optional modules and the shared finance core: it never changes the kernel. The law is stated as on 27 December 2026. Statutory numbers are rule-pack parameters; the values shown are the current ones with their claim ids. A government contract is also a contract: where the tender or agreement says something different from the model clauses quoted here, the contract terms are what the [core] document records.
 
 Terms used on this page:
 
@@ -109,7 +113,7 @@ The pack enables the Construction overlay in [chart of accounts](/core/chart-of-
 | Income tax deducted at source receivable | Tax assets | By deductor and tax year |
 | Royalty deposit recoverable | Other assets | Recovered against a clearance certificate |
 | Unbilled contract revenue | Current assets | Work done, not yet billable |
-| GST paid on advances | Tax assets | Adjusted as invoices are raised |
+| Output GST on advances | Tax liability | Track the advance share for application under `J013` and `J014` |
 | Mobilisation and secured advances | Liabilities | By contract |
 | Sub-contractor retention payable | Liabilities | Money the contractor holds back in turn |
 | Contract, supply and service revenue; price variation | Income | By contract |
@@ -123,7 +127,7 @@ Guarantees issued by a bank are not ledger balances. They sit in the instrument 
 
 - Where Accounting Standard 7 applies and the outcome can be estimated reliably, contract revenue follows the stage of completion (`04-055`). An expected loss on a contract is charged at once (`04-056`). Under Ind AS, recognition follows performance obligations (`04-108`).
 - A supplier of goods recognises revenue when the goods are transferred. The acceptance certificate governs payment; whether it also governs revenue depends on the contract terms.
-- Retention is part of the revenue billed. It is a receivable with a later due date, not a reduction of sales.
+- Retention leaves earned revenue intact. Separate unconditional amounts due later from rights still conditional on performance. Keep the latter in contract assets until `J021` in the [catalogue](/core/posting-rule-catalogue/).
 - Materials at site remain stock until used.
 
 ### Dimensions and cost centres
@@ -161,13 +165,13 @@ Amounts are illustrations. The contract is an intra-state works contract of ₹5
 | Bank | ₹4,56,000 | |
 | GST TDS receivable | ₹8,000 | |
 | Income tax deducted receivable | ₹8,000 | |
-| GST paid on advances | ₹72,000 | |
+| Mobilisation advance (tax portion under `J013`) | ₹72,000 | |
 | Mobilisation advance | | ₹4,72,000 |
 | Output CGST | | ₹36,000 |
 | Output SGST | | ₹36,000 |
 | **Total** | **₹5,44,000** | **₹5,44,000** |
 
-**J4. First RA bill invoiced**, work value ₹10,00,000 plus 18%. A quarter of the advance (₹1,18,000, tax included) is to be recovered from it, so the matching ₹18,000 of tax paid on the advance is adjusted.
+**J4. First RA bill invoiced**, work value ₹10,00,000 plus 18%. A quarter of the advance (₹1,18,000, tax included) is to be recovered from it, with the matching tax adjusted on application in J5. Assume no prior recognition for this bill.
 
 | Account | Debit | Credit |
 |---|---|---|
@@ -175,10 +179,7 @@ Amounts are illustrations. The contract is an intra-state works contract of ₹5
 | Contract revenue | | ₹10,00,000 |
 | Output CGST | | ₹90,000 |
 | Output SGST | | ₹90,000 |
-| Output CGST (advance adjusted) | ₹9,000 | |
-| Output SGST (advance adjusted) | ₹9,000 | |
-| GST paid on advances | | ₹18,000 |
-| **Total** | **₹11,98,000** | **₹11,98,000** |
+| **Total** | **₹11,80,000** | **₹11,80,000** |
 
 **J5. Payment advice for that bill.** GST TDS and income tax at 2% on ₹9,00,000 (the part not already subjected on the advance), cess at 1% of ₹10,00,000, security deposit ₹25,000, advance recovery ₹1,18,000, advance interest ₹9,440 (8% on ₹4,72,000 for three months, `S-GVC-026`) and royalty ₹15,000.
 
@@ -189,11 +190,15 @@ Amounts are illustrations. The contract is an intra-state works contract of ₹5
 | Income tax deducted receivable | ₹18,000 | |
 | Construction worker welfare cess | ₹10,000 | |
 | Security deposit and retention receivable | ₹25,000 | |
-| Mobilisation advance | ₹1,18,000 | |
+| Mobilisation advance (net under `J014`) | ₹1,00,000 | |
+| Output CGST (advance applied) | ₹9,000 | |
+| Output SGST (advance applied) | ₹9,000 | |
 | Interest on mobilisation advance | ₹9,440 | |
 | Royalty deposit recoverable | ₹15,000 | |
 | Contract receivables | | ₹11,80,000 |
 | **Total** | **₹11,80,000** | **₹11,80,000** |
+
+The combined settlement includes one application of ₹1,18,000. The net liability left is ₹3,00,000 with ₹54,000 of prior tax still to apply.
 
 **J6. GST TDS accepted** in the credit statement and filed (`S-GVC-035`).
 
@@ -294,7 +299,7 @@ A government body registered only to deduct tax is a registered person, so a sup
 - The deductor files GSTR-7 by the 10th of the next month (`S-GVC-036`), now with invoice-level detail (`01-345`).
 - The supplier accepts or rejects each record. The cash ledger is credited only after the statement is filed (`S-GVC-033`, `S-GVC-035`). A rejected record goes back to the deductor (`S-GVC-035`).
 
-Section 51 reaches government departments, local authorities, government agencies and other persons as notified (`S-GVC-031`), which includes public sector undertakings (`S-GVC-037`). The pack takes deductor status from the customer master and the payment advice, not from the customer's name.
+Section 51 reaches government departments, local authorities, government agencies and other persons as notified (`S-GVC-031`), which includes public sector undertakings (`S-GVC-037`). [core] The tax engine takes deductor status from the customer master and the payment advice, not from the customer's name.
 
 ### Input credit, returns and price changes
 
@@ -358,7 +363,7 @@ There is no franchise model. The multi-location forms are branch registrations i
 
 ## Pain points and tools in use today
 
-- Money is tied up in deposits, retention and deducted tax, each released by a different event (the mechanisms are sourced above; how much it hurts is common practice, not sourced).
+- A supplier reported delayed payment alongside a performance guarantee `D-GVC-001`. One government-sector user saw withholding before receipt `D-GVC-004`. These individual accounts give no frequency estimate.
 - One State contract clause shows royalty held back until a certificate is produced (`S-GVC-030`).
 - Contract bodies run their own portals for measurements, such as the CPWD electronic measurement book (`S-GVC-022`).
 - GeM generates the acceptance and payment trail for its own orders (`S-GVC-014`, `S-GVC-015`). No import from GeM or a departmental portal has been verified.
@@ -366,20 +371,20 @@ There is no franchise model. The multi-location forms are branch registrations i
 
 ## What the pack contains
 
-| Capability | Provided by | Kind of artefact | Priority |
+| Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Government contract overlay | Sector pack | Chart overlay | Day one |
-| Contract, instrument and office masters | Sector pack | Master extension | Day one |
-| RA bill from measurements | Projects module and sector pack | Document template | Day one |
-| Payment advice with deductions | Sector pack on core open items | Posting rule | Day one |
-| GST TDS and income tax credit matching | Core tax engine and sector pack | Report | Day one |
-| Security, deposit and retention tracking | Sector pack | Register | Day one |
-| Deductor, cess and rate values | Rule pack | Rule-pack parameter | Day one |
-| Delayed payment dates and interest working | Sector pack | Report | Next |
-| Price variation calculator | Sector pack | Report | Next |
-| Tender register and reminders | Sector pack | Register | Next |
-| GeM, TReDS and portal imports | Integrations | Integration | Later |
-| Agent skill: read a payment advice and propose the entry | Sector pack | Agent skill | Next |
+| Government contract overlay | [core] | Chart overlay | Day one |
+| Contract, instrument and office masters | [core] | Field definitions | Day one |
+| RA bill from measurements | [module: assets and projects] | Document template | Day one |
+| Payment advice with deductions | [core] | Deduction mapping | Day one |
+| GST TDS and income tax credit matching | [core] | Report | Day one |
+| Security, deposit and retention tracking | [core] | Register | Day one |
+| Deductor, cess and rate values | [core] | Rule-pack parameter | Day one |
+| Delayed payment dates and interest working | [core] | Report | Next |
+| Price variation calculator | [core] | Report | Next |
+| Tender register and reminders | [core] | Register | Next |
+| GeM, TReDS and portal imports | [core] | File map | Later |
+| Agent skill: read a payment advice and propose the entry | [core] | Job template | Next |
 
 ## Requirements
 
@@ -417,12 +422,12 @@ Checks use the levels of the [flexibility principle](/product/flexibility-princi
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-GVC-R-019 | A payment advice must be entered as gross, each deduction by type, and net; the net must equal gross less deductions. A difference goes to unassigned postings with an exception. | Design decision: firm point 1 and rule F6 |
+| SEC-GVC-R-019 | A payment advice must be entered as gross, each deduction by type, and net; the net must equal gross less deductions. Warn on a difference. Leave the unexplained share open by default. Offer unassigned postings for the difference only by explicit choice with a reason and an exception. | Design decision: firm point 1 and rule F6 |
 | SEC-GVC-R-020 | The deduction types must include GST TDS, income tax, security deposit, advance recovery, advance interest, cess, royalty, liquidated damages, other recovery and a free type. | `S-GVC-019`, `S-GVC-026`, `S-GVC-030`, `S-GVC-044`, `S-GVC-047` |
 | SEC-GVC-R-021 | The expected deduction must be computed from parameters and shown beside the actual; a difference beyond rounding is a check at level warn. The actual is what posts. | Design decision: the department's advice is the fact |
 | SEC-GVC-R-022 | Expected GST TDS must be worked at the parameter rate on taxable value only where the taxable contract value exceeds the threshold, excluding GST, with the State exception applied, rounded to the rupee as the advice shows. [India] | `S-GVC-031`, `S-GVC-032`, `01-268` |
 | SEC-GVC-R-023 | Expected income tax must use the contractor's status and the single and yearly thresholds. [India] | `02-038`, `02-040` |
-| SEC-GVC-R-024 | A security deposit deduction must create a dated receivable on the contract; it must not reduce revenue. | `S-GVC-019`, `S-GVC-025` |
+| SEC-GVC-R-024 | Track a security deduction by contract and expected release. Reuse any holdback already split on the bill. Recognise a dated receivable once unconditional and leave revenue intact. | `S-GVC-019`, `S-GVC-025` |
 | SEC-GVC-R-025 | Advance recovery and interest must be tracked per advance, with a schedule built from the contract terms; recovery beyond the outstanding amount is a check at level warn, and the excess must be held as recoverable from the department, not applied to the advance again. | `S-GVC-026`, `S-GVC-027` |
 | SEC-GVC-R-026 | A royalty deduction must be held as recoverable until the user records a certificate and refund, or remittance to the mining department. | `S-GVC-030` |
 | SEC-GVC-R-027 | The same advice must not post twice for one payment reference; this is the firm rule that an event is counted once. An advice without a reference that matches another on deductor, date, bills and net amount is a check at level ask for a reason. | Design decision: firm point 5 |
@@ -435,7 +440,7 @@ Checks use the levels of the [flexibility principle](/product/flexibility-princi
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-GVC-R-031 | GST TDS must stay in a receivable account until accepted and filed, then move to the cash ledger account. [India] | `S-GVC-033`, `S-GVC-035` |
-| SEC-GVC-R-032 | The pack must match portal records to advices by deductor, document number and amount, and list missing, extra and mismatched records. A matched record must attach to the receivable already booked from the advice and must not create a second one. [India] | `S-GVC-035`, `01-345` |
+| SEC-GVC-R-032 | [core] The tax engine must match portal records to advices by deductor, document number and amount, and list missing, extra and mismatched records. A matched record must attach to the receivable already booked from the advice and must not create a second one. [India] | `S-GVC-035`, `01-345` |
 | SEC-GVC-R-033 | A rejection must be recorded with its reason, and the amount stays open against the deductor; no second receivable is created. [India] | `S-GVC-035` |
 | SEC-GVC-R-034 | Income tax deducted must be matched to Form 168 by deductor and tax year; an unmatched amount stays open. A Form 168 record must not create a second receivable for a deduction already booked from an advice. [India] | `02-009`, `02-108` |
 | SEC-GVC-R-035 | A GSTR-7A certificate must be attachable to its payment. [India] | `S-GVC-034` |
@@ -447,7 +452,7 @@ Checks use the levels of the [flexibility principle](/product/flexibility-princi
 |---|---|---|
 | SEC-GVC-R-037 | For a micro or small supplier, other than on a retail or wholesale trading supply, each invoice must show the acceptance date, any written objection date, the agreed date and the statutory latest date, which an agreed date cannot push beyond the parameter days from acceptance. [India] | `S-GVC-048`, `S-GVC-052`, `S-GVC-058` |
 | SEC-GVC-R-038 | The interest working must compound monthly at the parameter multiple of the dated bank rate and be produced as a claim statement, not posted as income. [India] | `S-GVC-049`; Design decision: collection is uncertain |
-| SEC-GVC-R-039 | The pack must prepare the Facilitation Council file: contract, invoice, delivery and acceptance proof, reminders and working. It must not claim to file it. [India] | `S-GVC-050` |
+| SEC-GVC-R-039 | [core] The report service must prepare the Facilitation Council file: contract, invoice, delivery and acceptance proof, reminders and working. It must not claim to file it. [India] | `S-GVC-050` |
 | SEC-GVC-R-040 | Financing on TReDS without recourse must close the receivable and post the charge; financing with recourse elsewhere must keep it open with a loan. | `10-209`; Design decision: recourse decides derecognition |
 | SEC-GVC-R-041 | A micro, small or medium supplier's invoice on a central public sector customer that is not routed to TReDS must be marked for follow-up. [India] | `02-299`, `08-268`, `S-GVC-058` |
 

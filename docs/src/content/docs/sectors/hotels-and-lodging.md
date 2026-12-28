@@ -5,7 +5,9 @@ sidebar:
   order: 6
 ---
 
-This sector pack sits on the finance core. It adds accounts, master fields, documents, posting rules, rate parameters, registers and reports. It does not change the kernel. The law is stated as at 27 December 2026. Points that could not be confirmed are listed under [Not verified and open questions](#not-verified-and-open-questions). Food outlets inside a hotel also follow [restaurants and food service](/sectors/restaurants-and-food-service/).
+[pack] SEC-HTL requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. Apply the [layer map](/product/layer-map/) across channels.
+
+This sector pack sits on the finance core. It adds account bindings, master fields, document templates, parameter references, registers and reports. It does not change the kernel. The law is stated as at 27 December 2026. Points that could not be confirmed are listed under [Not verified and open questions](#not-verified-and-open-questions). Food outlets inside a hotel also follow [restaurants and food service](/sectors/restaurants-and-food-service/).
 
 Terms used on this page:
 
@@ -450,20 +452,20 @@ PMS products such as Hotelogix handle reservations, folios, night audit and agen
 
 ## What the pack contains
 
-| Capability | Provided by | Kind of artefact | Priority |
+| Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Hotel chart overlay and department dimensions | Sector pack | Accounts, dimensions | Day one |
-| Room slab and specified-premises rules | India compliance pack | Rate parameters, rules | Day one |
-| PMS day-summary import and control totals | Sector pack with external subledger | Import mapping, posting rules | Day one |
-| Native folio for small lodges | Sector pack | Documents | Next |
-| Advances, cancellations, no-shows | Core plus sector pack | Posting rules | Day one |
-| OTA and agent settlement matching | Sector pack | Reconciliation rules | Day one |
-| City ledger and credit control | Core receivables | Settings, reports | Day one |
-| Banquet billing | Sector pack | Document, tax rules | Next |
-| Guest register and Form III tracking | Sector pack | Register, reminders | Next |
-| Departmental (USALI) reports | Sector pack | Report mapping | Next |
-| Management and franchise fees | Sector pack | Computation rules | Later |
-| State levy and liquor rules | State packs | Parameters, registers | Later |
+| Hotel chart overlay and department dimensions | [core] | Accounts, dimensions | Day one |
+| Room slab and specified-premises rules | [core] | Rate references and defaults | Day one |
+| PMS day-summary import and control totals | [core] | Import mapping, account bindings | Day one |
+| Native folio for small lodges | [core] | Document template | Next |
+| Advances, cancellations, no-shows | [core] | Account bindings | Day one |
+| OTA and agent settlement matching | [core] | Matching tolerances | Day one |
+| City ledger and credit control | [core] | Settings, reports | Day one |
+| Banquet billing | [core] | Document template, tax references | Next |
+| Guest register and Form III tracking | [core] | Register, reminders | Next |
+| Departmental (USALI) reports | [core] | Report mapping | Next |
+| Management and franchise fees | [core] | Calculation parameters | Later |
+| State levy and liquor rules | [core] | Parameters, registers | Later |
 
 ## Requirements
 
@@ -512,7 +514,7 @@ A check on this page is at level warn unless another level is stated; the entity
 | SEC-HTL-R-022 | Closing night audit while arrivals are undecided, check-outs are pending without extension, or outlet postings are not reconciled is a check at level ask for a reason. [decision SWEEP-SEC1-28] | `S-HTL-055` |
 | SEC-HTL-R-023 | Closing must move the business date and lock the closed day. A later entry for that day is not refused: an actor with the right to post there posts on the date; for anyone else it posts in the first open period, linked to the intended date, with a note. [decision SWEEP-SEC1-29] | `S-HTL-056` |
 | SEC-HTL-R-024 | The ledger posting must be a balanced summary by department, tax rate and tender, with control totals for guest ledger, city ledger and advances. | `08-161`, `08-162` |
-| SEC-HTL-R-025 | A PMS day file is refused only if its totals do not tie to its lines, or if it is a second summary for a business date already posted (a new version of the first message is a correction), as for every [feed](/core/external-subledgers/). A missing account mapping does not reject the file: the line posts to the unassigned postings account with an exception. [decision SWEEP-SEC1-30] | Design decision: see [external subledgers](/core/external-subledgers/). |
+| SEC-HTL-R-025 | [core] [EXT-02](/core/external-subledgers/#daily-sales-summary) warns on control differences, retains the file and previews balancing options. Deduplicate by source session and bill coverage. Allow different sessions on one date. A revision corrects only covered effects. A missing account mapping does not reject the file: the line posts to the unassigned postings account with an exception. [decision SWEEP-SEC1-30] | Design decision: see [external subledgers](/core/external-subledgers/). |
 | SEC-HTL-R-026 | The guest ledger control account must equal the sum of open folio balances after each close; a difference must raise an exception. | Design decision: control account proof. |
 | SEC-HTL-R-063 | Night audit must list every room recorded as occupied, by the front desk or by housekeeping, that carries no room charge for the business date, and every complimentary, house-use or zero-rate night with the person who authorised it. Closing with an unexplained occupied room is a check at level ask for a reason. The pack must also list voids, allowances and discounts given at check-out, by user. | `S-HTL-055`; Design decision: unbilled rooms and check-out allowances are the common front-desk leak |
 

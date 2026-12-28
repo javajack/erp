@@ -5,7 +5,9 @@ sidebar:
   order: 1
 ---
 
-This page specifies the retail sector pack. A sector pack is configuration and thin additions on the shared finance core: it never changes the kernel. The law is stated as on 27 December 2026. Statutory numbers are rule-pack parameters; the values shown are the current ones with their claim ids.
+[pack] SEC-RET requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. See [operation owners](#what-the-pack-contains) for [module: trade], [module: inventory], [module: point of sale]. Apply the [layer map](/product/layer-map/) across channels.
+
+This page specifies the retail sector pack. A sector pack is configuration on the shared finance core: it never changes the kernel. The law is stated as on 27 December 2026. Statutory numbers are rule-pack parameters; the values shown are the current ones with their claim ids.
 
 Terms used on this page:
 
@@ -317,7 +319,7 @@ Rates come from parameter `gst.rate` by HSN, sale value and date. Values on 27 D
 
 The list is not the rate master. The pack loads the full schedules and never infers a rate from a category name. For apparel and footwear the rate is decided line by line from the sale value of one piece or pair, after discounts shown on the invoice (discounts are outside value, `01-047`; applying the threshold after discount is a design reading to be confirmed).
 
-Pan masala and specified tobacco goods are valued at the retail sale price less tax from 1 February 2026 (`S-RET-009`). The pack treats their rate and valuation as separate parameters.
+Pan masala and specified tobacco goods are valued at the retail sale price less tax from 1 February 2026 (`S-RET-009`). [core] The tax engine treats their rate and valuation as separate parameters.
 
 ### Registration type
 
@@ -438,23 +440,23 @@ GST on franchise fees and royalty is charged on the franchisor's invoice; the in
 
 ## What the pack contains
 
-| Capability | Provided by | Artefact | Priority |
+| Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Retail chart and tender clearing accounts | Sector pack | Chart overlay | Day one |
-| Counter billing, shifts, returns | Point of sale module | Master extension, document template | Day one |
-| External point-of-sale summary | Core | Integration (daily sales summary feed) | Day one |
-| Inclusive price, value-slab rate, MRP ceiling | Sector pack on core tax engine | Rule-pack parameter | Day one |
-| Invoice, bill of supply, composition prints, FSSAI print | India pack and sector pack | Document template | Day one |
-| UPI and card settlement matching | Core banking | Integration, report | Day one |
-| Udhaar ledger and reminders | Core open items | Report, agent skill | Day one |
-| Distributor schemes, free goods, claims | Buying module and sector pack | Posting rule, register | Day one |
-| Barcode and scale barcode | Inventory module | Master extension, integration | Day one |
-| Stock count and shrinkage with credit reversal | Inventory module and India pack | Posting rule | Day one |
-| Gift vouchers and loyalty | Selling module and sector pack | Posting rule, register | Next |
-| Store transfers across registrations | Inventory and India pack | Posting rule, document | Next |
-| Scale verification and licence reminders | Sector pack | Register | Next |
-| Franchise royalty | Sector pack | Posting rule, report | Later |
-| Agent skills: close the day, chase udhaar, raise supplier claims | Sector pack | Agent skill | Next |
+| Retail chart and tender clearing accounts | [core] | Chart overlay | Day one |
+| Counter billing, shifts, returns | [core] [module: point of sale] | Field definitions, document template | Day one |
+| External point-of-sale summary | [core] | File map (daily sales summary feed) | Day one |
+| Inclusive price, value-slab rate, MRP ceiling | [core] | Rule-pack parameter | Day one |
+| Invoice, bill of supply, composition prints, FSSAI print | [core] | Document template | Day one |
+| UPI and card settlement matching | [core] | File map, report | Day one |
+| Udhaar ledger and reminders | [core] | Report, job template | Day one |
+| Distributor schemes, free goods, claims | [core] [module: trade] | Account bindings, register | Day one |
+| Barcode and scale barcode | [module: inventory] | Field definitions, file map | Day one |
+| Stock count and shrinkage with credit reversal | [core] [module: inventory] | Account bindings | Day one |
+| Gift vouchers and loyalty | [core] [module: trade] | Account bindings, register | Next |
+| Store transfers across registrations | [core] [module: inventory] | Account bindings, document template | Next |
+| Scale verification and licence reminders | [core] | Register | Next |
+| Franchise royalty | [core] | Account bindings, report | Later |
+| Agent skills: close the day, chase udhaar, raise supplier claims | [core] | Job template | Next |
 
 Related module detail is in [selling, buying and pricing](/domain-specs/trade-cycles/), [inventory](/domain-specs/inventory-core/) and [external sub-ledgers](/core/external-subledgers/).
 
@@ -546,7 +548,7 @@ Related module detail is in [selling, buying and pricing](/domain-specs/trade-cy
 | SEC-RET-R-047 | A royalty statement must compute from a versioned contract base (gross or net of GST, returns, discounts) and keep the sales it used. | `08-168` |
 | SEC-RET-R-048 | Royalty and commission postings must apply withholding on the value without separately shown GST, using dated sections, rates and thresholds. [India] | `02-040`, `02-025`, `11-064` |
 | SEC-RET-R-049 | A sale of notified goods or a motor vehicle above `tcs.luxury_min` must compute collection at source and capture the buyer's PAN. [India] | `02-081`, `02-296` |
-| SEC-RET-R-050 | The pack must warn when composition turnover nears `composition.ceiling` and when e-invoice, QR, HSN-digit or quarterly-filing limits are approached. [India] | `01-012`, `S-RET-016`, `01-016` |
+| SEC-RET-R-050 | [core] The tax engine must warn when composition turnover nears `composition.ceiling` and when e-invoice, QR, HSN-digit or quarterly-filing limits are approached. [India] | `01-012`, `S-RET-016`, `01-016` |
 | SEC-RET-R-051 | A scale past its verification date, or a food licence that is suspended, cancelled or has an unpaid fee, must raise a task; it must not block billing. [India] | `S-RET-031`, `S-RET-032`, `S-RET-045` |
 | SEC-RET-R-052 | Every edit, void and deletion of a bill must be logged with user and time; a posted bill is reversed, never removed. [India] | `S-RET-018` |
 | SEC-RET-R-053 | A voided or cancelled bill must keep its number and appear in the document summary. [India] | `01-258` |

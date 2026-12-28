@@ -5,6 +5,8 @@ sidebar:
   order: 4
 ---
 
+[pack] SEC-HLT requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. See [operation owners](#what-the-pack-contains) for [module: inventory], [module: payroll and HR]. Apply the [layer map](/product/layer-map/) across channels.
+
 ## Who this covers
 
 A clinical establishment, for GST, is a hospital, nursing home, clinic, sanatorium or other institution offering diagnosis or treatment, including a diagnostic or investigative unit `S-HLT-001`. TPA means third party administrator, who processes claims for insurers. OPD is out-patient, IPD is in-patient.
@@ -272,7 +274,7 @@ For a registered hospital, exempt status does not remove reverse charge. Advocat
 - Section 17(5) blocks items such as food, catering, health services, and life and health insurance, subject to stated exceptions `01-215`.
 - Where the hospital outsources canteen food, the caterer charges tax and the hospital gets no credit `S-HLT-029`.
 
-The 57th GST Council (8 October 2026) recommended removing some section 17(5) blocks. This is not law until notified, so the pack keeps the current list (see Not verified).
+The 57th GST Council (8 October 2026) recommended removing some section 17(5) blocks. This is not law until notified, so [core] the tax engine keeps the current list (see Not verified).
 
 ### Special documents, place of supply and returns
 
@@ -304,7 +306,7 @@ Under the Income-tax Act, 2025, registered non-profit organisations are covered 
 
 ### State and local levies
 
-Trade licence, professional tax and similar levies vary by State and municipality. The pack takes them as State parameters (not verified).
+Trade licence, professional tax and similar levies vary by State and municipality. [core] The tax engine takes them as State parameters (not verified).
 
 ## Licences, registers and regulators
 
@@ -355,23 +357,23 @@ See /multi-entity/patterns/. Each branch has its own tariffs, licences, cash cou
 
 ## What the pack contains
 
-| Capability | Provided by | Artefact kind | Priority |
+| Capability | Operation owner | [pack] Configuration | Priority |
 | --- | --- | --- | --- |
-| Ledger, GST engine, TDS, vouchers | Core | Core | Day one |
-| Patient, episode, tariff and package masters | Sector pack | Master fields | Day one |
-| Deposit and refund posting | Sector pack on core | Posting rules | Day one |
-| Exempt and taxable rules, room threshold | Sector pack | Rule pack | Day one |
-| Rule 42 and 43 working | Core with sector tags | Report | Day one |
-| Claims and settlement | Sector pack | Register and workflow | Day one |
-| Pharmacy and consumables stock | Inventory module | Configuration | Day one |
-| Consultant share and TDS | Sector pack with payroll | Posting rules and report | Next |
-| Outsourced test matching | Sector pack | Report | Next |
-| Licence register and alerts | Sector pack | Register | Next |
-| Trust fund tagging | Core dimensions | Dimension and report | Next |
-| NHCX and clinical system integration | Integration | Connector | Later |
-| Agent skill to chase claims and explain disallowances | Sector pack | Agent skill | Later |
+| Ledger, GST engine, TDS, vouchers | [core] | Standard settings | Day one |
+| Patient, episode, tariff and package masters | [core] | Master fields | Day one |
+| Deposit and refund posting | [core] | Account bindings | Day one |
+| Exempt and taxable rules, room threshold | [core] | Rule references | Day one |
+| Rule 42 and 43 working | [core] | Report | Day one |
+| Claims and settlement | [core] [Settlement matching](/core/external-subledgers/#settlement-matching) | Register and Review template | Day one |
+| Pharmacy and consumables stock | [module: inventory] | Configuration | Day one |
+| Consultant share and TDS | [core] [module: payroll and HR] | Account bindings and report | Next |
+| Outsourced test matching | [core] | Report | Next |
+| Licence register and alerts | [core] | Register | Next |
+| Trust fund tagging | [core] | Dimension and report | Next |
+| NHCX and clinical system integration | [core] | File map | Later |
+| Agent skill to chase claims and explain disallowances | [core] | Job template | Later |
 
-Clinical records themselves (orders, notes, results) belong to a clinical system; the pack takes billable events from it (see /core/external-subledgers/).
+Clinical records themselves (orders, notes, results) belong to a clinical system; [core] the document service takes billable events from it (see /core/external-subledgers/).
 
 ## Requirements
 

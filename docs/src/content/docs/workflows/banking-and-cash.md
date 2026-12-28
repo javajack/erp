@@ -5,6 +5,8 @@ sidebar:
   order: 3
 ---
 
+[core] Bank, till cash and handover controls. [module: point of sale] Supply checkout and shift facts through [C1](/modules/module-contract/).
+
 Bank reconciliation is where most small-business books fall behind. The design goal is that the bank statement **drives** bookkeeping: every bank line either matches something already recorded or becomes a proposed entry, so the books are current whenever the feed is.
 
 ## Sources of bank data
@@ -17,7 +19,7 @@ Bank reconciliation is where most small-business books fall behind. The design g
 | E-mail forwarding | Daily | Statements and alerts sent to a dedicated address |
 | Manual entry | As typed | Always available |
 
-Each line is stored once with a stable fingerprint so re-imports and overlapping statements never duplicate. An import must report every line it left out as already present, with the line it matched. [gap GL-B-017]
+[review S3-23] Store each booked movement once by tenant, entity, account, provider and stable transaction ID. Retain file digest, page and row for replay. Fingerprints suggest overlaps. Without a shared ID compare ordered occurrences, running balances and adjacent statement boundaries. Warn and show unresolved overlaps for confirmation. Preserve identical legitimate debits. Link pending to booked, reversals and corrections by evidence. Pending lines never duplicate posted cash. An import must report every line it left out as already present, with the line it matched. [gap GL-B-017]
 
 ## Reconciliation model
 
@@ -62,6 +64,12 @@ Intermediaries may settle later and deduct fees (`10-339`, `12-004`). Each tende
 | Marketplace or aggregator | By cycle, which depends on the operator and the seller tier. For example, Amazon India states weekly payouts after fees for most sellers, and reserve periods affect when funds become eligible (`12-005`). Match returns and taxes as reported | From the settlement feed |
 | Cash | Deposited by the branch | Cash book versus deposit slips versus bank credits |
 
+### Reconcile a net payout
+
+[review S3-29] Use [EXT-03](/core/external-subledgers/#settlement-matching) and [J028.1 to J028.3](/core/posting-rule-catalogue/#settlement-and-custody-variants). Import versioned advice by payer, merchant, currency, cycle and row. Link order, stay, claim, invoice, remittance certificate or shipping bill and bank reference many to many. Compare contractual fees to deductions. Reconcile opening clearing plus new gross claims less returns, fees, taxes, reserves transferred and bank receipts to closing clearing. Track reserve releases and chargebacks as linked events. Age missing advice and unexplained amounts by payer, with a dispute deadline.
+
+For 1,000 already in clearing Dr bank 910, Dr fee 40, Dr eligible input 7, Dr evidenced withholding 20, Dr reserve receivable 23, Cr clearing 1,000. Use actual tax evidence and test fee withholding separately. With a booked fee bill debit that payable for its settled share instead of rebooking cost. An unexplained 23 stays open in clearing. A bank match to an existing receipt adds no cash. Open a dispute on a chargeback, Dr disputed receivable if recoverable or loss, Cr bank on debit. Reverse on recovery. Review GST and withholding separately from the bank reversal.
+
 ## Cash
 
 | Capability | Detail |
@@ -75,13 +83,13 @@ Intermediaries may settle later and deduct fees (`10-339`, `12-004`). Each tende
 
 ## Cheques and instruments
 
-Issued and received registers; post-dated cheques held outside the ledger until their date and then presented; stop-payment and stale cheques; bounced cheques reverse the receipt, restore the invoice, add the bank's charge and can raise a recovery charge to the customer.
+[review S3-113] Keep issued and received registers. Diary post-dated instruments off ledger until the selected recognition event. Record actual presentation separately. For an issued cheque Dr supplier, Cr bank at issue under issue-date posting. Show it as outstanding until matched. On confirmed stop, expiry or return with debt reinstated Dr bank, Cr supplier once. Under presentation-date posting reserve the amount and post only on presentation. Received bounced cheques reverse the receipt, restore the invoice, add the bank's charge and can raise a recovery charge to the customer.
 
 ## Transfers and treasury basics
 
 | Capability | Detail |
 |---|---|
-| Own-account transfer | Between bank accounts, branches or entities; in transit until both sides appear |
+| Own-account transfer | Within one entity Dr transit, Cr sending bank then Dr receiving bank, Cr transit. Across entities use authorised mirrored Dr due from, Cr bank and Dr bank, Cr due to for a loan, or the underlying settlement. Reconcile both independently [review S3-28] |
 | Sweeps and fixed deposits | Booked from bank lines by rule; interest accrual schedule |
 | Cash credit and overdraft | Limit, drawing power, interest; utilisation shown in the cash position |
 | Foreign currency accounts | Revalued at period end |
@@ -93,7 +101,7 @@ A transfer in one currency that arrives short must stay in transit, or the short
 ## Controls
 
 - Bank documents, reconciled lines, manual journals, payroll and other events may post to a bank account's ledger. A posting that did not come from a bank line appears as a book entry to be matched in reconciliation [decision CORE-10].
-- Changing a supplier's bank details needs approval and a cooling period before the next payment.
+- Changing supplier bank details needs independent approval. Bind release to the verified version. Ask for a reason during the configurable cooling period and show the old and new masked destination. [review S3-28]
 - Payment release requires maker-checker and a second factor; agents can prepare but not release.
 - Signatory and limit data are kept per account to route approvals.
 
@@ -112,23 +120,23 @@ Every setting named below is changed by a holder of the permission [change accou
 
 ### Importing a statement
 
-- A file import is all or nothing: every accepted line is committed in one transaction, or none is, and the refusal lists every failing row with its reason. Retrying the same file or request must create nothing twice. [gap GL-C-061]
+- A file import is all or nothing: stage in bounded chunks then publish the accepted set atomically. List unresolved and excluded rows and reconcile opening plus signed movements to closing. Warn on gaps and mark coverage incomplete. [review S3-24] Retrying the same file or request must create nothing twice. [gap GL-C-061]
 - For each file, and for each table of a PDF, the platform must detect one date format and one amount layout: separate withdrawal and deposit columns, a signed amount, a debit or credit marker in the amount cell, or a separate direction column. A person must confirm both, with sample rows shown, before the first import of a layout for that bank account; a confirmed layout is reused. [gap GL-A-099]
 - Where more than one date format reads every row (for example, day and month are never above 12), the platform must say so and ask the person to choose. It may preselect day, month, year but never accept it silently. [gap GL-A-099]
-- A row that does not fit the confirmed formats blocks the import and is listed with its row number. It is never read in another format, taken as zero or assumed to be a withdrawal. The user corrects the file or the choice, or excludes the row explicitly. [gap GL-A-099]
+- A row that does not fit the confirmed formats raises a warning and stays in a review queue with its row number. [review S3-24] It is never read in another format, taken as zero or assumed to be a withdrawal. The user corrects the file or the choice, or excludes the row explicitly. [gap GL-A-099]
 
 | Amount layout | How direction is read [gap GL-A-099] |
 |---|---|
-| Separate columns | The column that holds the value |
+| Separate columns | Exactly one nonzero column under the confirmed convention. Otherwise ask for direction [review S3-24] |
 | Signed amount | Positive is a deposit, negative a withdrawal |
-| Marker in the amount cell | `cr` is a deposit and `dr` a withdrawal, whatever the sign. If the file shows only one of the two markers, an unmarked positive amount takes the other direction and a negative one the marked direction. If it shows both, an unmarked row is refused |
-| Direction column | The confirmed words or letters (credit or deposit, debit or withdrawal). A blank or unknown value is refused |
+| Marker in the amount cell | `cr` is a deposit and `dr` a withdrawal. Warn on sign conflict or missing markers. Ask for explicit mapping or keep unresolved. Never infer from which markers appeared [review S3-24] |
+| Direction column | The confirmed words or letters (credit or deposit, debit or withdrawal). Warn on missing or unknown values and keep unresolved [review S3-24] |
 
 ### Statement line and matching
 
-- A statement line holds its amount (the absolute difference of withdrawal and deposit), the sum of its allocations and the unallocated remainder, each rounded to the currency precision and recalculated on every change. It is **unreconciled** while the remainder is above zero and **reconciled** when it is zero. An allocation that would make the remainder negative, or a second allocation of the same voucher on the same line, must be refused. [gap GL-A-091]
-- A voucher may be matched only if it moves that bank account's ledger by a positive net amount in the line's direction. What is available is that movement less what other statement lines already hold for the same account. The allocation is the smaller of the available amount and the line's remainder. A voucher that does not touch the account, or has nothing available, is refused, naming the voucher and account. The check and the allocation run in one transaction. [gap GL-A-090]
-- A voucher gets a clearance date only when its whole available amount on this account is used and every other bank account it moves is fully allocated. The date is the latest date among the statement lines allocated to it for this account. A partial use sets no date. [gap GL-A-090]
+- A statement line holds its amount (the absolute difference of withdrawal and deposit), the sum of its allocations and the unallocated remainder, each rounded to the currency precision and recalculated on every change. It is **unreconciled** while the remainder is above zero and **reconciled** when it is zero. [review S3-112] Never consume a movement twice or leave a negative remainder. Warn and offer the available portion or a linked adjustment [review S3-28]. [gap GL-A-091]
+- A voucher may be matched only if it moves that bank account's ledger by a positive net amount in the line's direction. What is available is that movement less what other statement lines already hold for the same account. Default to the smaller of available amount and remainder. Permit a smaller positive portion. [review S3-25] Warn when a voucher has no eligible movement. Keep the line open and offer a separate supported entry. [review S3-112] The check and the allocation run in one transaction. [gap GL-A-090]
+- [review S3-26] Record each allocation date per bank leg. A voucher gets a completion date for this account when fully allocated here, independent of its other accounts. The date is the latest date among the statement lines allocated to it for this account. A partial use sets no completion date. [gap GL-A-090]
 
 Candidates for a line are posted vouchers on the same bank account, in the same direction, not yet cleared and with an amount available. [gap GL-C-058] Vouchers include manual journals, payroll and other events posted to the bank ledger [decision CORE-10].
 
@@ -137,20 +145,20 @@ Candidates for a line are posted vouchers on the same bank account, in the same 
 | Date window | Applies to every candidate type, invoices paid at entry included, on the posting date or, by setting, the instrument date; both ends count. A scheduled run uses a configurable window (default 30 days each side of the line date) |
 | Rank | One point each for an equal reference, an available amount equal to the line's remainder, and the same party |
 | Order | Higher rank, then date nearest the line date, then earlier posting date, then document number |
-| Automatic match | Needs an equal reference and an equal amount, and exactly one candidate at the top rank. Otherwise the candidates are only suggested |
+| Automatic match | [review S3-25] Require a nonblank unique reference and equal amount with no conflicting identifiers. A tie or reused reference is suggestion only. Apply the same rule to the diagram. Index account, currency, direction, reference and date. Lock line and voucher portions in stable order and recheck uniqueness and remaining amounts before commit |
 
 ### Undoing a match
 
-- Every link between a statement line and a voucher must record whether the match created the voucher. Undoing a created link removes the link and cancels that voucher by reversal, including its allocations on other lines. Undoing any other link only removes it; the voucher stands. [gap GL-A-093]
-- Undoing a whole line removes every link first and then cancels the created vouchers, all in one transaction. If any cancellation is refused (a locked period, a later dependency), nothing changes. The line's remainder, status and the affected clearance dates are recalculated. [gap GL-A-093]
-- Undo needs the right to reconcile the account and, for a created voucher, the right to cancel it. A request that names no existing link is refused. [gap GL-A-093]
+- Every link between a statement line and a voucher must record whether the match created the voucher. [review S3-27] Append an unlink event. Default to reversing a solely created voucher only if no independent use remains. For a shared voucher warn and default to unlink only. Offer a separately authorised reversal with all affected allocations previewed. Preserve prior snapshots. [gap GL-A-093]
+- Undo a whole line and its selected reversals atomically. Use the first open period for locked dates. On stale dependencies refresh the preview. [review S3-27] The line's remainder, status and the affected clearance dates are recalculated. [gap GL-A-093]
+- Undo needs the right to reconcile the account and, for a created voucher, the right to cancel it. A missing link returns a scoped no-op. [gap GL-A-093]
 
 ### Clearance date and reconciliation statement
 
 Clearance is recorded outside the ledger ([ledger kernel](/core/ledger-kernel/#projections-and-integrity-checks)). [gap GL-A-088]
 
-- A clearance date entered by a person must not be before the voucher's posting date, or before its instrument date (the cheque date, else the reference date). The same day is accepted; a voucher with no instrument date is tested against the posting date only. [gap GL-A-088]
-- A match takes the date from the bank line. That date may be before the posting date (money moved before it was booked) but not before the instrument date. [gap GL-A-088]
+- [review S3-26] Warn when a manually entered clearance date is before the voucher's posting date, or before its instrument date (the cheque date, else the reference date). The same day is accepted; a voucher with no instrument date is tested against the posting date only. [gap GL-A-088]
+- A match takes the date from the bank line. That date may be before the posting date (money moved before it was booked) and raises a warning before the instrument date. Keep the actual bank date. [review S3-26] [gap GL-A-088]
 - While a statement line holds an allocation to a voucher, its clearance date cannot be changed or removed by hand; undo the match first. [gap GL-A-088]
 
 The statement for a date D must compute the expected bank balance in the bank account's currency, from statutory-layer lines, as follows. It needs read access to the bank account. [gap GL-A-089]
@@ -162,37 +170,43 @@ The statement for a date D must compute the expected bank balance in the bank ac
 | Plus uncleared credits | Same test |
 | Plus debits less credits cleared early | Posted after D but cleared on or before D |
 
-Opening balance lines count as cleared. The statement lists each item and shows the bank's balance less the expected balance as the difference still to be explained by unbooked or unexplained bank lines. [gap GL-A-089]
+[review S3-26] Apply each term per allocated portion at its own clearance date. The residual remains uncleared. For Dr bank 100 with 60 matched by D, subtract 40 even if the voucher completes later. A manual clearance covers only an unmatched movement and is superseded with history on matching. Carry opening outstanding instruments separately. Only reconciled opening amounts count as cleared. The statement lists each item and shows the bank's balance less the expected balance as the difference still to be explained by unbooked or unexplained bank lines. [gap GL-A-089]
 
 ### Bank rules and scheduled runs
 
-- Rules run in priority order, lowest number first, and the first rule that matches wins. Two active rules of an entity cannot share a priority. Amount limits are inclusive. Description tests (contains, starts with, ends with, pattern) ignore letter case. A pattern search has a time limit (configurable default 100 milliseconds); on timeout the rule does not match, the event is logged and the line is kept. A rule classifies the line and proposes an entry; the rule run itself posts nothing. [gap GL-A-095]
+- Rules run in priority order, lowest number first, and the first rule that matches wins. Warn on equal priority. Show conflicts, prefer the more permissive action and use stable rule ID to break remaining ties. [review S3-112] Amount limits are inclusive. Description tests (contains, starts with, ends with, pattern) ignore letter case. A pattern search has a time limit (configurable default 100 milliseconds); on timeout the rule does not match, the event is logged and the line is kept. A rule classifies the line and proposes an entry; the rule run itself posts nothing. [gap GL-A-095]
 - Rule evaluation runs on a schedule (default hourly, on by default) or on request. An ordinary run evaluates only unreconciled lines not yet evaluated. A forced run evaluates all unreconciled lines again, replaces each line's rule and clears it where none matches any more. Reconciled lines are never touched. [gap GL-C-059]
-- Only one evaluation or matching job of a kind may be queued or running for a bank account; a second request returns the first. Large runs go to the background in batches, and running a job again creates no second proposal or allocation. [gap GL-C-059]
+- Run one job of each kind at a time per bank account. An identical request returns the first job. [review S3-114] Queue different filters or versions behind it. Bound the candidate scan by indexed date ranges and stable IDs. Recheck line versions and consent at fetch. A revoked connection queues manual import. Fence expired workers by job generation. Large runs go to the background in batches, and running a job again creates no second proposal or allocation. [gap GL-C-059]
 
 ### Receipts, payments and transfers
 
-These tests run before anything is posted and name the field or row. A case that fails is refused, except a missing exchange rate [decision CORE-1] and the cases marked below as checks. A check lets the user go on. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. An entity may raise or lower the level [decision SWEEP-R4-11] [decision SWEEP-R4-12].
+These tests run before anything is posted and name the field or row. [review S3-28] Default to warn. Offer corrected direction, a non-cash settlement for zero net cash or a pending row for missing figures. A nonpositive rate never enters a calculation. Missing rates follow [decision CORE-1]. A check lets the user go on. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. An entity may raise or lower the level [decision SWEEP-R4-11] [decision SWEEP-R4-12].
 
 | Case | Rule |
 |---|---|
-| Paid amount, received amount or exchange rate | The paid and received amounts must be present and above zero. A rate that is given must be above zero [gap GD-C-016]. A net-negative receipt or payment follows its own row below [decision SWEEP-R4-12]. A missing rate never stops the posting: a person is asked for a rate, and the rate they give is accepted and stored. An unattended posting (API, agent or batch) uses the latest earlier rate, marks the journal "rate provisional" and raises an exception (an item on a list that someone must look at and clear). The maximum rate age is a check at level warn ([finding an exchange rate](/core/dimensions-and-books/#finding-an-exchange-rate)) [decision CORE-1]. If the pair of currencies has never had a rate, there is no earlier one to use: the document is kept as "awaiting rate" and posts when a rate is entered [decision CORE-1] |
-| Allocation row | Must not take an invoice or instalment beyond its current outstanding, counting all rows of the request; a negative (credit) allocation is tested the same way on its own side. Amounts are compared after rounding to the currency precision, with no tolerance; see [allocation limits](/core/open-items/#allocation-limits) [gap GD-C-016] |
+| Paid amount, received amount or exchange rate | The paid and received amounts must be present and above zero. A rate that is given must be above zero [gap GD-C-016]. A net-negative receipt or payment follows its own row below [decision SWEEP-R4-12]. A missing rate never stops the posting: a person is asked for a rate, and only a positive rate is accepted for computation. An unattended posting (API, agent or batch) uses the latest earlier rate, marks the journal "rate provisional" and raises an exception (an item on a list that someone must look at and clear). The maximum rate age is a check at level warn ([finding an exchange rate](/core/dimensions-and-books/#finding-an-exchange-rate)) [decision CORE-1]. If the pair of currencies has never had a rate, there is no earlier one to use: the document is kept as "awaiting rate" and posts when a rate is entered [decision CORE-1] |
+| Allocation row | Warn above current outstanding across all rows. Apply only the available amount and put excess on account. [review S3-112] A negative (credit) allocation is tested the same way on its own side. Amounts are compared after rounding to the currency precision, with no tolerance; see [allocation limits](/core/open-items/#allocation-limits) [gap GD-C-016] |
 | Customer receipt or supplier payment whose signed allocations total below zero | The money would move the other way, so the user is offered the opposite document. If they go on, it is a check at level ask for a reason [gap GD-A-018] [decision SWEEP-R4-12] |
 | Own-account transfer | Needs two different accounts [gap GD-A-018] |
-| Both accounts in one currency | An amount received above the amount paid is a check at level warn; equal passes. The difference goes to bank charges or, if the user does not say, to the unassigned postings account (a holding account on every chart), with an exception [gap GD-A-018] [decision SWEEP-R4-11] |
-| Payment that moves a bank account | Where the payment method says so (the default for every method), an instrument reference and date are expected. A missing instrument reference is a check at level warn; the date stays mandatory. Both sides of a transfer are tested [gap GD-A-017] [decision SWEEP-R4-11] |
+| Both accounts in one currency | An amount received above the amount paid is a check at level warn; equal passes. Dr receiving bank for actual receipts and Cr transit for the funded amount. Credit any unexplained excess to unassigned postings with an exception. For a short receipt clear only that share until the deficit is explained. For evidenced fees Dr bank charges, Cr transit [review S3-113] [gap GD-A-018] [decision SWEEP-R4-11] |
+| Payment that moves a bank account | Where the payment method says so (the default for every method), an instrument reference and date are expected. A missing instrument reference is a check at level warn; warn if the date is missing and keep the instrument undated [review S3-28]. Both sides of a transfer are tested [gap GD-A-017] [decision SWEEP-R4-11] |
 
 ### Till and cashier sessions
 
 - A till or cashier session must be a record for one user and one till, with a start and end, the opening float, payouts, hand-overs, refunds and credit sales. [gap GP-A-041] For each tender it holds the system total and the counted or declared amount; the difference is counted or declared less expected. For a tender other than cash the expected amount is the system total. Expected cash is the opening float plus cash received, less payouts, refunds and hand-overs. Credit sales are shown but are not money in any tender. [gap GP-A-041] A session must be approved, and any over or short is posted once, with its reason, as in day-end cash-up. Shifts of an external counter system arrive by [feed](/core/external-subledgers/) and are not re-keyed as sessions. [gap GP-A-041]
 - A session's start and end are each a date and time, and the start must be before the end. A session may cross midnight and the business day. [gap GP-C-035]
 
+### Field collections and cash exceptions
+
+[review S3-30] [core] Use [custody sessions](/core/open-items/#cash-and-field-custody) and [J055.1, J065.1 and J198.1](/core/posting-rule-catalogue/#settlement-and-custody-variants). Issue a uniquely numbered receipt offline by device and local sequence, sync by immutable event ID and give the payer a copy. Dr collector cash, Cr party or unapplied receipts. At signed handover Dr till or transit, Cr collector cash. Dr bank, Cr transit on deposit confirmation. Age each outstanding handover and show counted versus expected to both custodians. Post a confirmed shortage Dr shortage, Cr cash, reversing the sides for an excess against cash overage. Never repeat a variance already included in a shift feed.
+
+Ask for a reason for post-payment voids, concessions, backdating, refunds and missing receipt numbers. Keep linked original, approver, tender, time and changes. Send the owner one daily list by cashier with unbanked money, unexplained differences and mismatches to independent occupancy, attendance, meter or POS counts. Show missing feeds as unknown.
+
 ## Requirements
 
 | ID | Requirement | Priority |
 |---|---|---|
-| BNK-01 | Bank data from API, consent-based sharing, upload, e-mail and manual entry, de-duplicated by fingerprint | P0 |
+| BNK-01 | Bank data from API, consent-based sharing, upload, e-mail and manual entry, deduplicated by confirmed source identity [review S3-23] | P0 |
 | BNK-02 | Matching: exact, suggested, one-to-many, many-to-one, transfers | P0 |
 | BNK-03 | Visible bank rules suggested from behaviour | P0 |
 | BNK-04 | Reconciliation statement that can be frozen at period end | P0 |

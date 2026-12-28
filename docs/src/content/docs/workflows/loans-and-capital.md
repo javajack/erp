@@ -5,6 +5,8 @@ sidebar:
   order: 6
 ---
 
+[core] Finance workflow. Operational inputs follow the [module contract](/modules/module-contract/) or the assigned feed.
+
 ## Borrowings
 
 | Facility | What the platform tracks |
@@ -22,7 +24,7 @@ sidebar:
 | Event | Journal |
 |---|---|
 | Disbursement | Dr bank, Cr loan; fees to finance cost or deferred |
-| Instalment | Dr loan (principal), Dr interest, Cr bank; split from the schedule and corrected to the lender's statement |
+| Instalment | Dr loan principal, Dr interest accrued for prior accruals, Dr interest expense for the balance, Cr bank net and Cr any new withholding [review S3-44]; split from the schedule and corrected to the lender's statement |
 | Interest accrual at period end | Dr interest, Cr interest accrued |
 | Rate reset or restructuring | New schedule version; old one retained |
 | Classification at reporting date | Current and non-current portions computed from the schedule |
@@ -45,20 +47,24 @@ sidebar:
 | Partnership firm and LLP | Fixed capital and current account per partner; interest on capital, remuneration and profit share by the deed's terms; limits for tax deductibility from the country pack; admission, retirement and change of ratio |
 | HUF, trust, society | Corpus, earmarked funds, restricted and unrestricted funds as dimensions |
 
+### Partner current accounts
+
+[review S3-117] Separate contributions, drawings and profit shares from salary, remuneration, commission, bonus and interest. For the latter, include capital-account credits in the firm’s partner withholding test under section 393(3) row 7, ordinarily 10% with a ₹20,000 threshold (`R-WF-022`). For covered remuneration of ₹30,000, Dr partner remuneration 30,000, Cr partner current account 27,000 and Cr TDS payable 3,000. Check contractual services separately for GST. Keep tax deductibility separate from the deed calculation. For a cash drawing Dr partner current account, Cr bank. Reconcile changes of ratio by effective period.
+
 ## Share capital and fundraising
 
 | Event | Handling |
 |---|---|
-| Issue of equity or preference shares | Dr bank, Cr share application money; on allotment Cr share capital and securities premium; issue costs per policy |
+| Issue of equity or preference shares | Dr bank, Cr share application money; on equity allotment Dr application money, Cr share capital and securities premium. Dr application money, Cr bank for refunds. Classify preference issues by terms [review S3-44]; issue costs per policy |
 | Convertible instruments | Classify by terms and standard. Split compound instruments into liability and equity (`12-007`); conversion event moves balances |
 | Foreign investment | Multi-currency receipt; reporting deadlines added to the compliance calendar |
 | Buy-back, reduction, bonus, split | Event templates with the statutory entries |
-| Dividends | Declaration and payment with withholding |
+| Dividends | On recognition Dr distributable earnings, Cr dividend payable. Before distribution or payment Dr dividend payable, Cr withholding due for the applicable amount. Dr remaining payable, Cr bank on payment. Test domestic company dividends to residents at 10% subject to exceptions including qualifying non-cash individual payments totalling or expected to total at most ₹10,000 for the tax year (`R-WF-023`, `02-041`) [review S3-117] [review S3-44] |
 | Cap table link | The platform stores class-wise share counts for the notes to accounts and can sync with a cap-table tool; it is not a cap-table manager |
 
 ## Employee stock options
 
-Grant-date fair value, vesting schedule and forfeitures come from a valuation or an equity-management tool. The platform holds the expense schedule and posts the periodic charge to employee cost and the options reserve, then the exercise entries.
+Grant-date fair value, vesting schedule and forfeitures come from a valuation or an equity-management tool. The platform holds the expense schedule and posts the periodic charge to employee cost and the options reserve, then the exercise entries. [review S3-118] For equity-settled awards Dr employee cost, Cr options reserve for cumulative earned value less prior postings. At exercise Dr bank and related reserve, Cr share capital and premium. Track forfeitures, lapse and payroll tax review by grant. A fresh valuation feed proposes a delta. For loan resets freeze paid slices and compare revised future principal to outstanding, reporting any unexplained gap.
 
 ## Startup reporting
 
@@ -73,12 +79,24 @@ Grant-date fair value, vesting schedule and forfeitures come from a valuation or
 
 ### Bill discounting in foreign currency
 
-- A discounted invoice is carried at its outstanding amount in functional currency at the invoice's own rate, and that amount is converted once only. A receivable already kept in functional currency is not multiplied by the rate again. [gap GD-C-029]
-- The difference between that carrying value and the functional value of the money received or settled is a realised exchange difference on its own line, apart from the discount cost. [gap GD-C-029]
+- A discounted invoice is carried at its outstanding amount in functional currency at its carrying rate after any live revaluation [review S3-45], and that amount is converted once only. A receivable already kept in functional currency is not multiplied by the rate again. [gap GD-C-029]
+- [review S3-45] Compare carrying value released with gross consideration at settlement before fees and deductions. Post the FX difference separately. When borrowing against a bill, recognise no receivable FX realisation on drawdown. Reconcile live revaluation before settlement. [gap GD-C-029]
+
+### Financing an invoice
+
+[review S3-45] Track offer, buyer acceptance, financier reference, proceeds, recourse, maturity, retention and settlement by funded slice. Reserve assigned amounts across lenders. Ask for a reason on competing claims and show the conflict without counting security twice. For a 100 borrowing net of 3 fee, Dr bank 97, Dr fee or deferred cost 3, Cr finance liability 100. Keep the invoice open. When the customer pays the financier in full Dr liability 100, Cr customer 100. For a qualifying outright sale under [J055.4](/core/posting-rule-catalogue/#rights-and-finance-variants) credit receivable instead at inception and match subsequent advice without another settlement. Route collection notices to the correct party.
+
+Test interest, charges, partner remuneration, capital interest and dividends separately for dated withholding and GST treatment. Carry earlier deductions into payment. Compare lender statement to scheduled principal, interest, fees, resets, prepayments and arrears. Show eligible stock and receivable exclusions, pledged amounts, margins and covenant headroom by lender. Ask for a reason on an unsupported lender representation.
 
 ### Share registers
 
 - Numbered holdings (distinctive number ranges and their transfer or buy-back) are out of scope and stay in the company's cap-table or secretarial tool. Class-wise counts and amounts arrive from there; the platform posts only the accounting events. [gap GD-A-059]
+
+## Pooled entitlements
+
+[core] Under LON-01 and [OPN-02](/core/open-items/), member finance, producer groups and clubs can allocate a confirmed pool by versioned shares. Capture the external award or authorised decision, period, participants, eligible weights, prior allocations and retained amounts as DOC-04 evidence. Warn on incomplete weights. Ask for a reason on subscriber exposure. Allocate the distributable balance by weight with residual rounding in stable participant order. Show unassigned shares separately. Preview matched dues and remaining obligations. Record one balanced [journal](/workflows/journals-and-adjustments/) through POS-01 and PRC-05 with linked participant items. Adjust by difference on revision. Draw execution stays external.
+
+[pack] Supply share labels, statement columns, weights and due templates.
 
 ## Requirements
 

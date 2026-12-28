@@ -5,6 +5,8 @@ sidebar:
   order: 1
 ---
 
+[core] Report engine and standard views. [pack] Sector layouts use the same source positions and grants.
+
 This page specifies the trial balance and the company formats, and the presentation rules that every financial statement follows. [Part 2](/reports/financial-statements-2/) covers firms, proprietors, LLPs, non-profits, the T-form accounts, the cash flow statement and the income-tax information. The law is stated as on 27 December 2026. Claim ids beginning `R-FS` are recorded with their sources in the research claims for this page.
 
 "Law" means a statute or notified rule prescribes it. "Professional guidance" means the Institute of Chartered Accountants of India (ICAI) prescribes it for its members, though no statute does. "Custom" means accountants and accounting tools expect it, and nothing more.
@@ -15,7 +17,7 @@ This page specifies the trial balance and the company formats, and the presentat
 |---|---|---|---|---|
 | Company (Accounting Standards) | Balance sheet; statement of profit and loss; notes | Law | Companies Act s.2(40) and s.129 (`R-FS-001`, `R-FS-005`) | Schedule III, Division I |
 | Company | Cash flow statement | Law, with exemptions | s.2(40) (`R-FS-002`, `R-FS-051`) | AS 3 |
-| Company (Ind AS) | Above plus statement of changes in equity | Law | Schedule III (`R-FS-040`) | Division II |
+| Company (Ind AS, outside Division III) [review S2-43] | Above plus statement of changes in equity | Law | Schedule III (`R-FS-040`) | Division II |
 | Company not for profit (section 8) | Income and expenditure account in place of profit and loss | Law | `R-FS-001`, `R-FS-075` | Schedule III, as near as circumstances admit |
 | Proprietor, HUF, partnership firm, other non-corporate business | Balance sheet; profit and loss; notes; cash flow where applicable | Professional guidance | ICAI Guidance Note (`R-FS-052`, `R-FS-053`, `R-FS-054`) | Vertical, [part 2](/reports/financial-statements-2/) |
 | Proprietor, firm | Trading, profit and loss account and balance sheet, T-form | Custom | `R-FS-076`, `R-FS-081` | Horizontal, part 2 |
@@ -33,7 +35,7 @@ A format prescribed by a regulator or a special statute overrides all profession
 |---|---|---|
 | Financial year | 1 April to 31 March for companies. The first year of a company formed on or after 1 January ends on the following 31 March | `R-FS-003` |
 | Comparatives | Previous year beside every amount, in the face and the notes; not in the first statements | `R-FS-014`, `R-FS-060` |
-| Layers | Statutory layer only; consolidated statements add the elimination layer | [Dimensions and books](/core/dimensions-and-books/) |
+| Layers | Statutory layer only; consolidated statements add adjustments from the separate group book | [Dimensions and books](/core/dimensions-and-books/) |
 | Unit and rounding | Below ₹100 crore total income: hundreds, thousands, lakhs or millions, or decimals of them; ₹100 crore or more: lakhs, millions or crores, or decimals. One unit throughout. A company must round (Schedule III says "shall"); the ICAI non-corporate and LLP formats permit rounding | `R-FS-013`, `R-FS-060` |
 | Digit grouping | Indian grouping (1,23,45,678) by default. The column heading states the unit, for example "₹ in lakhs" | Design decision |
 | Negative figures | In brackets in statutory statements. A debit balance in surplus is shown as a negative figure within reserves | `R-FS-020`; brackets are a design decision |
@@ -48,9 +50,18 @@ A format prescribed by a regulator or a special statute overrides all profession
 
 Displayed rounding can make a column fail to add. The platform rounds each printed line once from exact paise and never alters a line to force a total. A total is the total of the rounded lines; as an option it is the rounded exact total with an explicit rounding line. This follows the figures rule in [Reporting](/workflows/reporting/#figures-and-periods) (design decision; RPT-R-006).
 
+### Reproducible runs and issue
+
+[review S2-38] Apply this to both parts and [books and registers](/reports/books-and-registers/). Business checks use the six levels in the [flexibility principle](/product/flexibility-principle/). Default to warn, ask for a reason for outside protection and record overrides for review. Keep missing classifications visible as unassigned with their amounts. A choice of presentation never changes the journal.
+
+- Use the same registered run, drill and compare queries on screen, API and MCP. Return run id, period, recorded cutoff, source positions, definition, dated mapping and pack versions, units, filters, permitted scope, provisional amounts and outstanding jobs. Include the same cutoff for settlements, masters, counts and evidence. Compare earlier snapshots to refreshed versions by changed document.
+- Use a consistent committed snapshot. Serve stable cursors with a final unique row key. Partition summaries by tenant, entity, book and period. Invalidate affected dates and later openings after late postings. Provide exact totals over permitted rows independent of page size. A partial branch view is labelled and checked separately. Never infer a balancing figure from hidden data.
+- Preview export, schedule, issue and delivery separately under the [module operation contract](/modules/module-contract/#every-module-operation). Bind recipient list, scope and snapshot digest to approval. Recheck access and masking on every page, evidence link, job and download. Deduplicate by issue and recipient across retries. Log actor, delegation, checks, payload digest and actual delivery evidence. Unknown delivery stays unknown. Return structured stale-snapshot, permission and retry details with no restricted figures.
+- Preserve issued bytes, exact figures, rendered lines, signature evidence and comparative reclassifications. Round each disclosed amount once. Display any difference between rounded subtotals and grand totals in a reconciliation outside the statutory rows. Test a late journal and revoked branch permission during a multi-page export.
+
 ## Statement mapping keys
 
-The [chart of accounts](/core/chart-of-accounts/) names a Schedule III line for each account role but gives no key. These keys are a design decision. Every posting account resolves to exactly one.
+The [chart of accounts](/core/chart-of-accounts/) names a Schedule III line for each account role but gives no key. These keys are a design decision. Each account has a default key. Split by open item, maturity, activity and framework when needed. Map each signed share to exactly one contributing line. Override tags replace the default contribution. Check source total against mapped plus unassigned amounts. [review S2-39]
 
 | Key | Statement line | Account roles |
 |---|---|---|
@@ -77,7 +88,7 @@ The [chart of accounts](/core/chart-of-accounts/) names a Schedule III line for 
 | `bs.cash` | Cash and cash equivalents | A001 to A006; A007 to A009 by lien and maturity |
 | `bs.st_loans_advances` | Short-term loans and advances | A028 to A031, A036, A037, A054 to A057 |
 | `bs.other_ca` | Other current assets | A010 to A016, A025 to A027, A032 to A035, A041 to A053, A319 to A321 |
-| `pl.revenue` | Revenue from operations | R216 to R237 (returns, discounts and rebates deducted) |
+| `pl.revenue` | Revenue from operations | R216 to R237 and R327 (deduct returns, discounts, rebates and sales allowances) [review S2-39] |
 | `pl.other_income` | Other income | R238 to R245, R248, R249 |
 | `pl.materials` | Cost of materials consumed | X248 to X250 |
 | `pl.purchases` | Purchases of stock-in-trade | X251 to X254 |
@@ -97,7 +108,9 @@ The [chart of accounts](/core/chart-of-accounts/) names a Schedule III line for 
 
 Schedule III as amended in 2021 lists security deposits under other non-current assets (`R-FS-103`). The chart maps rental, utility and tender deposits (A038 to A040) there; it mapped them to long-term loans and advances until 27 December 2026.
 
-Internal accounts (A316, A317, L318) are eliminated. X319 to X322 are management recasts and never appear in a statutory line by their own name. A balance on the wrong side moves to the opposite side of the balance sheet: a debtor in credit goes to advances from customers, a bank account overdrawn to short-term borrowings, a creditor in debit to advances to suppliers (design decision).
+[review S2-39] Eliminate only matched reciprocal internal balances (A316, A317, L318) within the reporting perimeter. Reconcile transfers in transit and show residuals. Classify genuine customer and supplier advances separately from trade items even for one party. Keep allowances and accumulated depreciation against their assets. Test overdrafts, deposits, current tax and deferred tax for classification and permitted offset by counterparty, jurisdiction and framework. Never move a contra balance solely because of its sign.
+
+[review S2-39] Recast X319 to X322 by nature. Bridge opening raw material plus net additions less closing to consumption, traded purchases to purchases, and opening less closing finished, work-in-progress and trading stock to inventory change. Exclude transfers and separate losses, capitalised issues and write-downs. Preserve gross wages and factory expenses. Unwind absorbed recoveries and cost of sales in the bridge so total expense still equals the ledger. Test a trader with opening 100, purchases 300, closing 120. Show purchases 300 and change (20), with no second 280 expense.
 
 ## Trial balance
 
@@ -177,13 +190,15 @@ The same books. Each group shows its net balance, so the closing totals are smal
 | Item | Treatment | Basis |
 |---|---|---|
 | Opening stock | A debit balance under current assets (stock-in-hand) until the closing entry | `R-FS-078` |
-| Closing stock | Not a line in the trial balance. It enters the trading account and balance sheet. An option prints it as a memorandum below the totals | `R-FS-086`; the memorandum is a design decision |
+| Closing stock | Before the periodic entry show proposed closing stock only as a memorandum. After J227 include both posted legs. The inventory account now carries closing stock [review S2-40] | `R-FS-086`; the memorandum is a design decision |
 | Perpetual inventory | The stock ledger shows its current book value and cost of goods sold shows as an expense; there is no separate opening stock line. The report labels which method applies | [Inventory accounts](/core/chart-of-accounts/#inventory-accounts) |
 | Profit and loss balance | One line, "Profit and loss account", holding the earlier years' balance not yet appropriated; income and expense ledgers hold the current year | `R-FS-088` for the familiar ledger |
 
 ### The difference check
 
-Posted journals always balance in the [ledger](/core/ledger-kernel/), so only the opening import can leave a difference. It is printed as "Difference in opening balances" on the short side, is included in the totals, and drills to the opening entries (`R-FS-085`). Closing the first period while it is not zero is a check at level ask for a reason by default ([chart rule 6](/core/chart-of-accounts/#rules-the-chart-enforces)). [decision SWEEP-WF-21] A difference arising from any other cause is an integrity fault: the report still opens, shows the difference and marks the fault, and issuing it is a check at level ask for a reason. [decision SWEEP-WF-20]
+[review S2-40] For each ledger take signed opening once, add period debits and subtract credits. Split the result by sign after aggregation at the displayed level. In the specimen a periodic adjustment debits inventory 1,40,000 and credits inventory change 1,40,000. Closing inventory becomes 6,80,000. Ledger-wise closing totals become 1,00,92,000 each before appropriation. Exclude profit sweep journals from performance, retain operating adjustments and include all posted lines in the trial balance.
+
+[review S2-40] Every opening journal balances. Show the actual posted opening difference account once under "Difference in opening balances" (`R-FS-085`), with drill to the import. An unbalanced source file stays in preview until balanced, including the user's option of a visible unassigned counterpart. Never insert a report-only plug. A filtered population can omit counterpart lines. Label that scope. Closing the first period while it is not zero is a check at level ask for a reason by default ([chart rule 6](/core/chart-of-accounts/#rules-the-chart-enforces)). [decision SWEEP-WF-21] A difference arising from any other cause is an integrity fault: the report still opens, shows the difference and marks the fault, and issuing it is a check at level ask for a reason. [decision SWEEP-WF-20]
 
 ~~~yaml
 report: trial_balance
@@ -277,7 +292,7 @@ The split is computed at the reporting date from due dates on [open items](/core
 | Aspect | Specification |
 |---|---|
 | Purpose | Performance for the year |
-| Who | Every company (law). A company not carrying on business for profit prepares an income and expenditure account on the same lines (`R-FS-001`) |
+| Who | Division I companies (law). A company not carrying on business for profit prepares an income and expenditure account on the same lines (`R-FS-001`) [review S2-41] |
 | Form | Vertical; expenses classified by nature (`R-FS-010`) |
 | Sign | Income and expenses positive. Inventory change is opening less closing: an increase in stock prints in brackets. A loss prints in brackets |
 | Periods | Year with previous year; interim for any period |
@@ -321,7 +336,9 @@ XVI.   Earnings per equity share (₹)
        (2) Diluted                                         27         6.05         3.73
 ~~~
 
-The statutory form prints "(VII-VIII)" against line XI. That reference does not deduct tax; the platform computes XI as IX less X (design decision).
+[review S2-41] The statutory form prints "(VII-VIII)" against line XI. `R-SW-021` That reference does not deduct tax; the platform computes XI as IX less X (design decision).
+
+[review S2-41] Expand inventory change by finished goods, work in progress and stock-in-trade and total once. The specimen change is all trading stock. Cross-reference all non-zero components, including purchases and tax, to the relevant note. Show opening reserves 14,200 plus profit 6,050 less dividend 500 equals 19,750. For EPS convert profit in thousands to rupees. With 10,00,000 weighted ordinary shares, no preference dividend and no dilution, 60,50,000 divided by 10,00,000 gives ₹6.05. Reconcile the adjusted numerator and potential shares separately for diluted EPS. Show unavailable with a reason for a missing or zero denominator.
 
 ## Notes
 
@@ -378,7 +395,7 @@ A comparative table for 31 March 2025 is printed below it. The same ageing is re
 | Disputed dues, others | - | - | - | - | - | - | - |
 | Total | 400 | 8,700 | 2,700 | 200 | - | - | 12,000 |
 
-Basis: `R-FS-024`, `R-FS-041`. The face line says "micro and small" while the ageing row says "MSME". The platform keeps the supplier's class (micro, small, medium) so that both can be produced; medium suppliers fall in the face line for other creditors (design decision; see open questions).
+Basis: `R-FS-024`, `R-FS-041`. The face line says "micro and small" while the ageing row says "MSME". Retain each supplier class and reconcile the ageing split to the face. Medium dues are outside the micro and small face total. Show absent evidence separately. [review S2-45]
 
 ### Micro, small and medium enterprise note
 
@@ -415,6 +432,8 @@ All eleven are required, with the items in numerator and denominator explained a
 | Return on capital employed | Earnings before interest and tax / (tangible net worth plus total debt plus deferred tax liability) | 9,800 / 41,400 = 23.67% |
 | Return on investment | Time weighted rate of return | Gain of 80 on 1,000, no interim flows: 8.00% |
 
+[review S2-42] Assume all sales and purchases on credit. For the specimen debt service includes 1,500 scheduled principal and 1,650 interest. The 400 short-term reduction is revolving facility movement. Show adjustments and exclusions, including treatment of investment gains, and credit-only source totals. Compare unrounded values using absolute prior magnitude. Mark a zero base or missing period unavailable and prompt for explanation of sign changes. Do not infer debt service from net loan movement.
+
 The specimen debt-equity ratio for 2024-25 was 13,600 / 24,200 = 0.56, a fall of about 30 per cent, so the note must give a reason. The net profit ratio (3.89 to 5.40 per cent) and return on capital employed (17.53 to 23.67 per cent) also move by more than 25 per cent. The report raises that prompt; a person writes the reason.
 
 ### Other regulatory information
@@ -426,7 +445,7 @@ report: balance_sheet_schedule_iii_div1
 rows: statutory_mapping(format: sch3_div1, section: balance_sheet)
 columns: [note_no, closing(current_year_end), closing(previous_year_end)]
 measures: [closing_balance]
-classification: { current_split: by_due_date, wrong_side: reclassify }
+classification: { current_split: operating_cycle_and_terms, wrong_side: review_by_substance }  # [review S2-39]
 rounding: { unit: param, rule: total_income }
 checks: [assets_equal_equity_and_liabilities, ageing_equals_face, unmapped_accounts_nil]
 filters: { entity: param, layers: [statutory] }
@@ -456,11 +475,54 @@ Few of the platform's customers need it. It is a separate statutory mapping, not
 | Performance | Includes other comprehensive income (`04-043`) |
 | Applicability | See [company law and entity types](/compliance/company-law-and-entities/#accounting-framework) (`04-254`) |
 
+### Division II rows
+
+[review S2-43] Use separate keys under `sch3_div2`. Render each component below as an individual line with note reference and current and comparative columns. Show totals for assets and for equity and liabilities. `R-SW-017`
+
+| Block | Ordered components |
+|---|---|
+| Non-current assets | PPE, capital work in progress, investment property, goodwill, other intangibles, intangibles under development, biological assets excluding bearer plants. Financial assets split into investments, trade receivables, loans and other specified balances. Then net deferred tax assets and remaining non-current assets |
+| Current assets | Inventories. Financial assets split into investments, trade receivables, cash equivalents including cash, remaining bank balances, loans and other specified balances. Then net current tax assets and remaining current assets |
+| Equity | Equity share capital, other equity |
+| Non-current liabilities | Financial liabilities split into borrowings, lease liabilities, trade payables (micro and small, then others) and remaining financial liabilities. Then provisions, net deferred tax liabilities and other non-current liabilities |
+| Current liabilities | Same financial liability split. Then other current liabilities, provisions and net current tax liabilities |
+
+For receivables use the due-date buckets above with six rows. Within each of undisputed and disputed show good, significantly increased credit risk and credit-impaired balances. Bridge gross to net through the loss allowance. `R-SW-018`
+
+| Performance line | Calculation or split `R-SW-019` |
+|---|---|
+| I, II, III | Operating revenue, other income, their sum |
+| IV | Materials, traded purchases, inventory change (finished, trading, work in progress), employee benefits, finance cost, depreciation and amortisation, other expenses, total |
+| V, VI, VII | Before exceptional items and tax, exceptional charge or gain, profit before tax. Compute V as III less IV to include other income despite the printed I less IV reference. VII equals V less VI |
+| VIII, IX | Current and deferred tax, then continuing result after both |
+| X, XI, XII, XIII | Discontinued result before tax, related tax, their difference, then IX plus XII |
+| XIV | Show other comprehensive income (OCI) by component. A covers items that stay outside profit or loss and their tax. B covers items later reclassified and their tax |
+| XV | XIII plus net OCI |
+| XVI, XVII, XVIII | Basic and diluted EPS separately for continuing, discontinued and combined results |
+
+For each period reconcile equity capital from opening through error corrections, restated opening, changes and closing. For other equity show policy and error adjustments, restated opening, comprehensive income, dividends, retained earnings transfers, other movements and closing. Split columns by pending application money, compound instrument equity, capital reserve, premium, other reserves, retained earnings, OCI on debt and equity, cash flow hedges, revaluation, translation, other OCI, warrants and total. `R-SW-017`
+
+For consolidated Ind AS output allocate profit, OCI and comprehensive income between parent owners and non-controlling interests. Tie allocations to changes in equity and provide a member-by-member contribution and elimination bridge. `R-SW-022`
+
+## Division III for Ind AS non-banking financial companies
+
+[review S2-44] Select `sch3_div3` for an in-scope NBFC. Use comparative and note columns, a changes-in-equity statement and additional regulator disclosures. Offer liquidity ordering where appropriate. `R-SW-020`
+
+| Face block | Separate rows in order |
+|---|---|
+| Financial assets | Cash and equivalents, remaining bank balances, derivatives, trade and other receivables separately, loans, investments, other financial assets |
+| Non-financial assets | Inventories, net current and deferred tax assets separately, investment property, biological assets excluding bearer plants, PPE, capital work in progress, developing intangibles, goodwill, other intangibles, other non-financial assets, total assets |
+| Financial liabilities | Derivatives, trade and other payables (split each into micro and small versus others), debt securities, other borrowings, deposits, subordinated liabilities, other financial liabilities |
+| Non-financial liabilities and equity | Net current tax, provisions, net deferred tax, other non-financial liabilities. Then equity capital, other equity and total liabilities plus equity |
+| I to III | Interest, dividends, rentals, fees and commission, net fair value gains, net gains on derecognition at amortised cost, products including excise, services, other operations. Total operating revenue, other income and total income |
+| IV | Finance costs, fees and commission, net fair value losses, net losses on derecognition at amortised cost, financial instrument impairment, materials, traded purchases, stock changes, staff cost, depreciation with amortisation and impairment, other expenses and total |
+| V to XVIII | Use the Division II calculation sequence above with separate subtotals for both OCI groups before their sum |
+
 ## Small, one person and dormant companies
 
 | Company | Test | What changes | Basis |
 |---|---|---|---|
-| Small company | Not public; paid-up capital up to ₹10 crore and turnover (of the preceding financial year) up to ₹100 crore from 1 December 2025; not a holding or subsidiary, section 8 or special Act company | Cash flow statement may be omitted | `R-FS-004`, `R-FS-050`, `R-FS-002` |
+| Small company | Not public; paid-up capital up to ₹10 crore and turnover (of the preceding financial year) up to ₹100 crore from 1 December 2025; not a holding or subsidiary, section 8 or special Act company | Cash flow statement may be omitted | `R-FS-004`, `R-FS-050`, `R-FS-002`, `R-SW-023` [review S2-45] |
 | One person company | One member | Cash flow statement may be omitted; one director signs | `R-FS-002`, `R-FS-006` |
 | Dormant company | Status obtained from the Registrar | Cash flow statement may be omitted | `R-FS-007`, `R-FS-002` |
 | Start-up private company | Recognised start-up with no default in filing | Cash flow statement may be omitted | `R-FS-051` |
@@ -468,7 +530,7 @@ Few of the platform's customers need it. It is a separate statutory mapping, not
 
 A Bill of 2026 proposes to raise the ceilings in the Act to ₹20 crore and ₹200 crore. It was not found to be enacted by 27 December 2026 (`R-FS-104`).
 
-The relief changes only what must be produced. The balance sheet and profit and loss remain in Division I. The specimen company above would itself be small; its cash flow statement in part 2 is shown for illustration.
+[review S2-45] Cash flow relief does not select the division. The specimen meets the numerical small-company limits. Assume the remaining conditions only for illustration. Show the evidence for exclusions and warn on missing facts.
 
 ## Requirements
 
@@ -476,7 +538,7 @@ The relief changes only what must be produced. The balance sheet and profit and 
 |---|---|---|
 | RPT-R-001 | The platform must choose the statement templates from the entity type, framework and dated size facts, and show why each was chosen | `R-FS-004`, `R-FS-046`; [four size facts](/compliance/company-law-and-entities/#accounting-framework) |
 | RPT-R-002 | Each template must carry its standing (law, professional guidance, custom) and its effective dates | Design decision: a user must know what may be altered |
-| RPT-R-003 | Every posting account must resolve to one mapping key per format; issuing as final a statement with an unmapped non-zero account is a check at level ask for a reason, and the account is listed on it [decision SWEEP-WF-20] | Design decision: prevents silent omission |
+| RPT-R-003 | Every posting account needs a default key and each allocated share resolves once per format [review S2-39]; issuing as final a statement with an unmapped non-zero account is a check at level ask for a reason, and the account is listed on it [decision SWEEP-WF-20] | Design decision: prevents silent omission |
 | RPT-R-004 | Company statements must show previous year amounts in face and notes, except for first statements | `R-FS-014` |
 | RPT-R-005 | The unit choices offered by default must follow the total income rule and apply to the whole set; another unit is a check at level warn that shows the consequence [decision SWEEP-WF-12] | `R-FS-013` |
 | RPT-R-006 | Rounding must be applied only at presentation, once per line; a printed column must add, by totalling rounded lines or by an explicit rounding line, and no line may be altered to force it | Design decision: [Reporting](/workflows/reporting/#figures-and-periods) |
@@ -485,9 +547,9 @@ The relief changes only what must be produced. The balance sheet and profit and 
 | RPT-R-009 | An issued set must be stored as a snapshot with its as-known-on time; later postings must show as differences, not alter it | Design decision: REP-05 |
 | RPT-R-010 | The company signing block must follow s.134(1), including the one person company case | `R-FS-006` |
 | RPT-R-011 | The trial balance must offer group-wise and ledger-wise views with opening, debit, credit and closing columns | `R-FS-084` |
-| RPT-R-012 | The trial balance must exclude closing stock from its totals under periodic inventory | `R-FS-086` |
+| RPT-R-012 | Exclude only unposted closing stock from trial balance totals. Include posted J227 once [review S2-40] | `R-FS-086` |
 | RPT-R-013 | An opening difference must print as its own line and be checked at the first period close, at level ask for a reason by default [decision SWEEP-WF-21] | `R-FS-085`; chart rule 6 |
-| RPT-R-014 | The company balance sheet and profit and loss must follow the Division I face, order and numbering, with permitted additions only as added lines | `R-FS-008`, `R-FS-010`, `R-FS-011` |
+| RPT-R-014 | The Division I balance sheet and profit and loss follow the Division I face, order and numbering with the permitted adaptations described above [review S2-41] | `R-FS-008`, `R-FS-010`, `R-FS-011` |
 | RPT-R-015 | Current and non-current must be computed at the reporting date from due dates and schedules | `R-FS-015`, `R-FS-016` |
 | RPT-R-016 | Trade payables must be split by the supplier's status at the transaction, with its evidence | `R-FS-009`; [supplier model](/compliance/company-law-and-entities/#payments-to-micro-and-small-suppliers) |
 | RPT-R-017 | Receivable and payable ageing must use the statutory buckets and rows, with unbilled and not-due columns, and tie to the balance sheet | `R-FS-024`, `R-FS-025`, `R-FS-041` |
@@ -500,21 +562,7 @@ The relief changes only what must be produced. The balance sheet and profit and 
 | RPT-R-024 | Filed lender returns must be stored and reconciled with the books | `R-FS-033` |
 | RPT-R-025 | Small, one person, dormant and start-up reliefs must be dated elections; an eligible company may still produce the omitted statement | `R-FS-002`, `R-FS-051` |
 | RPT-R-026 | Division II must be a separate statutory mapping and template | `R-FS-040` |
-| RPT-R-027 | Security deposits must be shown under other non-current assets, or other current assets where current, and not under loans and advances | `R-FS-103` |
-
-## Not verified and open questions
-
-- The India Code text read is dated 22 October 2026 and shows no Schedule III amendment after March 2021. The Gazette was not searched notification by notification.
-- The small company limits and the start-up proviso rest on secondary copies of G.S.R. 880(E) and G.S.R. 583(E); the official copies could not be opened. The ceilings in the Act (₹10 crore, ₹100 crore) were read in the India Code text.
-- The Accounting Standards test for a small and medium sized company was read from publisher and ICAI study copies, not the Gazette.
-- The notification number of the ITR-3 form for AY 2026-27 rests on one secondary report (`R-FS-090`).
-- Whether security deposits that are current belong under other current assets or short-term loans and advances needs a reviewer's view; the Schedule names them only under other non-current assets.
-- The ICAI Division I guidance read is the January 2022 revision; a later revision was not found, and none is ruled out.
-- Whether medium enterprise dues belong in the payables ageing "MSME" row, given that the face line and the MSME note differ in wording.
-- Signature and attestation wording for auditors, including any identifier ICAI requires, was not researched.
-- Consolidated statements are not specified here.
-- Chart gaps to close: no role for money received against share warrants; no tag for exceptional, extraordinary or discontinuing items; no mapping column for non-corporate, LLP or T-form formats.
-- TallyPrime's exact screen labels for opening stock in the trial balance were not confirmed from its help pages.
+| RPT-R-027 | For Division I show non-current security deposits in other non-current assets. For current ones ask for classification and show any unresolved balance [review S2-45] | `R-FS-103` |
 
 ## Verification
 
@@ -539,3 +587,21 @@ Independent check on 27 December 2026. Claims for this page and its companion (`
 - [Exemption to private companies, G.S.R. 583(E), copy](https://ibclaw.in/exemption-to-private-companies-under-section-462-of-ca-2013-mca-notification-no-gsr-583e-dated-13-06-2017/)
 - [TallyPrime help: trial balance](https://help.tallysolutions.com/trial-balance-tally/) and [ledgers and groups](https://help.tallysolutions.com/ledgers-and-groups-in-tallyprime/)
 - [Tally.ERP 9 help: display trial balance](https://help.tallysolutions.com/docs/te9rel54/Reports/Display_Financial_Statements/Display_Trial_Balance.htm)
+
+## Open questions from review
+
+[review S2-45] Confirm the treatment of current deposits and medium enterprise ageing, the complete consolidated and regulator-specific disclosures and any superseding notifications affecting reliefs. Confirm the start-up exemption text against the Gazette before relying on the secondary copy.
+
+### Not verified and open questions
+
+- The India Code text read is dated 22 October 2026 and shows no Schedule III amendment after March 2021. The Gazette was not searched notification by notification.
+- G.S.R. 880(E) was checked in the Gazette. The start-up proviso still rests on a secondary copy of G.S.R. 583(E). [review S2-45] The ceilings in the Act (₹10 crore, ₹100 crore) were read in the India Code text.
+- The Accounting Standards test for a small and medium sized company was read from publisher and ICAI study copies, not the Gazette.
+- The notification number of the ITR-3 form for AY 2026-27 rests on one secondary report (`R-FS-090`).
+- Whether security deposits that are current belong under other current assets or short-term loans and advances needs a reviewer's view; the Schedule names them only under other non-current assets.
+- The ICAI Division I guidance read is the January 2022 revision; a later revision was not found, and none is ruled out.
+- Whether medium enterprise dues belong in the payables ageing "MSME" row, given that the face line and the MSME note differ in wording.
+- Signature and attestation wording for auditors, including any identifier ICAI requires, was not researched.
+- [core] Reconcile each consolidated note to the same [group run and elimination bridge](/multi-entity/consolidation/#reporting-on-the-result). Show member amount, policy and currency adjustments, elimination IDs and remaining group figure by period. Warn on unmapped differences. Specialist disclosures still need review. [review S2-43]
+- Chart gaps to close: no role for money received against share warrants; no tag for exceptional, extraordinary or discontinuing items; no mapping column for non-corporate, LLP or T-form formats.
+- TallyPrime's exact screen labels for opening stock in the trial balance were not confirmed from its help pages.

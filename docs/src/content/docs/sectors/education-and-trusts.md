@@ -5,7 +5,9 @@ sidebar:
   order: 11
 ---
 
-This sector pack sits on the finance core. It adds accounts, a fund dimension, fee documents, posting rules, rate parameters, registers and reports. It does not change the kernel. The law is stated as at 27 December 2026. Points that could not be confirmed are listed under [Not verified and open questions](#not-verified-and-open-questions).
+[pack] SEC-EDU requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. See [operation owners](#what-the-pack-contains) for [module: trade]. Apply the [layer map](/product/layer-map/) across channels.
+
+This sector pack sits on the finance core. It adds account bindings, a fund dimension, fee templates, parameter references, registers and reports. It does not change the kernel. The law is stated as at 27 December 2026. Points that could not be confirmed are listed under [Not verified and open questions](#not-verified-and-open-questions).
 
 Terms used on this page:
 
@@ -358,18 +360,18 @@ Context only. Fee software, spreadsheets for donor lists and a separate accounti
 
 ## What the pack contains
 
-| Capability | Provided by | Kind of artefact | Priority |
+| Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Fee structures, plans, demands | Sector pack | Master extension, document | Day one |
-| Receipts, concessions, refunds | Sector pack | Document template, posting rule | Day one |
-| Fund dimension and statements | Core dimensions plus pack | Chart overlay, report | Day one |
-| Donor receipts and donation statement | India pack | Register, export | Day one |
-| GST taxability by fee head | India pack | Rule-pack parameters | Day one |
-| Application and accumulation tracker | India pack | Register, report | Next |
-| FCRA ledger | India pack | Register, report | Next |
-| Grant utilisation | Sector pack | Report | Next |
-| Royalty billing for franchisors | Selling module plus pack | Posting rule | Later |
-| Student system and gateway feeds | Core feeds | Integration | Next |
+| Fee structures, plans, demands | [core] | Field definitions, document template | Day one |
+| Receipts, concessions, refunds | [core] | Document template, account bindings | Day one |
+| Fund dimension and statements | [core] | Chart overlay, report | Day one |
+| Donor receipts and donation statement | [core] | Register, export | Day one |
+| GST taxability by fee head | [core] | Rule-pack parameters | Day one |
+| Application and accumulation tracker | [core] | Register, report | Next |
+| FCRA ledger | [core] | Register, report | Next |
+| Grant utilisation | [core] | Report | Next |
+| Royalty billing for franchisors | [core] [module: trade] | Account bindings | Later |
+| Student system and gateway feeds | [core] | File map | Next |
 
 Feeds follow the [external sub-ledger contract](/core/external-subledgers/).
 

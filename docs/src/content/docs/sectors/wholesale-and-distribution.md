@@ -5,7 +5,11 @@ sidebar:
   order: 2
 ---
 
-This page specifies the wholesale and distribution sector pack. A sector pack is configuration and thin additions on the shared finance core: it never changes the kernel. The law is stated as on 27 December 2026. Statutory numbers are rule-pack parameters; current values are shown with their claim ids.
+[pack] SEC-WHL requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. See [operation owners](#what-the-pack-contains) for [module: trade], [module: inventory]. Apply the [layer map](/product/layer-map/) across channels.
+
+This page specifies the wholesale and distribution sector pack. A sector pack is configuration on the shared finance core and optional modules: it never changes the kernel. The law is stated as on 27 December 2026. Statutory numbers are rule-pack parameters; current values are shown with their claim ids.
+
+[Open the build-ready deep dive](/sectors/deep-dives/wholesale-and-distribution/) for layer ownership, flows, operation contracts and acceptance tests.
 
 Terms used on this page:
 
@@ -72,7 +76,7 @@ flowchart TD
 | Principal or supplier | Claim types and time limits; rate list versions; del credere or agency terms; Udyam number, class and activity (manufacturer, service or trader) |
 | Salesman and vehicle | Beats; cash limit; van godown code |
 | Scheme | Funded by (principal or own); type; period; eligibility; discount on invoice or later |
-| Claim | Scheme reference, evidence, amount claimed, approved, settled, ageing |
+| Claim | Scheme reference, evidence, amount claimed, approved, accrued, settled, ageing |
 | Shipment (import) | Bill of entry number and date, port, exchange rate, duties by type, freight and insurance |
 
 ### Documents and print fields
@@ -160,7 +164,7 @@ Amounts are illustrations. Sales are intra-state at 5% unless stated. Duty, comm
 | Cost of goods sold | ₹1,80,000 | |
 | Trading stock | | ₹1,80,000 |
 
-**J5. Cash discount of 2% given later, on the GST route.** Allowed only when the customer reverses the input credit (`S-WHL-001`).
+**J5. Cash discount of 2% given later, on the GST route.** Assume the customer availed and reversed all attributable input credit (`S-WHL-001`).
 
 | Account | Debit | Credit |
 |---|---|---|
@@ -179,12 +183,12 @@ On the financial route the tax stays unchanged: Dr Discounts allowed ₹4,200, C
 | Discounts allowed | ₹25,000 | |
 | Customer | | ₹25,000 |
 
-**J7. Scheme claim raised and settled.** The distributor gave ₹30,000 of principal-funded discount; the principal settles by a financial credit note.
+**J7. Scheme claim accrued and settled.** The distributor gave ₹30,000 of principal-funded discount. The principal settles by a financial credit note. Raising a claim tracks it by default, with no journal. This example assumes an evidenced accrual under the [claim policy](/core/documents/) and a recovery of a selling discount.
 
 | Event and account | Debit | Credit |
 |---|---|---|
-| Raise: Supplier claims receivable | ₹30,000 | |
-| Raise: Scheme claim income | | ₹30,000 |
+| Accrue: Supplier claims receivable | ₹30,000 | |
+| Accrue: Scheme recovery against discounts | | ₹30,000 |
 | Settle: Principal payable | ₹30,000 | |
 | Settle: Supplier claims receivable | | ₹30,000 |
 | **Total** | **₹60,000** | **₹60,000** |
@@ -304,11 +308,11 @@ Goods rates come from parameter `gst.rate` by HSN and date; a distributor's line
 ### Discounts, credit notes and claims
 
 - A discount recorded on the invoice is excluded from value (`01-047`).
-- From 1 November 2026 a later discount reduces tax only where the supplier issues a credit note and the recipient reverses the attributable credit (`S-WHL-001`, `S-WHL-002`). The earlier conditions of a prior agreement and invoice-wise linkage are gone.
-- No tax reduction is allowed unless the registered recipient has reversed the credit (`S-WHL-003`, `S-WHL-004`).
-- Recipients act on credit notes in the Invoice Management System: accept, reject or keep pending, and no action is deemed acceptance (`01-158`, `01-259`, `01-261`).
+- From 1 November 2026 a later discount reduces tax only where the supplier issues a credit note and the recipient reverses the attributable credit it availed (`S-WHL-001`, `S-WHL-002`). The earlier conditions of a prior agreement and invoice-wise linkage are gone.
+- Test reversal of the attributable credit actually availed by a registered recipient (`S-WHL-003`, `S-WHL-004`).
+- Recipients act on credit notes in the Invoice Management System: accept, reject or keep pending, and inaction counts as acceptance at statement generation (`01-158`, `01-259`, `01-261`). Acceptance alone does not show how much was reversed. See [GSTN's IMS FAQ](https://tutorial.gst.gov.in/downloads/news/creative_faq_on_gstr9_for_24_25_dt_15_oct_25_v6_final.pdf#page=4) `D-WHL-010`.
 - A tax-adjusting credit note must be declared by 30 November after the year of supply, or with the annual return if earlier (`01-070`).
-- A financial credit note with no tax leaves credit untouched (`01-341`).
+- A financial credit note with no tax leaves credit untouched on the discount itself (`01-341`).
 - Where a payment from the principal is for a defined promotional service, it is a taxable service and not a discount (`S-WHL-005`).
 - A claim for free samples or expired goods still carries the credit block; the GST Council's recommendation to remove it is not law (`S-WHL-006`).
 
@@ -415,32 +419,33 @@ See [organisation patterns](/multi-entity/patterns/).
 - Distribution software advertises beat plans, van loading sheets and trip reconciliation (`S-WHL-036`), schemes and collection tracking (`08-083`, `08-084`) and returns with claims and credit notes (`08-085`).
 - Accounting packages already offer credit limits (`S-WHL-034`) and post-dated cheque vouchers (`S-WHL-035`).
 - A reported difficulty is that bank reconciliation still takes time after a feed import (`07-036`). This page does not rank products.
-- Auditor judgement on 28 December 2026, not researched: distributors re-key into their books what they already billed in the principal's system (SEC-WHL-R-052), and cannot see the return each agency earns on the money locked in it (SEC-WHL-R-053).
+- One wholesaler describes successive part-payments before a new order (`D-WHL-001`). Another distributor describes unsettled stock and dealer debt at exit (`D-WHL-003`).
+- Hypotheses for field tests on 28 December 2026: distributors re-key into their books what they already billed in the principal's system (SEC-WHL-R-052), and cannot see the return each agency earns on the money locked in it (SEC-WHL-R-053).
 
 ## What the pack contains
 
-| Capability | Provided by | Artefact | Priority |
+| Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Trading and distribution accounts | Sector pack | Chart overlay | Day one |
-| Price lists by customer class, invoice discounts, schemes | Selling module and sector pack | Master extension, posting rule | Day one |
-| Beats, salesman orders, van stock and trip settlement | Sector pack on selling and inventory | Master extension, register, integration | Day one |
-| Credit limits, bill-wise collection, cheques | Core open items and banking | Posting rule, register | Day one |
-| Claims on principals | Sector pack | Register, posting rule, report | Day one |
-| Credit note routes and IMS tracking | India pack | Rule-pack parameter, integration | Day one |
-| E-invoice and e-way bill, consolidated | India pack | Integration | Day one |
-| Purchase TDS and other withholding | Core tax engine | Rule-pack parameter | Day one |
-| MSME payment watch | Buying module and India pack | Report | Day one |
-| Import landed cost and foreign currency | Buying and inventory modules | Posting rule, document | Next |
-| Agency and consignment | Sector pack | Chart overlay, posting rule, document | Next |
-| Overdue interest | Sector pack | Posting rule, rule-pack parameter | Next |
-| Agent skills: draft claims, chase dues, match credit notes | Sector pack | Agent skill | Next |
-| Mandi trades | State content | Register, document | Later |
+| Trading and distribution accounts | [core] | Chart overlay | Day one |
+| Price lists by customer class, invoice discounts, schemes | [core] [module: trade] | Field definitions, account bindings | Day one |
+| Beats, salesman orders, van stock and trip settlement | [core] [module: trade] [module: inventory] | Sector route formats and registers | Day one |
+| Credit limits, bill-wise collection, cheques | [core] | Account bindings, register | Day one |
+| Claims on principals | [core] | Sector terms, evidence template and report | Day one |
+| Credit note routes and IMS tracking | [core] | Rule-pack parameter, file map | Day one |
+| E-invoice and e-way bill, consolidated | [core] | File map | Day one |
+| Purchase TDS and other withholding | [core] | Rule-pack parameter | Day one |
+| MSME payment watch | [core] [module: trade] | Report | Day one |
+| Import landed cost and foreign currency | [module: trade] [module: inventory] | Account bindings, document template | Next |
+| Agency and consignment | [core] [module: trade] | Sector chart and statement templates | Next |
+| Overdue interest | [core] | Sector terms template | Next |
+| Agent skills: draft claims, chase dues, match credit notes | [core] | Job template | Next |
+| Mandi trades | [core] | Register, document template | Later |
 
-Module detail is in [selling, buying and pricing](/domain-specs/trade-cycles/), [inventory](/domain-specs/inventory-core/) and [external sub-ledgers](/core/external-subledgers/).
+Module detail is in [selling, buying and pricing](/modules/trade/), [inventory](/modules/inventory/) and [external sub-ledgers](/core/external-subledgers/).
 
 ## Requirements
 
-"Must" marks a requirement. Parameters live in [rule packs](/adaptability/rule-packs/). Checks named here are at the default level and the entity may raise them. When a user, API caller or agent goes on past a check, the override is recorded and shown on the exception list, under the [flexibility principle](/product/flexibility-principle/).
+"Must" marks a requirement. Parameters live in [rule packs](/adaptability/rule-packs/). Business checks default to warn unless specified. Checks protecting outside interests ask for a reason. The entity may raise or lower the levels. When a user, API caller or agent goes on past a check, the override is recorded and shown on the exception list, under the [flexibility principle](/product/flexibility-principle/).
 
 ### Pricing, orders and schemes
 
@@ -459,7 +464,7 @@ Module detail is in [selling, buying and pricing](/domain-specs/trade-cycles/), 
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-WHL-R-008 | A van load must move stock to a vehicle location with a delivery challan when no invoice exists at removal, and every sale from it must raise an invoice. [India] | `S-WHL-011`, `S-WHL-012` |
-| SEC-WHL-R-009 | Closing a trip while opening load is not equal to invoiced, returned, damaged and closing quantities is a check at level ask for a reason [decision SWEEP-SEC4-18]. A shortage posts to the salesman with a reason; the entity may set ask for approval. [decision SWEEP-SEC4-1] | `S-WHL-036` |
+| SEC-WHL-R-009 | Closing a trip while opening load is not equal to invoiced, returned, damaged and closing quantities is a check at level ask for a reason [decision SWEEP-SEC4-18]. Keep cash still held with the collector. Record a confirmed shortage once. Assign a recovery to the salesperson on evidence with a reason; the entity may set ask for approval. [decision SWEEP-SEC4-1] | `S-WHL-036` |
 | SEC-WHL-R-010 | Van invoices of a covered taxpayer must obtain the invoice reference number. One without it warns, posts and stays at e-invoice status pending with an exception until the portal gives the number. [India] [decision SWEEP-SEC4-9] | `07-130` |
 | SEC-WHL-R-011 | The system must test each consignment against `ewb.value_threshold` by state and movement type, using tax-inclusive value less exempt value. [India] | `01-110`, `01-111` |
 | SEC-WHL-R-012 | A vehicle with several consignments must be able to produce a consolidated e-way bill listing each number; invoices must never be merged to make one. [India] | `S-WHL-013` |
@@ -483,7 +488,7 @@ Module detail is in [selling, buying and pricing](/domain-specs/trade-cycles/), 
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-WHL-R-022 | Every credit note must be classed as tax or financial at creation; a financial note must carry no tax lines. [India] | `S-WHL-001`, `01-341` |
-| SEC-WHL-R-023 | For a tax credit note to a registered buyer, output tax reduction stays provisional by default until acceptance or evidence of reversal, and taking it earlier is a check at level warn that says the law does not allow the reduction until the buyer has reversed the credit it availed (`S-WHL-003`) [decision SWEEP-SEC4-29]; rejection must restore the liability and flag the bill. [India] | `S-WHL-003`, `01-158` |
+| SEC-WHL-R-023 | For a tax credit note to a registered buyer, output tax reduction stays provisional by default until evidence establishes the credit availed and any required reversal, and taking it earlier is a check at level warn that says the law does not allow the reduction until the buyer has reversed the credit it availed (`S-WHL-003`) [decision SWEEP-SEC4-29]; rejection restores only relief already taken and flags the bill. [India] | `S-WHL-003`, `01-158`, `D-WHL-010` |
 | SEC-WHL-R-024 | A tax credit note past `gst.cn_cutoff` is offered as a financial note by default; going on with a tax note is a check at level warn, with the consequence shown before anything is sent. [India] [decision SWEEP-SEC4-15] | `01-070` |
 | SEC-WHL-R-025 | The discount rule must be chosen by the credit note date; notes for earlier supplies must be flagged for review. [India] | `S-WHL-002` |
 | SEC-WHL-R-026 | Incoming tax credit notes must be matched to IMS records and the reversal quantum recorded as full, partial or nil with a remark. [India] | `01-261` |
@@ -522,29 +527,29 @@ Module detail is in [selling, buying and pricing](/domain-specs/trade-cycles/), 
 | SEC-WHL-R-049 | The sale-of-goods collection that ceased must not be applied to any bill dated on or after `tcs.sale_of_goods.end_date`. [India] | `02-263` |
 | SEC-WHL-R-050 | Repacked or imported packages must print the required declarations from item and party masters. [India] | `S-WHL-029`, `S-WHL-030` |
 | SEC-WHL-R-051 | Posted bills, notes and trip sheets must be reversed, never deleted, and every edit logged. [India] | `S-WHL-038` |
-| SEC-WHL-R-052 | Bills, purchases, credit notes and claim statements exported from a principal's distributor management system must be importable by file, keyed on the principal's document number, so that the distributor does not key them twice. The same document must post once (firm point: an event is counted once). A line whose item, customer or tax does not map is kept with an exception and does not stop the rest of the file. | Design decision: auditor judgement, not researched; principals make distributors bill in the principal's own system |
+| SEC-WHL-R-052 | Bills, purchases, credit notes and claim statements exported from a principal's distributor management system must be importable by file, keyed by source account, issuer, type, year, series and durable document identity with the printed number for lookup, so that the distributor does not key them twice. The same document must post once (firm point: an event is counted once). A line whose item, customer or tax does not map is kept with an exception and does not stop the rest of the file. | Design hypothesis for businesses that use a principal system |
 | SEC-WHL-R-053 | A report by principal must show the money locked in that agency (stock, retailer dues and claims receivable, less the principal's payable) against the margin earned after schemes, claims written off and discounts, for a chosen period. | Design decision: auditor judgement, not researched; a distributor keeps or drops an agency on its return on money locked |
 
 ## Edge cases and scenarios
 
-The levels named here are defaults; the entity may raise them.
+The levels named here are defaults. The entity may raise or lower them.
 
 | No. | Situation | Treatment |
 |---|---|---|
 | 1 | Retailer returns expired biscuits after month end, batch expired, value ₹525 including 5% | Credit note: Dr Sales returns 500, Dr Output CGST 12.50, Dr Output SGST 12.50, Cr Customer 525. Destroyed stock: write off cost and reverse credit |
-| 2 | Customer rejects the tax credit note in IMS | Restore output tax: Dr Customer 4,200, Cr Discounts allowed 4,000, Cr Output CGST 100, Cr Output SGST 100; or convert to a financial note |
+| 2 | Customer rejects the tax credit note in IMS | If ₹200 relief was taken and the commercial concession stands, Dr Discounts allowed 200, Cr Output CGST 100 and Output SGST 100. If relief was only proposed, flag it with no tax entry. Reverse the whole credit only on separate cancellation |
 | 3 | Discount agreed for March supplies, credit note issued in December after the year end | Past the cut-off: financial note by default; a tax note is a check at level warn [decision SWEEP-SEC4-15] |
 | 4 | Credit note issued in November 2026 for an October 2026 supply | No express transition rule found; flag for accountant, default to the rule in force on the note date |
 | 5 | Vehicle carries 30 invoices each below ₹50,000 but together above it | E-way obligation depends on each consignment value and the state rule. The rule that would make the transporter raise a bill on the total value carried was not brought into force (`S-WHL-042`), so do not demand one on the total alone; warn and let the user generate voluntarily |
 | 6 | Van sells more of an item than was loaded | Warn and let the invoice through; the van stock shows negative on the exception list until the load-out is corrected [decision SWEEP-SEC4-7] |
 | 7 | Cheque bounces after goods were supplied again on the freed limit | Reopen bills and keep later bills; further orders get the credit check at level warn [decision SWEEP-SEC4-30] |
 | 8 | Customer offers ₹2,50,000 cash for old bills | If one transaction or one day, warn that the receipt is barred and offer bank modes; if the user goes on, it posts and shows on the exception list [decision SWEEP-SEC4-5] |
-| 9 | Principal short-pays a claim of ₹30,000 by ₹4,000 | Dr Principal payable 26,000, Cr Claims receivable 26,000; the 4,000 stays until disputed or written off: Dr Claims written off 4,000, Cr Claims receivable 4,000 |
+| 9 | Principal short-pays an accrued claim of ₹30,000 by ₹4,000 | Dr Principal payable 26,000, Cr Claims receivable 26,000; the 4,000 stays until disputed or written off: Dr Claims written off 4,000, Cr Claims receivable 4,000 |
 | 10 | Import shipment damaged in transit before receipt | Do not stock the lost part; record the insurance claim; review credit on lost goods |
 | 11 | Freight bill for an import arrives after half the goods are sold | Half to stock, half to cost of goods sold |
 | 12 | Trader supplier with Udyam certificate, unpaid 90 days | No 45-day disallowance; the 180-day credit rule still applies later |
 | 13 | Goods on approval not returned after six months | Raise the invoice at the six-month date |
-| 14 | Salesman collects but does not deposit | The trip may close with a reason (level: ask for a reason); Dr Salesman advance, Cr Salesman cash; approval if the entity sets it [decision SWEEP-SEC4-18] |
+| 14 | Salesman collects but does not deposit | The trip may close with a reason (level: ask for a reason); carry cash in custody until confirmed handover or shortage. For an evidenced recoverable shortfall, Dr Shortage, Cr Salesman cash, then Dr Staff receivable, Cr Shortage with a reason. The entity may require approval [decision SWEEP-SEC4-18] |
 | 15 | Purchase return refunded after tax was deducted on purchase | Adjust deduction against the next purchase from that seller |
 
 ## Not verified and open questions

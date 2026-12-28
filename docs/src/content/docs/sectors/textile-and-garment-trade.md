@@ -5,7 +5,9 @@ sidebar:
   order: 24
 ---
 
-This page specifies the textile and garment trade sector pack. A sector pack is configuration and thin additions on the shared finance core: it never changes the kernel. The law is stated as on 27 December 2026. Statutory numbers are rule-pack parameters; current values are shown with their claim ids.
+[pack] SEC-TEX requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. See [operation owners](#what-the-pack-contains) for [module: trade], [module: inventory], [module: manufacturing]. Apply the [layer map](/product/layer-map/) across channels.
+
+This page specifies the textile and garment trade sector pack. See the [build-ready deep dive](/sectors/deep-dives/textile-and-garment-trade/). The pack configures the shared finance core and optional modules. The law is stated as on 27 December 2026. Statutory numbers are rule-pack parameters; current values are shown with their claim ids.
 
 Terms used on this page:
 
@@ -129,7 +131,7 @@ The pack uses the Trading and wholesale overlay in [chart of accounts](/core/cha
 
 - Value stock by lot. Cost of a processed lot is grey cost plus process charges, freight and other conversion cost, less nothing for normal shrinkage: the remaining metres carry the whole cost. One product records waste per lot on receipt and recalculates the lot rate (`S-TEX-064`).
 - Unsold and slow season stock is written down to net realisable value through the core inventory rules. See [inventory](/domain-specs/).
-- Revenue on goods sent on approval is recognised when the buyer accepts, not when the goods leave. SOR revenue timing depends on the contract; the pack records the terms and the accountant sets the policy. Design decision: GST timing (`S-TEX-022`) and book revenue can differ.
+- Revenue on goods sent on approval is recognised when the buyer accepts, not when the goods leave. SOR revenue timing depends on the contract; [core] the document service records the terms and the accountant sets the policy. Design decision: GST timing (`S-TEX-022`) and book revenue can differ.
 - A job worker recognises only its processing charge. The principal's goods never enter the worker's stock value.
 
 ### Dimensions
@@ -193,7 +195,7 @@ The same event in the broker's books:
 | CGST payable | | ₹50 |
 | SGST payable | | ₹50 |
 
-**5. Approval: 10 garments of ₹3,000 sent inter-State, 6 accepted.** Nothing posts at dispatch; stock moves to the approval location. On acceptance the invoice is raised at the above-threshold apparel rate (`S-TEX-006`, `S-TEX-023`, `S-TEX-024`). The 4 returned pieces move back with no journal.
+**5. Approval: 10 garments of ₹3,000 sent inter-State, 6 accepted.** In perpetual books, debit stock on approval and credit trading stock at cost (`J164`). There is no revenue or tax at dispatch. On acceptance the invoice is raised at the above-threshold apparel rate (`S-TEX-006`, `S-TEX-023`, `S-TEX-024`). Reverse `J164` at cost for the 4 returned pieces. Charge the 6 sold pieces to cost of sales from stock on approval (`J150`). The table shows only the sales invoice.
 
 | Account | Debit | Credit |
 |---|---|---|
@@ -255,11 +257,13 @@ Where the pieces come back, stock is received at cost as in journal 8 (Dr Finish
 | Account | Debit | Credit |
 |---|---|---|
 | Yarn stock | ₹1,00,000 | |
-| Input CGST (reverse charge) | ₹2,500 | |
-| Input SGST (reverse charge) | ₹2,500 | |
+| Pending CGST (reverse charge) | ₹2,500 | |
+| Pending SGST (reverse charge) | ₹2,500 | |
 | Supplier payable | | ₹1,00,000 |
 | Reverse charge CGST payable | | ₹2,500 |
 | Reverse charge SGST payable | | ₹2,500 |
+
+Follow the [posting catalogue](/core/posting-rule-catalogue/) for payment (`J051`, `J042`) and move the pending credit to eligible input only when paid and eligible (`J043`).
 
 **12. Advance against an order.** No GST on an advance for goods for a regular taxpayer covered by `01-043`.
 
@@ -309,7 +313,7 @@ The revised goods rates apply from 22 September 2025 (`S-TEX-008`). The value sl
 
 ### Inverted duty and refund
 
-Inverted duty means the tax rate on inputs is higher than on outputs. Accumulated credit can then be refunded (`S-TEX-041`), under the formula of rule 89(5) (`01-305`), with a provisional 90% for eligible claims (`01-302`). A rate change over time on the same goods gives no refund (`S-TEX-042`). From 1 November 2026 the formula also counts credit on input services availed on or after that date, and capital goods credit follows from 1 April 2027 (`01-305`, `01-316`). After the man-made chain moved to 5%, the pack must not assume inversion: it computes it from actual inward and outward rates.
+Inverted duty means the tax rate on inputs is higher than on outputs. Accumulated credit can then be refunded (`S-TEX-041`), under the formula of rule 89(5) (`01-305`), with a provisional 90% for eligible claims (`01-302`). A rate change over time on the same goods gives no refund (`S-TEX-042`). From 1 November 2026 the formula also counts credit on input services availed on or after that date, and capital goods credit follows from 1 April 2027 (`01-305`, `01-316`). After the man-made chain moved to 5%, [core] the tax engine must not assume inversion: it computes it from actual inward and outward rates.
 
 ### Documents, place of supply and movement
 
@@ -416,28 +420,28 @@ One cloth wholesale product already offers interest, takada and chukti handling 
 Context only; not a product comparison.
 
 - Long credit and arbitrary deductions at settlement: a Surat association resolved to cap credit at 60 days and refuse such deductions (`S-TEX-058`).
-- Agent and buyer fraud: a Surat federation requires agents to file their details before dealing (`S-TEX-059`).
+- A Surat federation seeks agent details (`S-TEX-059`). Its reported complaints include overdue bills and late returns (`D-TEX-002`).
 - The 45-day rule disturbed order patterns (`S-TEX-055`, `S-TEX-056`).
 - Trade products seen: Vastralaya NG (`S-TEX-060`), Logic ERP for mill and garment distribution (`S-TEX-064`, `S-TEX-065`).
 
 ## What the pack contains
 
-| Capability | Provided by | Kind of artefact | Priority |
+| Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Lot, bale, than, design, colour, size | Inventory module plus pack | Master extension | Day one |
-| Value-slab and fabric classification rules | Sector pack | Rule-pack parameter | Day one |
-| Bill-wise dues, broker tag, cash discount and interest | Core plus pack | Posting rule, master extension, report | Day one |
-| Job work challans, loss norms, lot costing | Manufacturing or inventory module plus pack | Document template, register, posting rule | Day one |
-| Approval and SOR tracking | Sector pack | Register, document template | Day one |
-| Sales returns by season | Selling module plus pack | Posting rule, report | Day one |
-| MSME and 180-day watch | Core India pack plus pack | Report, rule-pack parameter | Day one |
-| Brokerage accrual and statements | Sector pack | Posting rule, report | Next |
-| Accounts overlay | Sector pack | Chart overlay | Day one |
-| E-way and e-invoice | Core India compliance | Integration | Day one |
-| Transporter lorry receipt tracking | Sector pack | Register | Next |
-| Collection follow-up and reconciliation agent | Core agents plus pack | Agent skill | Next |
-| Franchise and large-retailer SOR reconciliation | Selling module plus pack | Report, import | Later |
-| TReDS connection | Banking integration | Integration | Later |
+| Lot, bale, than, design, colour, size | [module: inventory] | Field definitions | Day one |
+| Value-slab and fabric classification rules | [core] | Rule-pack parameter | Day one |
+| Bill-wise dues, broker tag, cash discount and interest | [core] | Account bindings, field definitions, report | Day one |
+| Job work challans, loss norms, lot costing | [module: inventory] [module: manufacturing] | Document template, register, account bindings | Day one |
+| Approval and SOR tracking | [module: trade] [module: inventory] | Register, document template | Day one |
+| Sales returns by season | [module: trade] | Account bindings, report | Day one |
+| MSME and 180-day watch | [core] | Report, rule-pack parameter | Day one |
+| Brokerage accrual and statements | [core] [module: trade] | Pack terms and report | Next |
+| Accounts overlay | [core] | Chart overlay | Day one |
+| E-way and e-invoice | [core] | File map | Day one |
+| Transporter lorry receipt tracking | [core] [module: trade] | Register | Next |
+| Collection follow-up and reconciliation agent | [core] | Job template | Next |
+| Franchise and large-retailer SOR reconciliation | [module: trade] | Report, file map | Later |
+| TReDS connection | [core] | File map | Later |
 
 ## Requirements
 
@@ -517,7 +521,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 |---|---|---|
 | SEC-TEX-R-033 | Each agent must have one declared role that decides whose invoice is raised and whether principal-agent movement is a supply. | `S-TEX-043`, `S-TEX-044` |
 | SEC-TEX-R-034 | [India] Setting up an agent who supplies for others without a GSTIN must be a check at level warn that shows the registration duty; the record is saved and listed. [decision SWEEP-SEC3-48] | `S-TEX-045` |
-| SEC-TEX-R-035 | Brokerage must accrue on billing or collection as agreed, reverse on returns where agreed, and tie to invoice lines. | `08-193`, `08-194` |
+| SEC-TEX-R-035 | Report brokerage by invoice line at billing or collection as agreed, reversing on returns where agreed. Post accruals when enabled under `J225` [decision TRD-4]. | `08-193`, `08-194` |
 | SEC-TEX-R-036 | [India] Tax must be deducted on brokerage when the payee's yearly total crosses tds.threshold, excluding separately shown GST from the base. | `02-025`; Design decision: base excludes GST as usual practice, reviewer confirms |
 
 ### Returns

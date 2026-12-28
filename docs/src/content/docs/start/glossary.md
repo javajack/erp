@@ -12,7 +12,7 @@ sidebar:
 | Tenant | One customer account of the platform; holds one or more groups |
 | Group | A set of legal entities under common ownership or management |
 | Legal entity | A person in law that keeps books: proprietor, partnership, LLP, company, trust and so on |
-| Registration | A tax or statutory identity held by an entity, for example one GST registration per state |
+| Registration | A tax or statutory identity held by an entity, for example a GSTIN with dated coverage. Key by registration and purpose, not state alone [review S5-55] |
 | Branch | A place of business or internal unit of an entity |
 | Kernel | Organisation model, configuration, documents, posting engine, ledger, open items and tax engine |
 | Posting engine | Turns business events into balanced journal entries by versioned rules |
@@ -25,11 +25,13 @@ sidebar:
 | Effective dating | Recording from when a value or rule applies, separately from when it was entered |
 | Proposal | A document or action prepared by an agent or import, awaiting acceptance |
 | Preview | A dry run that shows exactly what an operation would do without doing it |
-| Idempotency key | A caller-supplied key that makes a repeated request safe |
+| Idempotency key | A scoped key for retries of one unchanged request [review S5-56] |
+| Source key | Stable source event identity across clients and retries. Similar bills can have different identities |
+| Acknowledgement | Evidence from the issuer of the stage reached. Receipt alone need not mean final success |
 | Operation registry | The single definition of every action, from which API, MCP tools and forms are generated |
-| Autonomy level | How far an agent may act alone for a capability: from suggest-only to act-and-report |
+| Autonomy level | How far an agent may act alone for a capability: from off through suggestion and proposal to action within grants [review S5-55] |
 | Feed | A structured stream of values from an operational system |
-| Clearing account | A holding account that must return to zero when a settlement is matched |
+| Clearing account | Temporary account reconciled by item. Fully settled items clear to zero while timing differences and disputes remain visible [review S5-55] |
 | Tie-out | A reconciliation proving migrated or fed data agrees with its source |
 
 ## Accounting and finance

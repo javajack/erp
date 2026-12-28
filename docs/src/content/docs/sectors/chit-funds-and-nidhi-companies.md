@@ -5,7 +5,9 @@ sidebar:
   order: 23
 ---
 
-This sector pack sits on the finance core. It adds accounts, sub-ledgers, documents, posting rules, rate parameters, registers and reports for two member-based money businesses. It does not change the kernel. The law is stated as at 27 December 2026. The chit state rules used as the worked example are Kerala's. Points that could not be confirmed are under [Not verified and open questions](#not-verified-and-open-questions).
+[pack] SEC-CHT requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. Apply the [layer map](/product/layer-map/) across channels.
+
+This sector pack sits on the finance core. It adds account bindings, statement layouts, document templates, parameter references, registers and reports for two member-based money businesses. It does not change the kernel. The law is stated as at 27 December 2026. The chit state rules used as the worked example are Kerala's. Points that could not be confirmed are under [Not verified and open questions](#not-verified-and-open-questions).
 
 | Term | Meaning |
 |---|---|
@@ -369,19 +371,19 @@ Context only.
 
 ## What the pack contains
 
-| Capability | Provided by | Artefact | Priority |
+| Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Chit and Nidhi accounts | Sector pack | Chart overlay | Day one |
-| Group, ticket, member, deposit and loan masters | Sector pack | Master extension, sub-ledger | Day one |
-| Draw engine and share-of-discount posting | Sector pack | Posting rule | Day one |
-| State parameters | Sector pack | Rule-pack parameter | Day one |
-| Limit checks (NOF, caps, ratios) | Sector pack | Posting rule | Day one |
-| Interest accrual, TDS | Core, sector pack | Posting rule | Day one |
-| GST on commission and charges | Core tax engine | Posting rule | Day one |
-| Registers, pass book, receipts, minutes | Sector pack | Document template, register | Day one |
-| NDH and Registrar returns | Sector pack | Report | Next |
-| Collection app and bank feeds | Sector pack | Integration | Next |
-| Default and limit-watch agent | Built-in agents | Agent skill | Later |
+| Chit and Nidhi accounts | [core] | Chart overlay | Day one |
+| Group, ticket, member, deposit and loan masters | [core] | Field definitions, balance view | Day one |
+| Confirmed draw and distribution of discount | [core] [Pool allocation](/workflows/loans-and-capital/#pooled-entitlements) | Account bindings | Day one |
+| State parameters | [core] | Rule-pack parameter | Day one |
+| Limit checks (NOF, caps, ratios) | [core] | Account bindings | Day one |
+| Interest accrual, TDS | [core] | Account bindings | Day one |
+| GST on commission and charges | [core] | Account bindings | Day one |
+| Registers, pass book, receipts, minutes | [core] | Document template, register | Day one |
+| NDH and Registrar returns | [core] | Report | Next |
+| Collection app and bank feeds | [core] | File map | Next |
+| Default and limit-watch agent | [core] | Job template | Later |
 
 ## Requirements
 

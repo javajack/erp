@@ -5,6 +5,8 @@ sidebar:
   order: 4
 ---
 
+[core] Shared entity controls. [Module events](/modules/module-contract/) retain their original entity and branch.
+
 A store cashier, a branch accountant, a group finance head, an external CA and an AI agent all work in the same system. Access control has to express all of them with one model.
 
 ## Model
@@ -25,15 +27,19 @@ flowchart LR
 | Principal | A person, an agent, a service account, or a member of a linked practice or audit firm. Agents are principals in their own right with their own grants |
 | Role | Named set of permissions. Standard roles ship in templates; tenants define their own |
 | Permission | An operation on a resource type: read, create draft, submit, approve, post, cancel, release payment, change configuration, change accounting configuration, export [decision CORE-7] |
-| Scope | Any node of the organisation tree or an alternate hierarchy. A grant on a node covers everything beneath it |
+| Scope | Any node of the organisation tree or an alternate hierarchy. A grant on a node covers authorised descendants within its tenant and grant boundaries [review S1-104] |
 | Limits | Maximum amount per document and per day; allowed accounts or categories; allowed document types |
 | Validity | Start and end; temporary delegation during leave; auditor access for the audit window |
+
+[review S1-104] Deny by default. Require a complete active grant covering the requested operation, rows, fields and limits. Never splice a role from one entity to a scope in another. Explicit restrictions win. Intersect agent authority with delegation, token, client link and human authority. Use server time and half-open validity intervals. Recheck at execution, commit and delivery, including downloads and replay. A hierarchy edit previews newly exposed descendants and requires grant authority to widen access.
+
+[review S1-105] Reserve permission limits atomically by grant, principal, currency and entity-local day before release. Include split batches and pending releases. Pin the positive conversion rate where needed. Consume once on confirmation, release once on definitive failure, and retain uncertain reservations for reconciliation. Replays use the original reservation. Test concurrent requests for 60 each against 100 remaining.
 
 ## Standard roles
 
 | Role | Typical scope | Can | Cannot |
 |---|---|---|---|
-| Owner | Tenant | Everything, including users and subscription | |
+| Owner | Tenant | Tenant administration, users and subscription within grants and separation of duties [review S1-104] | |
 | Group finance head | Group | All finance operations, period locks, configuration, consolidation | Change subscription |
 | Finance administrator | Entity | Change accounting configuration [decision CORE-7] | |
 | Entity accountant | Entity | Create and post documents, reconcile, prepare returns | Release payments above limit, change roles |
@@ -65,12 +71,12 @@ Rules stated once and checked on every grant and every action:
 | Rule | Check |
 |---|---|
 | Maker is not checker | The approver of a document cannot be its creator, human or agent |
-| Create supplier, then pay supplier | Flagged when one principal both created or changed a supplier's bank details and releases its payment |
+| Create supplier, then pay supplier | Keep destination maker separate from verifier and payment releaser, including delegated identities [review S1-106] |
 | Post and reconcile | Warn when the same principal posts bank entries and signs the reconciliation |
 | Configure and operate | Changing an approval rule and then approving under the new rule within a short window is flagged |
 | Agent supervision | An agent's supervising human cannot be bypassed by another agent |
 
-Small businesses cannot always separate duties among few people. Rules are therefore **warn** or **stop** by setting, and warnings are listed for the owner's periodic review.
+[review S1-106] Access and separation of duties are firm, including for owners and emergencies. Check actual actor, maker, beneficiary, delegators and supervising humans across channels. A claimant cannot approve their own reimbursement. A maker cannot approve their own payment or bank change through another role or agent. Offer routing to a different authorised person. Advisory monitoring checks such as post-and-reconcile use the [shared levels](/core/configuration-model/#layered-resolution).
 
 ## Approval matrices across the group
 
@@ -83,11 +89,13 @@ Approvals are [decision tables](/core/documents/#approvals). Multi-entity adds:
 | Central approval for certain spends | Rows keyed by expense category route to a group role |
 | Out-of-office | Delegation grants with validity |
 | Escalation | Time limit per step, then the next role up the hierarchy |
-| Emergency override | A named role may override with a reason; listed for review |
+| Emergency override | A named role may override business checks within authority with a reason; listed for review [review S1-106] |
 
 ## Practice access
 
 An accounting practice manages many clients. The practice tenant holds its staff; each client grants the practice a role over a scope. Inside the practice, a partner assigns staff to clients. The client always sees who from the practice did what, and can revoke the link at once. The practice gets a cross-client worklist: pending documents, missing information, upcoming due dates, exceptions.
+
+[review S1-107] Bind query plans, caches, cursors, links and agent context to tenant, scope and grant revision. Revocation invalidates old revisions immediately. Recheck before each job item, tool call, export fetch and event delivery. Filter before totals, suggestions, drill-down and error generation. Use an explicit aggregate-only grant for broader totals, with no raw drill-through. Log denied attempts without disclosing hidden IDs. Test that revocation between preview and commit leaves no financial effect.
 
 ## Sessions, devices and audit
 
@@ -99,6 +107,8 @@ An accounting practice manages many clients. The practice tenant holds its staff
 | Tokens for agents and integrations | Short-lived, scoped, bound to the principal; no shared keys |
 | Audit | Every read of sensitive data and every write, with principal, on-behalf-of, scope and outcome |
 
+[review S1-137] Apply the [agent model](/ai/agent-model/) ceiling even when a generic role grants more. An agent may prepare a payment or filing. An authorised human releases or signs the exact approved payload. Bind step-up to action, payee, amount, scope and expiry. Require human approval for bank-detail changes. A connector executing a signed instruction may neither alter it nor acquire approval authority.
+
 ## Detailed rules
 
 ### Change accounting configuration
@@ -108,7 +118,7 @@ An accounting practice manages many clients. The practice tenant holds its staff
 
 ### Frozen accounts
 
-- Freezing or unfreezing an [account](/core/chart-of-accounts/#account-states) needs chart configuration rights. A new posting to a frozen account needs the entity's override role, which the owner or group finance head names, or the permission [change accounting configuration](#change-accounting-configuration). A holder of that permission can always override, with or without a named role, so an account is never locked for everyone. Reversals, corrections and the engine's own balancing lines always post. An override is recorded (who, when, what the check said, the reason) and shown on the exception list. Freezing, unfreezing and naming the role are dated and audited. [gap GL-C-021] [decision SWEEP-R3-5]
+- Freezing or unfreezing an [account](/core/chart-of-accounts/#account-states) needs chart configuration rights. A freeze defaults to ask for approval. At entity stop an override needs the entity's override role, which the owner or group finance head names, or the permission [change accounting configuration](#change-accounting-configuration). A holder of that permission can always override, with or without a named role, so an account is never locked for everyone. Reversals, corrections and the engine's own balancing lines always post. An override is recorded (who, when, what the check said, the reason) and shown on the exception list. Freezing, unfreezing and naming the role are dated and audited. [gap GL-C-021] [decision SWEEP-R3-5] [review S1-107]
 
 ## Requirements
 
@@ -118,7 +128,7 @@ An accounting practice manages many clients. The practice tenant holds its staff
 | ACC-02 | Scope by organisation tree and alternate hierarchies, applied to every query | P0 |
 | ACC-03 | Standard roles in templates; tenant-defined roles | P0 |
 | ACC-04 | Field masking, account and party restrictions, export permission | P1 |
-| ACC-05 | Segregation-of-duties rules with warn or stop | P1 |
+| ACC-05 | Firm segregation of duties with separately configurable monitoring [review S1-106] | P0 |
 | ACC-06 | Practice-access links with cross-client worklist and instant revocation | P0 |
 | ACC-07 | Step-up authentication on sensitive actions | P0 |
 | ACC-08 | Time-bound auditor access with sampling requests | P1 |

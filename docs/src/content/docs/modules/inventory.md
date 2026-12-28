@@ -5,6 +5,8 @@ sidebar:
   order: 2
 ---
 
+[module: inventory] Operational records and actions under the [module contract](/modules/module-contract/). [core] Shared documents, tax, ledger entries and dated statutory parameters.
+
 This page says how inventory attaches to our kernel. The behaviour itself is in the domain specifications for the [inventory core](/domain-specs/inventory-core/) (requirement prefix INV) and [inventory documents](/domain-specs/inventory-documents/) (prefix STK). The [module contract](/modules/module-contract/) is binding, including the design for [back-dated movements](/modules/module-contract/#back-dated-stock-movements).
 
 ## Purpose and boundary
@@ -58,7 +60,7 @@ flowchart LR
 | Shared master extended | What inventory adds | Level | Defined in |
 |---|---|---|---|
 | Item | Stock flag, stock unit, tracking flags, variants, attributes, alternatives | Tenant | [Part 2](/domain-specs/inventory-core-2/) |
-| Item | Valuation method, account defaults, reorder levels | Legal entity or location | [Part 2](/domain-specs/inventory-core-2/) |
+| Item | Valuation method by entity and item, account defaults and reorder levels by entity or location [review S2-6] | Legal entity or location | [Part 2](/domain-specs/inventory-core-2/) |
 | Unit | Conversion factors | Tenant and item | [Part 2](/domain-specs/inventory-core-2/) |
 | Location | Tree, leaf rule, stock account, transit type, stock lock date, capacity | Legal entity | [Part 2](/domain-specs/inventory-core-2/) |
 | Dimension | Use on stock lines and stock entries | Entity | [Part 2](/domain-specs/inventory-core-2/) |
@@ -84,13 +86,21 @@ All documents follow the [core lifecycle](/core/documents/#lifecycle): Draft, Pr
 | Reservation | reserved, partly used, delivered, closed | None; holds availability | None | STK-R-260 to STK-R-268 |
 | Quality inspection | accepted, rejected | None; a missing or rejected inspection warns, and blocks posting only where the entity sets stop [decision F2] | None | STK-R-100 to STK-R-104, INV-R-401 to INV-R-405 |
 | Packing slip | none | None | None | STK-R-120, STK-R-121 |
-| Goods receipt and delivery (selling and buying owns the document, inventory its stock effect) [decision INV-5] | billed status | Inward or outward | See the events below | STK-R-150 to STK-R-198 |
+| Goods receipt and delivery (selling and buying owns the document, inventory its stock effect) [decision INV-5] | billed status | Inward or outward | See the events below | STK-R-150 to STK-R-157, STK-R-160 to STK-R-163, STK-R-165 to STK-R-168, STK-R-170 to STK-R-178, STK-R-180 to STK-R-188, STK-R-190 to STK-R-198 |
 
 An amendment is a reversal of the old version followed by the new one.
 
 Without selling and buying, inventory's plain receipt and issue documents do the job of goods receipt and delivery. [decision INV-5]
 
 Packing slips are enough for dispatch. Transporter and vehicle details are free fields on the dispatch. Trips and carriers can be added later. [decision INV-6]
+
+### Cycle counts and custody
+
+[review S2-9] Schedule rotating blind counts by bin, lot and risk. Accept mobile scans, tag readers, scale readings (gross, tare, unit and precision) and manual counts. Deduplicate device events. Pin a cutoff sequence, roll intervening movements to the observation time and distinguish uncounted from counted zero. Show expected and actual pieces, weight and cost on review. Warn on variances and offer recount or linked adjustment.
+
+Separate owned, consigned, customer-owned, quarantined and transit quantities. Third-party goods in custody stay out of owned value. Produce a holder confirmation with opening, dispatches, receipts, accepted loss, balance, ageing, disputes and signed evidence. Ask for a reason on client property differences.
+
+Serialize reserve, release and pick against the same availability version. Subtract outstanding reservations once, retire consumed holds atomically and show any overcommitment separately with a warning. A retry cannot release or consume a hold twice.
 
 ## Negative stock
 
@@ -109,6 +119,10 @@ Negative stock means that an issue takes more than is on hand. It is offered, at
 - Standard Cost is in the product. It is built after moving average and FIFO (first in, first out), and nothing built earlier may prevent it. [decision INV-3]
 - An item may have different valuation methods in different entities. A change of method is allowed and posts a revaluation. [decision INV-4]
 
+[review S2-6] Separate pools by entity, book, item, ownership, location and any individually valued batch or serial. Trace physical picks separately from valuation. Under AS 2 use specific identification for non-interchangeable goods and segregated project stock. Otherwise compare with FIFO or weighted average. Check that standard costs approximate actual costs. Warn on departures and show the difference to the selected statutory basis. Compare cost and net realisable value (NRV) at close. Show expected sale proceeds less completion and selling costs, evidence date, prior allowance, movement and net carrying amount by item. Limit a recovery proposal to the remaining allowance. `R-SW-001`
+
+[review S2-6] Consume oldest layers for FIFO, newest for LIFO. For moving average divide positive pool value by positive quantity and carry rounding residue to the final unit. Match deficits oldest first within the pool, at the applicable method cost. Five issued at provisional 10 and three received at 12 leave two short at 10. Debit cost of sales 6 and credit inventory 6 for a perpetual sale. More receipts settle only the remainder. Do not average across zero.
+
 ## Events sent to the posting engine
 
 Every event carries: entity, branch, posting date and time, source document, version and line, item, stock-unit quantity, location or locations, batch and serial numbers, dimensions, reason code where a loss or gain is booked, and the idempotency key (entity, source, document, version, event, line, book). An inward event carries the incoming cost. An outward event carries no value: the engine computes it.
@@ -121,7 +135,7 @@ The inventory account postings below apply under perpetual accounting. Under per
 | Stock supplier bill (`J032`) | A purchase bill that receives stock posts | Supplier, cost including capitalised amounts | Inventory / payable, with tax lines from the tax engine | Cancel the bill |
 | Stock sold (`J150`) | A delivery, or an invoice that moves stock, posts | Customer | Cost of goods sold / inventory | Cancel the document |
 | Stock returned by customer (`J010`) | A return is accepted | Original issue line; for a counter refund without the original bill, the item's current value at that location [decision POS-6] | Inventory / cost of goods sold | Cancel the return |
-| Stock returned to supplier | A supplier return posts | Original receipt line | A supplier return document: goods received not billed / inventory, both before and after the bill. After billing, the debit note then posts payable / goods received not billed under `J036`. A debit note that itself moves stock credits inventory directly. See the additions to the posting catalogue for a price difference [decision CAT] | Cancel the return |
+| Stock returned to supplier | A supplier return posts | Original receipt line | [core] [J191](/core/posting-rule-catalogue/) debits the unused receipt accrual for unbilled units and supplier return clearing for billed units against inventory. J036 debits payable against that clearing and applicable reversed input once. A debit note that itself moves stock credits inventory directly. See the additions to the posting catalogue for a price difference [decision CAT] | Cancel the return |
 | Branch dispatch and receipt (`J115`, `J116`) | A transfer crosses branches | Both branches, transfer key | As in the catalogue | Cancel receipt, then dispatch |
 | Transfer between registrations (`J117`, `J118`) | A taxable transfer posts | Both registrations | Tax lines only, from the tax engine | With the transfer |
 | Trial dispatch (`J164`) | Goods go out on approval | Customer | Stock on approval / inventory | Return document |
@@ -135,7 +149,7 @@ The inventory account postings below apply under perpetual accounting. Under per
 | Count difference [decision CAT] | A count posts | Counted quantity and rate | Inventory / stock adjustment, or the reverse | Cancel the count, or count again |
 | Stock valuation adjustment [decision CAT] | The engine finds a changed value | Adjusted movement, cause | Same pair as the adjusted movement | Removed by reversing the cause |
 | Added cost on stock [decision CAT] | Landed cost or a price difference reaches a receipt | Receipt line, amount | Inventory / charge clearing | Cancel the cost document |
-| Opening stock and source cut-over [decision CAT] | The module is enabled | Quantity and value by item and location | Inventory / cut-over or opening difference | Reverse the opening before later movements exist |
+| Opening stock and source cut-over [decision CAT] | The module is enabled | Quantity and value by item and location | Inventory / cut-over or opening difference | Reverse with replay of any later movements [review S2-8] |
 | Standard cost revaluation [decision CAT] | A new standard cost takes effect | Old and new cost | Inventory / revaluation, or the reverse | Reversal of the cost record |
 
 Production issues, outputs and job work (`J146` to `J149`, `J154`, `J155`) belong to the manufacturing page. Which document raises `J033`, `J032` and `J150` is set by the selling and buying page; the stock side is as above. When that module is off, inventory's plain receipt and issue documents raise `J033` and `J150`. [decision INV-5]
@@ -172,14 +186,14 @@ Figures are synthetic. Each example balances. If the module takes over the same 
 
 The write-down allowance is a contra account. It is shown beside stock value and is not part of the tie.
 
-- Each stock entry stores the account it was posted to. Changing the account set on a location or item moves the remaining value with a posted transfer between the two accounts, so the tie still holds.
+- Store the resolved account even in periodic mode. A remapping transfers remaining value between accounts through paired stock entries. Replay subsequent changes through that transfer. In periodic mode ordinary stock movements affect the inventory accounts through J227 at close. Keep opening, cut-over and manual entries in the comparison balance. [review S2-71] Recompute each close against the actual ledger including earlier J227 amounts. Post only the residual with a new cause and recheck affected later closes. A rerun without changes posts zero entries. [review S2-8]
 - The reconciliation report gives, per account and date: stock ledger value, general ledger balance, difference, and the entries behind any difference. It also lists pending revaluations, negative balances (exceptions until the receipt arrives) [decision INV-1] and aged in-transit and unbilled lines.
 - A manual journal to a stock control account is allowed, with a warning, at level ask for a reason by default. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. The report shows the amount as a "manual inventory adjustment" line, so that the reconciliation still ties. The module's own events remain the normal way to change stock value. [decision CORE-8] The "manual inventory adjustment" line applies to an entity on perpetual stock accounting. For an entity on periodic accounting, the period-end stock entry is worked out against the ledger balance and so absorbs a manual journal; no separate line is shown [decision CORE-8].
 - A manual journal to goods received not billed, which is not a stock account, is also allowed, with a warning and a reason. Its amount is shown as an unallocated item (one not yet tied to a receipt line) until someone assigns it. [decision CORE-10]
 - Entries and journals commit together, so under perpetual accounting the expected difference, after the manual inventory adjustment line [decision CORE-8], is zero with no tolerance. Under periodic accounting it is zero once the closing stock entry (`J227`) is posted. [decision INV-7]
 - A stock-to-ledger difference does not block a lock. It is a check at level ask for a reason, and the override is recorded (who, when, what the check said, the reason) and shown on the exception list. [decision SWEEP-R1-7]
 - A request to lock a period while a revaluation is pending is accepted. The lock takes effect when the revaluation finishes, and the user is told. [decision SWEEP-R1-4]
-- Close checklist task: the difference is zero (for periodic accounting, after the closing stock entry) [decision INV-7], with manual journals shown on their own lines [decision CORE-8]; any difference is a check at level ask for a reason [decision SWEEP-R1-7]. Any pending revaluation is listed [decision SWEEP-R1-4]. The task also checks that no stock document dated in the period is waiting to post, and that counts due in the period are posted.
+- Close checklist task: the difference is zero (for periodic accounting, after the closing stock entry) [decision INV-7], with separate manual lines under perpetual accounting and drill to the included manual journals under periodic accounting [review S2-71] [decision CORE-8]; any difference is a check at level ask for a reason [decision SWEEP-R1-7]. Any pending revaluation is listed [decision SWEEP-R1-4]. The task also checks that no stock document dated in the period is waiting to post, and that counts due in the period are posted.
 - At year end the [stock agreement gate](/workflows/period-close/#stock-agreement-before-year-end) is written for a feed. For a module entity it becomes this task with zero tolerance: any difference is a check at level ask for a reason. [decision SWEEP-R1-7]
 
 ## Adoption of the domain specification
@@ -226,17 +240,17 @@ The write-down allowance is a contra account. It is shown beside stock value and
 | Tracking, inspection, submit and cancel | STK-R-043 to STK-R-059 | Changed: atomic posting kept; reversal and adjustments instead of flags and reposting (C2, C3) | STK-R-050 to STK-R-057 read |
 | Subcontracting movements and remaining entry rules | STK-R-060 to STK-R-075 | Subcontracting to manufacturing; STK-R-071 to STK-R-075 adopted | Scanned |
 | Inspection | STK-R-100 to STK-R-104 | Adopted. Changed: a missing or rejected inspection is a check at level warn by default; an entity may raise it up to stop. An override is recorded and shown on the exception list [decision F2] | STK-R-102, STK-R-104 read |
-| Shipments and delivery trips | STK-R-110 to STK-R-117 | Not adopted now; trips and carriers can be added later [decision INV-6] | Scanned |
+| Shipments and delivery trips | STK-R-110, STK-R-115 to STK-R-117 | Not adopted now; trips and carriers can be added later [decision INV-6] | Scanned |
 | Packing slips | STK-R-120, STK-R-121 | Adopted | Scanned |
 | Landed cost | STK-R-130 to STK-R-133 | Document belongs to selling and buying; the reverse-and-repost of receipts (STK-R-133) is replaced by added-cost events (C2) | Read |
 | Product bundles | STK-R-140, STK-R-141 | Left to selling and buying | Scanned |
-| Delivery and receipt | STK-R-150 to STK-R-198 | Commercial rules belong to selling and buying; stock movements (STK-R-175 to STK-R-178) adopted with C3 | STK-R-150 to STK-R-156, STK-R-160 to STK-R-168 and STK-R-175 to STK-R-182 read; rest scanned |
+| Delivery and receipt | STK-R-150 to STK-R-157, STK-R-160 to STK-R-163, STK-R-165 to STK-R-168, STK-R-170 to STK-R-178, STK-R-180 to STK-R-188, STK-R-190 to STK-R-198 | Commercial rules belong to selling and buying; stock movements (STK-R-175 to STK-R-178) adopted with C3 | STK-R-150 to STK-R-156, STK-R-160 to STK-R-163, STK-R-165 to STK-R-168 and STK-R-175 to STK-R-178, STK-R-180 to STK-R-182 read; rest scanned |
 | Putaway | STK-R-200 to STK-R-204 | Adopted | Read |
-| Material requests and pick lists | STK-R-210 to STK-R-226 | Adopted with core states (C6) | STK-R-211, STK-R-212, STK-R-221 read; rest scanned |
+| Material requests and pick lists | STK-R-210 to STK-R-215, STK-R-220 to STK-R-226 | Adopted with core states (C6) | STK-R-211, STK-R-212, STK-R-221 read; rest scanned |
 | Counts | STK-R-240 to STK-R-249 | Adopted, except rewriting of posted figures (STK-R-247) and comparison adjustments (STK-R-248) (C2) | Read |
 | Reservations and shared controls | STK-R-260 to STK-R-269 | Adopted | STK-R-260 to STK-R-268 read; STK-R-269 scanned |
-| Stock views and repost actions | STK-R-300 to STK-R-314 | Views adopted; STK-R-304 not adopted (C3) | STK-R-303, STK-R-304 read; rest scanned |
-| Subcontracting | STK-R-400 to STK-R-432 | Left to manufacturing | STK-R-417, STK-R-418 read; rest scanned |
+| Stock views and repost actions | STK-R-300 to STK-R-304, STK-R-310 to STK-R-314 | Views adopted; STK-R-304 not adopted (C3) | STK-R-303, STK-R-304 read; rest scanned |
+| Subcontracting | STK-R-400 to STK-R-401, STK-R-405 to STK-R-407, STK-R-410, STK-R-412 to STK-R-415, STK-R-417 to STK-R-420, STK-R-430 to STK-R-432 | Left to manufacturing | STK-R-417, STK-R-418 read; rest scanned |
 
 ## Where our invariants change the source behaviour
 
@@ -249,8 +263,8 @@ The write-down allowance is a contra account. It is shown beside stock value and
 7. Design decision: no repair records. A repair tool inserts an unsubmitted ledger record, and a comparison adjustment counts stock out and in to restore figures (INV-R-209, INV-R-262 to INV-R-276). Options are to keep such repairs or to report and adjust. With append-only entries and rebuildable balances, the audit reports differences and a person approves an adjustment with a reason.
 8. Design decision: a count survives back-dating. In the source a later count stops the quantity shift, and a later comparison adjustment blocks the movement (INV-R-073, INV-R-053). Options are to refuse the movement or to adjust the count. We allow the movement and post a linked adjustment to the count so the counted balance holds. The preview warns and the user gives a reason; approval only if the entity asks for it. [decision MC-1]
 9. Design decision: a shortage settled later adjusts the issue. Where negative stock is allowed, the source gives a receipt into a shortage a value change that can differ from quantity times its cost (INV-R-062, INV-R-063). Options are to leave the difference inside the receipt or to adjust the short issue. Negative stock is offered at level warn by default, and the short issue is valued provisionally [decision INV-1]. We keep the receipt at its cost and post the difference against the short issue, so no movement's original value differs from its facts.
-10. Design decision: history blocks destructive master changes. Deleting an item removes balances, prices and variants, merging rebuilds valuation from 1900, and a unit change rewrites balances (INV-R-013, INV-R-018). Options are to allow before first use or never. We allow delete and unit change only before any stock entry; otherwise the item is deactivated, and a duplicate is emptied by posted transfer documents.
-11. Design decision: a valuation method changes only forward. Switching a used item to Moving Average reposts earlier entries (INV-R-008, INV-R-814). Options are to revalue history or to change forward only. We allow the change from a period start and post a revaluation: a value-only entry for any difference between the value carried and the value under the new method. The difference is posted under `J186` between the inventory account and the stock adjustment role, the one a count difference (`J185`) uses. History is unchanged. [decision INV-4]
+10. Design decision: history blocks destructive master changes. Deleting an item removes balances, prices and variants, merging rebuilds valuation from 1900, and a unit change rewrites balances (INV-R-013, INV-R-018). Options are to allow before first use or never. Keep referenced versions. Offer a dated conversion with the original factor on each entry, or a successor item with a quantity conversion and equal-value transfer. Warn on rounding and show residuals. Retire the old version. [review S2-7]
+11. Design decision: a valuation method changes only forward. Switching a used item to Moving Average reposts earlier entries (INV-R-008, INV-R-814). Options are to revalue history or to change forward only. Prefer a period start. Warn on other dates, simulate the new layers from traceable receipts, label missing history provisional and replay later movements after posting a revaluation, a value-only entry for any difference between the value carried and the value under the new method. The difference is posted under `J186` between the inventory account and the stock adjustment role, the one a count difference (`J185`) uses. History is unchanged. [decision INV-4]
 12. Design decision: dimensions and batches are retired, not removed. Deleting a dimension removes ledger fields, and cancellation deletes automatically created batches (INV-R-806, STK-R-417). Options are removal or deactivation. We deactivate both.
 13. Design decision: two locks only. The source has a freeze date, a freeze age, a closing and a period check (INV-R-050, INV-R-051, STK-R-055). Options are to keep four controls or two. We use the stock lock date per location and the ledger's period locks. A rolling freeze age may advance the stock lock date by schedule.
 14. Design decision: exact arithmetic. The source uses binary floating point and a legacy rounding default (INV-R-072, STK-R-001). Options are to reproduce the source rounding or use the platform rule. We use exact decimals and a named tie rule, as in the [configuration model](/core/configuration-model/#rounding).
@@ -261,7 +275,7 @@ Settings are declared in the registry, dated and audited.
 
 | Setting | Level | Default |
 |---|---|---|
-| Valuation method (FIFO, moving average, LIFO, Standard Cost). May differ between entities; a change posts a revaluation [decision INV-2] [decision INV-3] [decision INV-4] | Entity, item | FIFO |
+| Valuation method (FIFO, moving average, LIFO, Standard Cost, specific identification) [review S2-6]. May differ between entities; a change posts a revaluation [decision INV-2] [decision INV-3] [decision INV-4] | Entity, item | FIFO |
 | Negative stock check level; serial and batch items follow it. Stop applies to entry made online [decision INV-1] | Entity; location or item group | Warn |
 | Inventory accounting: perpetual or periodic [decision INV-7] | Entity | Perpetual |
 | Stock lock date; automatic advance after N days | Location | Empty; off |
@@ -312,11 +326,22 @@ Settings are declared in the registry, dated and audited.
 | Stock kept outside | The module stays off, or the branch keeps the feed as its source. The [stock valuation movement feed](/core/external-subledgers/#stock-valuation-movement) sends values. No stock ledger quantities are held for stock kept outside [decision MC-4] |
 | Branches differ | Allowed. The source is chosen per entity, stream and branch; per entity is the default [decision MC-4] |
 | Transfer between a module branch and a feed branch | The value stays in goods in transit until the other side arrives; an old balance shows on the exception list ([module contract](/modules/module-contract/#transfers-between-a-module-branch-and-a-feed-branch)) [decision MC-4] |
-| Module on | The feed for stock is refused from the cut-over date for the branches whose source is the module [decision MC-4]. This stays a refusal: one source per stream and branch prevents the same stock being posted twice. The entity changes the source by a cut-over, which is always available [decision SWEEP-R1-5] |
+| Module on | Route incoming evidence through the module for its branches from cut-over [decision MC-4]. Preserve origin keys and suppress duplicate effects. [review S2-10] The entity changes the source by a cut-over, which is always available [decision SWEEP-R1-5] |
 | Outside till or e-commerce system, stock inside | It sends item quantities as stock issue requests with its source keys; the module values them |
 | Moving from feed to module | Reconcile the feed to its closing value, count stock, post the cut-over event, confirm the tie |
 | Moving from module to feed | On any date [decision SWEEP-R1-6]: close and reconcile the module up to the cut-over date (a gap is a check at level ask for a reason), send the closing value as the feed's opening, post a reversing cut-over. History stays |
 | Periodic inventory | Available with or without the module. With the module, quantities are tracked in the stock ledger [decision INV-7] |
+
+## Physical evidence and counts
+
+[module: inventory] MOD-INV-R-003, MOD-INV-R-005, MOD-INV-R-010 and MOD-INV-R-020 extend [kernel stock entries](/modules/module-contract/#the-stock-ledger) and [J183, J185 and J186](/core/posting-rule-catalogue/). Use these records for mobile distribution, retail, textiles, cable, kitchens, commodities and site stores.
+
+- [module: inventory] Key each scale reading by device, epoch, session and sequence. Keep raw gross, tare, net, unit, precision and stability. Link a manual superseding ticket to the reading. Warn on instability, implausible tare and changed readings. Never count retransmission as another load.
+- [module: inventory] Extend STK-R-120 packing with parent label, measured cuts, child and remainder labels, bale membership history, loss and return grade. Reconcile measured parent to children plus remaining and loss under the original conversion. Packaging itself changes no value.
+- [module: inventory] `stock.inspection.commit` preserves expected and scanned serial, owner evidence and grade separately. Record unknown goods in unvalued custody pending identification. Ask for a reason on ownership conflicts. Link later acceptance or release to the same physical units.
+- [module: inventory] `stock.count` splits opening, load, issues, returns, transfers, physical closing and variance by session, shift, vehicle or location, owner and ingredient. Distinguish still aboard from lost. Late evidence replays the count and posts linked differences. One fulfilled share takes one dated kit revision and issue or an existing manufactured output. Suggested counts remain proposals.
+
+[pack] Supply scale columns, piece and bale labels, grading terms, kit ratios, tolerances and count sheets. Warn on unexplained differences.
 
 ## Requirements
 
@@ -327,12 +352,12 @@ Settings are declared in the registry, dated and audited.
 | MOD-INV-R-003 | Retrying a document posting creates no second stock entry or journal | C1, INV-R-047 |
 | MOD-INV-R-004 | Stock quantities and values shown anywhere come from the kernel stock ledger | C2 |
 | MOD-INV-R-005 | Each stock entry stores its stock account | C4 |
-| MOD-INV-R-006 | A change of stock account on a location or item posts a transfer of the remaining value | C4, Design decision: keeps the tie |
+| MOD-INV-R-006 | A change of stock account transfers remaining value under the selected accounting mode [review S2-8] | C4, Design decision: keeps the tie |
 | MOD-INV-R-007 | A manual journal to a stock control account is allowed with a warning and a reason, as a recorded override. Its amount shows as a "manual inventory adjustment" line on the stock-to-ledger reconciliation under perpetual accounting; under periodic accounting the period-end stock entry absorbs it and no separate line is shown. The module's events remain the normal way to change stock value [decision CORE-8] | C4, [inventory accounts](/core/chart-of-accounts/#inventory-accounts) |
 | MOD-INV-R-008 | A stock-to-ledger difference at lock is a check at level ask for a reason; it does not block the lock [decision SWEEP-R1-7]. A lock requested while a revaluation is pending is accepted, takes effect when the revaluation finishes, and the user is told [decision SWEEP-R1-4]. Under periodic accounting the difference is taken after the closing stock entry [decision INV-7]. The manual inventory adjustment line is not a difference [decision CORE-8] | C4 |
 | MOD-INV-R-009 | Item stock fields extend the core item by the same identifier | C5 |
-| MOD-INV-R-010 | An item with a stock entry cannot be deleted or have its stock unit changed | C2, INV-R-013, INV-R-018 |
-| MOD-INV-R-011 | Valuation method changes take effect at a period start, post a revaluation and rewrite nothing. The method is set per entity [decision INV-4] | C2, INV-R-008 |
+| MOD-INV-R-010 | Preserve used identifiers and historical units. Offer retirement and prospective conversion [review S2-7] | C2, INV-R-013, INV-R-018 |
+| MOD-INV-R-011 | Valuation method changes default to a period start, post a revaluation and rewrite nothing. Warn on other dates. [review S2-7] The method is set per entity [decision INV-4] | C2, INV-R-008 |
 | MOD-INV-R-012 | Stock documents use core states; progress is a derived sub-state | C6 |
 | MOD-INV-R-013 | Posted document figures are never overwritten by revaluation | C2, INV-R-298 |
 | MOD-INV-R-014 | Cancellation posts reversals and changes no existing row or serial and batch list | C2, INV-R-664 |
@@ -340,7 +365,7 @@ Settings are declared in the registry, dated and audited.
 | MOD-INV-R-016 | A short issue is valued provisionally; a receipt settling the shortage posts the cost difference against it [decision INV-1] | C3, INV-R-062, INV-R-063 |
 | MOD-INV-R-017 | Tax on loss, sample and transfer events comes from the tax engine | C7 |
 | MOD-INV-R-018 | Enabling expects accounts, locations, opening stock and a zero-difference tie-out. An unmet one is a check at level ask for a reason [decision SWEEP-R1-6] | C8 |
-| MOD-INV-R-019 | The stock feed and the module cannot both post for one entity, branch and business date [decision SWEEP-R1-6] [decision MC-4]. This stays a refusal, because one source per stream and branch prevents the same stock being posted twice; a cut-over changes the source [decision SWEEP-R1-5] | C8 |
+| MOD-INV-R-019 | The stock feed and the module cannot both post for one entity, branch and business date [decision SWEEP-R1-6] [decision MC-4]. Accept evidence through either channel. A cut-over changes posting authority [review S2-10] [decision SWEEP-R1-5] | C8 |
 | MOD-INV-R-020 | Reorder runs and agent-suggested counts create proposals, not postings | C6, [principles](/ai/principles/#3-proposals-not-mutations) |
 | MOD-INV-R-021 | Every write has a preview showing stock entries, adjustments and journal | C9 |
 | MOD-INV-R-022 | Statutory treatment of stock events is read from packs | C10 |

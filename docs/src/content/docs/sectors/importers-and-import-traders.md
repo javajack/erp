@@ -5,7 +5,9 @@ sidebar:
   order: 31
 ---
 
-This page specifies the import sector pack. A sector pack is configuration and thin additions on the shared finance core: it never changes the kernel. The law is stated as on 27 December 2026. Statutory numbers are rule-pack parameters; the values shown are the current ones with their claim ids. Customs duty rates depend on the tariff line and on notifications, so the pack stores them as data and this page states none as a general rate, except where marked.
+[pack] SEC-IMP requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. See [operation owners](#what-the-pack-contains) for [module: trade], [module: inventory]. Apply the [layer map](/product/layer-map/) across channels.
+
+This page specifies the import sector pack. See the [build-ready deep dive](/sectors/deep-dives/importers-and-import-traders/). The pack configures the shared finance core and optional modules. The law is stated as on 27 December 2026. Statutory numbers are rule-pack parameters; the values shown are the current ones with their claim ids. Customs duty rates depend on the tariff line and on notifications, so [core] the tax engine stores them as data and this page states none as a general rate, except where marked.
 
 Terms used on this page:
 
@@ -205,16 +207,20 @@ Where a port or shipping line bills us by name and the broker only pays it for u
 | Account | Debit | Credit |
 |---|---|---|
 | Professional fees | ₹1,00,000 | |
-| Input IGST on reverse charge | ₹18,000 | |
+| Pending IGST on reverse charge | ₹18,000 | |
 | Foreign service supplier | | ₹1,00,000 |
 | GST reverse charge payable | | ₹18,000 |
 
-**J11. Reverse charge paid in cash.**
+**J11. Reverse charge paid through the GST cash ledger.**
 
 | Account | Debit | Credit |
 |---|---|---|
-| GST reverse charge payable | ₹18,000 | |
+| GST cash balance | ₹18,000 | |
 | Bank | | ₹18,000 |
+| GST reverse charge payable | ₹18,000 | |
+| GST cash balance | | ₹18,000 |
+
+Once eligible, debit input IGST and credit pending IGST ₹18,000 under `J043`. These worked example numbers are local. See the [posting catalogue](/core/posting-rule-catalogue/) for `J041`, `J051` and `J042`.
 
 **J12. Same service paid after tax deducted at an illustrative 10%.**
 
@@ -246,7 +252,7 @@ J13 is an alternative to J3 to J7, not an addition. Freight and insurance alread
 | Value | Customs value plus customs duty and additions to it, without IGST or compensation cess (`S-IMP-016`) |
 | Warehoused goods sold before clearance | Higher of that value and the price of the last sale (`S-IMP-017`) |
 | Input credit document | The bill of entry (`11-031`); paid through customs, not on a supplier invoice |
-| Portal | Imports of goods appear in GSTR-2B from customs data; in IMS a bill of entry can be accepted or kept pending, not rejected, and no action means deemed acceptance (`S-IMP-032`, `13-303`) |
+| Portal | Imports of goods appear in GSTR-2B from customs data; in IMS there is no reject option and inaction means deemed acceptance (`S-IMP-032`, `13-303`). Acceptance and Pending are usual choices. The portal excludes Pending for a downward value amendment after acceptance and corresponding 3B filing, and for the previous GSTIN's reversal after a GSTIN change (`D-IMP-005`). Warn before sending and preserve the books |
 
 ### Sales that are not supplies
 
@@ -269,7 +275,7 @@ J13 is an alternative to J3 to J7, not an addition. Freight and insurance alread
 | Point | Treatment |
 |---|---|
 | Composition | A composition taxpayer cannot take credit (`01-015`), so IGST at import is a cost. Whether a composition dealer may import and resell at all was not researched |
-| Exemptions | Exemptions from customs duty and IGST are notification-specific; the pack stores notification references on the BoE line |
+| Exemptions | Exemptions from customs duty and IGST are notification-specific; [core] the document service stores notification references on the BoE line |
 | Restrictions and reversals | Ordinary conditions apply: the 180-day rule covers unpaid invoices and excludes reverse charge (`01-225`). Its application to foreign suppliers was not verified |
 | Pure agent | Charges a broker pays on our behalf stay out of his taxable value only when every condition is met (`11-034`, `11-035`, `11-036`, `11-037`) |
 | GSTR-1 | High sea and bonded sales are reported as the return form provides for such supplies; the exact table was not verified |
@@ -312,7 +318,7 @@ Export-side handling is in [exporters of goods](/sectors/exporters-of-goods/).
 | Point | Rule |
 |---|---|
 | What is taxed | A sum paid to a non-resident that is chargeable in India is subject to TDS at the rates in force under section 393(2) of the Income-tax Act, 2025 (old section 195) (`02-068`). Without a valid PAN a higher rate can apply (`02-113`), subject to the reliefs in the rules |
-| Goods | Payment for imported goods is commonly treated as not chargeable (not sourced; see Not verified). The pack records the decision and reason |
+| Goods | Payment for imported goods is commonly treated as not chargeable (not sourced; see Not verified). [core] The document service records the decision and reason |
 | Form 145 | Filed before each covered remittance (`S-IMP-044`): Part A up to ₹5 lakh of chargeable payments in the tax year; Part B with an officer's certificate or Part C with Form 146 above that; Part D when not chargeable (`S-IMP-045`, `11-115`) |
 | No information needed | Listed non-chargeable items, including specified import advances and invoice settlements (`S-IMP-046`) |
 | Exchange differences | Income or loss under section 43 (old 43AA), subject to section 42 (`S-IMP-047`) |
@@ -361,28 +367,28 @@ One IEC serves the legal entity (design assumption, not verified), while GST reg
 
 ## Pain points and tools in use today
 
-- Cost of a shipment is known only weeks later, when the last bill arrives, so early sales carry a guessed cost (common practice, not sourced).
+- A trader asks how to value goods after expensing charges (`D-IMP-002`). Test late bills without assuming a typical delay.
 - Portal credit for imports must be checked against the books (`08-249`), and bills of entry now sit in IMS (`01-161`).
-- Bank records and books drift on part payments and advances (common practice, not sourced).
-- Books products used by small firms handle foreign currency ledgers; how well they apportion landed cost was not researched.
+- A courier sample importer reports an open bank case after clearance (`D-IMP-004`).
+- Zoho describes cross-bill allocation (`D-IMP-008`). Opsetu advertises late corrections (`D-IMP-007`).
 
 ## What the pack contains
 
-| Capability | Provided by | Kind of artefact | Priority |
+| Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Import chart accounts | Sector pack | Chart overlay | Day one |
-| Shipment register and fields | Sector pack | Register, master extension | Day one |
-| Bill of entry capture and duty calculation | Sector pack | Document, posting rule, rule pack | Day one |
-| Landed cost apportionment | Sector pack on inventory module | Posting rule | Day one |
-| Foreign currency ledgers and restatement | Core | Posting rule | Day one |
-| Reverse charge on imported services | Core tax engine | Posting rule, rule-pack parameter | Day one |
-| Payment and bank closure tracking | Sector pack | Register, report | Next |
-| Foreign remittance tax and forms | Core; sector pack | Register, report | Next |
-| Warehouse, high sea and bonded sales | Sector pack | Posting rule, document | Next |
-| Scheme obligation ledger | Sector pack | Register | Later |
-| Compliance flags: BIS, labels, EPR | Sector pack | Master flags, checks | Next |
-| Bill of entry and bank statement import | Integration | Integration | Next |
-| Document reading for shipment papers | Agent skill | Agent skill | Later |
+| Import chart accounts | [core] | Chart overlay | Day one |
+| Shipment register and fields | [core] | Register, field definitions | Day one |
+| Bill of entry capture and duty calculation | [core] | Template, dated tables | Day one |
+| Landed cost apportionment | [module: trade] [module: inventory] | Pack allocation defaults | Day one |
+| Foreign currency ledgers and restatement | [core] | Account bindings | Day one |
+| Reverse charge on imported services | [core] | Account bindings, rule-pack parameter | Day one |
+| Payment and bank closure tracking | [core] | Register, report | Next |
+| Foreign remittance tax and forms | [core] | Register, report | Next |
+| Warehouse, high sea and bonded sales | [core] [module: trade] [module: inventory] | Pack Document template and tax templates | Next |
+| Scheme obligation ledger | [core] | Register | Later |
+| Compliance flags: BIS, labels, EPR | [core] | Master flags, checks | Next |
+| Bill of entry and bank statement import | [core] | File map | Next |
+| Document reading for shipment papers | [core] | Job template | Later |
 
 ## Requirements
 
@@ -409,7 +415,7 @@ One IEC serves the legal entity (design assumption, not verified), while GST reg
 | SEC-IMP-R-010 | AV must add transport, handling and insurance to the place of importation, and use the fallback percentages from parameters only when the actual cost is not ascertainable. [India] | `S-IMP-010`, `S-IMP-011`, `S-IMP-012`, `S-IMP-013` |
 | SEC-IMP-R-011 | The customs exchange rate and the books exchange rate must be separate fields. | `S-IMP-009`, `S-IMP-048` |
 | SEC-IMP-R-012 | A reassessment or refund must be a new linked entry that adjusts cost or expense and IGST, never an edit of the posted bill of entry. | Design decision: firm point, correction by new entry |
-| SEC-IMP-R-013 | Deferred payment may be selected only with a recorded approval; otherwise the system must warn that duty falls due on presentation. [India] | `S-IMP-005`, `S-IMP-007` |
+| SEC-IMP-R-013 | Selecting deferred payment without evidence of approval must warn and show the ordinary deadline for the assessment type. Keep the selection and list the missing evidence. [India] | `S-IMP-005`, `S-IMP-007` |
 
 ### Landed cost and stock
 
@@ -445,7 +451,7 @@ One IEC serves the legal entity (design assumption, not verified), while GST reg
 |---|---|---|
 | SEC-IMP-R-029 | Import IGST credit must be taken from the bill of entry, and matched to GSTR-2B and IMS before filing. [India] | `11-031`, `S-IMP-032`, `08-249` |
 | SEC-IMP-R-030 | Claiming IGST for a bill of entry that is not in GSTR-2B must warn and show the difference. | `S-IMP-032`; Design decision: a portal delay need not stop a correct claim |
-| SEC-IMP-R-031 | An invoice for an imported service must create the reverse charge liability, the self-invoice and the credit in the same event. [India] | `S-IMP-031`, `01-059`, `01-403` |
+| SEC-IMP-R-031 | An invoice for an imported service must create the reverse charge liability, the self-invoice and a pending credit in the same event, with release on payment and eligibility. [India] | `S-IMP-031`, `01-059`, `01-403` |
 | SEC-IMP-R-032 | A self-invoice not raised within `gst.rcm.self_invoice_days` must warn. [India] | `01-059` |
 | SEC-IMP-R-033 | For a taxpayer covered by e-invoicing, a self-invoice for imported services dated on or after 1 January 2027 must be sent for a reference number; until received it shows as pending. The number is never invented. [India] | `S-IMP-034`, `07-161` |
 | SEC-IMP-R-034 | Ocean freight must not attract the removed serial 10 reverse charge on goods imports from 1 October 2023; freight billed by a foreign carrier must be put to the accountant with the decision recorded. [India] | `S-IMP-028`; Design decision: treatment by contract not verified |

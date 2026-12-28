@@ -5,7 +5,11 @@ sidebar:
   order: 8
 ---
 
+[pack] SEC-CON requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. See [operation owners](#what-the-pack-contains) for [module: trade], [module: assets and projects], [module: payroll and HR]. Apply the [layer map](/product/layer-map/) across channels.
+
 This pack sits on the finance core, with the project, inventory, selling and buying, and payroll modules. It is two related packs in one: **contracting** (you build for a client) and **development** (you build to sell). A tenant may enable both.
+
+[Build guide for construction, contractors and real estate](/sectors/deep-dives/construction-and-real-estate/)
 
 Terms used here. A **running-account (RA) bill** is a periodic bill for cumulative work measured to date, less earlier bills. **Retention** is money the client holds back until conditions are met. A **mobilisation advance** is paid to start work and recovered from later bills. A **secured advance** is paid against materials brought to site. A **bill of quantities (BOQ)** is the priced list of work items. **RERA** is the Real Estate (Regulation and Development) Act. **TDR** is transferable development rights and **FSI** floor space index. **JDA** is a joint development agreement between a landowner and a developer. **BOCW** means building and other construction workers.
 
@@ -102,7 +106,7 @@ The base chart has contract revenue (`R229`), unbilled conditional rights (`A025
 - **Contractors on AS.** AS 7 measures stage of completion by cost proportion, survey or physical progress; progress payments may not reflect work done (`S-CON-034`). Variations, claims and incentives count only when probable and measurable (`S-CON-035`). Retentions are part of progress billings and are shown separately (`S-CON-032`). An expected loss is expensed at once (`S-CON-033`).
 - **Ind AS entities** apply the over-time tests of Ind AS 115 (`04-110`, `04-111`, `04-112`).
 - **Developers on AS** follow the ICAI real estate guidance note: recognise by percentage of completion only when all critical approvals to start the project are in hand (`S-CON-046`), construction and development cost incurred is at least 25% (`S-CON-028`), at least 25% of saleable area is contracted (`S-CON-029`) and at least 10% of each contract value is realised (`S-CON-030`); progress then uses total cost including land (`S-CON-031`). The pack never assumes percentage of completion for a developer without the framework and contract review.
-- **Income tax** computes construction contract profit on percentage of completion under section 57, with retention money in revenue (`S-CON-036`). This can differ from the books, so the pack keeps a tax book adjustment.
+- **Income tax** computes construction contract profit on percentage of completion under section 57, with retention money in revenue (`S-CON-036`). This can differ from the books, so [core] the posting engine keeps a tax book adjustment.
 - **Stock of units** is at the lower of cost and net realisable value (`04-052`); qualifying borrowing cost enters cost (`04-070`).
 - On sale of stock below stamp duty value, section 53 substitutes the stamp value when it exceeds 110% of the price (`S-CON-037`).
 
@@ -128,7 +132,7 @@ Illustrations. Rates are read from parameters; works contract at 18%, contractor
 
 ### C2 RA bill to a government department
 
-Work ₹10,00,000.
+Work ₹10,00,000. This example assumes the work is newly earned at billing (J002). For earnings already posted by J019, use J020 to release the contract asset. Defer excess billing. See [project recognition](/modules/assets-and-projects/).
 
 | Account | Debit | Credit |
 |---|---:|---:|
@@ -140,7 +144,7 @@ Work ₹10,00,000.
 
 ### C3 Receipt of that bill with deductions
 
-Retention 5%; advance recovery ₹1,00,000 with its tax already paid; income tax 2%; GST TDS 1% plus 1%; labour cess 1% deducted by the client.
+Here the holdback is unconditional, identified on advice and not already split at billing. The cess has not already accrued. Otherwise clear the liability. Retention 5%, advance recovery ₹1,00,000 with its tax already paid; income tax 2%; GST TDS 1% plus 1%; labour cess 1% deducted by the client.
 
 | Account | Debit | Credit |
 |---|---:|---:|
@@ -191,7 +195,7 @@ Individual sub-contractor: tax at 1%; retention ₹20,000.
 
 ### C7 Year-end stage of completion
 
-Contract ₹1,00,00,000; 40% complete on cost; billed ₹35,00,000.
+Contract ₹1,00,00,000, 40% complete on cost. Assume both billings and cumulative revenue already recognised are ₹35,00,000. J019 recognises the remaining ₹5,00,000. If prior recognition differs from billings, subtract the recognised amount instead.
 
 | Account | Debit | Credit |
 |---|---:|---:|
@@ -224,7 +228,7 @@ Non-affordable flat: ₹6,00,000 instalment; effective 5% (7.5% on two-thirds); 
 
 ### C10 Move 70% to the project account
 
-Computed on ₹6,00,000.
+This illustration assumes ₹6,00,000 as the eligible base. Verify the State treatment of tax and buyer deductions before using it. The transfer task and confirmed bank movement are separate.
 
 | Account | Debit | Credit |
 |---|---:|---:|
@@ -234,7 +238,7 @@ Computed on ₹6,00,000.
 
 ### C11 Certified withdrawal
 
-
+Assume an authorised withdrawal for the project’s construction costs within the certified cumulative limit (`S-CON-021`, `S-CON-022`). The operating bank line retains the project reference.
 
 | Account | Debit | Credit |
 |---|---:|---:|
@@ -318,7 +322,7 @@ Rates come from `gst.rate` by service class, client type and date. Cement is 18%
 ### Residential development
 
 - **Affordable** means carpet area up to 60 square metres in metropolitan cities or 90 elsewhere and gross amount up to ₹45 lakh (`S-CON-006`); the metropolitan list is fixed in the notification (`S-CON-007`).
-- **Land value** is deemed one-third of the total and actual land value may not be used under the notification (`S-CON-015`). A High Court has read this down where actual value is ascertainable and the appeal is pending in the Supreme Court (`S-CON-016`). The pack applies the notification by default and records any contrary position with its advice reference.
+- **Land value** is deemed one-third of the total and actual land value may not be used under the notification (`S-CON-015`). A High Court has read this down where actual value is ascertainable and the appeal is pending in the Supreme Court (`S-CON-016`). [core] The tax engine applies the notification by default and records any contrary position with its advice reference.
 - **80% rule.** At least 80% of inputs and input services, leaving out development rights, long-term lease, FSI, electricity, diesel, petrol and gas, must come from registered suppliers (`S-CON-008`). Shortfall is taxed at 18% under reverse charge (`S-CON-009`); cement from unregistered persons is taxed at the cement rate (`S-CON-010`). Accounts are project-wise and the year's shortfall goes into a return no later than June's (`S-CON-011`).
 - **TDR and FSI.** For residential units booked before completion or first occupation the supply is exempt; on unbooked units it is 18% capped at 1% or 5% of unit value; for commercial units 18% (`S-CON-012`). The promoter pays by reverse charge (`S-CON-013`), at completion or first occupation for unbooked residential units (`S-CON-014`).
 - **Completed property.** Sale of land is outside GST, and so is sale of a building unless it is a taxable construction service (`S-CON-017`).
@@ -389,26 +393,26 @@ Contractors typically run several sites under one State registration; a site in 
 
 ## Pain points and tools in use today
 
-Context only. Zoho Books offers fixed-cost and staff-hour project billing and ERPNext computes billing and costing from time and rates (`08-097`, `08-203`). Whether either handles measurement books, retention or project accounts was not examined. Common practice, not sourced: RA bills are prepared in spreadsheets and deductions are booked only when the money arrives, so retention and tax credits drift. Added in audit as the reviewer's judgement, not researched: site cash is sent as a lump and its vouchers arrive weeks later; cement and steel issued are never compared with the work measured; and labour gangs are paid weekly advances that are not netted off their bills. SEC-CON-R-048 to SEC-CON-R-050 answer these.
+Context only. Zoho Books offers fixed-cost and staff-hour project billing and ERPNext computes billing and costing from time and rates (`08-097`, `08-203`). Whether either handles measurement books, retention or project accounts was not examined. A [contractor using Vyapar](https://play.google.com/store/apps/details?gl=IN&hl=en_IN&id=in.android.vyapar) reports spreadsheet work for project profit (`D-CON-001`). An [ERPNext user](https://discuss.frappe.io/t/retention-money/127161) asks how to track a holdback (`D-CON-005`). Neither establishes how often deductions are lost. Added in audit as the reviewer's judgement, not researched: site cash is sent as a lump and its vouchers arrive weeks later; cement and steel issued are never compared with the work measured; and labour gangs are paid weekly advances that are not netted off their bills. SEC-CON-R-048 to SEC-CON-R-050 answer these.
 
 ## What the pack contains
 
-| Capability | Provided by | Kind of artefact | Priority |
+| Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Project dimension, costing, budgets | Fixed assets and projects module | Module | Day one |
-| Chart overlay for contracts and development | Sector pack | Chart overlay | Day one |
-| BOQ, measurement, RA bill | Sector pack on selling | Master extension, document template | Day one |
-| Deduction split on receipt | Sector pack on open items | Posting rule | Day one |
-| Retention, advance and guarantee registers | Sector pack | Register | Day one |
-| Sub-contractor bills and retention | Sector pack on buying | Posting rule | Day one |
-| GST rates for works and residential schemes, 80% tracker | India pack plus sector pack | Rule-pack parameter, report | Day one for contractors; next for developers |
-| Unit inventory, booking and demand | Sector pack | Master extension, document template | Next |
-| RERA account and withdrawal working | Sector pack | Register, report | Next |
-| Percentage of completion and tax book | Sector pack | Posting rule, report | Next |
-| Cess and labour registers | India pack, payroll module | Register | Next |
-| Bank feeds for project accounts | Core | Integration | Day one |
-| RERA portal filing support | Sector pack | Integration | Later |
-| Billing and deduction-matching agent | Sector pack | Agent skill | Next |
+| Project dimension, costing, budgets | [module: assets and projects] | Standard settings | Day one |
+| Chart overlay for contracts and development | [core] | Chart overlay | Day one |
+| BOQ, measurement, RA bill | [module: trade] [module: assets and projects] | Pack labels and document template | Day one |
+| Deduction split on receipt | [core] | Pack deduction labels | Day one |
+| Retention, advance and guarantee registers | [core] | Register | Day one |
+| Sub-contractor bills and retention | [core] [module: trade] | Pack terms | Day one |
+| GST rates for works and residential schemes, 80% tracker | [core] | Rule-pack parameter, report | Day one for contractors; next for developers |
+| Unit inventory, booking and demand | [core] [module: assets and projects] | Field definitions, document template | Next |
+| RERA account and withdrawal working | [core] | Register, report | Next |
+| Percentage of completion and tax book | [core] [module: assets and projects] | Pack policy and report | Next |
+| Cess and labour registers | [core] [module: payroll and HR] | Register | Next |
+| Bank feeds for project accounts | [core] | File map | Day one |
+| RERA portal filing support | [core] | Pack format | Later |
+| Billing and deduction-matching agent | [core] | Pack template | Next |
 
 ## Requirements
 
@@ -421,16 +425,16 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-CON-R-001 | A contract must hold value, BOQ, retention rate and cap, advance terms, escalation formula, defect-liability period and guarantees, each version dated. | Design decision: bills depend on the terms in force. |
 | SEC-CON-R-002 | An RA bill must show, per BOQ item, previous, current and cumulative quantity and amount, computed from approved measurements by default. Billing a measurement not yet approved is a check at level ask for a reason. [decision SWEEP-SEC3-11] | Design decision: cumulative billing avoids double claims. |
 | SEC-CON-R-003 | Cumulative quantity above the approved BOQ quantity, with no approved variation to cover it, must be a check at level warn. [decision SWEEP-SEC3-12] | Design decision: control of excess billing. |
-| SEC-CON-R-004 | A certified amount lower than claimed must post only the certified amount and keep the difference as an unbilled claim memo. | `S-CON-035` |
+| SEC-CON-R-004 | When certification is below the claim, default the invoice to the certified amount and keep the difference as an unbilled claim memo. Warn on a different billing basis. Assess earnings independently. | `S-CON-035` |
 | SEC-CON-R-005 | Line amounts must round to paise and the invoice total by the core round-off setting. | Design decision: consistent with core. |
-| SEC-CON-R-006 | [India] The RA bill invoice must be for the gross certified work; deductions must never reduce taxable value. | Design decision: deductions are payments, not price reductions. |
+| SEC-CON-R-006 | [India] Default the RA invoice to gross certified work. Warn if settlement deductions reduce taxable value and show the tax difference. Record a genuine price change separately. | Design decision: deductions are payments, not price reductions. |
 | SEC-CON-R-007 | Escalation must be a separate line or debit note computed from the contract formula and dated index values, and a reduction must be a credit note. | `01-069` |
 
 ### Retention, advances and guarantees
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-CON-R-008 | Retention must be computed from the contract rate and cap and moved to a retention receivable with release condition and expected date. | `S-CON-032` |
+| SEC-CON-R-008 | Retention must be computed from the contract rate and cap and aged by release condition and expected date. Keep a conditional right in contract assets until it becomes unconditional (J021). Split an unconditional right once at billing (J020) or on later advice if previously unsplit (J055). | `S-CON-032` |
 | SEC-CON-R-009 | Retention is released against a recorded certificate or event, and aged separately from trade dues. Releasing it without one must be a check at level warn. [decision SWEEP-SEC3-13] | `S-CON-032` |
 | SEC-CON-R-010 | An advance received must be held as a liability and recovered at the contract rate from each bill, never below zero, with the balance shown on the bill. | Design decision: recovery is contractual. |
 | SEC-CON-R-011 | [India] Tax paid on an advance for services must be adjusted against the invoice that absorbs it, and reported in the advance-adjustment table. | `01-044`, `11-075`, `11-077` |

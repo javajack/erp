@@ -5,7 +5,9 @@ sidebar:
   order: 25
 ---
 
-This page specifies the printing and packaging sector pack. A sector pack is configuration and thin additions on the shared finance core: it never changes the kernel. The law is stated as on 27 December 2026. Statutory numbers are rule-pack parameters; current values are shown with their claim ids.
+[pack] SEC-PRT requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. See [operation owners](#what-the-pack-contains) for [module: trade], [module: inventory], [module: manufacturing]. Apply the [layer map](/product/layer-map/) across channels.
+
+This page specifies the printing and packaging sector pack. A sector pack is configuration on the shared finance core: it never changes the kernel. The law is stated as on 27 December 2026. Statutory numbers are rule-pack parameters; current values are shown with their claim ids.
 
 Terms used on this page:
 
@@ -321,7 +323,7 @@ A registered buyer of plastic or metal scrap from a registered seller may also h
 
 ### Inverted duty and refund
 
-Carton converters buy board at 18% and sell cartons at 5% (`S-PRT-012`, `S-PRT-016`), so credit piles up. Rule 89(5) gives the refund formula, and since 1 November 2026 credit on input services availed from that date counts too (`01-305`). A provisional 90% applies to eligible claims (`01-302`). The capital goods part starts separately and must not be assumed. The pack computes inversion from actual rates.
+Carton converters buy board at 18% and sell cartons at 5% (`S-PRT-012`, `S-PRT-016`), so credit piles up. Rule 89(5) gives the refund formula, and since 1 November 2026 credit on input services availed from that date counts too (`01-305`). A provisional 90% applies to eligible claims (`01-302`). The capital goods part starts separately and must not be assumed. [core] The tax engine computes inversion from actual rates.
 
 ### Documents, e-invoice, place of supply and movement
 
@@ -419,22 +421,22 @@ Printing groups often run a factory, a city booking office and a second unit, so
 
 ## What the pack contains
 
-| Capability | Provided by | Artefact kind | Priority |
+| Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Ledger, parties, open items, GST returns | Core and India module | Core | Day one |
-| Goods, service and job work classification on order lines | Sector pack | Rule-pack decision table | Day one |
-| Estimate, order, advance and job card | Sector pack | Document types, workflow | Day one |
-| Paper, board and film attributes and reel stock | Inventory module plus pack fields | Master fields | Day one |
-| Customer material and job worker registers | Job work module | Stock locations, reports | Day one |
-| Exempt and common credit reversal | India module | Rule pack | Day one |
-| MSME due date and interest | India module | Rule pack, report | Day one |
-| Wastage norms and abnormal loss | Sector pack | Parameters, posting rule | Next |
-| Inverted duty refund working | India module | Report | Next |
-| Publishing: titles, returns and royalty | Sector pack | Masters, calculation, documents | Next |
-| Election and statutory print registers | Sector pack | Register, checklist | Next |
-| Plastic packaging quantity capture | Sector pack | Item attributes, report | Next |
-| Area-based flex estimating and site work | Sector pack | Pricing rule | Later |
-| Print on demand order integration | Integration | Connector | Later |
+| Ledger, parties, open items, GST returns | [core] | Standard settings | Day one |
+| Goods, service and job work classification on order lines | [core] [module: trade] | Classification parameters | Day one |
+| Estimate, order, advance and job card | [core] [module: trade] [module: manufacturing] | Order and job templates | Day one |
+| Paper, board and film attributes and reel stock | [module: inventory] | Master fields | Day one |
+| Customer material and job worker registers | [module: manufacturing] | Stock locations, reports | Day one |
+| Exempt and common credit reversal | [core] | Rule references | Day one |
+| MSME due date and interest | [core] | Rule references, report | Day one |
+| Wastage norms and abnormal loss | [core] | Parameters, account bindings | Next |
+| Inverted duty refund working | [core] | Report | Next |
+| Publishing: titles, returns and royalty | [core] [module: trade] | Master fields, parameters, templates | Next |
+| Election and statutory print registers | [core] | Register, checklist | Next |
+| Plastic packaging quantity capture | [core] | Item attributes, report | Next |
+| Area-based flex estimating and site work | [core] | Pricing parameters | Later |
+| Print on demand order integration | [core] | File map | Later |
 
 The pack builds on the [posting engine](/core/posting-engine/), [external subledgers](/core/external-subledgers/), [pack architecture](/compliance/pack-architecture/) and [rule packs](/adaptability/rule-packs/).
 

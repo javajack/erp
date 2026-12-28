@@ -5,6 +5,8 @@ sidebar:
   order: 9
 ---
 
+[core] Finance workflow. Operational inputs follow the [module contract](/modules/module-contract/) or the assigned feed.
+
 Reports are views over the ledger, open items and stored tax lines. Nothing is recomputed from scratch in a report, so the same question always gives the same number.
 
 The exact layouts of the accounting reports are specified separately: [financial statements by entity type](/reports/financial-statements/) (trial balance, balance sheet, profit and loss, cash flow, in statutory and customary Indian formats) and [books, registers, outstanding and ageing](/reports/books-and-registers/).
@@ -86,7 +88,7 @@ Return preparation is a reporting exercise with a statutory schema as the layout
 
 - A report definition must support three kinds of line: lines that select accounts by their attributes, lines computed from other lines by their codes, and layout lines (blank, section break, column break). [gap GP-A-033] Account classifications used by definitions must be stable codes. [gap GP-A-033]
 - Every line that selects accounts must state its measure (opening balance, closing balance, or movement as debits less credits) and its sign presentation. [gap GP-A-034]
-- Saving a definition, including one imported or shipped by a pack, must be refused for a badly formed, duplicate or reserved line code, a missing measure or formula, a reference to an unknown line, a circular reference, or an invalid formula or account filter. [gap GP-A-035] A line code starts with a letter and holds only letters, digits and underscores. The refusal lists every error. [gap GP-A-035]
+- Save incomplete or imported definitions as distinct drafts (SWEEP-WF-28). Enforce data grants even on a preview. [review S3-51] Warn on a badly formed, duplicate or reserved line code, a missing measure or formula, a reference to an unknown line, a circular reference, or an invalid formula or account filter. [gap GP-A-035] A line code starts with a letter and holds only letters, digits and underscores. List every error. Offer the last working version or show unresolved cells and dependent totals as errors. Never execute untrusted formulas. [review S3-51] [gap GP-A-035]
 - Report definitions are versioned and effective-dated; a change creates a new version. A report uses one version for all its columns: the one effective on the end date of its current period. [gap GP-C-030] Each issued statement must record the definition version it used, and as-known-on reporting must apply to definitions as well as entries. [gap GP-C-030]
 - A custom function used by a report must be registered, read-only and run within the caller's scopes. An unregistered function is refused. [gap GP-A-039]
 
@@ -102,6 +104,14 @@ Return preparation is a reporting exercise with a statutory schema as the layout
 
 - A statement definition must be checked for coverage: every balance in scope is counted exactly once, or its account is listed as unmapped or double-mapped. An account split between two lines, such as current and non-current, is not double-mapped. [gap GP-A-036] A statutory report must show that list and must never drop an amount silently. [gap GP-A-036]
 - By default, income and expense measures must leave out year-end [closing journals](/workflows/period-close/#year-end), while their transfer to equity is included. An option gives the post-closing view. [gap GP-A-038]
+
+### Reproducing a report
+
+[review S3-52] Return the definition, business range, record cut-off, source positions, currency, layers, scope, filters and mapping versions with a report ID. Pin drill, totals, export and stable keyset cursors to that snapshot. Display projection lag and offer a refresh as a new run. Compare a late posting before and after refresh. Isolate caches by tenant and effective permissions. Recheck rights on every page, delivery, link and evidence fetch. Invalidate a cursor on scope change. Escape formula-like source text in spreadsheets. Expose only trusted report formulas.
+
+### Daily and month-end views
+
+[review S3-52] Give the owner a phone list of cash discrepancies, disputed deductions, overdue claims, missing proof, expiring credit and projected shortfalls with amount, age, owner and one next action. Open the same exception in the accountant's reconciliation queue. Compare quote, booked cost, unbilled commitments, estimate to complete and margin by job, site or route. Label provisional freight and labour. Reconcile allocated shares back to source. Export scoped customer, lender and funder evidence with missing items, revision and delivery history.
 
 ## Requirements
 

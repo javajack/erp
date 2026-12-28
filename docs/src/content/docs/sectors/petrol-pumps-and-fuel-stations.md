@@ -5,6 +5,8 @@ sidebar:
   order: 16
 ---
 
+[pack] SEC-PET requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. See [operation owners](#what-the-pack-contains) for [module: trade], [module: inventory], [module: point of sale], [module: payroll and HR]. Apply the [layer map](/product/layer-map/) across channels.
+
 Law is stated as on 27 December 2026. Every statutory figure is a rule-pack parameter with an effective date. Prices, costs and quantities in the worked examples are illustrations, not market figures.
 
 Terms used on this page:
@@ -339,24 +341,24 @@ Professional tax and labour levies on staff come from the payroll module and Sta
 
 ## What the pack contains
 
-| Capability | Provided by | Artefact | Priority |
+| Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Ledger, open items, banking, GST returns | Core | Posting rules | Day one |
-| Fuel accounts | Sector pack | Chart overlay | Day one |
-| Tank, nozzle, shift, vehicle fields | Sector pack | Master extension | Day one |
-| Shift settlement | Sector pack on point of sale module | Posting rule, register | Day one |
-| Tank stock, dip, density | Inventory module plus sector pack | Register, report | Day one |
-| Credit and fleet customers | Core and sector pack | Master extension, document template | Day one |
-| Lubricant and store sales | Point of sale and selling modules | Document template | Day one |
-| OMC account reconciliation | Sector pack | Integration, report | Day one |
-| Rule 42 working | Core tax engine with sector parameters | Rule-pack parameter, report | Day one |
-| State VAT rates and returns | State packs | Rule-pack parameter, report | Day one for chosen States |
-| Loss allowance and variation | Sector pack | Rule-pack parameter, report | Day one |
-| Licence and verification calendar | Sector pack | Register | Next |
-| Forecourt automation and tank gauge feed | Sector pack | Integration | Next |
-| CNG agency accounting | Sector pack | Posting rule | Next |
-| Payroll for shift staff | Payroll module | Posting rule | Next |
-| Statement matching and variation explanation | Sector pack | Agent skill | Later |
+| Ledger, open items, banking, GST returns | [core] | Account bindings | Day one |
+| Fuel accounts | [core] | Chart overlay | Day one |
+| Tank, nozzle, shift, vehicle fields | [core] [module: inventory] [module: point of sale] | Field definitions | Day one |
+| Shift settlement | [core] [module: point of sale] | Account bindings, register | Day one |
+| Tank stock, dip, density | [module: inventory] | Register, report | Day one |
+| Credit and fleet customers | [core] | Field definitions, document template | Day one |
+| Lubricant and store sales | [module: trade] [module: point of sale] | Document template | Day one |
+| OMC account reconciliation | [core] | File map, report | Day one |
+| Rule 42 working | [core] | Rule-pack parameter, report | Day one |
+| State VAT rates and returns | [core] | Rule-pack parameter, report | Day one for chosen States |
+| Loss allowance and variation | [core] | Rule-pack parameter, report | Day one |
+| Licence and verification calendar | [core] | Register | Next |
+| Forecourt automation and tank gauge feed | [core] | File map | Next |
+| CNG agency accounting | [core] | Account bindings | Next |
+| Payroll for shift staff | [module: payroll and HR] | Account bindings | Next |
+| Statement matching and variation explanation | [core] | Job template | Later |
 
 ## Requirements
 

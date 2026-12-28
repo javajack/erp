@@ -5,12 +5,14 @@ sidebar:
   order: 5
 ---
 
+[core] Capitalisation and journal treatment. [module: assets and projects] The [asset register](/modules/assets-and-projects/) owns records, components and runs. With the switch off use [external values](/core/external-subledgers/) or supported journals.
+
 ## Lifecycle
 
 ~~~mermaid
 flowchart LR
   B[Purchase bill or project cost] --> W[Capital work in progress]
-  W --> C[Capitalise: put to use]
+  W --> C[Capitalise when ready for use]
   B --> C
   C --> D[Depreciate each period]
   D --> T[Transfer between branches or entities]
@@ -23,7 +25,7 @@ flowchart LR
 | Group | Fields |
 |---|---|
 | Identity | Asset number, description, category, tag or serial, photos, location, custodian, branch, dimensions |
-| Acquisition | Supplier bill links, cost components (price, freight, installation, non-creditable tax, borrowing cost where capitalised), date acquired, date put to use |
+| Acquisition | Supplier bill links, cost components (price, freight, installation, non-creditable tax, borrowing cost where capitalised), date acquired, available-for-use date with evidence and separate put-to-use date [review S3-41] |
 | Books (per layer) | Method, useful life or rate, residual value, depreciation start, accumulated depreciation, carrying amount |
 | Tax | Input credit taken and its conditions; tax-law block or class |
 | Other | Insurance, warranty, maintenance contract, pledge to a lender, grant received |
@@ -55,6 +57,12 @@ The difference between statutory and tax depreciation feeds the deferred-tax com
 | Scrap or write-off | As sale with nil proceeds; credit reversal where law requires |
 | Grant related to an asset | Deferred income or reduction of cost per policy |
 
+### Component and block roll-forward
+
+[review S3-42] Keep original cost, subsequent expenditure, impairment, depreciation and proceeds by component. Split replacements from repairs and derecognise the replaced component. For cost 120 with depreciation 70 and net proceeds before tax 40, Dr buyer 40 plus GST, Dr accumulated depreciation 70, Dr loss 10, Cr asset 120 and Cr output GST as billed. Test S20 for any separate tax difference, S22 for buyer deductions and P35 for installation costs.
+
+Serialize by asset, layer and period, and by block for tax. Split qualifying additions by use date. Show opening block, additions, disposal adjustments, remaining basis and pack result. Flag exhausted or empty blocks for disposal review. Post annual charge less unreversed provisional charges. On changed estimates show revised future releases. On late disposals reverse excess depreciation by linked adjustment. Tie each layer separately to its ledger.
+
 ## Controls and reports
 
 - Capitalisation threshold and category rules decide asset versus expense at bill coding.
@@ -68,13 +76,15 @@ The difference between statutory and tax depreciation feeds the deferred-tax com
 
 Where the applicable standard requires lessee accounting on the balance sheet, a lease schedule creates the right-of-use asset, lease liability, interest and depreciation entries. Entities not required to do so book rent as an expense. The choice is a setting on the entity with the standard as its default.
 
+[review S3-43] For a simple capitalised lease Dr right-of-use asset, Cr lease liability at initial measured value. For each instalment Dr liability principal and interest expense, Cr bank net and Cr applicable withholding. Post eligible invoiced GST separately against payable and depreciate the asset separately. Match rent invoices to the same schedule. Version modifications with an explicit remeasurement difference and termination gain or loss. Show the expense route and the standard-based warning on deviation.
+
 ## Detailed rules
 
 A holder of the permission [change accounting configuration](/multi-entity/access-and-approvals/#change-accounting-configuration) sets, per asset category, whether bills create assets and whether units are grouped; each change is dated and audited [decision CORE-7].
 
 ### From bill to asset
 
-- Posting a capital bill line in a category that creates assets must create draft assets linked to the bill and the line: one per unit, or one for the line where the category groups them. Without grouping the quantity must be a whole number, and a location is required. A draft asset has depreciation off until it is capitalised. For other categories the user is told to create the asset. [gap GD-A-039]
+- Posting a capital bill line in a category that creates assets must create draft assets linked to the bill and the line: one per unit, or one for the line where the category groups them. Warn on fractional units without grouping or missing location. Offer a grouped provisional asset or unassigned location. Key units by source line and ordinal across feeds and retries. [review S3-41] A draft asset has depreciation off until it is capitalised. For other categories the user is told to create the asset. [gap GD-A-039]
 - A return that leaves the quantity kept (original, less earlier returns, less this one) below the quantity held by draft and capitalised assets of that line is allowed, as a check at level ask for a reason by default. The message names the linked assets, and they show on the exception list for disposal or adjustment. The override is recorded (who, when, what the check said, the reason) and shown on the exception list. An entity may raise or lower the level [gap GD-A-039] [decision SWEEP-R4-14]
 - Cancelling the bill while a linked asset has posted journals is allowed, as a check at level ask for a reason by default. The linked assets show on the exception list for disposal or adjustment, and the override is recorded. Their posted journals are not edited or deleted; they are corrected by a reversal or a disposal. A draft asset created by the bill is removed with it, and one created by hand only loses its link to the bill [gap GD-A-039] [decision SWEEP-R4-14]
 

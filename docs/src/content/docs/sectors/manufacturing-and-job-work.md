@@ -5,9 +5,13 @@ sidebar:
   order: 7
 ---
 
-This pack sits on the finance core and the [manufacturing module](/domain-specs/manufacturing/). The module owns bills of material (BOM, the list of inputs and outputs for a product), work orders, job cards and the stock movements. This page adds what an Indian factory needs on top: statutory job-work tracking, costing norms, rule-pack parameters, registers and reports.
+[pack] SEC-MFG requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. See [operation owners](#what-the-pack-contains) for [module: inventory], [module: manufacturing], [module: assets and projects]. Apply the [layer map](/product/layer-map/) across channels.
+
+This pack sits on the finance core and the [manufacturing module](/modules/manufacturing/). The module owns bills of material (BOM, the list of inputs and outputs for a product), work orders and job cards. It sends movement facts to the kernel. This page adds what an Indian factory needs on top: statutory job-work tracking, costing norms, rule-pack parameters, registers and reports.
 
 Terms used here. The **principal** owns goods and sends them for processing. The **job worker** processes goods belonging to another registered person. **WIP** is work in progress. An **absorbed overhead** is factory overhead charged into the cost of output. A **challan** is a delivery document that moves goods without a sale.
+
+[Build guide for manufacturing and job work](/sectors/deep-dives/manufacturing-and-job-work/)
 
 ## Who this covers
 
@@ -122,7 +126,7 @@ Branch or unit, cost centre (production line, machine group, utility, stores), p
 
 ### Power, fuel and overhead allocation
 
-Electricity is exempt from GST, so there is no GST credit on the energy charge (`S-MFG-036`). The pack books power to utility cost centres and allocates by sub-meter reading, machine hours or a fixed ratio. The fixed portion (demand charge) goes into fixed overhead and follows the normal-capacity rule; the energy portion is variable overhead.
+Electricity is exempt from GST, so there is no GST credit on the energy charge (`S-MFG-036`). [core] The posting engine books power to utility cost centres and allocates by sub-meter reading, machine hours or a fixed ratio. The fixed portion (demand charge) goes into fixed overhead and follows the normal-capacity rule; the energy portion is variable overhead.
 
 ### Tools, dies and moulds
 
@@ -156,14 +160,13 @@ Work order consumption.
 
 ### J3 Month-end overhead absorption
 
-Fixed overhead ₹1,20,000; normal capacity 12,000 units; actual 8,000. Absorbed is 8,000 x ₹10.
+Actual fixed overhead of ₹1,20,000 is already in expense. At normal capacity of 12,000 units and output of 8,000, absorb 8,000 × ₹10 through J148. The ₹40,000 balance stays in expense under [MFG-4](/modules/manufacturing/).
 
 | Account | Debit | Credit |
 |---|---:|---:|
 | Production WIP | ₹80,000 |  |
-| Unabsorbed overhead expense | ₹40,000 |  |
-| Factory overhead control |  | ₹1,20,000 |
-| **Total** | **₹1,20,000** | **₹1,20,000** |
+| Factory overhead recovery |  | ₹80,000 |
+| **Total** | **₹80,000** | **₹80,000** |
 
 ### J4 Completion with saleable scrap
 
@@ -225,7 +228,7 @@ Challan value ₹40,000 at 18%. Tax is dated back to the send-out date and inter
 
 ### J9 Job worker bills textile processing
 
-5% class. The customer material received is a quantity record only.
+5% class. The customer material received is a quantity record only. Record our own conversion cost separately and move that cost to cost of sales on delivery (J150).
 
 | Account | Debit | Credit |
 |---|---:|---:|
@@ -354,7 +357,7 @@ Job-work rates come from `gst.rate` by service class and date. On 27 December 20
 - **Reverse charge.** Metal scrap (`01-381`) and used cooking oil, plastic waste, tyre waste and e-waste (`01-282`) bought from unregistered persons.
 - **GST TDS on scrap.** Specified registered buyers of metal scrap from registered suppliers deduct under section 51 (`01-183`), extended to the other waste classes (`01-184`). The general rule applies above a ₹2.5 lakh contract value (`01-182`).
 - **Blocked and reversed credit.** Lost, stolen, destroyed, written-off goods, gifts and free samples lose credit (`04-388`, `11-009`). A sample that is a supply under Schedule I keeps it (`11-010`). Factory building works are largely blocked (`01-216`).
-- **Pending change.** The 57th Council recommended allowing credit on free samples and goods destroyed on expiry (`S-MFG-030`). The amendment Bill covers expired goods destroyed under law (`S-MFG-031`); it passed the Lok Sabha on 24 December 2026 and is not yet law (`S-MFG-032`). The pack applies the present block by default until a commenced provision exists. A person may override the computed figure with a reason, as the [tax engine](/core/tax-engine/#stored-once-never-recomputed) allows. [decision SWEEP-SEC3-4]
+- **Pending change.** The 57th Council recommended allowing credit on free samples and goods destroyed on expiry (`S-MFG-030`). The amendment Bill covers expired goods destroyed under law (`S-MFG-031`); it passed the Lok Sabha on 24 December 2026 and is not yet law (`S-MFG-032`). [core] The tax engine applies the present block by default until a commenced provision exists. A person may override the computed figure with a reason, as the [tax engine](/core/tax-engine/#stored-once-never-recomputed) allows. [decision SWEEP-SEC3-4]
 - **Capital goods.** No credit on tax that is also depreciated (`01-212`). Common capital goods are apportioned over five years (`01-230`). On sale, pay the higher of the reduced credit and tax on the sale price (`11-011`, `11-012`).
 - **Unpaid suppliers.** Credit is reversed if value and tax are unpaid after 180 days, and taken again on payment (`01-225`).
 - **Exports.** Supply under a letter of undertaking with refund of unused credit, or with tax paid where permitted (`01-293`). The undertaking is tendered for each financial year (`01-406`). Refunds follow `01-300` and `01-392`.
@@ -424,27 +427,27 @@ The common shape is factory, depot and outside job worker (see [organisation pat
 
 ## Pain points and tools in use today
 
-These notes are context, not a comparison. Tally documents job-work flows with material-out and material-in vouchers for principal and worker (`15-040`, `15-233`). ERPNext permits several consumption entries against a work order (`08-192`); a user issue reports negative finished-goods valuation after repost on particular versions (`15-173`, medium confidence). BUSY and TallyPrime show Udyam fields and MSME ageing (`06-265`, `06-320`). Common practice, not sourced: small units track job-work challans in spreadsheets and find lapsed ones at year end. Auditor judgement on 28 December 2026, not researched: the monthly stock statement for the bank is built by hand and does not agree with the books (SEC-MFG-R-051), and large customers pay net of debit notes that the factory learns of only from the payment advice (SEC-MFG-R-052).
+These notes are context, not a comparison. Tally documents job-work flows with material-out and material-in vouchers for principal and worker (`15-040`, `15-233`). ERPNext permits several consumption entries against a work order (`08-192`); a user issue reports negative finished-goods valuation after repost on particular versions (`15-173`, medium confidence). BUSY and TallyPrime show Udyam fields and MSME ageing (`06-265`, `06-320`). A [textile worker](https://www.reddit.com/r/IndiaBusiness/comments/1r8rlo6/managing_too_many_software_and_excel_in_textile/) reports repeated entry and mismatches across tools (`D-MFG-001`). This does not establish how often challans lapse. Auditor judgement on 28 December 2026, not researched: the monthly stock statement for the bank is built by hand and does not agree with the books (SEC-MFG-R-051), and large customers pay net of debit notes that the factory learns of only from the payment advice (SEC-MFG-R-052).
 
 ## What the pack contains
 
-| Capability | Provided by | Kind of artefact | Priority |
+| Capability | Operation owner | [pack] Configuration | Priority |
 |---|---|---|---|
-| Accounts and roles for stock, overhead, scrap, tools | Sector pack | Chart overlay | Day one |
-| BOM, work order, job card, subcontracting | Manufacturing module | Module | Day one |
-| Stock ledger and valuation | Inventory module | Module | Day one |
-| Job-work challan, clock, deemed supply | Sector pack on inventory | Master extension, posting rule, register | Day one |
-| ITC-04 preparation | India pack | Report | Day one |
-| GST rates, reverse charge, TDS, TCS parameters | India pack | Rule-pack parameter | Day one |
-| Micro and small due dates and interest | Core plus India pack | Rule, report | Day one |
-| Overhead absorption and variance | Sector pack | Posting rule, report | Next |
-| Scrap and by-product | Sector pack | Item class, posting rule | Day one |
-| Tool and mould register | Fixed assets module plus pack | Master extension, register | Next |
-| Export incentives and refunds | India pack | Register, posting rule | Next |
-| Cost records and audit statements | Sector pack | Report | Later |
-| Weighbridge and machine-meter feeds | Sector pack | Integration | Later |
-| Job-work ageing and reminder agent | Sector pack | Agent skill | Next |
-| Cost-sheet explanation agent | Sector pack | Agent skill | Later |
+| Accounts and roles for stock, overhead, scrap, tools | [core] | Chart overlay | Day one |
+| BOM, work order, job card, subcontracting | [module: manufacturing] | Standard settings | Day one |
+| Stock ledger and valuation | [core] [module: inventory] | Standard settings | Day one |
+| Job-work challan, clock, deemed supply | [core] [module: manufacturing] | Pack fields, clock settings and register | Day one |
+| ITC-04 preparation | [core] | Report | Day one |
+| GST rates, reverse charge, TDS, TCS parameters | [core] | Rule-pack parameter | Day one |
+| Micro and small due dates and interest | [core] | Rule references, report | Day one |
+| Overhead absorption and variance | [module: manufacturing] | Pack settings and report | Next |
+| Scrap and by-product | [module: inventory] [module: manufacturing] | Pack item class and valuation defaults | Day one |
+| Tool and mould register | [module: assets and projects] | Field definitions, register | Next |
+| Export incentives and refunds | [core] | Register, account bindings | Next |
+| Cost records and audit statements | [core] | Report | Later |
+| Weighbridge and machine-meter feeds | [core] [module: inventory] | Pack mapping | Later |
+| Job-work ageing and reminder agent | [core] | Pack template | Next |
+| Cost-sheet explanation agent | [core] | Pack template | Later |
 
 ## Requirements
 
@@ -456,7 +459,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 |---|---|---|
 | SEC-MFG-R-001 | [India] A job-work dispatch must be a custody movement to a job-worker location that keeps the goods in the principal's stock at unchanged value and posts no revenue or output tax. | `S-MFG-001`, `05-224` |
 | SEC-MFG-R-002 | [India] The system must generate the challan with the rule 55 fields and a series no longer than `gst.doc.serial_max_length`, and check both at level warn. If a mandatory field is missing or the number is too long, the movement still posts, the challan is marked incomplete and an exception asks for it to be completed. The user is told before anything a government system would reject is sent. [decision SWEEP-SEC3-27] | `01-068`, `S-MFG-007` |
-| SEC-MFG-R-003 | [India] Every dispatched line must carry a challan-lot identity, and every return, onward transfer, direct supply, loss or scrap must be allocated to such lots, oldest first unless the user picks one. | Design decision: the clock runs per dispatch. |
+| SEC-MFG-R-003 | [India] Every dispatched line must carry a challan-lot identity, and every return, onward transfer, direct supply, loss or scrap must be allocated to such lots internally, oldest first unless the user picks one. Warn on uncertain attribution and keep an unmatched quantity for review. Distinguish inferred allocations from evidence. The [ITC-04 manual](https://tutorial.gst.gov.in/userguide/inputtaxcredit/Manual_itc04.htm) allows original challan details to be omitted where one-to-one matching is impossible (`D-MFG-005`). | Design decision: the clock runs per dispatch. |
 | SEC-MFG-R-004 | [India] An onward transfer between job workers must keep the original send-out date and must not restart the clock. | `S-MFG-007` |
 | SEC-MFG-R-005 | [India] For direct dispatch from a supplier to the job worker the clock must start on the date of receipt by the job worker, which the user records. | `05-093` |
 | SEC-MFG-R-006 | [India] Limits must come from `gst.jobwork.return_limit` by goods class and date; moulds, dies, jigs, fixtures and tools must have no limit. | `S-MFG-001`, `S-MFG-002` |
@@ -490,7 +493,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-MFG-R-024 | By-products and scrap must be received at NRV and deducted from the main product cost; joint products must use a recorded allocation basis that can change only with an effective date and reason. | `S-MFG-016` |
 | SEC-MFG-R-025 | Standard cost may be used for issues and receipts only with variance accounts; at close the system must report the gap to actual and propose restating closing stock when it exceeds a set tolerance. | `S-MFG-017` |
 | SEC-MFG-R-026 | Closing stock must be tested against NRV per item; by default no write-down of materials is proposed when the linked finished product is expected to sell at or above cost; writing one down anyway is a check at level warn. [decision SWEEP-SEC3-32] | `S-MFG-018`, `04-052` |
-| SEC-MFG-R-027 | Backdated cost entries in an open period must revalue affected production entries through reverse-and-repost; for a closed period, an actor with the right to post there posts on the date, and for anyone else the difference posts in the first open period, linked to the original date, with a note. [decision SWEEP-SEC3-33] | Design decision: ledger never edits posted lines. |
+| SEC-MFG-R-027 | Backdated cost entries in an open period must revalue affected production entries through linked valuation adjustments under MOD-CTR-R-007 to MOD-CTR-R-010; for a closed period, an actor with the right to post there posts on the date, and for anyone else the difference posts in the first open period, linked to the original date, with a note. [decision SWEEP-SEC3-33] | Design decision: ledger never edits posted lines. |
 | SEC-MFG-R-028 | Valuation must round unit cost to six decimals and journal amounts to paise, with the residue posted to the last output line. | Design decision: keeps journals balanced and reproducible. |
 | SEC-MFG-R-029 | Power and fuel must be allocated to cost centres by a chosen basis (sub-meter, machine hours or ratio) with fixed and variable parts separate. | `S-MFG-014` |
 | SEC-MFG-R-030 | [India] The energy charge on an electricity bill carries no GST, so the system proposes no credit on it; a credit line entered against it is a check at level warn. | `S-MFG-036` |
