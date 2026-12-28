@@ -255,7 +255,7 @@ Each row owns every named parameter. Settings are versioned, dated and audited. 
 | [pack] imp.shipment_open_days, imp.unmapped_days, imp.alert_days, imp.margin_floor | 30 from shipment, 7 from debit or assessment, 7 before deadline, 0% gross margin | Owner |
 | [pack] imp.duty_tolerance, credit.tolerance, bank.tolerance | ₹1 per duty head, zero, zero. Compare absolute difference strictly above tolerance | Accounting admin |
 | [pack] detention.treatment, bankFees.treatment, recovery.treatment, credit.initial | Expense, expense, hold for evidence, pending | Accounting admin |
-| [core] Dated values · [pack] mappings for imp.boe.due, imp.boe.late_charge, imp.deferred, imp.warehouse.interest_free_days, imp.bond_term | Mode and origin calendar `S-IMP-003`, charge bands `S-IMP-004`, ordinary payment unless evidenced `S-IMP-005` `S-IMP-063`, 90 days and one year for ordinary goods `S-IMP-021` `S-IMP-022` | Dated rule publisher, CA reviews applicability |
+| [core] Dated values · [pack] mappings for imp.boe.due, imp.boe.late_charge, imp.deferred, imp.warehouse.interest_free_days, imp.bond_term | Mode and origin calendar, inland container depot on the day before arrival `S-IMP-064` `S-LGS-046`, charge bands `S-IMP-004`, ordinary payment unless evidenced and then monthly `S-IMP-005` `S-IMP-063`, interest 15% simple `S-LGS-043`, 90 days and one year for ordinary goods `S-IMP-021` `S-IMP-022` | Dated rule publisher, CA reviews applicability |
 | [core] Dated values · [pack] mappings for freight.fallback, insurance.fallback, air.cap, sws.base_rate, duties.byTariff, gst.rate | 20%, 1.125%, 20% of FOB respectively `S-IMP-011` to `S-IMP-013`, 10% on covered base `S-IMP-018`, notification and HSN tables. Unknown rates provisional | Dated rule publisher |
 | [core] Dated values · [pack] mappings for gst.rcm.self_invoice_days, IRN.coverage, AD.transition, form.route, scheme.target | Inherit India tables `01-059` `S-IMP-034` `S-IMP-035` `S-IMP-045` `S-IMP-046` and authorisation `S-IMP-057` `S-IMP-058` | Dated rule publisher, accountant supplies contract and certificate |
 | [pack] language, paper.map, report.group | User language then English, BoE and broker templates, shipment then item | User for view, integration admin for maps |
@@ -312,6 +312,12 @@ Design load per entity, to measure in pilots. Three locations, 20 named users, 4
 
 ## 14. Not verified and open questions
 
-- Validate broker evidence formats, deposit statements, courier processing and AD closure codes with a live firm. Direct portal, lender and insurer API access remains unconfirmed.
-- Obtain CA review for current tariff notifications, deferred classes, interest, scheme exceptions, service place and credit eligibility, treaty and forward accounting. Carry forward the [pack limitations](/sectors/importers-and-import-traders/#not-verified-and-open-questions).
-- Test whether competitor plans show sold-unit adjustments after a lock. Prices are listings. Quora did not yield a verified case. Pilot language, volumes, latency and cost of migration remain estimates.
+- Broker evidence formats, deposit statements, courier processing and AD closure codes are to be checked with a live firm (needs user research).
+- Direct portal, lender and insurer API access is unconfirmed, so files and manual entry must work alone (needs live access).
+- Import conditions attached to each duty exemption or scheme are entered from the authorisation, not assumed (needs adviser).
+- The place of supply and credit eligibility of foreign carrier and agent services follow the accountant's recorded decision (needs adviser).
+- Whether surcharge and cess are added to a treaty rate is argued both ways, so the default adds neither to a treaty rate, adds both to a domestic rate, and warns (unsettled law).
+- Forward contract entries are proposed to the accountant and never posted on their own (needs adviser).
+- Whether competitor plans show sold-unit adjustments after a lock is untested, and pilot language, volumes, latency and migration cost are estimates (needs user research).
+
+Settled on 28 December 2026: the duty posted is the one on the bill of entry, so a dated tariff table serves estimates only; deferred duty is due monthly (`S-LGS-048`) and late duty bears 15% simple interest (`S-LGS-043`). Treaty relief needs the residence certificate and Form No. 41 (`S-LIT-025`). Competitor prices are listings. A search of Quora gave no verified case. The [pack limitations](/sectors/importers-and-import-traders/#not-verified-and-open-questions) also apply.

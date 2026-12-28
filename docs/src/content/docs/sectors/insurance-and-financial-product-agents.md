@@ -227,14 +227,16 @@ The base is the same ₹1,00,000 as in journal 5, because AMC rates are exclusiv
 | Output CGST | | ₹3,600 |
 | Output SGST | | ₹3,600 |
 
-**13. Principal gives a trip worth ₹60,000 and collects the TDS in cash**
+**13. An insurer gives a trip worth ₹60,000 for business procured and collects the TDS in cash**
 
 | Account | Debit | Credit |
 |---|---|---|
 | Drawings or travel cost, by who travels | ₹60,000 | |
 | Rewards and incentives | | ₹60,000 |
-| TDS suffered | ₹6,000 | |
-| Bank | | ₹6,000 |
+| TDS suffered | ₹1,200 | |
+| Bank | | ₹1,200 |
+
+A reward for procuring insurance business is on the insurance commission row, at 2% for a non-company agent (`S-FIN-051`, `02-023`). The same trip from another principal, given as a benefit and not as commission, is on the benefit row at 10%, so ₹6,000 (`02-045`). Until 28 December 2026 this journal used 10% for every principal.
 
 **14. Common input credit of ₹9,000, of which the computed reverse-charge share is ₹5,400**
 
@@ -257,7 +259,7 @@ The base is the same ₹1,00,000 as in journal 5, because AMC rates are exclusiv
 | Mutual fund distributor to AMC | Distributor (forward charge) | No reverse charge entry found |
 | Authorised person to stock broker | Authorised person (forward charge) | No reverse charge entry found |
 
-"Insurance agent" takes its meaning from the Insurance Act (`S-FIN-003`). Whether a POSP falls within it was not confirmed. The pack holds it as a parameter for the accountant to set.
+"Insurance agent" takes its meaning from the Insurance Act (`S-FIN-003`). Whether a POSP falls within it was not confirmed. The pack holds it as a parameter for the accountant to set. An unset value never stops a document.
 
 ### Registration
 
@@ -274,11 +276,11 @@ A registered supplier shows reverse-charge invoices in GSTR-1 with the indicator
 
 ### Individual life and health policies
 
-Since 22 September 2025 individual life and health insurance is exempt from GST (`S-FIN-048`). This exempts the premium, not the commission: the agent or broker's service is still taxed, and the insurer cannot take credit of it (`S-FIN-048`). [core] The tax engine must not treat commission on an exempt policy as exempt.
+Since 22 September 2025 life and health insurance is exempt from GST where the insured is an individual or an individual with family (`S-LGS-089`, `S-FIN-048`). Group cover, employer cover included, is taxed at 18%. This exempts the premium, not the commission: the agent or broker's service is still taxed, and the insurer cannot take credit of it (`S-FIN-048`). [core] The tax engine must not treat commission on an exempt policy as exempt.
 
 ### Input credit
 
-For reversal, supplies on which the recipient pays under reverse charge count as exempt supplies (`S-FIN-004`). An agent with both kinds of income can therefore claim only part of its common credit. The core tax engine's apportionment must treat them so. Passenger vehicle, food and life or health insurance credits are generally blocked (`01-214`, `01-215`).
+For reversal, supplies on which the recipient pays under reverse charge count as exempt supplies (`S-FIN-004`). An agent with both kinds of income can therefore claim only part of its common credit. The core tax engine's apportionment must treat them so. The yearly recalculation is due before the return for the September after the year (`S-LGS-099`). Passenger vehicle, food and life or health insurance credits are generally blocked (`01-214`, `01-215`).
 
 ### Mutual fund commission from April 2026
 
@@ -294,16 +296,18 @@ The 6% service scheme needs turnover of ₹50 lakh or less (`01-013`). A scheme 
 
 | Commission | Provision | Rate and threshold |
 |---|---|---|
-| Insurance commission | Section 393(1) (old 194D) | 2% non-company, 10% domestic company (`02-023`); above ₹20,000 (`02-024`) |
+| Insurance commission, including a cash or kind reward for procuring insurance business (`S-FIN-051`) | Section 393(1) (old 194D) | 2% non-company, 10% domestic company (`02-023`); above ₹20,000 (`02-024`) |
 | Other commission or brokerage | Section 393(1) (old 194H) | 2%, above ₹20,000 (`02-025`) |
-| Rewards and benefits | Section 393(1) (old 194R) | 10%, above ₹20,000 (`02-045`) |
+| Other rewards and benefits | Section 393(1) (old 194R) | 10%, above ₹20,000 (`02-045`) |
 | No valid PAN | Section 397(2) | Higher rate (`02-113`) |
 
-The definition of commission in the Act excludes securities in one of its three limbs (`S-FIN-009`). Whether tax applies to an AP's brokerage share is a point for the accountant; [core] the [feed inbox](/core/external-subledgers/) keeps the principal's statement as received, and the settlement matcher computes no expected amount unless the entity sets one [decision OPUS-17].
+The definition of commission in the Act excludes securities in one of its three limbs (`S-FIN-009`). The exclusion sits in the limb on assets, not in the limb on services, so whether tax applies to an AP's brokerage share can be argued both ways and is a point for the accountant. The default expects no deduction and posts whatever the broker's statement shows; [core] the [feed inbox](/core/external-subledgers/) keeps the principal's statement as received, and the settlement matcher computes no expected amount unless the entity sets one [decision OPUS-17].
 
 A resident individual may file a nil-deduction declaration covering insurance commission in Form 121 (`02-105`, `02-285`). A lower-deduction certificate is applied until it expires (`02-112`).
 
 ### Tax the agent deducts
+
+Tax is worked on the amount without GST where the GST is shown separately (`S-LIT-004`, `S-LIT-002`); otherwise the whole amount is the base. The payment that takes the year's total above ₹20,000 carries the tax on the earlier payments too.
 
 On sub-agent payouts, where the agent is a specified person: any person other than a small individual or HUF, and an individual or HUF whose previous year business exceeded ₹1 crore or profession ₹50 lakh (`02-021`). Deposit is due within seven days of month end, March by 30 April (`02-096`).
 
@@ -317,10 +321,10 @@ Agency business and commission are excluded from presumptive business taxation (
 |---|---|---|
 | IRDAI | Agency code, one insurer per line, conduct rules | `S-FIN-011`, `S-FIN-012`, `S-FIN-013` |
 | IRDAI | Broker: letterhead fields; broker remuneration and agency commission never on the same insurance | `S-FIN-016`, `S-FIN-018` |
-| IRDAI | Brokers and corporate agents: registration continues on an annual fee; three-year certificates to be replaced before 31 January 2027 (late by 31 March 2027) | `S-FIN-047` |
+| IRDAI | Brokers and corporate agents: registration continues on an annual fee; three-year certificates to be replaced before 31 January 2027 (late by 31 March 2027). The yearly fee is reported as the higher of ₹10,000 and 0.04% of the previous year's commission and other receipts from insurers; it is a parameter until the gazette is loaded | `S-FIN-047`, `S-FIN-052` |
 | IRDAI | Salesperson tagging on proposals, policies and certificates from 1 January 2027 | `S-FIN-046` |
 | Insurance Act | No rebate of commission or premium to the customer; penalty up to ₹10 lakh | `S-FIN-045` |
-| RBI, through the lender | From 1 January 2027 direct selling agents are listed by the lender and follow its code of conduct, including contact hours | `S-FIN-049` |
+| RBI, through the lender | From 1 January 2027 direct selling agents are listed by the lender and follow its code of conduct, including contact hours. The start date is from the RBI press release; the duties are a checklist from a summary | `S-LIT-050`, `S-FIN-049` |
 | IRDAI | Commission now includes remuneration and reward (`S-FIN-019`); power to set limits restored by the 2025 Act (`S-FIN-020`), in force from 5 February 2026 (`S-FIN-021`) | |
 | AMFI and SEBI | ARN and EUIN; trail only; own investments excluded; tagline | `S-FIN-022` to `S-FIN-025` |
 | AMFI | Annual self-certification by 30 June, else commission withheld and after 30 September forfeited | `S-FIN-026` |
@@ -332,7 +336,8 @@ Agency business and commission are excluded from presumptive business taxation (
 - Mutual fund money and units move directly between investor and fund; distributors must not pool them (`S-FIN-034`).
 - An AP may not receive or pay money or securities in its own name (`S-FIN-035`), is paid only by the broker and must not charge clients (`S-FIN-036`).
 - Distributors must not rebate commission (`S-FIN-028`).
-- For insurance agents and DSAs no rule on handling premiums or borrower money was confirmed from a primary source. Design decision: by default [core] the posting engine books no client money for them either; recording such a receipt is a check at level ask for a reason by default. [decision SWEEP-SEC5-29]
+- An insurance agent who collects a premium must pass it to the insurer in full, without deducting commission, within 24 hours, excluding bank and postal holidays (`S-FIN-050`). The receipt shows that deadline.
+- For DSAs no rule on handling borrower money was confirmed from a primary source. Design decision for agents and DSAs: by default [core] the posting engine books no client money for them either; recording such a receipt is a check at level ask for a reason by default. [decision SWEEP-SEC5-29]
 
 ### Mutual fund specifics
 
@@ -364,7 +369,7 @@ Context only.
 - Statements arrive in different formats and matching is done by hand, so money goes missing (`S-FIN-040`, a vendor's claim).
 - Loan clawback windows run from disbursement and are set agreement by agreement (`S-FIN-038`); sub-DSA splits are recalculated per lender and product (`S-FIN-039`).
 - Insurance brokers and corporate agents face the registration changeover and salesperson tagging in early 2027 (`S-FIN-046`, `S-FIN-047`).
-- IRDAI is reported to have consulted on new commission limits in 2026; nothing final was confirmed. Treat commission rates as data, not code.
+- IRDAI consulted on new commission limits in September 2026; no final regulation was found, so the proposed limits are held switched off (`S-AUT-033`). Treat commission rates as data, not code.
 - Auditor judgement on 28 December 2026, not researched: a mutual fund distributor must raise a GST invoice on every AMC each month before its cut-off or lose the add-on, and does it by hand from the registrar's statement (SEC-FIN-R-049).
 
 ## What the pack contains
@@ -444,11 +449,11 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-FIN-R-031 | [India] Expected TDS must be computed from section, payee type, PAN and certificate, on the value excluding GST shown separately. | `02-023`, `02-025`, `02-113`; Design decision: matches how principals show GST separately |
-| SEC-FIN-R-032 | [India] Threshold tests must use the year's total per principal and section. | `02-024`, `02-025` |
+| SEC-FIN-R-031 | [India] Expected TDS must be computed from section, payee type, PAN and certificate, on the value excluding GST shown separately. | `02-023`, `02-025`, `02-113`; `S-LIT-004`; if GST is not shown separately the whole value is the base |
+| SEC-FIN-R-032 | [India] Threshold tests must use the year's total per principal and section, and the crossing payment carries the tax on earlier payments. | `02-024`, `02-025` |
 | SEC-FIN-R-033 | [India] A Form 121 declaration must be recorded with principal and tax year. | `02-105`, `02-285` |
 | SEC-FIN-R-034 | [India] TDS suffered must reconcile with the annual statement by tax year. | `02-009` |
-| SEC-FIN-R-035 | [India] Non-cash rewards must be captured at value with any TDS. | `02-045` |
+| SEC-FIN-R-035 | [India] Non-cash rewards must be captured at value with any TDS. An insurer's reward for procuring business is tested on the insurance commission row, any other on the benefit row. | `S-FIN-051`, `02-045` |
 | SEC-FIN-R-036 | [India] Presumptive business computation is not applied to commission income by default; choosing it is a check at level warn. [decision SWEEP-SEC5-21] | `02-126` |
 
 ### Sub-agents
@@ -464,7 +469,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-FIN-R-041 | [India] A receipt from a client towards an investment, premium, loan or trade is a check at level ask for a reason by default, unless the accountant records the authority that permits it. The screen states in plain words that the money is owed to the principal and is not income, and shows the rule under [client money](#client-money) where one applies. If the user goes on, it posts as money owed to the principal, never as income. The reason, the user and the time are recorded and shown on the exception list, and the entity may raise the check to ask for approval or stop. [decision SWEEP-SEC5-29] | `S-FIN-034`, `S-FIN-035`; Design decision for agents and DSAs |
+| SEC-FIN-R-041 | [India] A receipt from a client towards an investment, premium, loan or trade is a check at level ask for a reason by default, unless the accountant records the authority that permits it. The screen states in plain words that the money is owed to the principal and is not income, and shows the rule under [client money](#client-money) where one applies. If the user goes on, it posts as money owed to the principal, never as income. The reason, the user and the time are recorded and shown on the exception list, and the entity may raise the check to ask for approval or stop. [decision SWEEP-SEC5-29] | `S-FIN-034`, `S-FIN-035`, `S-FIN-050`; Design decision for DSAs |
 | SEC-FIN-R-042 | [India] A charge billed by an AP to a client for broking is a check at level warn that shows what the rule forbids. [decision SWEEP-SEC5-30] | `S-FIN-036` |
 | SEC-FIN-R-043 | [India] A commission rebate to an investor is a check at level warn that shows what the code forbids. [decision SWEEP-SEC5-30] | `S-FIN-028` |
 | SEC-FIN-R-044 | [India] The calendar must raise the self-certification before the due date in parameter fin.dsc_due_date and show withheld and forfeiture dates. | `S-FIN-026` |
@@ -490,27 +495,19 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 8. **Self-certification missed.** Show withheld commission as receivable until 30 September, then reverse it.
 9. **Investor shifts distributor.** Stop expectation from the code change; the new distributor expects nothing for 12 months (`S-FIN-030`).
 10. **Loan foreclosed in month five.** Recovery per the lender's window; sub-DSA already paid: recover if the terms say so; a recovery the terms do not allow warns. [decision SWEEP-SEC5-23]
-11. **Client hands a premium cheque in the agent's name.** Ask for a reason, showing that the premium belongs to the insurer. If it is recorded, it posts as money owed to the insurer, not as income. [decision SWEEP-SEC5-29]
+11. **Client hands a premium cheque in the agent's name.** Ask for a reason, showing that the premium belongs to the insurer. If it is recorded, it posts as money owed to the insurer, not as income. [decision SWEEP-SEC5-29] The amount is due to the insurer in full within 24 hours (`S-FIN-050`).
 12. **Distributor dies.** Trail on eligible assets may pass to a nominee or heir; by default the pack does not post it to the closed entity's income after the date of death, and doing so by hand warns. [decision SWEEP-SEC5-33] The accountant opens the successor's receivable.
 13. **Insurer in another State.** Reverse charge is the insurer's matter; record the insurer's State for the turnover statement and invoice.
 14. **Reward trip below the threshold.** No TDS, still income; capture the value.
 
 ## Not verified and open questions
 
-- Whether a POSP is an insurance agent for reverse charge.
-- Whether TDS applies to an AP's share of securities brokerage.
-- Rules on insurance agents handling premium money, and on DSAs handling borrower money.
-- The RBI directions on selling agents effective 1 January 2027 were read only in a secondary summary; the RBI site showed a human-verification check.
-- The annual registration fee formula for brokers and corporate agents should be read from the 2026 amendment before it is coded.
-- Salesperson tagging is confirmed for brokers and corporate agents, not for individual agents.
-- The IRDAI commission consultation of 2026 and the 2026 intermediary amendment on disclosure were seen only in secondary reports.
-- The AMFI circular on GST-exclusive commission was read through AMC and distributor documents that cite it, not from AMFI.
-- The GST exemption for individual life and health insurance was read in news and commentary, not the notification.
-- The SEBI new-investor incentive was read from a news report.
-- Section 41 of the Insurance Act was read in a hosted copy, not the official text.
-- The reverse-charge notification was read in a consolidated copy that lists amendments up to 2023; later amendments to entries 7 and 11 were not found but not ruled out.
-- Whether an insurer's reward is taxed under the insurance commission or the benefit provision.
-- Rule 42 apportionment figures in journal 14 are illustrative.
+- Whether a POSP is an insurance agent for reverse charge was not answered by any official text found, so it is an explicit setting that marks documents undetermined and never stops them (needs adviser).
+- Whether tax is deducted on an authorised person's share of securities brokerage can be argued both ways, so nothing is expected and the broker's statement is posted as received (unsettled law).
+- The rule on selling agents handling a borrower's money was not read in an official text, so such a receipt asks for a reason and posts as money owed (needs live access).
+- The duties of selling agents under the RBI directions from 1 January 2027 were read only in summaries, so they are a checklist (needs live access).
+- The annual registration fee for brokers and corporate agents was read in a report of the 2026 amendment, so the formula is a dated parameter (needs live access).
+- Whether salesperson tagging will also apply to individual agents was not found, so it is on only for brokers and corporate agents (needs live access).
 
 ## Verification
 
@@ -522,6 +519,13 @@ Corrections:
 - `S-FIN-027`: withheld trail is released if the ARN is renewed within three months and forfeited only if later.
 - `S-FIN-016`: the validity period is no longer a required broker correspondence field.
 - `S-FIN-041`: the rate entry is now serial 15(vii); the 18% rate is unchanged.
+
+Further check on 28 December 2026:
+
+- Journal 13: an insurer's reward for business procured carries 2%, not 10% (`S-FIN-051`).
+- The GST rate and reverse charge notifications of 2025 and 2026 were read in the official list. None found changes the entries for insurance agents or individual selling agents. The base notification was read in a consolidated copy.
+- The AMFI circular on GST-exclusive commission was read through AMC and distributor documents that cite it. The new-investor incentive is from a news report. Sections 41 and 64VB of the Insurance Act were read in hosted copies. The disclosure change in the 2026 intermediary amendment was seen in reports.
+- The figures in journal 14 are illustrations.
 
 ## Sources
 

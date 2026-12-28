@@ -203,7 +203,7 @@ On the financial route the tax stays unchanged: Dr Discounts allowed ₹4,200, C
 | Input SGST | | ₹500 |
 | **Total** | **₹21,000** | **₹21,000** |
 
-**J9. Cheque received, dated today, then bounced.** The bank charges ₹500.
+**J9. Cheque received, dated today, then bounced.** The bank charges ₹500. A dishonour penalty recovered from the customer carries no GST (`S-LGS-070`); post it to other income or against bank charges.
 
 | Event and account | Debit | Credit |
 |---|---|---|
@@ -225,7 +225,7 @@ On the financial route the tax stays unchanged: Dr Discounts allowed ₹4,200, C
 | Output SGST | | ₹37.50 |
 | **Total** | **₹1,575** | **₹1,575** |
 
-**J11. Import.** Assessable value ₹10,00,000; basic duty assumed 10%; surcharge 10% of duty; IGST 18% on ₹11,10,000.
+**J11. Import.** Assessable value ₹10,00,000; basic duty assumed 10%; surcharge 10% of duty; IGST 18% on ₹11,10,000. The product loads no duty rate: the amounts come from the bill of entry.
 
 | Account | Debit | Credit |
 |---|---|---|
@@ -285,7 +285,7 @@ On the financial route the tax stays unchanged: Dr Discounts allowed ₹4,200, C
 | Input SGST | | ₹1,250 |
 | **Total** | **₹2,500** | **₹2,500** |
 
-**J17. Bad debt written off.** The books lose ₹21,000; output tax is not reduced by this entry.
+**J17. Bad debt written off.** The books lose ₹21,000; output tax is not reduced by this entry, because non-payment is not one of the grounds for a tax credit note (`01-069`).
 
 | Account | Debit | Credit |
 |---|---|---|
@@ -301,24 +301,24 @@ Goods rates come from parameter `gst.rate` by HSN and date; a distributor's line
 | Topic | Rule |
 |---|---|
 | E-invoice | Turnover above ₹5 crore (`07-130`, `01-076`); turnover of ₹10 crore and above reports within 30 days (`01-103`) |
-| E-way bill | Above ₹50,000 consignment value including tax and excluding exempt value (`01-110`, `01-111`); one day per 200 km (`01-116`); not on documents older than 180 days (`S-WHL-033`) |
+| E-way bill | Above ₹50,000 consignment value including tax and excluding exempt value (`01-110`, `01-111`); one day per 200 km or part (`01-116`) (`S-LGS-100`); not on documents older than 180 days (`S-WHL-033`) |
 | Cash payment of output tax | Where monthly taxable supply exceeds ₹50 lakh, at most 99% of output tax from the credit ledger, subject to exceptions (`S-WHL-014`) |
 | Pan masala and specified tobacco | From 1 February 2026 valued at retail sale price less tax; certain non-manufacturers have relief from the credit-ledger restriction where the supplier paid on that basis (`S-WHL-044`) |
 
 ### Discounts, credit notes and claims
 
 - A discount recorded on the invoice is excluded from value (`01-047`).
-- From 1 November 2026 a later discount reduces tax only where the supplier issues a credit note and the recipient reverses the attributable credit it availed (`S-WHL-001`, `S-WHL-002`). The earlier conditions of a prior agreement and invoice-wise linkage are gone.
+- From 1 November 2026 a later discount reduces tax only where the supplier issues a credit note and the recipient reverses the attributable credit it availed (`S-WHL-001`, `S-WHL-002`). The earlier conditions of a prior agreement and invoice-wise linkage are gone (`S-LGS-001`, `S-LGS-004`). The amendment has no transition rule for supplies made before that date. By default a note follows the rule in force on its own date, and a check at level warn flags an earlier supply that had no prior agreement.
 - Test reversal of the attributable credit actually availed by a registered recipient (`S-WHL-003`, `S-WHL-004`).
 - Recipients act on credit notes in the Invoice Management System: accept, reject or keep pending, and inaction counts as acceptance at statement generation (`01-158`, `01-259`, `01-261`). Acceptance alone does not show how much was reversed, because the recipient may declare a nil or partial reduction where it availed less. The same guidance leaves the supplier's reduction in place on acceptance and adds it back on rejection. See [GSTN's IMS FAQ](https://tutorial.gst.gov.in/downloads/news/creative_faq_on_gstr9_for_24_25_dt_15_oct_25_v6_final.pdf#page=4) `D-WHL-010`.
 - A tax-adjusting credit note must be declared by 30 November after the year of supply, or with the annual return if earlier (`01-070`).
 - A financial credit note with no tax leaves credit untouched on the discount itself (`01-341`).
 - Where a payment from the principal is for a defined promotional service, it is a taxable service and not a discount (`S-WHL-005`).
-- A claim for free samples or expired goods still carries the credit block; the GST Council's recommendation to remove it is not law (`S-WHL-006`).
+- A claim for free samples or expired goods still carries the credit block; the GST Council's recommendation to remove it is not yet law (`S-WHL-006`). Parliament approved a Bill on 28 December 2026, to apply from 1 April 2027; assent was not found (`S-LGS-058`).
 
 ### Expired and damaged goods
 
-A registered retailer or wholesaler may return expired goods either as a fresh supply or against the supplier's credit note (`S-WHL-015`, `S-WHL-016`). The circular speaks of medicines; using the same two routes for other goods is a design reading. A party who destroys returned goods reverses credit (`04-388`).
+A registered retailer or wholesaler may return expired goods either as a fresh supply or against the supplier's credit note (`S-WHL-015`, `S-WHL-016`). The circular speaks of medicines and says it may also apply to goods returned for other reasons (`S-LGS-071`), so both routes are offered for all goods. A party who destroys returned goods reverses credit (`04-388`).
 
 ### Agency and consignment
 
@@ -327,7 +327,7 @@ A registered retailer or wholesaler may return expired goods either as a fresh s
 | Goods sent to an agent who invoices in its own name | Supply from principal to agent even without consideration (`S-WHL-010`, `11-054`), valued as in `11-112` and `11-113` |
 | Agent invoices in principal's name | Not covered by that entry (`11-055`) |
 | Del credere agent | Same invoice-name test (`S-WHL-021`); where it is an agent, its credit interest forms part of value (`S-WHL-022`) |
-| Commission agent for farm produce | Service exempt (`S-WHL-023`); reverse charge on specified produce needs review |
+| Commission agent for farm produce | Service exempt (`S-WHL-023`) only for agricultural produce: produce not processed beyond what a cultivator usually does (`S-WHL-045`). An agent dealing only in wholly exempt supplies need not register (`S-LGS-025`). Reverse charge on specified produce needs review |
 
 ### Interest and time of supply
 
@@ -359,7 +359,7 @@ Due dates and quarterly filing are as for any regular taxpayer (`01-140`, `01-14
 
 | Topic | Rule on 27 December 2026 |
 |---|---|
-| Purchase of goods (old 194Q) | Section 393: buyer with prior-year turnover above ₹10 crore deducts 0.1% on purchases above ₹50 lakh from a resident seller (`02-043`); GST shown separately is excluded on credit (`11-081`), not on advance (`11-082`); refunded returns adjust against later purchases (`11-110`) |
+| Purchase of goods (old 194Q) | Section 393: buyer with prior-year turnover above ₹10 crore deducts 0.1% on purchases above ₹50 lakh from a resident seller (`02-043`); GST shown separately is excluded on credit (`11-081`), not on advance (`11-082`) (`S-LIT-005`); refunded returns adjust against later purchases (`11-110`) |
 | Sale of goods collection (old 206C(1H)) | Ceased from 1 April 2025 (`02-263`) |
 | Scrap, coal, lignite, iron ore, liquor, tendu, forest produce | Collection at source under section 394 at 2% (`02-080`); buyer's manufacturing declaration removes it where the law allows (`02-085`) |
 | Benefits to dealers (old 194R) | 10% where value exceeds ₹20,000 (`02-045`). Sales and cash discounts and rebates are excluded (`S-WHL-031`); trips, gifts, free samples and cash or kind incentives are not (`S-WHL-032`) |
@@ -367,11 +367,11 @@ Due dates and quarterly filing are as for any regular taxpayer (`01-140`, `01-14
 | Transporters (old 194C) | 1% or 2% above the thresholds (`02-038`), with the small goods-carrier declaration test (`02-049`) |
 | Cash | No receipt of ₹2 lakh or more (`02-137`); cash expense above ₹10,000 per payee per day disallowed, ₹35,000 for goods carriage (`02-139`) |
 | Presumptive and audit | Section 58 and section 63 limits (`02-126`, `02-130`) |
-| Micro and small suppliers | Pay within the agreed date, at most 45 days (`02-214`); late amounts are deductible only when paid (`02-218`, `02-219`); interest is three times the bank rate compounded monthly (`02-215`) and not deductible (`02-217`). The 2026 amendment to the MSMED Act did not change the payment limit or interest (`S-WHL-043`) |
+| Micro and small suppliers | Pay within the agreed date, at most 45 days (`02-214`); late amounts are deductible only when paid (`02-218`, `02-219`) (`S-LIT-015`); interest is three times the bank rate compounded monthly (`02-215`) and not deductible (`02-217`). The 2026 amendment to the MSMED Act did not change the payment limit or interest (`S-WHL-043`) |
 
-**Who the 45-day rule protects.** Retail and wholesale traders may register on Udyam, but their benefits are limited to priority sector lending (`S-WHL-017`). So a trader's Udyam certificate alone does not create a delayed-payment claim, either for what a distributor buys from a trader or for what it is owed as a trader. A micro or small manufacturer or service provider is covered. The supplier's activity must therefore be a master field, and a mixed-activity supplier needs a recorded judgement.
+**Who the 45-day rule protects.** Retail and wholesale traders may register on Udyam, but their benefits are limited to priority sector lending (`S-WHL-017`). Whether that also takes a trader's bills outside the delayed-payment claim and the income-tax disallowance is unsettled law: no court or tax department text decides it. The pack's default leaves out a supplier registered only for trade, with a check at level warn, and the entity may include it. A micro or small manufacturer or service provider is covered. A supplier with both kinds of activity is treated as covered by default when any manufacturing or service activity is registered, and the activity can be set for each item group. The supplier's activity is therefore a master field.
 
-Mandi or market fees, professional tax and similar levies are state law and are content for the state packs.
+Mandi or market fees, professional tax and similar levies are state law and are content for the state packs. A mandi fee is held by State, market and commodity with rate, payer and due date.
 
 ## Licences, registers and regulators
 
@@ -490,7 +490,7 @@ Module detail is in [selling, buying and pricing](/modules/trade/), [inventory](
 | SEC-WHL-R-022 | Every credit note must be classed as tax or financial at creation; a financial note must carry no tax lines. [India] | `S-WHL-001`, `01-341` |
 | SEC-WHL-R-023 | For a tax credit note to a registered buyer, output tax reduction stays provisional by default until the buyer accepts the note in IMS, or other evidence shows that the credit it availed was reversed or that it availed none, and taking it earlier is a check at level warn that says the law does not allow the reduction until the buyer has reversed the credit it availed (`S-WHL-003`) [decision SWEEP-SEC4-29]. Acceptance does not tell the supplier how much the buyer reversed, so evidence of the amount is kept when it is supplied (`D-WHL-010`). Rejection restores only relief already taken and flags the bill. [India] | `S-WHL-003`, `01-158`, `D-WHL-010` |
 | SEC-WHL-R-024 | A tax credit note past `gst.cn_cutoff` is offered as a financial note by default; going on with a tax note is a check at level warn, with the consequence shown before anything is sent. [India] [decision SWEEP-SEC4-15] | `01-070` |
-| SEC-WHL-R-025 | The discount rule must be chosen by the credit note date; notes for earlier supplies must be flagged for review. [India] | `S-WHL-002` |
+| SEC-WHL-R-025 | The discount rule must be chosen by the credit note date; notes for supplies made before 1 November 2026 follow the present rule by default and are flagged at level warn, with the accountant's choice recorded. [India] | `S-WHL-002`, `S-LGS-003`, `S-LGS-004` |
 | SEC-WHL-R-026 | Incoming tax credit notes must be matched to IMS records and the reversal quantum recorded as full, partial or nil with a remark. [India] | `01-261` |
 | SEC-WHL-R-027 | A claim must hold evidence (invoices, quantities, photos of damage), amount claimed, approved and settled; writing off a difference after settlement asks for a reason (level: ask for a reason); the entity may set ask for approval. [decision SWEEP-SEC4-1] The system must show when an invoice line is already on another claim for the same scheme, and claiming it again is a check at level ask for a reason. | `08-085` |
 | SEC-WHL-R-028 | A claim window from the principal's terms must raise a task before it lapses. | `08-085` |
@@ -503,7 +503,7 @@ Module detail is in [selling, buying and pricing](/modules/trade/), [inventory](
 |---|---|---|
 | SEC-WHL-R-031 | Purchase withholding must test prior-year turnover and the per-seller threshold, apply on the earlier of credit or payment, and skip transactions covered by another deduction or collection. [India] | `02-043`, `11-081`, `11-082` |
 | SEC-WHL-R-032 | A refunded purchase return must adjust withholding against the next purchase; a replacement must not. [India] | `11-110`, `11-111` |
-| SEC-WHL-R-033 | Each supplier must carry Udyam class and activity with verification date; the credit-period watch (`msme.max_credit_days`) must apply only to micro and small manufacturers and service providers, with traders excluded and mixed cases flagged. [India] | `S-WHL-017`, `02-214`, `02-212` |
+| SEC-WHL-R-033 | Each supplier must carry Udyam class and activity with verification date; the credit-period watch (`msme.max_credit_days`) must by default apply to micro and small manufacturers and service providers, and to a mixed supplier with any such activity registered. A supplier registered only for trade is left out by default, with a check at level warn that says the law is unsettled, and the entity may include it. A mixed supplier is flagged and may be set by item group. [India] | `S-WHL-017`, `02-214`, `02-212` |
 | SEC-WHL-R-034 | The year-end working must list unpaid covered amounts, their disallowance and interest, separately from principal. [India] | `02-216`, `02-219`, `02-220` |
 | SEC-WHL-R-035 | Bills unpaid after `itc.payment_days` must produce a proposed credit reversal with interest, and re-availment on payment. [India] | `S-WHL-008` |
 | SEC-WHL-R-036 | Credit on invoices of suppliers who have not filed by the cut-off must be listed for reversal. [India] | `01-227` |
@@ -540,15 +540,15 @@ The levels named here are defaults. The entity may raise or lower them.
 | 2 | Customer rejects the tax credit note in IMS | Restore output tax: Dr Customer 4,200, Cr Discounts allowed 4,000, Cr Output CGST 100, Cr Output SGST 100; or convert to a financial note |
 | 2, follow-up of 28 December 2026 | The same rejection, where the commercial concession stands [decision OPUS-5] | Only the tax relief is reversed: Dr Discounts allowed 200, Cr Output CGST 100, Cr Output SGST 100. The discount itself stays. If the relief was only proposed, flag it and post no tax entry. The full entry in the row above applies only when the whole credit is cancelled |
 | 3 | Discount agreed for March supplies, credit note issued in December after the year end | Past the cut-off: financial note by default; a tax note is a check at level warn [decision SWEEP-SEC4-15] |
-| 4 | Credit note issued in November 2026 for an October 2026 supply | No express transition rule found; flag for accountant, default to the rule in force on the note date |
-| 5 | Vehicle carries 30 invoices each below ₹50,000 but together above it | E-way obligation depends on each consignment value and the state rule. The rule that would make the transporter raise a bill on the total value carried was not brought into force (`S-WHL-042`), so do not demand one on the total alone; warn and let the user generate voluntarily |
+| 4 | Credit note issued in November 2026 for an October 2026 supply | The law has no transition rule. By default the rule in force on the note date applies, with a check at level warn, and the accountant's choice is recorded |
+| 5 | Vehicle carries 30 invoices each below ₹50,000 but together above it | E-way obligation depends on each consignment value and the state rule. A rule in the current text asks the transporter to raise a bill for an inter-State load above ₹50,000 in total (`S-LGS-102`), but the 2018 commencement left it out (`S-WHL-042`) and no later commencement notification was found. So the total alone raises a check at level warn, and the user may generate the bills |
 | 6 | Van sells more of an item than was loaded | Warn and let the invoice through; the van stock shows negative on the exception list until the load-out is corrected [decision SWEEP-SEC4-7] |
 | 7 | Cheque bounces after goods were supplied again on the freed limit | Reopen bills and keep later bills; further orders get the credit check at level warn [decision SWEEP-SEC4-30] |
 | 8 | Customer offers ₹2,50,000 cash for old bills | If one transaction or one day, warn that the receipt is barred and offer bank modes; if the user goes on, it posts and shows on the exception list [decision SWEEP-SEC4-5] |
 | 9 | Principal short-pays an accrued claim of ₹30,000 by ₹4,000 | Dr Principal payable 26,000, Cr Claims receivable 26,000; the 4,000 stays until disputed or written off: Dr Claims written off 4,000, Cr Claims receivable 4,000 |
 | 10 | Import shipment damaged in transit before receipt | Do not stock the lost part; record the insurance claim; review credit on lost goods |
 | 11 | Freight bill for an import arrives after half the goods are sold | Half to stock, half to cost of goods sold |
-| 12 | Trader supplier with Udyam certificate, unpaid 90 days | No 45-day disallowance; the 180-day credit rule still applies later |
+| 12 | Trader supplier with Udyam certificate, unpaid 90 days | Left out of the 45-day disallowance by default, with a check at level warn that the point is unsettled; if the entity includes traders, the amount is listed. The 180-day credit rule applies later in either case |
 | 13 | Goods on approval not returned after six months | Raise the invoice at the six-month date |
 | 14 | Salesman collects but does not deposit | The trip may close with a reason (level: ask for a reason); Dr Salesman advance, Cr Salesman cash; approval if the entity sets it [decision SWEEP-SEC4-18] |
 | 14, follow-up of 28 December 2026 | The same case, now [decision OPUS-5] | The trip closes at level warn and appears on the owner's daily exception list [decision OPUS-12]. The cash stays in the salesman's custody until a handover or a shortage is confirmed. For a confirmed shortage, Dr Shortage, Cr Salesman cash. If recovery is decided on evidence, Dr Staff receivable, Cr Shortage, with a reason |
@@ -556,24 +556,20 @@ The levels named here are defaults. The entity may raise or lower them.
 
 ## Not verified and open questions
 
-- GST treatment of cheque-dishonour charges recovered from customers, and of bad debts (the page assumes no tax reduction on write-off).
-- Transition for post-sale discounts on supplies made before 1 November 2026.
-- Whether expired non-drug goods may follow the same two routes as in the medicines circular.
-- State e-way bill thresholds and intra-state van movement rules.
-- Whether rule 138(7) has been commenced after 2018; no notification doing so was found.
-- Rule text used for e-way bills, rule 55 and rule 86B is a 2021 consolidation; later amendments must be checked.
-- Basic customs duty rates and exemptions by tariff item; the duty rate in J11 is an assumption.
-- State mandi fee, licence, market committee forms and reverse charge on specific produce.
-- The full list of entries in the exemption for farm produce commission and the definition of agricultural produce.
-- The primary text of CBDT Circular 12/2022 and Circular 73/47/2018 was not read; secondary summaries were used.
-- Treatment of a supplier with both trading and manufacturing activity under MSMED.
-
+- How a discount credited after 1 November 2026 on an earlier supply is treated has no transition rule; the default follows the rule on the date of the note and warns. (needs adviser)
+- Whether the transporter's duty to raise a bill on the total load is in force is not clear, because the text exists but no commencement notification was found; the pack only warns. (needs adviser)
+- E-way bill limits and van movement rules within a State are dated State settings; Delhi is loaded as an example at ₹1 lakh (`S-LGS-062`), and an unloaded State uses ₹50,000. (State-specific)
+- Mandi fee, licence, market committee forms and who pays reverse charge on specific produce are loaded by State, market and commodity, and a missing row raises a warning. (State-specific)
+- Whether a supplier registered only as a trader is outside the late payment rules is not decided; the default leaves it out with a warning. (unsettled law)
+- How a supplier with both trading and manufacturing activity is treated has no official text; the default treats it as covered. (needs adviser)
 ## Verification
 
 Checked on 27 December 2026. 33 statutory claims were re-opened: 32 confirmed, 1 corrected, 0 unconfirmed. Product and practice claims were not counted. Two claims were added (`S-WHL-043`, `S-WHL-044`).
 
-- Rule 138(7), the transporter's e-way bill on total value in a conveyance, was not brought into force (`S-WHL-042`); edge case 5 was reversed.
+- Rule 138(7), the transporter's e-way bill on total value in a conveyance, was not brought into force (`S-WHL-042`); edge case 5 was reversed. Follow-up of 28 December 2026: the current official text shows the rule and no commencement notification was found, so edge case 5 now says its force is unclear and only warns.
 - Retail-sale-price valuation of pan masala and tobacco, and the related rule 86B relief, were missing (`S-WHL-044`).
+
+On 28 December 2026 the open points were taken up again. Rules 55, 86B and 138 were read in the current CBIC text, and the farm produce entry and Circular 73/47/2018 in the official copies (`S-WHL-046`); the points this page uses from them stand. CBDT Circular 12/2022 on dealer benefits was read only in summaries. Customs duty rates are taken from the bill of entry and are not loaded.
 
 ## Sources
 

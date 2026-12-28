@@ -168,7 +168,7 @@ Tax is on the whole ₹9,000 in the Board's view (`S-SOC-003`).
 
 The amounts follow `S-SOC-023` and the credit to reserve fund `S-SOC-019`.
 
-**7. Security agency (a company) bill ₹60,000 plus 18%; 2% deducted; society not registered**
+**7. Security agency (a company) bill ₹60,000 plus 18%; 2% deducted on the amount without GST, which the bill shows separately (`S-LIT-004`); society not registered**
 
 | Account | Debit | Credit |
 |---|---:|---:|
@@ -235,11 +235,11 @@ The 18% is an example rate; a club's restaurant, room or liquor supply takes its
 | Exempt contribution per member per month | gst.rwa_member_limit = ₹7,500 | `S-SOC-001` |
 | Registration turnover | ₹20 lakh, ₹10 lakh in special category States | `S-SOC-041` |
 | Tax arises | Only when both the monthly charge exceeds the limit and aggregate turnover exceeds the threshold | `S-SOC-002` |
-| Amount taxed when the limit is crossed | The whole charge, in the Board's view | `S-SOC-003` |
+| Amount taxed when the limit is crossed | The whole charge by default, in the Board's view (Circular 109/2019), which binds officers and not courts. Tax on the excess alone is a recorded adviser option with a check at level warn | `S-SOC-003`, `S-LGS-079` |
 | Two flats, one owner | Limit per flat | `S-SOC-004` |
 | Rate on taxable maintenance | 18% | `S-SOC-003` |
 
-**What counts towards the limit.** A CBIC flyer leaves out property tax, electricity charges and other statutory levies collected for the authority. It treats sinking fund, repair fund, parking, non-occupancy and late-payment interest as charges that attract GST, and so too power or water that the society itself generates or provides (`S-SOC-047`). A flyer explains the law but is not itself law.
+**What counts towards the limit.** A CBIC flyer leaves out property tax, electricity charges and other statutory levies collected for the authority. It treats sinking fund, repair fund, parking, non-occupancy and late-payment interest as charges that attract GST, and so too power or water that the society itself generates or provides (`S-SOC-047`). A flyer explains the law but is not itself law. The Tribunal left out electricity and water recovered at cost (`S-SOC-009`), so the head for utilities follows the flyer by default and may be changed on a recorded adviser position.
 
 A single judge of the Madras High Court held that only the excess is taxable; a Division Bench stayed it (`S-SOC-006`).
 
@@ -269,9 +269,12 @@ For co-operative societies:
 - A society not in the listed activities deducts up to ₹50,000 of business profits, ₹1,00,000 for a consumers' society (section 149, old 80P) (`S-SOC-035`).
 - Interest and dividends from another co-operative society are deductible in full (`S-SOC-036`).
 - A society may opt for 22% under section 203, giving up most deductions including section 149. Dividends from another co-operative society remain deductible to the extent it distributes them to its members one month before the return due date (`S-SOC-037`).
+- A society that has not opted for section 203 pays 10% up to ₹10,000, 20% on the next ₹10,000 and 30% above ₹20,000, before surcharge and cess (`S-SOC-049`).
 - Returns for audited persons are ordinarily due on 31 October (`02-135`).
 
-Tax the society must deduct:
+An association that is not a co-operative society is taxed as an association of persons. The default slabs are nil up to ₹4 lakh, then 5%, 10%, 15%, 20% and 25% for each further ₹4 lakh, and 30% above ₹24 lakh (`S-SOC-050`). Where the members' shares in the income are indeterminate or unknown, the maximum marginal rate applies instead (`S-SOC-051`), so the profile records whether shares are known, and an unanswered profile raises a check at level warn. Contributions from members stay outside tax only under the judgments cited above; no text in the 2025 Act says so for housing societies in terms.
+
+Tax the society must deduct, on the amount without GST where the bill shows GST separately (`S-LIT-004`, `S-LIT-002`):
 
 | Payment | Provision | Current value |
 |---|---|---|
@@ -320,7 +323,7 @@ The 2014 model bye-laws allow 21% interest (`S-SOC-021`). A society's registered
 |---|---|---|
 | Books | I register, J list, cash book, general and personal ledgers, sinking fund, investment and nomination registers, audit rectification register in Form O, minutes and others | `S-SOC-028` |
 | Final accounts | Within 45 days of year end | `S-SOC-025` |
-| Audit | Completed within four months of year end | `S-SOC-031` |
+| Audit | Completed within four months of year end, under the Act; the 14 August date in the 2012 manual is not used | `S-SOC-031` |
 | General body meeting | By 30 September | `S-SOC-027` |
 | Annual returns to Registrar | By 30 September | `S-SOC-026` |
 | Petty cash | Excess over ₹5,000 banked within three days | `S-SOC-029` |
@@ -442,8 +445,8 @@ A check on this page is at level warn unless another level is stated; the entity
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-SOC-R-036 [India] | Each income account should be tagged mutual, non-mutual or specific service. With an untagged account the tax report is still produced, at level ask for a reason; untagged amounts show on their own line and raise an exception. [decision SWEEP-SEC1-49] | `S-SOC-032`, `S-SOC-033`, `S-SOC-038` |
-| SEC-SOC-R-037 [India] | Deductions under section 149 and the option under section 203 must be computed separately; under the option only the deductions the rule pack allows, such as distributed inter-co-operative dividend, may be taken. | `S-SOC-035`, `S-SOC-037` |
-| SEC-SOC-R-038 [India] | Vendor deduction must use cumulative thresholds per payee and tax year. | `02-038`, `02-040` |
+| SEC-SOC-R-037 [India] | Deductions under section 149 and the option under section 203 must be computed separately; under the option only the deductions the rule pack allows, such as distributed inter-co-operative dividend, may be taken. The rate table follows the registered form: co-operative society or association of persons. | `S-SOC-035`, `S-SOC-037`, `S-SOC-049`, `S-SOC-050`, `S-SOC-051` |
+| SEC-SOC-R-038 [India] | Vendor deduction must use cumulative thresholds per payee and tax year, and by default leave out GST shown separately on the bill. | `02-038`, `02-040`, `S-LIT-004` |
 | SEC-SOC-R-039 | Club billing must separate member and non-member sales at the point of sale. | `S-SOC-033` |
 | SEC-SOC-R-040 | A member's deposit must be a liability, refundable on the recorded terms. | Design decision: not income |
 | SEC-SOC-R-041 | A member must be able to see only their own unit's ledger and documents. | Design decision: privacy between members |
@@ -458,9 +461,11 @@ A check on this page is at level warn unless another level is stated; the entity
 
 ## Edge cases and scenarios
 
+Rows that turn on the GST limit show the default, which is the Board's view. The point is contested in court.
+
 | Situation | Correct treatment |
 |---|---|
-| 1. One flat pays ₹7,400, another ₹9,000, turnover above threshold | Only the second is taxable, on the full ₹9,000 (`S-SOC-003`) |
+| 1. One flat pays ₹7,400, another ₹9,000, turnover above threshold | By default only the second is taxable, on the full ₹9,000 (`S-SOC-003`, `S-LGS-079`). An adviser position may tax only the excess of ₹1,500, with a check at level warn |
 | 2. Same owner has two flats at ₹5,000 each | Each is tested alone; both exempt (`S-SOC-004`) |
 | 3. Turnover ₹15 lakh, one flat pays ₹10,000 | No tax (`S-SOC-002`) |
 | 4. A one-off major repair levy takes a month above the limit | Flag for adviser; do not spread it silently |
@@ -478,16 +483,12 @@ A check on this page is at level warn unless another level is stated; the entity
 
 ## Not verified and open questions
 
-- The commencement date of the 2026 Maharashtra rules (one secondary source says 30 June 2026) and how they sit with registered bye-laws. The text was read from a copy, not the Gazette.
-- How far the CBIC flyer on the exemption limit binds, and how the Tribunal's treatment of utilities recovered at cost should be applied (`S-SOC-047`, `S-SOC-009`).
-- Whether the current transfer premium limits are still those in the 2012 manual.
-- Audit timing: the Act text read says four months; the 2012 manual mentions 14 August.
-- The current status of the Kerala ruling (decided 11 April 2025) before the Supreme Court.
-- Whether tax deducted on contracts is computed without GST.
-- Housing society income from members under the 2025 Act beyond the judgments cited; the slab rates of co-operative societies and associations of persons.
-- Laws for apartment owners' associations, resident associations and clubs in any State, including liquor licensing and excise for clubs.
-- Statutory forms beyond those named, including Form N balance sheet layout and the audit memorandum form.
-
+- The date the 2026 Maharashtra rules came into force, given as 30 June 2026 by one secondary source, and how they sit with registered bye-laws, need the Gazette and the registrar; the date is a State setting that the adviser confirms. (State-specific)
+- Whether only the excess over ₹7,500 is taxable, and whether utilities recovered at cost count, is contested; the default taxes the whole charge and follows the Board's flyer. (unsettled law)
+- Whether GST can be charged on supplies by an association to its own members is before the Supreme Court; the default applies the statute and records any other position. (unsettled law)
+- Whether the transfer premium limits of the 2012 manual are still current is a dated State setting, and a higher premium only warns. (State-specific)
+- Laws for apartment owners' associations, resident associations and clubs, including liquor licences and excise, are loaded by State, and a State with no pack uses the entity's own settings. (State-specific)
+- The layouts of Form N and the audit memorandum were not obtained from an official source, so they are dated print templates. (needs live access)
 ## Verification
 
 Checked on 27 December 2026. 46 statutory claims were re-opened at source: 44 confirmed, 2 corrected, 0 unconfirmed. Two claims were added (`S-SOC-047`, `S-SOC-048`).
@@ -495,6 +496,8 @@ Checked on 27 December 2026. 46 statutory claims were re-opened at source: 44 co
 - `S-SOC-023`: transfer premium has a fifth class, ₹5,000 in gram panchayat areas.
 - `S-SOC-037`: under the 22% option, distributed inter-co-operative dividend stays deductible from 1 April 2026.
 - `S-SOC-047` (new): property tax and statutory electricity are left out of the ₹7,500 limit, while fund, parking, non-occupancy and interest charges count.
+
+On 28 December 2026 the open points were taken up again. The income-tax slabs were read in the Finance Act, 2026 and the Income-tax Act, 2025. The rule that GST shown separately is left out of the base for deduction rests on a reproduction of CBDT Circular 23/2017. The Maharashtra rules were read from a copy, not the Gazette. No decision of the Supreme Court on the Kerala ruling was found.
 
 ## Sources
 

@@ -7,7 +7,7 @@ sidebar:
 
 [pack] SEC-TRV requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. See [operation owners](#what-the-pack-contains) for [module: trade], [module: assets and projects]. Apply the [layer map](/product/layer-map/) across channels.
 
-This sector pack sits on the finance core. It adds account bindings, master fields, document templates, parameter references, registers and reports. It does not change the kernel. The law is stated as at 27 December 2026. Points that could not be confirmed are listed under [Not verified and open questions](#not-verified-and-open-questions).
+This sector pack sits on the finance core. It adds account bindings, master fields, document templates, parameter references, registers and reports. It does not change the kernel. The law is stated as at 28 December 2026. Points that are still open are listed under [Not verified and open questions](#not-verified-and-open-questions).
 
 Terms used on this page:
 
@@ -154,6 +154,8 @@ Rates and amounts are examples. Intra-State supply is assumed unless stated.
 | Commission: TDS receivable | 6.00 | |
 | Commission: Commission income | | 300.00 |
 
+This entry treats the airline's basic commission on the same booking as inside the deemed value. Rule 32(3) values the booking service and does not name commission, and the point is disputed, so it is a setting with a warning. If the entity switches it to taxed at 18%, the commission lines become BSP payable 348, TDS 6, commission income 300, CGST 27 and SGST 27, and journal 2 settles 11,652.
+
 **2. BSP settlement of the same ticket**
 
 | Account | Debit | Credit |
@@ -228,7 +230,7 @@ Journal 6 credits revenue at invoice, which is right only when the tour is perfo
 | Output SGST | | 5,000.00 |
 | TCS payable | | 4,200.00 |
 
-The base on which TCS is computed (with or without GST) is not verified.
+TCS is worked here on the amount including GST. The Act speaks of the amount payable by the buyer (`S-LIT-007`), but no official text settles whether GST belongs in it. Including GST is the default, held in the same parameter as other collections, and changing it gives a warning.
 
 **9. Foreign hotel bill booked at ₹84,000 and paid at ₹85,000**
 
@@ -299,15 +301,15 @@ The exempt part is the lower of 40% by days and 50% of the price (`S-TRV-013`).
 | Hotel room up to ₹7,500 a night | gst.rate = 5%; from 1 November 2026 the hotel may take limited credit for the same line of business | `01-273`, `01-278` |
 | Hotel room above ₹7,500 | gst.rate = 18% | `01-275` |
 
-The 5% tour operator entry read for this page offers no 18% choice in its text; see Not verified.
+The tour operator entry has one rate, 5%, with no input credit except on tour service bought from another tour operator (`S-LGS-027`). It has no second rate. Some guides treat an operator who takes credit as falling in the 18% support service entry, but no notification or circular says so. The pack therefore defaults to 5% without credit and does not list 18% as an ordinary choice. A user may still choose 18% with a reason, after a warning that the entry's text has no such option.
 
-**Air travel agent valuation (rule 32(3)).** The agent may treat the value as 5% of basic fare for domestic bookings and 10% for international ones (`S-TRV-001`). It is an option. Otherwise value is the actual consideration. The [core] [tax registration record](/core/organisation-model/) keeps the method per year and the tax engine applies it consistently [decision OPUS-17]; whether commission and fees are wholly covered by the deemed value is not verified.
+**Air travel agent valuation (rule 32(3)).** The agent may treat the value as 5% of basic fare for domestic bookings and 10% for international ones (`S-TRV-001`). It is an option. Otherwise value is the actual consideration. The [core] [tax registration record](/core/organisation-model/) keeps the method per year and the tax engine applies it consistently [decision OPUS-17]. When the method is chosen, a fee charged to the same passenger is part of the booking service and is shown as included in the deemed value (`S-LGS-077`). Productivity bonuses and incentives from airlines or reservation systems are paid by someone else for something else, so they are taxed separately at 18% by default, with a warning that the point is disputed.
 
 **Money changing.** Value is the margin against the RBI reference rate (`S-TRV-003`), or on option the slab value: 1% up to ₹1 lakh with a ₹250 minimum, then ₹1,000 plus 0.5% up to ₹10 lakh, then ₹5,500 plus 0.1% of the amount above ₹10 lakh, with the value capped at ₹60,000 (`S-TRV-004`). This applies only where the business is itself authorised.
 
 **Pure agent.** Exclude a disbursement only when authorised by the customer, shown separately, additional to own service and recovered at actual, with no title taken (`S-TRV-005`, `S-TRV-006`).
 
-**Package bill.** The 5% rate needs the inclusive-gross bill wording (`S-TRV-008`). Common credit shared with 18% work is reversed as if the 5% service were exempt (`S-TRV-041`).
+**Package bill.** The 5% rate needs the inclusive-gross bill wording (`S-TRV-008`, `S-LGS-028`). Common credit shared with 18% work is reversed as if the 5% service were exempt (`S-TRV-041`, `S-LGS-018`).
 
 ### Place of supply
 
@@ -324,7 +326,7 @@ Zero-rating an intermediary service as an export needs every export condition to
 
 ### Reverse charge, e-commerce and documents
 
-- Services from a supplier outside India, with place of supply in India, attract reverse charge (`S-TRV-019`, `S-TRV-022`). Booking platforms and software are the usual cases. A foreign land operator's service for an outbound tour is open (see Not verified).
+- Services from a supplier outside India, with place of supply in India, attract reverse charge (`S-TRV-019`, `S-TRV-022`). Booking platforms and software are the usual cases. A foreign land operator's bill for an outbound tour is split by line. Hotel stays and events abroad are supplied where the hotel or event is, so they are outside India (`S-TRV-017`). A booking or arranging fee is supplied at the recipient's location since the intermediary rule was omitted on 30 March 2026 (`S-LGS-057`), so it is an import of service under reverse charge.
 - Hotel rooms sold through an ECO are taxed in the operator's hands unless the hotel is liable to register (`S-TRV-040`).
 - An ECO collects tax at source under GST from other sellers at 0.5% in total (`01-190`, `01-387`).
 - E-invoicing applies above ₹5 crore turnover (`07-130`). From 1 January 2027 covered taxpayers also report self-invoices for import of services (`01-309`).
@@ -345,12 +347,12 @@ Zero-rating an intermediary service as an export needs every export condition to
 
 | Matter | Provision | Rule |
 |---|---|---|
-| Overseas tour package | TCS under section 394 (old 206C(1G)) | 2% with no threshold; includes related travel, lodging and boarding (`02-083`) |
+| Overseas tour package | TCS under section 394 (old 206C(1G)) | 2% with no threshold; includes related travel, lodging and boarding (`02-083`). Paid over within seven days of the month end, or by 30 April for March (`S-LIT-027`) |
 | Buyer already deducting tax | Same | No TCS where the buyer liable to deduct has deducted (`02-083`, `02-309`) |
 | Exempt buyers | Section 402(6) | Listed public bodies and notified cases (`02-310`) |
 | LRS remittance by an individual | TCS by the authorised dealer | Above ₹10 lakh a year: 2% education or medical, 20% other (`02-082`); not again where the tour seller collected (`02-309`) |
 | TCS statement and certificate | Form 143 (old 27EQ) | `02-093`, `02-103` |
-| Airline commission, bonus | section 393(1), Table 1(ii) (old 194H) | 2% above ₹20,000 (`02-025`) |
+| Airline commission, bonus | section 393(1), Table 1(ii) (old 194H) | 2% above ₹20,000 (`02-025`), on the value without GST where GST is shown separately (`S-LIT-004`, continued by `S-LIT-002`) |
 | Extra amount over net fare | Held to be commission by the Supreme Court in 2022 (`S-TRV-029`) | Airline's duty; record it |
 | Sales through a platform | section 393(1), Table 8(v) (old 194O) | 0.1% of gross (`02-046`) |
 | Professional fees, contracts | sections per table (old 194J, 194C) | `02-040`, `02-038` |
@@ -445,13 +447,13 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-TRV-R-007 [India] | Deemed value must apply parameter gst.air_agent_deemed_value, by domestic or international booking, to basic fare only, rounded to the paisa per ticket. | `S-TRV-001`, `S-TRV-002` |
 | SEC-TRV-R-008 [India] | A refunded or voided ticket must reverse its deemed value by credit note. | `S-TRV-028` |
 | SEC-TRV-R-009 [India] | A package invoice at the conditioned tour operator rate must print the inclusive-gross wording. Issuing it without the wording is a check at level warn that shows the effect on the rate. [decision SWEEP-SEC2-57] | `S-TRV-008` |
-| SEC-TRV-R-010 [India] | For tour services at the conditioned rate, input credit is not taken by default except on tour operator input services; taking it is a check at level warn. [decision SWEEP-SEC2-5] | `S-TRV-007` |
+| SEC-TRV-R-010 [India] | For tour services at the conditioned rate, input credit is not taken by default except on tour operator input services; taking it is a check at level warn. [decision SWEEP-SEC2-5] Choosing 18% with credit for a tour service asks for a reason and shows that the entry has no such option. | `S-TRV-007`, `S-LGS-027` |
 | SEC-TRV-R-011 [India] | Common credit must be apportioned treating no-credit-rate and exempt supplies as exempt, with a monthly working. | `S-TRV-041`, `S-TRV-013` |
 | SEC-TRV-R-012 [India] | A pure agent line should have a recorded authorisation and supplier proof, print separately and equal cost. Without them it is a check at level warn. Any markup moves it into taxable value. [decision SWEEP-SEC2-58] | `S-TRV-005`, `S-TRV-006` |
 | SEC-TRV-R-013 [India] | Inbound exemption must be computed from day counts using the part-day rule, capped at parameter gst.inbound_tour.exemption_cap. | `S-TRV-013`, `S-TRV-014` |
 | SEC-TRV-R-014 [India] | Exemption is not applied by default unless the customer is marked a foreign tourist and the tour is partly outside India; applying it otherwise is a check at level warn. [decision SWEEP-SEC2-59] | `S-TRV-013` |
 | SEC-TRV-R-015 [India] | Place of supply must be derived from customer registration, address, residency and service type, and shown before posting. | `S-TRV-015`, `S-TRV-016`, `S-TRV-018` |
-| SEC-TRV-R-016 [India] | A foreign-supplier bill must be classified by place of supply; hotel abroad must not raise reverse charge; platform and software fees must. | `S-TRV-017`, `S-TRV-019`, `S-TRV-022` |
+| SEC-TRV-R-016 [India] | A foreign-supplier bill must be classified by place of supply; hotel abroad must not raise reverse charge; platform and software fees must. A land operator's bill must be split between services tied to places abroad and booking or arranging fees, and the fee must raise reverse charge from 30 March 2026. | `S-TRV-017`, `S-TRV-019`, `S-TRV-022`, `S-LGS-057` |
 | SEC-TRV-R-017 [India] | From parameter einvoice.rcm.effective_from, a covered taxpayer's self-invoice for import of services must be sent for e-invoice registration. | `01-309` |
 | SEC-TRV-R-018 [India] | Intermediary services must take the place-of-supply rule in force on their time of supply, from dated parameter gst.intermediary.pos_rule. | `01-287`, `S-TRV-042` |
 | SEC-TRV-R-019 [India] | Money changing without a recorded licence is a check at level warn that shows what the law requires. The valuation option is kept for the year by default; changing it within the year is also a check at level warn that says the option is taken for the whole financial year. [decision SWEEP-SEC2-60] | `S-TRV-004`, `S-TRV-032` |
@@ -465,7 +467,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-TRV-R-022 [India] | TCS must not apply to a domestic or inbound file, or where an exempt-buyer or buyer-deducted record exists. | `02-083`, `02-310` |
 | SEC-TRV-R-023 [India] | PAN of the buyer is asked for before the first collection for an overseas package. Collecting without it is a check at level warn with an exception. [decision SWEEP-SEC2-2] | `02-083`; design decision for timing |
 | SEC-TRV-R-024 [India] | TCS rate must be chosen by the collection date from the rule pack, with collections before the new Act commenced kept under the old law. | `02-007` |
-| SEC-TRV-R-025 [India] | A cancellation must show TCS already collected and whether it is returned or left for the buyer to claim; the rule is a reviewed setting. | Design decision: treatment not verified |
+| SEC-TRV-R-025 [India] | A cancellation must show TCS already collected and whether it is returned or left for the buyer to claim; the rule is a reviewed setting. By default a collection not yet deposited is reversed, and one already deposited is shown as the buyer's tax credit until a person decides on a refund. | Design decision: no official rule on refund after deposit was found |
 | SEC-TRV-R-026 [India] | The pack must give the data for Form 143 and certificates, reconciled to the TCS payable account. | `02-093`, `02-103` |
 | SEC-TRV-R-047 [India] | For a customer who gives a GSTIN, each ticket must record the GSTIN passed to the airline at booking and whether the airline's own tax invoice has been received and sent to the customer. The system must list tickets where it is missing, by airline and customer, and warn at booking when a registered customer's ticket has no GSTIN on it. The airline's invoice is the customer's credit document; the agency does not create it. | `S-TRV-011`, `S-TRV-012`; Design decision: corporate customers hold payment and lose input credit when the airline invoice is missing |
 | SEC-TRV-R-027 [India] | Airline TDS must be booked per commission line and matched to the tax credit statement. | `02-025` |
@@ -508,7 +510,7 @@ The entity may raise any check named below. Overrides are recorded as described 
 | 2. Airline refunds after the agency's GST credit-note date has passed | Refund the customer the agreed sum; by default no GST reduction (`S-TRV-026`) [decision SWEEP-SEC2-22] |
 | 3. No-show on a non-refundable ticket | The forfeited amount takes the fare's rate (`S-TRV-023`); the airline accounts for it |
 | 4. ADM raised three months after travel | ADM expense; recover from the customer only under terms, as a new taxable charge for review |
-| 5. Customer cancels an overseas tour after TCS was deposited | Refund per terms; TCS treatment per the reviewed setting; do not net it silently |
+| 5. Customer cancels an overseas tour after TCS was deposited | Refund per terms; TCS already deposited stays shown as the customer's tax credit until a person decides on a refund; do not net it silently |
 | 6. One family, several members, each paying part of a foreign package | TCS on each collection; each payer's PAN; no threshold (`02-083`) |
 | 7. Corporate employer is the buyer and deducts tax on the package payment | No TCS where deducted (`02-083`); keep proof |
 | 8. Inbound tour of 10 days with 8 in Sri Lanka | Days give 80%; exempt is capped at 50% (`S-TRV-013`) |
@@ -522,15 +524,12 @@ The entity may raise any check named below. Overrides are recorded as described 
 
 ## Not verified and open questions
 
-- Whether a tour operator may opt for 18% with full credit. Some secondary sources say so; the entry text read shows only 5%. Confirm before enabling.
-- The official rate text read is the Union Territory consolidation up to January 2018. The central entries were cross-checked only in a third-party consolidation updated to 1 January 2026.
-- Whether rule 32(3) covers service fees charged to the customer in addition to commission, and whether airline commission carries separate GST under that method.
-- The base for TCS on a tour package (with or without GST), and the handling of TCS on cancellation.
-- Whether a foreign land operator's service to an Indian tour operator is an import taxable under reverse charge.
-- The BSP cycle that applies in India; sources differ.
-- Due date for depositing TCS; take it from the tax calendar.
-- Tour operator recognition and State tourism registration rules.
-- TDS on airline commission computed on the value without GST.
+- Whether a tour operator may charge 18% and take full credit has no notification or circular behind it, so 5% without credit is the default (needs adviser).
+- Whether airline commission and system incentives are taxed separately from the rule 32(3) deemed value is disputed, so the treatment is a setting with a warning (needs adviser).
+- Whether the TCS base on a tour package includes GST is not settled, and the pack defaults to including it (unsettled law).
+- No official rule was found for refunding TCS already deposited on a cancelled tour, so a person decides each case (needs adviser).
+- The BSP remittance cycle for India is not published openly, so the cycle and dates are loaded from the agent's own BSP calendar (needs live access).
+- Tour operator recognition and State tourism registration are held as optional State parameters (State-specific).
 
 ## Verification
 
@@ -540,10 +539,14 @@ Checked on 27 December 2026. 39 statutory claims were re-opened at source: 38 co
 - `S-TRV-032`: now also records that money changer franchise arrangements end within two years.
 - No rate, threshold or limit figure was found wrong.
 
+Reviewed on 28 December 2026: the official tour operator entry, rule 32 and section 13 of the IGST Act were read. The Union Territory rate consolidation to January 2018 is no longer the only text behind the 5% rate.
+
 ## Sources
 
 ### Primary
 
+- [Notification amending the tour operator entry, official copy](https://taxinformation.cbic.gov.in/api/cbic-notification-msts/download/1000959/ENG)
+- [Integrated GST Act, section 13, official copy](https://taxinformation.cbic.gov.in/content/pdf/tax_repository/gst/acts/2017_IGST_Act/active/chapterv/section13_v1.00.html)
 - [57th GST Council recommendations](https://gstcouncil.gov.in/sites/default/files/2026-10/press_release_0.pdf)
 - [CGST Act, as on 1 November 2026](https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content)
 - [CGST Act, State department copy](https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf)

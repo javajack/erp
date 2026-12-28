@@ -259,20 +259,20 @@ The rate comes from parameter `gst.rate` by HSN and date, with a packaged-and-la
 | Sprinklers, drip systems, mechanical sprayers | 5% | `S-AGI-009` |
 | Tractors | 5% | `S-AGI-010` |
 | Tillage, harvesting and threshing machinery | 5% | `S-AGI-011` |
-| Hand pumps; power-driven water pumps | 5%; 18% | `S-AGI-012` |
+| Hand pumps; power-driven water pumps and their parts | 5%; 18% | `S-AGI-012`, `S-LGS-030` |
 
 A fertiliser heading that is clearly not to be used as fertiliser falls in the 18% schedule (`S-AGI-055`); the item master must carry the use.
 
 ### Value, exemption and credit
 
 - Government subsidy linked to price is not part of value; other price-linked subsidies are (`S-AGI-013`).
-- Late interest and penalty form part of value (`S-AGI-014`). On an exempt seed sale [core] the tax engine treats it as exempt with the goods; confirm with the accountant.
+- Late interest and penalty form part of value (`S-AGI-014`). It follows the item sold on credit: taxed at that rate when received, and not taxed on an exempt seed sale (`S-LGS-063`). Interest on a separate cash loan is exempt (`S-LGS-115`).
 - A dealer selling exempt seeds and taxed goods takes credit only for the taxable share (`S-AGI-049`). The monthly apportionment is recalculated for the financial year by the September return following it, with interest on a short reversal from 1 April (`S-AGI-061`).
 - A discount after supply lowers the tax only if the recipient reverses the credit, or for an unregistered buyer the tax was not passed on; no prior agreement is needed from 1 November 2026 (`S-AGI-058`). A financial credit note changes no tax. Credit is also lost on goods destroyed, written off or given free (`01-217`).
 - Storage or warehousing of seeds for sowing is exempt as a service from 1 November 2026 (`S-AGI-046`).
 - Composition: allowed within the ceiling (`01-012`), with 1% in total for traders (`01-014`) and no tax on the memo or input credit (`01-015`).
 - Reverse charge: freight from a GTA that has not charged tax itself (`S-AGI-041`), at 5% (`S-AGI-059`). Transport of agricultural produce and organic manure by a GTA is exempt (`S-AGI-040`); chemical fertiliser freight is not in that list.
-- E-way bill: none for exempt goods named in rule 138(14)(e) (`S-AGI-042`); taxed goods need one above `ewb.threshold` of ₹50,000 (`01-110`).
+- E-way bill: none for exempt goods named in rule 138(14)(e) (`S-AGI-042`). The rule still names the list that was replaced on 22 September 2025 (`S-AGI-065`). Default: use the 2025 exempt list, with a note, and warn for goods that became nil only then; taxed goods need one above `ewb.threshold` of ₹50,000 (`01-110`).
 - E-invoice: for business-to-business supplies of covered taxpayers above `einvoice.turnover` of ₹5 crore (`S-AGI-056`); retail memos to farmers are outside. See [rule packs](/adaptability/rule-packs/).
 
 ### Returns
@@ -286,9 +286,9 @@ GSTR-1 carries business invoices, consolidated retail supplies, exempt supplies 
 | Cash from a farmer | Section 186 (old 269ST) | ₹2,00,000 or more in a day, transaction or event is barred (`S-AGI-043`) |
 | Cash expense | Section 36(4) | Above ₹10,000 a day to one person not deductible (`S-AGI-044`) |
 | Presumptive taxation | Section 58 | Eligibility and rates to be taken from the direct-tax rule pack |
-| Deduction on purchase of goods | Section 393 (old 194Q) | 0.1% above ₹50 lakh where the buyer's turnover exceeds ₹10 crore (`02-043`) |
+| Deduction on purchase of goods | Section 393 (old 194Q) | 0.1% above ₹50 lakh where the buyer's turnover exceeds ₹10 crore (`02-043`). The base leaves out GST shown separately when tax is deducted at credit, and is the whole amount on an advance (`S-LIT-005`, `S-LIT-002`) |
 | Benefits from companies (trips, gifts) | Section 393 (old 194R) | 10% above ₹20,000 (`02-045`) |
-| Collection at source on vehicles | Section 394, row 6 | 1% above ₹10 lakh (`S-AGI-045`); whether a tractor counts was not verified |
+| Collection at source on vehicles | Section 394, row 6 | 1% above ₹10 lakh (`S-AGI-045`). The Motor Vehicles Act treats a tractor as a motor vehicle (`S-AGI-064`), but no tax text says so. Default: collect on a tractor sold above ₹10 lakh to a user, with a warning; none on a sale to a dealer for resale |
 | Contract labour | Section 393 (old 194C) | `03-221` |
 
 State mandi fee, professional tax and local levies do not normally attach to input sales, but were not checked state by state.
@@ -297,11 +297,11 @@ State mandi fee, professional tax and local levies do not normally attach to inp
 
 | Law | Licence | Registers and returns the software keeps |
 |---|---|---|
-| FCO | No wholesale or retail sale without authorisation (`S-AGI-021`), through a memorandum of intimation with a source certificate (`S-AGI-022`); valid five years (`S-AGI-023`) | Memo in Form M (`S-AGI-024`); books in Form N where directed; separate retail and wholesale books compulsory where registered for both (`S-AGI-027`); daily stock and price display (`S-AGI-025`) |
+| FCO | No wholesale or retail sale without authorisation (`S-AGI-021`), through a memorandum of intimation with a source certificate (`S-AGI-022`); valid five years by default (`S-AGI-023`, `S-LGS-050`), with the date printed on the certificate final. Remind before expiry; a renewal is taken up to one month late on an extra fee | Memo in Form M (`S-AGI-024`); books in Form N where directed; separate retail and wholesale books compulsory where registered for both (`S-AGI-027`); daily stock and price display (`S-AGI-025`) |
 | Seeds (Control) Order | Licence per place of business (`S-AGI-032`), valid three years (`S-AGI-030`) | Daily stock and price display (`S-AGI-028`); memo (`S-AGI-029`); monthly return by the 5th (`S-AGI-031`) |
 | Insecticides Act and Rules | Licence, displayed on the premises (`S-AGI-033`) | Daily stock and price display (`S-AGI-034`); sales memo (`S-AGI-035`); a monthly return of sales to actual consumers within 15 days of month-end (`S-AGI-063`); from 15 September 2026 insecticide-wise digital records (`S-AGI-036`); date-expired stock segregated and marked (`S-AGI-037`) |
 
-A ceiling price fixed under the FCO may not be exceeded (`S-AGI-026`). The price of a 45 kg bag of neem-coated urea is ₹242, before neem-coating charges and taxes, and of a 40 kg bag of sulphur-coated urea ₹254, before levies and GST, as reported in March 2026 (`S-AGI-018`); DAP is held at ₹1,350 per 50 kg bag for October 2026 to March 2027 (`S-AGI-019`). So a ceiling parameter must say which charges and taxes are added on top. Whether the DAP figure includes tax must be checked before it is loaded.
+A ceiling price fixed under the FCO may not be exceeded (`S-AGI-026`). The price of a 45 kg bag of neem-coated urea is ₹242, before neem-coating charges and taxes, and of a 40 kg bag of sulphur-coated urea ₹254, before levies and GST, as reported in March 2026 (`S-AGI-018`); DAP is held at ₹1,350 per 50 kg bag for October 2026 to March 2027 (`S-AGI-019`). So a ceiling parameter must say which charges and taxes are added on top. Whether the DAP figure includes tax must be checked before it is loaded. Until the added charges and taxes are recorded, the price check only informs.
 
 Sales of subsidised fertiliser are recorded on the PoS device with Aadhaar authentication of the buyer (`S-AGI-015`). A pilot lets the farmer book by farmer ID and is being phased in (`S-AGI-016`). Dealers have had licences suspended where physical stock did not match the PoS stock (`S-AGI-017`). Maharashtra barred tagging by makers and suppliers in November 2026 (`S-AGI-020`).
 
@@ -394,7 +394,7 @@ Every check below has a level (off, inform, warn, ask for a reason, ask for appr
 |---|---|---|
 | SEC-AGI-R-022 | The daily stock and price board must be printable per product class, with opening stock for fertiliser, opening and closing stock for seeds and the stock held for insecticides. [India] | `S-AGI-025`, `S-AGI-028`, `S-AGI-034` |
 | SEC-AGI-R-023 | Insecticide sales and stock registers must be produced insecticide-wise from postings and be exportable digitally. [India] | `S-AGI-036` |
-| SEC-AGI-R-024 | The monthly insecticide return of sales to consumers must be ready by the parameter date after month-end and show any memo missing batch details. [India] | `S-AGI-063`, `S-AGI-036` |
+| SEC-AGI-R-024 | The monthly insecticide return of sales to consumers must be ready by the parameter date after month-end and show any memo missing batch details. [India] It is optional until the 2026 rule text is loaded, because reports differ on whether the return still binds dealers. | `S-AGI-063`, `S-AGI-036` |
 | SEC-AGI-R-025 | The seed monthly return must be drafted for the parameter due day. [India] | `S-AGI-031` |
 | SEC-AGI-R-026 | Where an authority directs Form N or State formats, the register must be mapped as configuration, not code. [India] | `S-AGI-027` |
 | SEC-AGI-R-027 | Registers must be drawable for any past date, and a correction must appear as a new dated entry. | Design decision: posted history is corrected by a new entry (stays firm) |
@@ -448,7 +448,7 @@ Every check below has a level (off, inform, warn, ask for a reason, ask for appr
 | 8 | Bank pays the dealer for a financed tractor | Receipt from the bank set against the farmer's bill; margin money receipted from the farmer; any balance stays on the farmer |
 | 9 | Company gives a free foreign trip for targets | Record the benefit value as income with the tax at source (`02-045`); it is not a discount |
 | 10 | Return of expired goods after the credit-note time limit | Company may credit without tax: Dr Company claim, Cr Stock awaiting return at cost; credit reversal still applies if the dealer destroys |
-| 11 | Inspector draws a sample and holds a batch | Move the sample as a documented issue (Dr Inspection samples expense, Cr Stock) and record any payment for it; whether credit must be reversed is for the accountant to confirm (see Not verified); held batch is flagged |
+| 11 | Inspector draws a sample and holds a batch | Move the sample as a documented issue (Dr Inspection samples expense, Cr Stock) and record any payment for it; the default proposes a credit reversal where the amount is material, which the accountant may change (`S-LGS-106`; see Not verified); held batch is flagged |
 | 12 | Licence renewal applied but not yet granted | Record the application date; the check shows "renewal pending" and warns only |
 | 13 | Same farmer buys urea at two counters the same hour | Both post; the daily report flags unusual quantity by buyer. The system does not refuse on quantity |
 | 14 | Seed lot found not germinating and many farmers complain | Recall mark; list buyers by lot; claims posted to the company as receivable only on acceptance |
@@ -456,19 +456,20 @@ Every check below has a level (off, inform, warn, ask for a reason, ask for appr
 
 ## Not verified and open questions
 
-- The current consolidated FCO was not read in an official copy. The five-year validity rests on a secondary copy of the renamed order; the official copy read is the older text, which gave three years, and the amending order was not found. A second, independent search on 27 December 2026 did not find it either, so treat the period as unsettled and take it from the dealer's own certificate.
-- Whether the 2026 Insecticides amendment changed the dealer's monthly sales return under rule 15(2), and its form numbers.
-- Whether stock drawn as an inspector's sample needs a credit reversal.
-- State tagging restrictions other than Maharashtra, and whether a national clause bars tagging.
-- The contents of Forms M, N and O and the particulars each memo must carry.
-- The Seeds (Control) Order copy names Form C in clause 18 but prints the return as Form D. Seeds Act amendments, a new Seeds Bill, the SATHI traceability portal's duties on dealers and State seed laws were not verified.
-- The text of the 2026 Insecticides amendment was read only through a law-firm summary and a consolidated secondary copy; dealer qualification rules and licence validity were not verified.
-- The amounts of neem-coating charges added to the urea price, and whether the DAP price includes GST.
-- PoS and farmer-ID rules (quantity limits, offline procedure).
-- GST on farmer interest for exempt goods; treatment of government subsidy paid to a dealer for equipment.
-- Whether tractors count as motor vehicles for collection at source.
-- State money-lending laws, warehousing and storage licences, and pesticide or fertiliser movement controls.
-- The e-way exempt-goods schedule named in rule 138(14)(e) refers to an older notification; confirm it reads as the 2025 exemption list.
+- Whether the dealer's monthly insecticide return continues under the 2026 rules, its form, and dealer qualification and licence periods were not read in the gazette, so the registers stay on and the return is optional (needs live access).
+- Whether credit is reversed on a sample drawn by an inspector is not decided by any text, so a material amount is proposed for reversal (needs adviser).
+- Limits on tagging in States other than Maharashtra are loaded per State, and the pack never makes one product conditional on another (State-specific).
+- Whether a national order clause bars tagging was not confirmed in an official text, so the check asks for a reason and does not name a national rule (needs live access).
+- The printed layouts of Forms M, N and O were not found in the copies read, so the memo and registers are templates the dealer can change (needs live access).
+- The seed return is called Form C in the clause and Form D on the form, so its title is a template field (needs live access).
+- The traceability portal's duties on dealers, and any new seed law, were not read in official text and are not enforced (needs live access).
+- State seed laws are loaded per State (State-specific).
+- The amount of neem-coating charges and whether the DAP price includes GST were not found, so the ceiling parameter must record what is added on top (needs live access).
+- Quantity limits and the offline procedure for the PoS device and farmer ID were not found, so the system refuses no sale on quantity (needs live access).
+- How a government subsidy paid to the dealer for equipment affects the tax value is confirmed case by case (needs adviser).
+- Whether a tractor is a motor vehicle for collection at source rests on another Act's definition, so the default collects with a warning (needs adviser).
+- Money-lending caps, storage licences and movement controls are State parameters (State-specific).
+- The e-way rule names the replaced exempt list, so the 2025 list is used with a note (unsettled law).
 
 ## Verification
 
@@ -482,6 +483,8 @@ Corrections that changed a figure, condition or rule:
 - Separate retail and wholesale books (`S-AGI-027`): compulsory, not only on direction.
 - Expired goods return (`S-AGI-050`, `S-AGI-051`): the circular is about drugs and medicines; tax adjusts only where credit was not taken or was reversed.
 - Records retention (`S-AGI-054`): longer where an appeal or investigation is pending.
+
+Further check on 28 December 2026: the 18% rate on power-driven pumps was confirmed in the official notification (`S-LGS-030`). The five-year authorisation rests on a consolidated reproduction that marks the change as an amendment (`S-LGS-050`); an older official print shows three years and the amending order was not found. The 2026 insecticide rules were read only through a summary and a secondary consolidated copy.
 
 ## Sources
 

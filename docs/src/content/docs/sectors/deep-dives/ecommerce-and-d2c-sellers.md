@@ -357,7 +357,10 @@ erDiagram
 
 ## 14. Not verified and open questions
 
-- [pack] Confirm live merchant headers, account IDs, fee tax and discount treatment, contract calendars, box divisors, reserve rules and dispute windows with two redacted cycles. Determine which carriers reuse a waybill.
-- [core] Recheck the parent pack's unresolved state rules, consumer amendment, operator withholding base, delivery classification, reimbursement tax, loss treatment and proposed legislative changes before publishing dated rules. This review resolved the table mapping and cash-credit sequence only.
-- [module: trade] Validate split deliveries, quick-commerce ownership and shrinkage evidence on actual samples. No portal, printer, scale or throughput benchmark was run.
-- [pack] No interviews, verified Quora India seller account, representative loss data, signed rates, live connector rights or complete UniReco and carrier quote. Check licences and export history during a trial.
+- [pack] Live merchant headers, account ids, fee tax, box divisors, reserve rules, dispute windows and waybill reuse need two redacted settlement cycles. (needs live access)
+- [core] How an operator's payment for lost goods and an operator-funded discount are taxed has no official text; the pack holds a default with a warning for each. (needs adviser)
+- [core] Movement limits within a State are dated State settings. (State-specific)
+- [core] The gazette text of the 2026 consumer e-commerce amendment was not opened, so its date and fields stay settings. (needs live access)
+- [module: trade] Split deliveries, quick-commerce ownership and shrinkage evidence must be tested on real samples, with portal, printer, scale and throughput runs. (needs live access)
+- [pack] How often these problems occur and what they cost need interviews with sellers. (needs user research)
+- [pack] Signed rates, connector rights, licences, export history and full UniReco and carrier quotes are to be checked in a trial. (needs live access)

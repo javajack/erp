@@ -262,7 +262,7 @@ erDiagram
 | [pack] overhead basis, scrap value, precision, yield alert | Machine hours until centre override, NRV `S-MFG-016`, six unit decimals and paise with final output residue, deviation from BOM W | Cost accountant |
 | [core] Dated values · [pack] mappings for gst.jobwork.return_limit, extension, clock_start, recall_days | Input 1 year, capital 3, evidenced extra up to 1 and 2 respectively, excluded tools unlimited, dispatch or direct receipt, 60 and 15 days `S-MFG-001` `S-MFG-002` `S-MFG-003` | Tax lead, manager for alerts |
 | [core] Dated values · [pack] mappings for gst.itc04.turnover_threshold, period, due, challan series | Previous year PAN ₹5 crore, above half-yearly else annual, 25th following period, 16 characters per pack `01-193` `01-194` `01-068` | Tax lead |
-| [core] Dated values · [pack] mappings for gst.rate, scrap seller, levy class, tcs.base, tds.base_excludes_gst | Dated class with residual 18% W `S-MFG-009`, registered worker else principal `S-MFG-005`, unclassified W, pre-tax illustrative and exclusion provisional with W pending review | Tax lead |
+| [core] Dated values · [pack] mappings for gst.rate, scrap seller, levy class, tcs.base, tds.base_excludes_gst | Dated class with residual 18% W `S-MFG-009`, registered worker else principal `S-MFG-005`, unclassified W, collection base includes GST by default with W because the point is unsettled `S-LIT-007`, deduction base excludes GST shown separately by default `S-LIT-004` | Tax lead |
 | [core] Dated values · [pack] mappings for msme.max_credit_days, default_days, interest_multiple, class_limits | 45 written cap, 15 otherwise, 3 times dated bank rate with monthly rests, dated party class `S-MFG-020` `S-MFG-021` `S-MFG-023` | Tax lead |
 | [pack] lender exclusions, margins, tool confirmation, cost threshold alert, export incentive | Empty and zero provisional W until lender terms, annual, within 10%, dated scheme only SEC-MFG-R-047 to SEC-MFG-R-051 | Owner for lender and tools, tax lead for statutory mapping |
 
@@ -318,6 +318,14 @@ Use independent fixtures unless a row names a flow. Assert journal equality, ori
 
 ## 14. Not verified and open questions
 
-[pack] Recheck mixed-unit loss examples with a filer, direct-send dates with missing evidence, and interest basis on deemed supply. Verify the scrap collection base, separately stated tax on processing bills, later MSME registration and any successor incentive or credit notification before updating the dated settings. See the [pack caveats](/sectors/manufacturing-and-job-work/#not-verified-and-open-questions).
+- [pack] Loss examples that mix units, and dates for direct sends with missing evidence, are to be rechecked with a practising return filer (needs user research).
+- [pack] The period and amount on which interest runs for a deemed supply are proposed to the accountant and approved by a person (needs adviser).
+- [pack] The scrap collection base is not settled, so it includes GST by default and warns (unsettled law).
+- [pack] Protection of supplies made before a small supplier registered is before a larger bench, so it only warns (unsettled law).
+- [pack] A successor to the export incentive after 31 December 2026 was not found, so nothing accrues for a later let export order until one is loaded (needs live access).
+- [pack] The credit changes approved by Parliament on 28 December 2026 stay pending until the gazette is loaded (needs live access).
+- [pack] How often these problems occur, current Tally parity, hosting cost, lender format, device protocol, real load and shop-floor language were not tested (needs user research).
 
-[pack] No reliable Quora India or factory app-store review established these specific pains. No representative frequency, current Tally feature parity, installed hosting cost, lender format, live device protocol, actual load or shop-floor language test was verified. Pilot with one mixed-owner bin, one onward transfer and one late conversion bill.
+Settled on 28 December 2026: tax on a processing bill that shows GST separately is deducted on the value without GST (`S-LIT-004`), and the let export order date decides the incentive (`S-LGS-049`). The [pack caveats](/sectors/manufacturing-and-job-work/#not-verified-and-open-questions) also apply. No reliable review on Quora India or an app store established these specific pains.
+
+[pack] Pilot with one mixed-owner bin, one onward transfer and one late conversion bill.

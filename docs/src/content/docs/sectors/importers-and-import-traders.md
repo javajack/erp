@@ -290,7 +290,7 @@ POS trap: the port of import does not decide our own onward supply. The later do
 
 | Point | Current rule |
 |---|---|
-| When to file the BoE | Up to 30 days before arrival (`S-IMP-002`). No later than the day before arrival at a seaport or an inland container depot, or the day of arrival at an airport or a land customs station (`S-IMP-064`). Sea cargo consigned from Bangladesh, Maldives, Myanmar, Pakistan or Sri Lanka has until the day of arrival (`S-LGS-046`, `S-IMP-003`). Holidays count. The country of consignment decides, not a transhipment port. Corrected on 28 December 2026: this row gave inland depots the later deadline |
+| When to file the BoE | Up to 30 days before arrival (`S-IMP-002`). No later than the day before arrival at a seaport, an inland container depot or an air freight station, or the day of arrival at an airport or a land customs station (`S-IMP-064`). Sea cargo consigned from Bangladesh, Maldives, Myanmar, Pakistan or Sri Lanka has until the day of arrival (`S-LGS-046`, `S-IMP-003`). Holidays count. The country of consignment decides, not a transhipment port. Corrected on 28 December 2026: this row gave inland depots the later deadline, following a public notice whose table differs from the regulation. The regulation decides |
 | Late filing | Parameter `imp.boe.late_charge`: ₹5,000 a day for the first three days of default and ₹10,000 a day after; capped at the duty payable, or at ₹50,000 where no duty is payable; the officer may waive (`S-IMP-004`, `S-LGS-047`). The charge is a cost, not duty, and carries no input credit |
 | Payment | Self-assessed duty on the date of presentation; officer-assessed within one day excluding holidays (`S-IMP-005`, `S-LGS-044`) |
 | Goods left uncleared | Goods not cleared within 30 days of unloading may be sold after notice (`S-LGS-045`). Alert before that day |
@@ -336,6 +336,7 @@ Export-side handling is in [exporters of goods](/sectors/exporters-of-goods/).
 | RBI and AD bank | 2026 regulations from 1 October 2026 (`S-IMP-035`, `08-113`); transactions already begun stay under the earlier framework (`08-114`) |
 | BIS | Quality control orders apply to imports. The transitional exemption of February 2026 has run out for every order it listed (`S-IMP-056`) |
 | Legal metrology | Importer's name and address and the country of origin on retail packages (`S-IMP-052`, `S-IMP-053`); registration (`S-IMP-054`) |
+| Related supplier | Imports from a related seller may go to a Special Valuation Branch and stay provisionally assessed meanwhile. No extra duty deposit is taken, but failure to give information within 60 days brings a 5% security for up to three months (`S-IMP-066`). Mark the BoE provisional and keep the shipment on the exception list until final |
 | Plastic EPR | Customs verifies the importer's EPR registration for plastic packaging and related imports (`S-IMP-055`) |
 | Non-ferrous metal EPR | An importer of aluminium, copper or zinc scrap or used products, or a seller of imported products of these metals under own or original brand, must register as a producer (`S-IMP-061`) |
 
@@ -406,7 +407,7 @@ One IEC serves the legal entity (design assumption, not verified), while GST reg
 | SEC-IMP-R-001 | Each import must be a shipment record linking order, invoice, transport document, bill of entry, costs, goods receipts and payments. | Design decision: every later figure is worked out per shipment |
 | SEC-IMP-R-002 | Where the entity has no IEC on record the system must warn that one is needed to import; where the annual update is not recorded after June it must warn that the code is liable to be deactivated. [India] | `12-001`, `S-IMP-001` |
 | SEC-IMP-R-003 | A bill of entry must be stored with number, date, port, GSTIN, exchange rate, AV and each duty and tax per line. [India] | `11-031`, `S-IMP-009` |
-| SEC-IMP-R-004 | The filing due date must be derived from arrival date, mode, station and country of consignment, and a shipment near or past it must appear on the calendar with a warn check. [India] | `S-IMP-003`, `S-IMP-004` |
+| SEC-IMP-R-004 | The filing due date must be derived from arrival date, mode, station and country of consignment, and a shipment near or past it must appear on the calendar with a warn check. An inland container depot uses the day before arrival. [India] | `S-IMP-064`, `S-LGS-046`, `S-IMP-004` |
 | SEC-IMP-R-005 | A bill of entry already recorded with the same number, date and port must not post again; the second copy attaches to the first. | Design decision: firm point, an event is counted once |
 | SEC-IMP-R-006 | A bill of entry whose GSTIN is not one of the entity's registrations must still be recorded, with its IGST held in a holding account and listed as an exception. | Design decision: missing set-up never stops an event |
 
@@ -420,7 +421,7 @@ One IEC serves the legal entity (design assumption, not verified), while GST reg
 | SEC-IMP-R-010 | AV must add transport, handling and insurance to the place of importation, and use the fallback percentages from parameters only when the actual cost is not ascertainable. [India] | `S-IMP-010`, `S-IMP-011`, `S-IMP-012`, `S-IMP-013` |
 | SEC-IMP-R-011 | The customs exchange rate and the books exchange rate must be separate fields. | `S-IMP-009`, `S-IMP-048` |
 | SEC-IMP-R-012 | A reassessment or refund must be a new linked entry that adjusts cost or expense and IGST, never an edit of the posted bill of entry. | Design decision: firm point, correction by new entry |
-| SEC-IMP-R-013 | Selecting deferred payment without evidence of approval must warn and show the ordinary deadline for the assessment type. Keep the selection and list the missing evidence. [India] | `S-IMP-005`, `S-IMP-007` |
+| SEC-IMP-R-013 | Selecting deferred payment without evidence of approval must warn and show the ordinary deadline for the assessment type. Keep the selection and list the missing evidence. Evidenced deferral is due monthly. Overdue duty shows interest at `imp.duty_interest`. [India] | `S-IMP-005`, `S-IMP-007`, `S-LGS-048`, `S-LGS-043` |
 
 ### Landed cost and stock
 
@@ -442,7 +443,7 @@ One IEC serves the legal entity (design assumption, not verified), while GST reg
 | SEC-IMP-R-021 | Each foreign payable and advance must be held in currency and rupees with the rate of each movement. | `S-IMP-048` |
 | SEC-IMP-R-022 | Unpaid monetary balances must be restated at the closing rate at period end, with realised and unrealised differences kept apart; advances for goods are not restated by default. | `S-IMP-049`, `S-IMP-050`; Design decision: advances are non-monetary |
 | SEC-IMP-R-023 | An unpaid import past the contract date must raise a warn check showing that the bank will follow up and may need a reasoned extension. [India] | `S-IMP-036` |
-| SEC-IMP-R-024 | An advance followed by payment through a different AD bank must warn and state that both banks are to be informed. [India] | `S-IMP-037` |
+| SEC-IMP-R-024 | An advance followed by payment through a different AD bank must warn and state that both banks are to be informed. A payment through a cross-border payment aggregator above ₹25 lakh must warn and suggest a bank wire. [India] | `S-IMP-037`, `S-LIT-049` |
 | SEC-IMP-R-025 | An advance with no goods by the contract date must ask for a reason and show the repatriation duty and its effect on later advances. [India] | `S-IMP-041` |
 | SEC-IMP-R-026 | An advance for gold or silver imports must raise a warn check stating that the regulations permit no advance. [India] | `S-IMP-040` |
 | SEC-IMP-R-027 | Payment status per bill of entry must be shown, and matched to the bank's IDPMS statement; the closure status comes only from the bank. Each outward remittance, advance included, must be mapped to the bill or bills of entry it pays. A bill of entry with no remittance mapped, and an advance with no bill of entry, beyond parameter periods must appear on the exception list with the documents the bank still needs. [India] | `S-IMP-036`, `S-IMP-042` |
@@ -459,7 +460,7 @@ One IEC serves the legal entity (design assumption, not verified), while GST reg
 | SEC-IMP-R-031 | An invoice for an imported service must create the reverse charge liability, the self-invoice and a pending credit in the same event, with release on payment and eligibility. [India] | `S-IMP-031`, `01-059`, `01-403` |
 | SEC-IMP-R-032 | A self-invoice not raised within `gst.rcm.self_invoice_days` must warn. [India] | `01-059` |
 | SEC-IMP-R-033 | For a taxpayer covered by e-invoicing, a self-invoice for imported services dated on or after 1 January 2027 must be sent for a reference number; until received it shows as pending. The number is never invented. [India] | `S-IMP-034`, `07-161` |
-| SEC-IMP-R-034 | Ocean freight must not attract the removed serial 10 reverse charge on goods imports from 1 October 2023; freight billed by a foreign carrier must be put to the accountant with the decision recorded. [India] | `S-IMP-028`; Design decision: treatment by contract not verified |
+| SEC-IMP-R-034 | Ocean freight must not attract the removed serial 10 reverse charge on goods imports from 1 October 2023; freight billed by a foreign carrier must be put to the accountant with the decision recorded. Until decided, the bill posts and shows as an open question. [India] | `S-IMP-028`; Design decision: treatment by contract is open |
 | SEC-IMP-R-035 | A high sea or in-bond sale must be marked as not a supply, carry no GST from the seller, and keep the chain of agreements and transport document. [India] | `S-IMP-024`, `S-IMP-025`, `S-IMP-027` |
 | SEC-IMP-R-036 | Marking a sale as high sea or in-bond when it is dated after clearance for home consumption must warn that it is an ordinary domestic supply, and the tax engine must compute tax on it as such; the mark does not remove the tax. [India] | `S-IMP-025` |
 | SEC-IMP-R-037 | An e-way bill for movement from the port must carry the bill of entry number and date. [India] | `S-IMP-033` |
@@ -469,7 +470,7 @@ One IEC serves the legal entity (design assumption, not verified), while GST reg
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-IMP-R-038 | Each remittance to a non-resident must record a chargeability decision, its reason and who took it. | `02-068`; Design decision: the reason is needed at audit |
+| SEC-IMP-R-038 | Each remittance to a non-resident must record a chargeability decision, its reason and who took it. A payment for goods defaults to not chargeable; the supplier master asks once about a branch or agent in India, and a yes sends the payment to the accountant. | `02-068`, `S-IMP-065`; Design decision: the reason is needed at audit |
 | SEC-IMP-R-039 | Where no decision is recorded, the payment must warn and offer to ask the accountant; a missing decision never prevents recording a payment already made. | Design decision: missing set-up never stops an event |
 | SEC-IMP-R-040 | The system must work out which part of Form 145, or none, applies from chargeability, the year's aggregate, any officer certificate and the listed exceptions. [India] | `S-IMP-045`, `S-IMP-046` |
 | SEC-IMP-R-041 | A remittance prepared without the needed Form 145 or Form 146 acknowledgement must warn; acknowledgement numbers come only from the portal. [India] | `S-IMP-044`, `02-335` |
@@ -519,22 +520,13 @@ One IEC serves the legal entity (design assumption, not verified), while GST reg
 
 ## Not verified and open questions
 
-- The Customs Act and Tariff Act texts read are consolidated copies that stop around 2018. Later amendments were checked only for section 46 and the Budget 2026 points from secondary reports.
-- The current waiver practice for late presentation charges, and whether the daily amounts or caps were changed after the 2018 regulations (the text read is a hosted reproduction).
-- The current text of section 15 of the Customs Act: the copy read is consolidated to about 2018.
-- The current customs interest rate notification, and the notified deferred payment classes in full.
-- Which quality control orders cover which tariff lines, and BIS licensing steps for foreign makers.
-- Anti-dumping and safeguard rates, their periods, and the compensation cess position on any particular import.
-- GST rates on customs broker, forwarding and freight services, and the reverse charge position on freight bought from a foreign carrier.
-- The GSTR-1 table for high sea and bonded sales.
-- Whether the 180-day payment condition bites on foreign suppliers of goods, where the tax is paid at customs.
-- When a payment to a foreign supplier of goods is chargeable to Indian income tax.
-- The full list of purpose codes under Rule 220(3), the text of the rule, TDS and TCS on purchase of goods from non-residents, and treaty relief documents.
-- Related-party imports: customs valuation review and transfer pricing.
-- Section 42 of the Income-tax Act, 2025 on capital assets was not read.
-- EPR duties of importers of electronic goods, batteries and tyres.
-- AS 11 was read from a secondary reproduction. Ind AS 21 was not read.
-- Official sites of the Income Tax Department, CBIC and the e-gazette could not be opened for several texts; hosted copies were used.
+- The current text of section 15 of the Customs Act on the rate date could not be confirmed, because the official page shows another section, so the posted duty is always the one on the bill of entry (needs live access).
+- Which quality control orders cover which tariff lines, and the licensing steps for foreign makers, are held as an item flag that only warns (needs live access).
+- Whether freight bought directly from a foreign carrier is an imported service in India under each type of contract is put to the accountant case by case (needs adviser).
+- No official text was found that names the outward return line for high sea and bonded sales, so the line is a setting that defaults to outside the return (needs adviser).
+- Whether the 180-day payment condition reaches a foreign supplier of goods is not settled by the law or any circular, so nothing is reversed on its own (unsettled law).
+- The transfer pricing effect of buying from a related foreign company, beyond the customs review described above, is decided outside the system (needs adviser).
+- EPR duties of importers of electronic goods, batteries and tyres are reported by secondary sources to include registration as a producer, but the rule texts were not opened, so an item flag warns (needs live access).
 
 ## Verification
 
@@ -551,6 +543,15 @@ Corrections that changed a figure or rule:
 - A standby letter of credit for later advances follows only if the earlier advance is not repatriated in time or its entry stays open (`S-IMP-041`).
 - The quality control order transitional exemption has lapsed (`S-IMP-056`).
 - Import of services from a related person: the rule covers any person, not only a taxable person (`S-IMP-060`).
+
+Further check on 28 December 2026:
+
+- Bill of entry at an inland container depot: due the day before arrival, not the arrival day (`S-IMP-064`).
+- Customs interest: 15% simple a year (`S-LGS-043`).
+- Sections 46, 47 and 48 of the Customs Act were read in the official text amended to the Finance Act, 2026 (`S-LGS-045`, `S-LGS-044`). The Tariff Act and the other customs sections cited here were read in consolidated copies that stop around 2018.
+- Payment for goods and section 42 were read in the Income-tax Act, 2025 (`S-IMP-065`, `S-IMP-067`).
+- AS 11 was read from a secondary reproduction. Ind AS 21 was not read.
+- Several texts of the Income Tax Department, CBIC and the e-gazette were read as hosted copies because the official sites did not open.
 
 ## Sources
 

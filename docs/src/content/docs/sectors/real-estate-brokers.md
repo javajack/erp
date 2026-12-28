@@ -241,23 +241,26 @@ The invoice itself was posted to receivables, income and output tax in the usual
 | Bank | ₹2,832 | |
 | Client money bank | | ₹2,832 |
 
-**13. Developer gives a holiday worth ₹1,00,000 as a sales reward; the developer asks for the TDS in cash**
+**13. Developer gives a holiday with an open market value of ₹1,00,000 as a sales reward, is billed the GST on it and asks for the TDS in cash**
 
 | Account | Debit | Credit |
 |---|---|---|
 | Drawings or staff welfare, by who travels | ₹1,00,000 | |
+| Trade receivables, developer | ₹18,000 | |
 | Developer incentive income | | ₹1,00,000 |
+| Output CGST | | ₹9,000 |
+| Output SGST | | ₹9,000 |
 | TDS suffered | ₹10,000 | |
 | Bank | | ₹10,000 |
 
-Tax is deducted at 10% on benefits above the threshold (`02-045`). GST on a reward in kind is not settled here; see the open questions.
+Tax is deducted at 10% on benefits above the threshold (`02-045`). A reward given for a stated service, here selling the developer's units, is payment in kind, so the broker's supply is taxed at 18% on its open market value. If the agreement makes the reward tax-inclusive, or the developer refuses the ₹18,000, the tax is worked out of the value and the broker bears it. On 28 December 2026 this replaced an entry that carried no GST.
 
 ## GST
 
 ### Classification, rate and registration
 
 - Brokerage is a real estate service on a fee or commission basis: building sales 997222, land sales 997223, property management 997221 (`S-BRK-029`).
-- The rate comes from parameter gst.rate by service code and date. Brokerage falls in the residual item (iii) of the heading 9972 entry. On 27 December 2026 it is 18%, 9% central plus 9% State or 18% integrated (`S-BRK-028`, `S-BRK-045`).
+- The rate comes from parameter gst.rate by service code and date. Brokerage falls in the residual item (iii) of the heading 9972 entry. On 27 December 2026 it is 18%, 9% central plus 9% State or 18% integrated (`S-BRK-028`, `S-BRK-045`). The rate notifications of 2025 and 2026 did not change this entry (`S-LGS-017`, `S-LGS-021`).
 - Registration is required above the aggregate turnover parameter: ₹20 lakh, or ₹10 lakh in special category States, which for this purpose are Manipur, Mizoram, Nagaland and Tripura (`S-BRK-030`).
 - The 6% service scheme needs turnover of ₹50 lakh or less (`01-013`). It bars inter-State outward supplies, tax collection and input credit (`S-BRK-033`). A broker who bills for property in another State cannot use it.
 - Composition dealers under the goods scheme may supply only limited services (`01-321`).
@@ -277,13 +280,17 @@ The traps: a developer registered in one State may have a project in another, so
 
 - Tax on a service arises at the earlier of payment, including an advance, and timely invoice (`01-044`).
 - A credit note reduces tax only if declared by the earlier of 30 November after the financial year and the annual return (`01-070`). A later discount now also needs the recipient to reverse the related credit (`01-289`).
+- A clawback cuts the broker's own supply, so the broker issues the credit note. Tax falls only if a registered developer has reversed the credit it took (`S-LGS-002`). A debit note from the developer is commercial evidence and does not by itself change the broker's tax.
 - E-invoicing applies above the turnover parameter of ₹5 crore (`07-130`). At ₹10 crore and above, documents must be reported within 30 days (`01-331`).
 - Service code digits on invoices follow turnover (`01-029`).
-- There is no e-way bill for brokerage, and no reverse charge on the broker's own brokerage supply was found in the sources read.
+- From 1 January 2027 a broker already within e-invoicing also reports its self-invoices for reverse charge supplies from unregistered persons, such as office rent (`S-LGS-005`).
+- There is no e-way bill for brokerage, and no reverse charge on the broker's own brokerage supply was found in the sources read. On what the broker buys, only the general reverse charge list in the core applies, such as office rent from an unregistered landlord (`S-BRK-048`).
 
 ### Client money and recoveries
 
 A deposit is not payment for a supply unless applied as consideration (`S-BRK-031`). A token held for a seller is not the broker's consideration at all. Where the broker pays stamp duty or a society charge for a client and recovers it, it stays out of value only if the pure-agent conditions are met (`S-BRK-032`).
+
+Token money forfeited because a buyer walks away is a deterrent and not payment for a supply, so the seller who keeps it charges no GST (`S-LGS-070`). A part the broker keeps under its agreement is different: it is the broker's fee for its work and is taxed at 18% by default. Where the agreement calls that part damages owed to the broker, an adviser should decide.
 
 ### Rent run for landlords
 
@@ -312,7 +319,7 @@ A specified person is anyone other than an individual or HUF, and an individual 
 
 ### Tax the broker deducts
 
-The broker deducts on sub-brokerage when it is a specified person. Ordinary deposits are due within seven days of month end, and March tax by 30 April (`02-096`). The quarterly statement is Form 140, due 31 July, 31 October, 31 January and 31 May (`02-090`, `02-095`). The certificate is Form 131 (`02-100`).
+The broker deducts on sub-brokerage when it is a specified person. Once the year's total to one payee crosses ₹20,000, tax falls on the entire total, so the crossing payment also carries the tax on earlier sums (`S-BRK-051`). GST shown separately is left out (`S-LIT-004`, `S-LIT-002`). Ordinary deposits are due within seven days of month end, and March tax by 30 April (`02-096`). The quarterly statement is Form 140, due 31 July, 31 October, 31 January and 31 May (`02-090`, `02-095`). The certificate is Form 131 (`02-100`).
 
 ### Facilitation data for clients
 
@@ -324,7 +331,7 @@ Brokers are often asked to help buyers and tenants with their own deduction. The
 | Individual or HUF tenant, not a specified person | 2% where rent exceeds ₹50,000 a month, deducted on the last month of the tax year or tenancy (`02-026`) | Form 141 (`02-294`) |
 | Specified person as tenant | 10% on land or building, ₹50,000 a month or part (`02-027`) | Form 140 (`02-090`) |
 
-Consideration includes incidental charges such as club, parking and maintenance charges (`02-287`). Form 141 and the tax are due within 30 days of month end (`S-BRK-034`), and Form 132 follows within 15 days of that date (`S-BRK-035`). A non-resident seller falls under a different provision; from October 2026 Form 141 has a schedule for some such purchases (`02-149`). [core] The tax engine must mark these cases as undetermined, and the exception list must assign them to the accountant [decision OPUS-17].
+Consideration includes incidental charges such as club, parking and maintenance charges (`02-287`). Form 141 and the tax are due within 30 days of month end (`S-BRK-034`, `S-BRK-052`), and Form 132 follows within 15 days of that date (`S-BRK-035`). A non-resident seller falls under a different provision; from October 2026 Form 141 has a schedule for some such purchases (`02-149`). [core] The tax engine must mark these cases as undetermined, and the exception list must assign them to the accountant [decision OPUS-17].
 
 ### Own return
 
@@ -357,7 +364,7 @@ In Maharashtra: books for each project separately (`S-BRK-010`); books as requir
 
 ### PMLA
 
-A real estate agent with annual turnover of ₹20 lakh or more is a reporting entity (`S-BRK-016`) under the guidelines of 29 November 2023 (`S-BRK-017`). The duties under the unlawful activities and weapons laws apply to every agent (`S-BRK-018`).
+A real estate agent with annual turnover of ₹20 lakh or more is a reporting entity (`S-BRK-016`, `S-BRK-050`) under the guidelines of 29 November 2023 (`S-BRK-017`). The duties under the unlawful activities and weapons laws apply to every agent (`S-BRK-018`).
 
 | Duty | Parameter and value | Basis |
 |---|---|---|
@@ -464,7 +471,7 @@ Rates and limits come from rule-pack parameters. Amounts are rounded as the tax 
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-BRK-R-023 | A cancellation must test each linked fee against the agreement's window and show fee, tax and sub-broker shares at risk. | `S-BRK-036`, `S-BRK-042` |
-| SEC-BRK-R-024 | Recovery must be posted as a reversal linked to the original invoice, never as an unlinked expense. | `01-069` |
+| SEC-BRK-R-024 | Recovery must be posted as a reversal linked to the original invoice, never as an unlinked expense. The tax document is the broker's credit note; a developer's debit note is attached as evidence. | `01-069`, `S-LGS-002` |
 | SEC-BRK-R-025 | A developer set-off must clear the clawback against named later invoices, with TDS on the gross invoices kept visible. | Design decision: reconciliation |
 | SEC-BRK-R-026 | A fee not yet invoiced must be cancelled without a journal. | Design decision: nothing was posted |
 
@@ -474,7 +481,7 @@ Rates and limits come from rule-pack parameters. Amounts are rounded as the tax 
 |---|---|---|
 | SEC-BRK-R-027 | A deal must support several shares, by percentage or amount. A total above the fee is a check at level ask for a reason; the entity may set ask for approval. [decision SWEEP-SEC4-1] | Design decision: co-broking |
 | SEC-BRK-R-028 | A share must say whether it is payable on invoice or only on collection, and whether it is recovered on clawback. | Design decision: contracts differ |
-| SEC-BRK-R-029 | [India] TDS on shares must be computed only where the entity is a specified person and the year's total crosses the threshold, on the value excluding GST shown separately. | `02-021`, `02-025`, `S-BRK-045` |
+| SEC-BRK-R-029 | [India] TDS on shares must be computed only where the entity is a specified person and the year's total crosses the threshold, on the value excluding GST shown separately. The payment that crosses the threshold carries the tax on the year's earlier sums. | `02-021`, `02-025`, `S-BRK-045`, `S-BRK-051`, `S-LIT-004` |
 | SEC-BRK-R-030 | [India] A payee without a valid PAN must attract the higher rate. | `02-113` |
 | SEC-BRK-R-031 | [India] Sales staff incentives go through payroll by default; paying them as sub-brokerage is a check at level warn. [decision SWEEP-SEC4-16] | Design decision: salary has its own deduction rules |
 | SEC-BRK-R-032 | A share to a person without an agent registration, on a RERA project sale, must raise a warning. | `S-BRK-002` |
@@ -495,7 +502,7 @@ Rates and limits come from rule-pack parameters. Amounts are rounded as the tax 
 |---|---|---|
 | SEC-BRK-R-038 | [India] Each receipt must record the TDS deducted, its section and tax year. | `02-025` |
 | SEC-BRK-R-039 | [India] The system must match TDS suffered with the annual statement and list missing, short and unknown entries. It must also compare, by developer and tax year, the amount the statement shows as paid or credited with the fees invoiced and recognised, and list the difference, since a deductor may deduct on a provision before any invoice. | `02-009`, `02-100` |
-| SEC-BRK-R-040 | [India] A reward in kind must be recorded at its value with its TDS. | `02-045` |
+| SEC-BRK-R-040 | [India] A reward in kind must be recorded at its open market value with its TDS, and with GST on that value where it is given for a stated service. A user may record it as a gift with no service, which is a check at level warn. | `02-045`, `S-LGS-091` |
 
 ### Buyer and tenant help
 
@@ -537,10 +544,10 @@ The levels named here are defaults; the entity may raise them.
 5. **Two brokers claim the buyer.** Mark both shares as disputed; paying one before the owner records the split rule is a check at level warn. [decision SWEEP-SEC4-20]
 6. **Registration lapsed between booking and invoice.** The facilitation date decides: if it was valid then, allow the invoice with a note; a new booking is a check at level warn that shows the lapse. [decision SWEEP-SEC4-12]
 7. **Buyer pays ₹2,50,000 token in cash.** Warn that the Act bars the receipt; if the user goes on, the journal posts and shows on the exception list. Splitting it over two days for one transaction gets the same warning. [decision SWEEP-SEC4-5]
-8. **Token forfeited.** Money moves from client payable to whoever is contractually entitled. If the broker keeps part, raise an invoice or income entry and let the accountant decide the GST treatment.
+8. **Token forfeited.** Money moves from client payable to whoever is contractually entitled. No GST arises on the seller's share. If the broker keeps part as its fee, raise a tax invoice at 18%: Dr Client money payable ₹11,800, Cr Brokerage ₹10,000, Cr Output CGST ₹900, Cr Output SGST ₹900. Leaving out the tax is a check at level warn.
 9. **Non-resident pays brokerage in dollars for a flat in India.** Domestic tax by property location; no export.
 10. **Developer in State A, project in State B, broker in State A.** Invoice carries integrated tax with place of supply B. The developer's credit position is its own matter.
-11. **Sub-broker crosses ₹20,000 in the third payout.** Deduct on the year's total from that payout, per the parameter's aggregation rule, and show the catch-up.
+11. **Sub-broker crosses ₹20,000 in the third payout.** Deduct on the year's total from that payout, so the third payout carries the tax on all three, and show the catch-up (`S-BRK-051`).
 12. **Agent firm below ₹20 lakh last year crosses it mid-year.** PMLA and possibly GST duties start; the system raises tasks and does not rewrite past entries.
 13. **Developer cancels the empanelment with fees unbilled.** Sanctioned notes stay as claims; unsanctioned expected fees are closed with a reason.
 14. **Flat bought by three co-owners from two sellers for ₹60 lakh.** The test applies to the total, then shares are apportioned (`02-028`).
@@ -548,19 +555,12 @@ The levels named here are defaults; the entity may raise them.
 
 ## Not verified and open questions
 
-- The rate entry for heading 9972 was read in a hosted consolidated copy, not an official one. Notification 15/2025-Central Tax (Rate) was checked and does not amend that serial.
-- The PMLA notification text of 2020 or 2022 was not opened; the threshold rests on the CBIC audit directorate's guidelines. A later amendment could not be excluded.
-- The Maharashtra rules were read from a hosted copy, not the gazette. Agent duties in other States, any half-yearly agent report and current advertisement format orders were not confirmed.
-- GST on a reward in kind, and on forfeited token money kept by a broker.
-- Whether a reverse charge applies to any service a broker buys, beyond the general rules in the core.
-- Whether a developer's clawback needs a GST credit note from the broker or a debit note from the developer in a given contract. The page assumes the broker's credit note.
-- How sub-broker TDS aggregation treats the catch-up once the threshold is crossed; held as a parameter.
-- The Form 141 due dates rest on a secondary source.
-- The effect of the 57th GST Council recommendations of October 2026 on e-invoicing of reverse-charge inward supplies was not traced to a notification.
+- Agent duties, half-yearly reports and advertisement formats under the real estate rules of States other than Maharashtra are State parameters (State-specific).
+- Whether a share of forfeited token money that an agreement calls damages owed to the broker is outside GST has no direct authority (needs adviser).
 
 ## Verification
 
-Independent check on 27 December 2026. 36 statutory claims were re-opened: 35 confirmed, 1 corrected, 0 unconfirmed. Three claims were added (`S-BRK-047` to `S-BRK-049`). Claims reused from the core research were not re-opened.
+Independent check on 27 December 2026. 36 statutory claims were re-opened: 35 confirmed, 1 corrected, 0 unconfirmed. Three claims were added (`S-BRK-047` to `S-BRK-049`). Claims reused from the core research were not re-opened. The Maharashtra rules were read from a hosted copy, not the gazette. The money laundering notification of 2022 was read in summaries, not in the Gazette.
 
 Corrections:
 

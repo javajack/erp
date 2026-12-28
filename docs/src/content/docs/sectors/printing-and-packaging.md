@@ -208,7 +208,7 @@ Amounts are illustrations for intra-State supplies. Rates come from the rule pac
 | Abnormal wastage | ₹2,000 | |
 | Printing work in progress | | ₹72,000 |
 
-**8. Sale of paper trimmings as scrap.** Value ₹4,000, GST at 5% (`S-PRT-075`), tax collected at source at 2% (`02-268`). This example collects it on the amount including GST; the correct base was not verified.
+**8. Sale of paper trimmings as scrap.** Value ₹4,000, GST at 5% (`S-PRT-075`), tax collected at source at 2% (`02-268`). This example collects it on the amount including GST, which is the default. The Act speaks of the amount payable by the buyer (`S-LIT-007`) and does not settle whether GST counts, and many exclude it; on that view the tax would be ₹80. The setting is `tcs.base`.
 
 | Account | Debit | Credit |
 |---|---|---|
@@ -218,7 +218,7 @@ Amounts are illustrations for intra-State supplies. Rates come from the rule pac
 | SGST payable | | ₹100 |
 | Tax collected at source payable | | ₹84 |
 
-**9. Author royalty in a publisher's books.** Royalty ₹1,00,000, author has not opted for forward charge, so the publisher pays GST at 18% (`S-PRT-030`, `S-PRT-080`). The books are exempt, so the tax is part of cost. Tax deducted at 10% (`02-040`).
+**9. Author royalty in a publisher's books.** Royalty ₹1,00,000, author has not opted for forward charge, so the publisher pays GST at 18% (`S-PRT-030`, `S-PRT-080`). The books are exempt, so the tax is part of cost. Tax deducted at 10% (`02-040`). The entry assumes the publisher holds a GST registration; for an unregistered publisher of exempt books see [registration](#composition-registration-and-exemptions).
 
 | Account | Debit | Credit |
 |---|---|---|
@@ -266,6 +266,7 @@ First decide what is being supplied. An order with the customer's content is a c
 | Printing newspapers, books, journals on the owner's material | Job work | 5% | `S-PRT-005`, `S-PRT-007` |
 | Printing other chapter 48 or 49 goods taxed at 5% or nil, on the owner's material | Job work | 5% | `S-PRT-006` |
 | Other job work, including printing of goods taxed at 18% | Job work | 18% | `S-PRT-008` |
+| Work on goods of an unregistered owner, other than the printing listed above | Service, not job work | 18% | `S-LGS-033`, `S-LGS-032` |
 | Own publication sold | Goods | Rate or nil | Table below |
 | Advertisement space in print media | Service | 5% | `S-PRT-028` |
 | Printed PVC banners and trade advertisements, customer's content | Disputed: service in West Bengal, goods in Karnataka | 18% either way for heading 4911 | `S-PRT-009`, `S-PRT-010`, `S-PRT-011`, `S-PRT-019`, `S-PRT-004` |
@@ -275,7 +276,7 @@ Traps:
 - The same brochure is a 5% good when a publisher sells its own brochure (`S-PRT-013`), and an 18% service when a printer prints a customer's content (`S-PRT-001`, `S-PRT-004`).
 - A printed book is nil as goods (`S-PRT-024`), but printing a publisher's book on the printer's own paper is a taxable service (`S-PRT-001`).
 - The difference between the two job work entries turns on the rate of the goods printed, not on the process.
-- Lamination, die cutting and pasting done alone on another's goods may not be "printing". Treat the rate as a reviewed choice.
+- Lamination, die cutting and pasting done alone on another's goods may not be "printing". Default: 5% for a registered owner when the product is a listed chapter 48 or 49 item at 5% or nil, otherwise 18%. For an unregistered owner only the listed printing is at 5% and everything else is at 18% (`S-LGS-032`, `S-LGS-033`). The accountant may change it with a reason.
 - Advance rulings bind only the applicant and the officer. Record the position and its basis on the item.
 
 | Goods | Rate | Claim |
@@ -299,9 +300,9 @@ These goods rates date from the revision of 22 September 2025.
 ### Composition, registration and exemptions
 
 - Registration limits are parameters: over ₹20 lakh generally (`01-003`), and a conditional ₹40 lakh for suppliers of goods only (`01-004`). A printer with any job or service billing needs care with the higher limit.
-- A person dealing only in exempt goods, such as printed books, need not register (`S-PRT-036`). A duty to pay under reverse charge brings compulsory registration (`S-PRT-081`).
-- Composition has a ₹1.5 crore ceiling, lower in named States (`01-012`), manufacturers pay 1% in total (`01-014`), and it bars tax collection, input credit and inter-State sales of goods (`01-015`). Whether a particular printer may opt depends on its goods and service mix and was not verified.
-- Services to an educational institution for admission or examinations are exempt (`S-PRT-031`). Whether a given question paper or answer sheet order falls within it needs review.
+- A person dealing only in exempt goods, such as printed books, need not register (`S-PRT-036`). A duty to pay under reverse charge brings compulsory registration (`S-PRT-081`), but whether that reaches a business with only exempt sales, such as a publisher paying author royalty, is unsettled: the exemption from registration is not overridden in terms (`S-LGS-025`, `S-LGS-026`). Default for an unregistered publisher of exempt books: post no reverse charge, show the amount at stake for the year, warn, and store the adviser's decision.
+- Composition has a ₹1.5 crore ceiling, lower in named States (`01-012`), manufacturers pay 1% in total (`01-014`), and it bars tax collection, input credit and inter-State sales of goods (`01-015`). Makers of ice cream, pan masala, tobacco goods, fly ash goods, bricks and roofing tiles are shut out (`S-LGS-080`, `S-LGS-098`); printed goods are not in that list. A supplier outside the ordinary scheme may pay 6% up to ₹50 lakh with no inter-State supply and no operator supply (`S-LGS-103`). The accountant decides for a printer with both goods and services.
+- Services to an educational institution for admission or examinations are exempt (`S-PRT-031`). Printing admit cards and question papers for an examination board is exempt (`S-LGS-078`). The same work for a private coaching centre is taxed. The system asks what kind of institution the buyer is.
 
 ### Reverse charge
 
@@ -329,7 +330,7 @@ Carton converters buy board at 18% and sell cartons at 5% (`S-PRT-012`, `S-PRT-0
 
 - E-invoicing applies above ₹5 crore aggregate turnover (`S-PRT-045`). From 1 January 2027 covered persons also report self-invoices for reverse-charge purchases from unregistered persons, such as waste or an unregistered author's royalty, and for imported services (`S-PRT-082`). From ₹10 crore, documents must be reported within 30 days (`01-103`).
 - A service invoice is normally due within 30 days of supply (`01-061`).
-- E-way bill: needed above ₹50,000 (`S-PRT-078`). For job work across States it is needed at any value (`01-112`). The rule text exempts nil-rate goods by reference to the 2017 exemption list (`S-PRT-044`); that list has since been replaced, so confirm before relying on it for books. State limits within a State differ.
+- E-way bill: needed above ₹50,000 (`S-PRT-078`). For job work across States it is needed at any value (`01-112`). The rule text exempts nil-rate goods by reference to the 2017 exemption list (`S-PRT-044`); that list was replaced on 22 September 2025 (`S-PRT-084`). Default: use the 2025 exempt list with a note, and warn for goods that became nil only then. Limits within a State are a dated State table; Delhi needs none up to ₹1 lakh (`S-LGS-062`).
 - A new e-way bill cannot be built on a document older than 180 days (`01-125`).
 - Place of supply: an ordinary printing service to a registered customer follows the customer's location (`01-039`). Goods follow the movement. Installation and hoarding work tied to a site may follow the site; this was not verified here.
 - Delivery to a third party on the customer's instruction, such as cartons sent to the customer's co-packer, needs bill-to and ship-to on the invoice.
@@ -356,7 +357,7 @@ GSTR-1 needs HSN or service codes (`01-029`, `01-031`) and the document-issue ta
 | Royalty and professional fees | 10%, 2% for technical services, on the thresholds in the rule pack (old 194J) | `02-040` |
 | Commission to print brokers | 2% above ₹20,000 (old 194H) | `02-025` |
 | Purchases from one seller by a buyer above ₹10 crore turnover | 0.1% above ₹50 lakh (old 194Q) | `02-043` |
-| Sale of scrap | Seller collects 2% (old 206C(1)); scrap is manufacturing or mechanical waste unusable as such | `02-268`, `02-288` |
+| Sale of scrap | Seller collects 2% (old 206C(1)); scrap is manufacturing or mechanical waste unusable as such. An individual or HUF collects only if turnover was above ₹1 crore in the preceding year | `02-268`, `02-288`, `S-PRT-085` |
 | Presumptive income | Eligible small resident businesses within the turnover limits, with exclusions | `02-126` |
 | Tax audit | Turnover limit, raised where cash is small | `02-130` |
 | Cash receipts and payments | No cash receipt of ₹2 lakh or more; payments above ₹10,000 a day to a payee in cash are disallowed | `02-137`, `02-139` |
@@ -372,8 +373,8 @@ State levies: professional tax applies in some States (for example `03-247`). Mu
 |---|---|---|---|
 | GST registration | Taxable suppliers above limits, or with reverse charge duty | GST department | `01-003`, `S-PRT-081` |
 | Factory registration | 20 or more workers with power, 40 or more without; States may vary | State labour department | `S-PRT-066` |
-| Printing press intimation | Printer of a periodical, within 30 days of starting | Press Registrar General and local authority | `S-PRT-052`, `S-PRT-054` |
-| Election printing record | Any press printing election pamphlets or posters | Chief Electoral Officer or District Magistrate | `S-PRT-050`, `S-PRT-051` |
+| Printing press intimation | Printer of a periodical, within 30 days of starting; a press is asked once whether it prints a periodical, and if not no task is raised | Press Registrar General and local authority | `S-PRT-052`, `S-PRT-054` |
+| Election printing record | Any press printing election pamphlets or posters | Chief Electoral Officer or District Magistrate | `S-PRT-083`, `S-PRT-050`, `S-PRT-051` |
 | Book delivery | Publisher: copies to four public libraries within 30 days; continued default after notice leads to suspension of ISBN registration | Central government | `S-PRT-055`, `S-PRT-056` |
 | Plastic packaging registration | Producers, importers, brand owners (not micro or small ones) and processors | CPCB or State board | `S-PRT-057`, `S-PRT-059` |
 | Udyam | Optional, for micro, small and medium units | Ministry of MSME | `02-212` |
@@ -450,7 +451,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 |---|---|---|
 | SEC-PRT-R-001 | [India] Each sales order line must record supply nature (own goods, printing service, job work, space sale, mixed) chosen from facts: whose content, whose material, what article. | `S-PRT-001`, `S-PRT-002`, `S-PRT-003` |
 | SEC-PRT-R-002 | [India] The rate and code are derived by default from supply nature, goods heading and tax date through a rule pack. Changing either by hand is a check at level warn. [decision SWEEP-SEC5-25] | `S-PRT-004`, `S-PRT-006` |
-| SEC-PRT-R-003 | [India] The job work rate must be chosen by the rate class of the goods printed. | `S-PRT-005`, `S-PRT-006`, `S-PRT-008` |
+| SEC-PRT-R-003 | [India] The job work rate must be chosen by the rate class of the goods printed and by whether the owner is registered. | `S-PRT-005`, `S-PRT-006`, `S-PRT-008`, `S-LGS-033` |
 | SEC-PRT-R-004 | [India] A user override of classification asks for a reason and stays on the document. Review by a named second person is an option the entity may set. [decision SWEEP-SEC5-50] | Design decision: positions are disputed |
 | SEC-PRT-R-005 | [India] For printed advertising material the order must store the firm's chosen goods or service position and its basis. | `S-PRT-010`, `S-PRT-011` |
 | SEC-PRT-R-006 | [India] A mixed invoice must show goods, service, job work and exempt lines separately with their own codes. | `01-064`, `01-029` |
@@ -520,7 +521,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-PRT-R-038 | [India] Releasing an election print job to production without the publisher's declaration on file is a check at level warn that shows what the law forbids. [decision SWEEP-SEC5-55] | `S-PRT-050` |
+| SEC-PRT-R-038 | [India] Releasing an election print job to production without the publisher's declaration on file is a check at level warn that shows what the law forbids. [decision SWEEP-SEC5-55] | `S-PRT-050`, `S-PRT-083` |
 | SEC-PRT-R-039 | [India] The election job must check the imprint, with a warning if it is missing, and keep the copy and declaration dispatch record. [decision SWEEP-SEC5-55] | `S-PRT-049`, `S-PRT-050` |
 | SEC-PRT-R-040 | [India] A periodical job must carry the imprint fields as a checklist. | `S-PRT-053` |
 | SEC-PRT-R-041 | [India] Licences and intimations must be held with due dates and documents. | `S-PRT-052`, `S-PRT-066` |
@@ -539,7 +540,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 |---|---|---|
 | SEC-PRT-R-045 | [India] Receipts must record tax deducted by the customer separately from short payment and quality claims. Each short payment is recorded against its invoice with a type (rate difference, quantity, quality, freight, late delivery, other) and the customer's debit note reference where there is one. It stays open on the receivable until a credit note is issued, the customer pays, or a person writes it off with a reason; it is never cleared silently. The ageing report totals open deductions by customer and type. | `S-PRT-046`, `02-038` |
 | SEC-PRT-R-046 | [India] Vendor bills must classify "work" against purchase by the source of material before deducting tax. | `S-PRT-046`, `S-PRT-047` |
-| SEC-PRT-R-047 | [India] Scrap sales must use a scrap item type that applies GST rate, tax collected at source and reverse charge or deduction flags. | `02-268`, `02-288`, `01-282`, `01-381` |
+| SEC-PRT-R-047 | [India] Scrap sales must use a scrap item type that applies GST rate, tax collected at source and reverse charge or deduction flags. The collection base is a parameter that includes GST by default and warns that the point is unsettled. | `S-LIT-007`, `02-268`, `02-288`, `01-282`, `01-381` |
 | SEC-PRT-R-048 | [India] Due dates for micro and small suppliers default to no later than the payment-days parameter and show interest exposure. A later date is a check at level warn, and the exposure is still shown. [decision SWEEP-SEC5-57] | `02-214`, `02-215` |
 | SEC-PRT-R-054 | [India] Where the entity records its own Udyam registration as a micro or small enterprise, receivable ageing must show, per buyer, invoices unpaid beyond the agreed date or the payment-days parameter counted from acceptance, and the statutory interest on them at the rule-pack rate and compounding, as a memorandum figure. Nothing is posted until a person raises an interest claim or debit note. | `02-214`, `02-215`, `02-217`; Design decision: the printer is usually the small supplier waiting on a large buyer |
 | SEC-PRT-R-049 | [India] Cash receipts and payments over the limit parameters are a check at level warn that shows the consequence in law. [decision SWEEP-SEC5-16] | `02-137`, `02-139` |
@@ -560,7 +561,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | 1 | Printer prints annual reports on its own paper with the company's content | Service at 18%, not 4901 goods (`S-PRT-001`) |
 | 2 | Same printer prints envelopes with the company's logo | Goods, rate of the envelope (`S-PRT-002`) |
 | 3 | Publisher gives paper and asks only for book printing | Job work at 5% (`S-PRT-005`) |
-| 4 | Customer gives board for cartons, printer also supplies ink and finishing | Job work; rate by the goods printed; review if mostly die cutting (`S-PRT-006`) |
+| 4 | Customer gives board for cartons, printer also supplies ink and finishing | Job work; rate by the goods printed; for die cutting alone the default above applies, with review (`S-PRT-006`) |
 | 5 | Banner printed and also erected on a building | Printing and installation lines; place of supply and works contract treatment reviewed by the accountant |
 | 6 | Advance received for cartons sold as goods | No GST on the advance for a regular supplier of goods (`01-043`) |
 | 7 | Order changes from printer's paper to customer's paper midway | Supply nature changes; revise order, rate and any advance tax |
@@ -575,19 +576,19 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 
 ## Not verified and open questions
 
-- No later change was found to the 2021 printing service entry, the advertisement space rate or the copyright entries, but the rate texts used are a State copy (2021) and consolidations to 2019. Confirm against the current consolidated notification.
-- The goods-or-service position for PVC banners and signage is unsettled. The Karnataka ruling was read only as a secondary report.
-- Rates for lamination, die cutting and binding done alone on another's goods, and for job work on goods of unregistered persons other than printing, were not settled.
-- Whether the nil-rate e-way exemption now follows the 2025 exemption list was not confirmed. State limits within a State were not checked.
-- The base for scrap tax collection (with or without GST) and the turnover condition for individual sellers were not checked under the 2025 Act.
-- The exemption for examination-related services comes from a 2019 consolidation; the circular on question paper printing could not be opened.
-- The election printing rule was read as restated in a State government release, not from the Act. The book delivery law was read on a secondary site.
-- Whether the Press Act's intimation duty reaches presses that print no periodical was not settled: section 3 speaks of the printer of a periodical.
-- Plastic rules: the 2026 amendment's text was not read; the registration, marking and return provisions rest on an older annexed copy and may have changed, including marking by barcode or QR code.
-- Final rules for paper, glass and metal packaging were not found.
-- The 2026 amendment replacing the book delivery fine is reported in force from 22 June 2026, but the commencement notification was seen only in a search listing.
-- State pollution consent categories, shops registration, municipal hoarding charges and fire licences were not checked.
-- Whether composition is open to a given printer was not confirmed.
+- The 5% rate on advertisement space in print media was not re-read in a current consolidated notification, so it is a dated parameter that the accountant confirms (needs live access).
+- Whether a printed banner or sign is goods or a service is decided differently in different States, so the order stores the firm's choice and reason; the rate is 18% either way (unsettled law).
+- Lamination, die cutting or binding done alone follows the default stated above, which no circular addresses directly (needs adviser).
+- The e-way rule names the replaced exempt list, so the 2025 list is used with a note (unsettled law).
+- E-way limits for movement within each State are a dated State table (State-specific).
+- Whether tax on scrap sales is collected on the amount with or without GST is not settled, so the base is a parameter that includes GST by default and warns (unsettled law).
+- Whether a press that prints no periodical owes any intimation under the Press Act is read as no from its words (needs adviser).
+- The 2026 plastic rules, including marking by barcode or QR code, were read only in summaries, so plastic checks only warn and targets come from the rule pack (needs live access).
+- No final producer rules for paper, glass and metal packaging were found, so the draft targets are not loaded (needs live access).
+- The start date of the new consequence for not delivering books was seen in listings only, and reports differ between April and June 2026, so the library task only reminds (needs live access).
+- Pollution consent, shops registration, hoarding charges and fire licences are State and city entries, shown as not loaded where missing (State-specific).
+- Whether composition is open to a printer with both goods and service billing is decided by the accountant (needs adviser).
+- Whether an unregistered publisher of exempt books must register because of reverse charge is argued both ways, so nothing is posted by default and the amount at stake is shown (unsettled law).
 
 ## Verification
 
@@ -596,6 +597,8 @@ Checked on 27 December 2026: 57 statutory claims re-opened; 54 confirmed, 3 corr
 - `S-PRT-040`: the one year job work period can be extended by up to one year.
 - `S-PRT-056`: the fine of up to ₹50 plus book value is replaced by ISBN suspension after 30 days' notice.
 - `S-PRT-062`: since 1 July 2025 a barcode or QR code, brochure or unique number may replace printed packaging particulars.
+
+Further check on 28 December 2026: the job work entries and the 2025 and 2026 rate notifications were read in the official list, and no change to the printing or copyright entries was found; the text of the 2021 printing entry is from a State copy. The exemption for board examination printing was read in the circular (`S-LGS-078`). The election printing rule was read in the Act (`S-PRT-083`). The Karnataka ruling on banners and the book delivery law were read on secondary sites.
 
 ## Sources
 

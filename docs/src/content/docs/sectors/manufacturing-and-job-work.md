@@ -203,7 +203,7 @@ No GST; ownership unchanged.
 
 ### J7 Processed goods back with the job worker bill
 
-Residual job-work rate 18% on ₹50,000; contractor tax at 2% on the value before GST (base is a parameter).
+Residual job-work rate 18% on ₹50,000; contractor tax at 2% on the value before GST, because the GST is shown separately (`S-LIT-004`). If it is not, the whole bill is the base.
 
 | Account | Debit | Credit |
 |---|---:|---:|
@@ -251,16 +251,16 @@ Challan value ₹40,000 at 18%. Tax is dated back to the send-out date and inter
 
 ### J11 Metal scrap sold to a registered buyer
 
-Value ₹4,00,000; GST 18%; income-tax collection at 2% (computed here on value before GST; the base is a parameter); buyer deducts GST TDS at 1% plus 1%.
+Value ₹4,00,000; GST 18%; income-tax collection at 2% on ₹4,72,000, the amount payable including GST. The law speaks of the amount payable by the buyer (`S-LIT-007`) and does not settle whether GST counts, so this is the default of `tcs.base` and not a rule; the system warns that many exclude GST. On that view the tax is ₹8,000 and the receivable ₹4,80,000. Until 28 December 2026 this entry used the value before GST. The buyer deducts GST TDS at 1% plus 1%.
 
 | Account | Debit | Credit |
 |---|---:|---:|
-| Trade receivables | ₹4,80,000 |  |
+| Trade receivables | ₹4,81,440 |  |
 | Scrap sales |  | ₹4,00,000 |
 | Output CGST |  | ₹36,000 |
 | Output SGST |  | ₹36,000 |
-| Tax collected at source payable |  | ₹8,000 |
-| **Total** | **₹4,80,000** | **₹4,80,000** |
+| Tax collected at source payable |  | ₹9,440 |
+| **Total** | **₹4,81,440** | **₹4,81,440** |
 
 ### J12 Receipt for the scrap sale
 
@@ -268,10 +268,10 @@ Value ₹4,00,000; GST 18%; income-tax collection at 2% (computed here on value 
 
 | Account | Debit | Credit |
 |---|---:|---:|
-| Bank | ₹4,72,000 |  |
+| Bank | ₹4,73,440 |  |
 | GST TDS credit | ₹8,000 |  |
-| Trade receivables |  | ₹4,80,000 |
-| **Total** | **₹4,80,000** | **₹4,80,000** |
+| Trade receivables |  | ₹4,81,440 |
+| **Total** | **₹4,81,440** | **₹4,81,440** |
 
 ### J13 Plastic scrap bought from an unregistered dealer
 
@@ -350,14 +350,14 @@ Job-work rates come from `gst.rate` by service class and date. On 27 December 20
 
 ### Other GST points
 
-- **Composition.** The ceiling is ₹1.5 crore of preceding-year turnover, ₹75 lakh in the listed States, with exclusions (`01-012`). A qualifying manufacturer pays 0.5% central tax, plus the State share (`01-014`), cannot collect tax or take credit and cannot make inter-State outward supplies (`01-015`). Parameters `gst.composition.threshold`, `gst.composition.rate`.
+- **Composition.** The ceiling is ₹1.5 crore of preceding-year turnover, ₹75 lakh in the listed States, with exclusions (`01-012`). Makers of ice cream, pan masala, tobacco goods and aerated water, and from 1 April 2022 of fly ash goods, bricks and roofing tiles, cannot use it (`S-LGS-080`, `S-LGS-098`); the bar is on the maker, not a trader. The list is dated data, and an own-made item on it warns. A qualifying manufacturer pays 0.5% central tax, plus the State share (`01-014`), cannot collect tax or take credit and cannot make inter-State outward supplies (`01-015`). Parameters `gst.composition.threshold`, `gst.composition.rate`.
 - **E-invoice.** Turnover above ₹5 crore in any year from 2017-18 brings it in (`01-076`, `01-084`).
 - **E-way bill.** General threshold above ₹50,000 (`01-110`); States differ, for example West Bengal exempts specified job-work movements (`01-285`).
 - **Time of supply of goods.** Advances on goods do not trigger tax for non-composition suppliers (`01-043`).
 - **Reverse charge.** Metal scrap (`01-381`) and used cooking oil, plastic waste, tyre waste and e-waste (`01-282`) bought from unregistered persons.
 - **GST TDS on scrap.** Specified registered buyers of metal scrap from registered suppliers deduct under section 51 (`01-183`), extended to the other waste classes (`01-184`). The general rule applies above a ₹2.5 lakh contract value (`01-182`).
 - **Blocked and reversed credit.** Lost, stolen, destroyed, written-off goods, gifts and free samples lose credit (`04-388`, `11-009`). A sample that is a supply under Schedule I keeps it (`11-010`). Factory building works are largely blocked (`01-216`).
-- **Pending change.** The 57th Council recommended allowing credit on free samples and goods destroyed on expiry (`S-MFG-030`). The amendment Bill covers expired goods destroyed under law (`S-MFG-031`); it passed the Lok Sabha on 24 December 2026 and is not yet law (`S-MFG-032`). [core] The tax engine applies the present block by default until a commenced provision exists. A person may override the computed figure with a reason, as the [tax engine](/core/tax-engine/#stored-once-never-recomputed) allows. [decision SWEEP-SEC3-4]
+- **Pending change.** The 57th Council recommended allowing credit on free samples and goods destroyed on expiry (`S-MFG-030`). The amendment Bill covers expired goods destroyed under law (`S-MFG-031`); it passed the Lok Sabha on 24 December 2026 (`S-MFG-032`), and Parliament approved it on 28 December 2026 with a proposed start of 1 April 2027 (`S-LGS-058`). Assent was not found, so it is not yet treated as law. [core] The tax engine applies the present block by default until a commenced provision exists. A person may override the computed figure with a reason, as the [tax engine](/core/tax-engine/#stored-once-never-recomputed) allows. [decision SWEEP-SEC3-4]
 - **Capital goods.** No credit on tax that is also depreciated (`01-212`). Common capital goods are apportioned over five years (`01-230`). On sale, pay the higher of the reduced credit and tax on the sale price (`11-011`, `11-012`).
 - **Unpaid suppliers.** Credit is reversed if value and tax are unpaid after 180 days, and taken again on payment (`01-225`).
 - **Exports.** Supply under a letter of undertaking with refund of unused credit, or with tax paid where permitted (`01-293`). The undertaking is tendered for each financial year (`01-406`). Refunds follow `01-300` and `01-392`.
@@ -373,8 +373,9 @@ GSTR-1 carries sales, exports, amendments, the HSN summary and the document seri
 | Area | Rule for the pack | Claim |
 |---|---|---|
 | Contractor and job-work payments | Section 393(1) table 6(i) (old 194C): 1% to an individual or HUF, 2% to others, ₹30,000 single or ₹1 lakh in the year | `02-038` |
-| Buying goods | Table 8(ii) (old 194Q): 0.1% above ₹50 lakh per seller for buyers above ₹10 crore turnover | `02-043` |
-| Selling scrap | Section 394 (old 206C): collect 2% from 1 April 2026; scrap means manufacturing waste unusable as such | `02-080`, `02-268`, `02-288` |
+| Base for contractor tax | Without GST where the bill shows it separately; parameter `tds.base_excludes_gst`, default true | `S-LIT-004`, `S-LIT-002` |
+| Buying goods | Table 8(ii) (old 194Q): 0.1% above ₹50 lakh per seller for buyers above ₹10 crore turnover. At credit the base leaves out GST shown separately; on an advance it is the whole amount | `02-043`, `S-LIT-005` |
+| Selling scrap | Section 394 (old 206C): collect 2% from 1 April 2026; scrap means manufacturing waste unusable as such. An individual or HUF collects only if turnover was above ₹1 crore in the preceding year. Whether a trader who resells scrap must collect is argued both ways; the default collects and warns | `02-080`, `02-268`, `02-288`, `S-MFG-039`, `S-LIT-008` |
 | Manufacturer buying scrap | Declaration of use in manufacture avoids collection | `02-085` |
 | Presumptive tax | Section 58: up to ₹2 crore, or ₹3 crore with cash receipts within 5%, for eligible non-company businesses | `02-126` |
 | Tax audit | Section 63: above ₹1 crore, or ₹10 crore with cash within 5% each way | `02-130` |
@@ -387,7 +388,7 @@ State professional tax, agricultural market fee on food-processing inputs, state
 
 ### Small suppliers, both sides
 
-As **buyer**: a micro or small supplier must be paid by the agreed written date, never later than 45 days from acceptance (`S-MFG-020`). The appointed day follows 15 days from acceptance where nothing is agreed (`02-213`). Late payment attracts compound interest with monthly rests at three times the bank rate (`S-MFG-021`). Audited buyers disclose unpaid amounts and interest (`S-MFG-022`). Under the MSMED (Amendment) Act, 2026, a first failure to disclose draws a warning and later failures a penalty, rising to ₹1 lakh (`S-MFG-038`); the payment limit and interest rule are unchanged. Some companies file MSME Form I (`02-221`). The tax rule names micro and small, not medium.
+As **buyer**: a micro or small supplier must be paid by the agreed written date, never later than 45 days from acceptance (`S-MFG-020`). The appointed day follows 15 days from acceptance where nothing is agreed (`02-213`). Late payment attracts compound interest with monthly rests at three times the bank rate (`S-MFG-021`). Audited buyers disclose unpaid amounts and interest (`S-MFG-022`). Under the MSMED (Amendment) Act, 2026, a first failure to disclose draws a warning and later failures a penalty, rising to ₹1 lakh (`S-MFG-038`); the payment limit and interest rule are unchanged. Most sections started on 15 October 2026 and section 12 on 15 December 2026; sections 8 to 10 have no date yet (`S-LIT-038`). Some companies file MSME Form I (`02-221`). The tax rule names micro and small, not medium.
 
 As **seller**: the factory's own class is set by both investment and turnover limits (`S-MFG-023`). If micro or small, it prints its Udyam number and due date, computes interest on overdue bills and tracks the claim. Interest is recognised as income only when the accountant decides it is realisable (design choice).
 
@@ -400,6 +401,7 @@ As **seller**: the factory's own class is set by both investment and turnover li
 | Food business | FSSAI licence number on entity and label; turnover-based category | `08-204`, `15-308` |
 | Cost records | Keep product-wise cost records above the threshold; cost audit above higher limits | `S-MFG-024`, `S-MFG-025`, `S-MFG-026`, `S-MFG-027` |
 | Books retention | Eight financial years for companies | `04-003` |
+| Packaged goods and weighing instruments | A packer declares its name and address, net quantity, price and date on the pack. Weights, beam scales and counter machines are re-verified every 24 months and other instruments, a weighbridge included, every 12 months. These are dated settings that remind | `S-RET-031` |
 | Job-work account | Principal keeps the account of goods sent | `05-224` |
 
 Cost audit does not apply where foreign-exchange exports exceed 75% of revenue or the company operates from a special economic zone (`S-MFG-027`). The sector tables in the cost rules decide whether a product is covered; the pack asks for the product class and does not infer it.
@@ -502,7 +504,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-MFG-R-031 | [India] A scrap item must carry its class so that reverse charge, GST TDS and income-tax collection are determined from parameters on the document date. | `01-381`, `01-282`, `01-183`, `02-080` |
+| SEC-MFG-R-031 | [India] A scrap item must carry its class so that reverse charge, GST TDS and income-tax collection are determined from parameters on the document date. The collection base `tcs.base` includes GST by default and warns that the point is unsettled. | `S-LIT-007`, `01-381`, `01-282`, `01-183`, `02-080` |
 | SEC-MFG-R-032 | [India] A scrap sale to a buyer who has given the manufacturing-use declaration does not collect tax by default, and the declaration must be stored against the invoice. Leaving the collection off with no declaration on file is a check at level warn that shows the liability. | `02-085` |
 | SEC-MFG-R-033 | [India] A purchase of listed waste from an unregistered supplier must create the self-invoice and payment voucher and the reverse-charge liability. | `01-058`, `01-282`, `01-381` |
 | SEC-MFG-R-034 | [India] Disposals marked destroyed, lost, stolen, written off, gift or free sample must compute and post the input tax reversal for the goods and their inputs, with the basis shown. | `04-388`, `11-009` |
@@ -528,7 +530,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-MFG-R-044 | [India] At year end the system must produce the micro and small disclosure and the list of amounts unpaid beyond the limit for the tax computation, and must flag a missing disclosure before accounts are finalised. | `S-MFG-022`, `S-MFG-038`, `02-219` |
 | SEC-MFG-R-045 | [India] Classification must be stored with dates on the party and on the entity, from both investment and turnover limits in `msme.class_limits`. | `S-MFG-023` |
 | SEC-MFG-R-046 | [India] An export without tax, with no undertaking recorded for the financial year of the invoice, must be a check at level warn that shows the statutory consequence. [decision SWEEP-SEC3-35] | `01-406` |
-| SEC-MFG-R-047 | [India] Each export must carry shipping bill, port, date, realisation and incentive status; incentive rates must be dated parameters and by default RoDTEP is not accrued for exports dated after its notified end; accruing it by hand is a check at level warn. [decision SWEEP-SEC3-36] | `S-MFG-034`, `S-MFG-035` |
+| SEC-MFG-R-047 | [India] Each export must carry shipping bill, port, date, realisation and incentive status; incentive rates must be dated parameters and by default RoDTEP is not accrued for exports dated after its notified end; accruing it by hand is a check at level warn. [decision SWEEP-SEC3-36] From 28 December 2026: the date tested is that of the let export order, not the invoice or shipping bill, and the system warns on December shipping bills not yet cleared. | `S-LGS-049`, `S-EXP-024`, `S-MFG-034`, `S-MFG-035` |
 
 ### Records, approvals and agents
 
@@ -552,33 +554,30 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | 6 | Production 40% below normal capacity | Keep the unit rate; expense the unabsorbed fixed overhead (J3). A setting that spreads it over actual units is a check at level warn, and the statutory statements are marked. [decision SWEEP-SEC3-37] |
 | 7 | Scrap weighed at gate is less than the system scrap stock | Post the shortage to abnormal loss with reason; reverse input tax on the lost quantity. |
 | 8 | Micro supplier agreement says 90 days | Store the term but compute the statutory date at 45 days from acceptance. |
-| 9 | Supplier registers as micro after the bill date | Apply the classification dated at supply; flag the change for the accountant. The legal effect is not verified. |
+| 9 | Supplier registers as micro after the bill date | Apply the classification dated at supply: supplies after the registration date are protected by default. Earlier supplies show a warning and no disallowance. The effect on earlier supplies is before a larger bench of the Supreme Court (`S-MFG-040`). |
 | 10 | Scrap buyer gives declaration after collection | Do not reverse in the ledger automatically; raise a refund or adjustment proposal. |
 | 11 | Composition dealer tries an inter-State sale | Warn and show the composition restriction; the user may go on. [decision SWEEP-SEC3-38] |
-| 12 | Export invoice dated 2 January 2027 | By default accrue no RoDTEP unless a later notification has been loaded; accruing it by hand is a check at level warn. [decision SWEEP-SEC3-36] |
+| 12 | Export invoice dated 2 January 2027, or a December shipping bill whose let export order is dated January 2027 | The let export order date decides (`S-LGS-049`). By default accrue no RoDTEP unless a later notification has been loaded; accruing it by hand is a check at level warn. [decision SWEEP-SEC3-36] |
 | 13 | Goods sent before a rate change and returned after | Rate for the job-work invoice follows its time of supply; the deemed supply uses the rate on the send-out date. |
 | 14 | Single challan returned in three lots with different yields | Allocate each lot; loss is recognised only when the lot is closed, and excess over normal loss posts to abnormal loss. |
 | 15 | Job worker under composition or unregistered | No credit on the bill; reverse charge only where a notified entry applies. |
 
 ## Not verified and open questions
 
-- Whether income-tax collection on scrap is on the value with or without GST. The pack holds it as `tcs.base`. J11 works it on the value before GST. The other reading, that the collection is on the amount payable by the buyer and so includes GST, gives ₹9,440 in J11. Published guidance seen on 28 December 2026 was split and no CBDT text was opened, so the accountant sets the parameter and J11 is not to be read as the rule.
-- The tax-deduction base on job-work bills where GST is shown separately. Parameter `tds.base_excludes_gst`.
-- Effect of the MSMED interest and disallowance provisions under the new Act where the supplier registers later.
-- Cost-rule thresholds were read from a 2015 study copy; later amendments to sector tables were not checked.
-- Factory thresholds may differ by State; the OSH central rules of 2026 were not opened. State factory licence numbering, retention and returns are not stated.
-- Professional tax, market fee, electricity duty and pollution consent: State rates not researched.
-- Plastic packaging producer responsibility (EPR) invoice and registration fields: sources seen were secondary and the notification was not opened.
-- Legal metrology declarations on packaged goods were not researched.
-- Whether RoDTEP continues after 31 December 2026.
-- Goods covered by composition exclusions (for example specified manufactured goods) need the notification table loaded.
-- The MSMED (Amendment) Act, 2026 and its commencement notification were read through secondary summaries, not the gazette. It also moves MSME classification limits to notification; no new limits were found.
+- Whether income-tax collection on scrap is worked with or without GST is not settled by the Act or any circular found, so `tcs.base` includes GST by default and warns, and J11 shows both figures (unsettled law).
+- Whether a trader who only resells scrap must collect tax is decided both ways by tribunals, so the default collects and warns (unsettled law).
+- Whether the payment limit and interest protect supplies made before the supplier registered is before a larger bench, so they only warn (unsettled law).
+- Cost record and cost audit limits were read from an older study copy and no later change was found, so they are dated parameters (needs live access).
+- Factory headcount limits, licence numbering, registers and returns are state entries, since a state law may set a different number (State-specific).
+- Professional tax, market fee, electricity duty and pollution consent rates are state entries (State-specific).
+- The plastic packaging producer rules and their invoice and registration fields were seen only in secondary sources, so they are an item flag that warns (needs live access).
 
 ## Verification
 
 Checked on 27 December 2026. 37 statutory claims were re-opened: 36 confirmed, 1 corrected, 0 unconfirmed. One claim was added (`S-MFG-038`, MSMED (Amendment) Act, 2026).
 
 - The 5% job-work list omitted tailoring services (`S-MFG-010`), per Notification 15/2025-Central Tax (Rate).
+- Further check on 28 December 2026: the scrap collection base default was changed to include GST and J11 and J12 were recomputed; the contractor tax base is without GST shown separately; the incentive follows the let export order date; the commencement dates of the MSMED (Amendment) Act, 2026 were read in the Gazette notification (`S-LIT-038`), which also moves class limits to notification, and no new limits were found.
 
 ## Sources
 

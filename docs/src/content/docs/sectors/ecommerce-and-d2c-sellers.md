@@ -140,17 +140,17 @@ Figures are illustrations; rates are parameters. Item tax at 18% is assumed. Hom
 
 **2. Settlement of that sale**
 
-Commission ₹1,000 and shipping ₹200, each plus 18% (shipping is assumed to be billed as a courier service; a delivery service that is not courier is at 5% from 1 November 2026, so the rate comes from the operator's invoice, `S-ECM-021`); TCS 0.5% of net value ₹10,000; TDS 0.1% on a gross figure of ₹11,800 as shown on the report. The base the operator applies is taken from the report.
+Commission ₹1,000 and shipping ₹200, each plus 18% (shipping is assumed to be billed as a courier service; a delivery service that is not courier is at 5% from 1 November 2026, so the rate comes from the operator's invoice, `S-ECM-021`); TCS 0.5% of net value ₹10,000; TDS 0.1% on ₹10,000, the sale value without the GST shown separately, because the operator deducts when it credits the seller (`S-LIT-006`). If the operator's report shows another base, the reported deduction is booked and the difference is listed. Dated note, 28 December 2026: the first version took ₹11,800 as the base, with TDS ₹11.80 and bank ₹10,322.20.
 
 | Account | Debit | Credit |
 |---|---|---|
-| Bank | ₹10,322.20 | |
+| Bank | ₹10,324.00 | |
 | Commission expense | ₹1,000.00 | |
 | Shipping expense | ₹200.00 | |
 | Input CGST | ₹108.00 | |
 | Input SGST | ₹108.00 | |
 | GST operator TCS receivable | ₹50.00 | |
-| TDS suffered | ₹11.80 | |
+| TDS suffered | ₹10.00 | |
 | Marketplace settlement | | ₹11,800.00 |
 
 **3. GST portal confirms cash ledger credit after filing the TDS/TCS Credit Received statement** (`D-ECM-010`)
@@ -196,7 +196,7 @@ Return to stock, then write off. Assume evidence of ₹1,080 previously credited
 
 **6. Operator accepts a claim of ₹4,000 for a unit lost in its warehouse**
 
-Treated as compensation for lost stock; the GST character of the claim needs the accountant's decision. The lost unit also leaves stock at its cost, with the input credit reversal, by the second entry of journal 5; the claim is income against that loss and does not replace it.
+By default a payment for a lost unit is compensation, with no output tax and with the credit on the unit reversed (`S-LGS-106`). Where the operator takes the goods against payment, it is entered as a sale with tax. No official text deals with operator claims, so the accountant confirms the choice, with a check at level warn. The lost unit also leaves stock at its cost, with the input credit reversal, by the second entry of journal 5; the claim is income against that loss and does not replace it.
 
 | Account | Debit | Credit |
 |---|---|---|
@@ -318,7 +318,7 @@ Rates come from `gst.rate` by HSN and date; goods schedules since September 2025
 
 ### Input credit
 
-Commission, shipping and gateway fees carry tax that is claimable subject to the ordinary conditions (`01-209`). Credit is blocked or reversed on goods lost, destroyed, written off, given free or as gifts (`01-217`). The CGST (Amendment) Bill, 2026, passed by the Lok Sabha on 24 December 2026, would lift the block for free samples and for goods destroyed or written off on shelf-life expiry as a law requires, generally from 1 April 2027. It does not cover damaged, lost or gifted goods and is **not** law on this date (`S-ECM-022`).
+Commission, shipping and gateway fees carry tax that is claimable subject to the ordinary conditions (`01-209`). Credit is blocked or reversed on goods lost, destroyed, written off, given free or as gifts (`01-217`). The CGST (Amendment) Bill, 2026, passed by the Lok Sabha on 24 December 2026 and approved by Parliament on 28 December 2026 (`S-LGS-058`), would lift the block for free samples and for goods destroyed or written off on shelf-life expiry as a law requires, generally from 1 April 2027. It does not cover damaged, lost or gifted goods and is **not** law on this date, because assent was not found (`S-ECM-022`).
 
 ### Filing
 
@@ -330,13 +330,13 @@ Commission, shipping and gateway fees carry tax that is claimable subject to the
 | HSN summary | Split between business and consumer supplies | `01-031` |
 | Outward liability in GSTR-3B | Auto-filled from GSTR-1 and not editable | `01-157` |
 
-From 1 November 2026, delivery services other than postal and courier services are at 5% without input credit to the supplier where supplied through an operator by a person not liable to register, or in relation to goods supplied through an operator (`S-ECM-021`). The operator pays the tax under section 9(5) where the delivery supplier is not liable to register (`01-281`). The rate and its conditions are dated rule-pack data.
+From 1 November 2026, delivery services other than postal and courier services are at 5% without input credit to the supplier where supplied through an operator by a person not liable to register, or in relation to goods supplied through an operator (`S-ECM-021`) (`S-LGS-021`). The operator pays the tax under section 9(5) where the delivery supplier is not liable to register (`01-281`) (`S-LGS-116`); local delivery was already so from 22 September 2025 (`S-LGS-090`). The seller books a delivery charge from the operator's invoice, with the rate and class shown there, and does not tax it again. The rate and its conditions are dated rule-pack data.
 
 ## Income tax and other levies
 
 | Point | Rule | Basis |
 |---|---|---|
-| Operator's deduction, section 393 (old 194O) | 0.1% of gross amount, including direct payments by buyers; none for an individual or HUF with PAN or Aadhaar and gross up to ₹5 lakh | `02-046` |
+| Operator's deduction, section 393 (old 194O) | 0.1% of gross amount, including direct payments by buyers; none for an individual or HUF with PAN or Aadhaar and gross up to ₹5 lakh. GST shown separately is left out when the deduction is made on credit; the whole amount is taken when it is made on an earlier payment. This rests on a circular under the old Act, which continues so far as it fits the new one | `02-046`, `S-LIT-006`, `S-LIT-002` |
 | No valid PAN | 5% for this deduction | `02-113` |
 | Presumptive business income, section 58 (old 44AD) | Resident individual, HUF or non-LLP firm within turnover limits; 6% on banking receipts and 8% otherwise; exclusions apply | `02-126` |
 | Audit of a business | Above ₹1 crore, or ₹10 crore with cash at most 5% | `02-130` |
@@ -438,7 +438,7 @@ A check defaults to warn unless another level is stated. Checks protecting outsi
 | SEC-ECM-R-015 [India] | TCS must be recorded as a receivable and moved to the GST cash balance only when the credit is confirmed on the portal | `S-ECM-002` |
 | SEC-ECM-R-016 [India] | Expected TCS must be computed per operator and state as `gst.tcs.rate` times net taxable value, with returns netted and never below zero; it must be nil for an enrolled unregistered seller profile | `S-ECM-003`, `01-190`, `S-ECM-023` |
 | SEC-ECM-R-017 [India] | Differences between expected and reported TCS must be listed by operator and period | `S-ECM-003` |
-| SEC-ECM-R-018 [India] | TDS by operators must be booked as tax suffered, matched to the annual statement, never to expense | `02-046`, `02-009` |
+| SEC-ECM-R-018 [India] | TDS by operators must be booked as tax suffered, matched to the annual statement, never to expense. The expected amount uses the sale value without GST shown separately by default; a different reported base is listed and never blocks the settlement | `02-046`, `02-009`, `S-LIT-006` |
 | SEC-ECM-R-019 [India] | The system must not propose a second deduction on a sale already covered by the operator rule | `02-048` |
 
 ### Registration and returns
@@ -492,7 +492,7 @@ A check defaults to warn unless another level is stated. Checks protecting outsi
 | SEC-ECM-R-043 [India] | Marking a movement above the dated e-way bill value as dispatched with no bill and no recorded exemption is a check at level warn that shows the consequence. [decision SWEEP-SEC1-10] | `01-110` |
 | SEC-ECM-R-044 [India] | The HSN summary must split business and consumer supplies | `01-031` |
 | SEC-ECM-R-045 [India] | A COD or other cash receipt reaching the dated cash limit is a check at level warn, shown before acceptance with what the law requires. [decision SWEEP-SEC1-11] | `02-137` |
-| SEC-ECM-R-046 [India] | Without a valid PAN on file, expected operator deduction must be computed at the higher rate and the gap flagged | `02-113` |
+| SEC-ECM-R-046 [India] | Without a valid PAN on file, expected operator deduction must be computed at the higher rate, on the same base as SEC-ECM-R-018, and the gap flagged | `02-113` |
 
 ## Edge cases and scenarios
 
@@ -509,23 +509,19 @@ A check defaults to warn unless another level is stated. Checks protecting outsi
 | 9 | Chargeback after goods were already returned and refunded | Contest with evidence; if lost, show as receivable or loss, never a second sales reversal |
 | 10 | Unregistered enrolled seller receives an order from another state | Warn that the enrolment does not cover it (`S-ECM-005`); the order goes on if the user chooses [decision SWEEP-SEC1-5] |
 | 11 | Seller registers mid-year | Enrolment ends on registration; invoices change from the effective date (`S-ECM-006`) |
-| 12 | Promotion shared between operator and seller | Book only the seller-funded part; the operator-funded part is the operator's |
+| 12 | Promotion shared between operator and seller | Book only the seller-funded part as the seller's cost. By default the operator-funded part stays in the seller's sale value and is taxed, because the operator pays that part of the price; the accountant confirms it from the operator's invoice, with a check at level warn |
 | 13 | Payout arrives in the next financial year | Sale stays in the year of supply; receivable carries over |
 | 14 | Price changed between order and dispatch for a rate change | Apply the change-of-rate rule (`01-045`) |
 | 15 | Same order settled twice in two files | A line already posted from the first file (same provider account, settlement and stable component occurrence, even on another export) is counted once and listed. If it arrives again with a different amount it is a correction: the first is reversed and reposted, not added to. A distinct but similar line warns. A reference change cannot repeat the same underlying effect [decision SWEEP-SEC1-13] |
 
 ## Not verified and open questions
 
-- The gazette text of Notifications 06/2026 and 09/2026-Central Tax (Rate) on delivery services (read through secondary reports), and how operators classify their logistics charges between courier and delivery.
-- Rajya Sabha passage, assent and commencement of the CGST (Amendment) Bill, 2026.
-- State e-way bill thresholds and state-specific enrolment limits.
-- The GST character of operator claim reimbursements.
-- The base on which operators compute the 0.1% income-tax deduction when GST is shown separately. The auditor's recollection is that a 2023 CBDT guideline circular takes the amount without GST where the tax is shown separately and the deduction is made on credit; journal 2 follows the operator's report and that circular was not opened.
-- Operator-specific fee schedules, settlement cycles and report columns: vendor guides only; official seller documentation was not opened.
-- Legal Metrology declarations for online listings, and packaging producer-responsibility rules.
-- The official gazette text of the 2026 consumer e-commerce amendment (read through a law-firm article).
-- How operator-funded discounts appear for GST in each operator's invoicing.
-
+- The GST character of an operator's payment for lost, damaged or kept goods has no official text on operator statements; the default is compensation for a lost unit and a sale where the operator keeps the goods, with a warning. (needs adviser)
+- How a discount paid for by the operator enters the seller's taxable value has no official text on operator statements; the default keeps it in the value, with a warning. (needs adviser)
+- E-way bill limits within a State are dated State settings, with ₹50,000 for an unloaded State, and State conditions for enrolment are held the same way. (State-specific)
+- Operator fee schedules, settlement cycles, report columns and how each operator labels courier and delivery charges come from vendor guides, and each is a dated setting taken from the seller's own reports. (needs live access)
+- Legal Metrology declarations for online listings and packaging producer-responsibility rules were not checked in official text, so they are held as an information list by item. (needs live access)
+- The gazette text of the 2026 consumer e-commerce amendment was not opened; its date and fields are settings and rest on a law firm article. (needs live access)
 ## Verification
 
 On 28 December 2026 the [GSTN table advisory](https://tutorial.gst.gov.in/downloads/news/updated_advisory_new_table1415_cr23892_sj_10.01.2024.pdf#page=1) corrected the earlier interpretation of `S-ECM-007`. Use `D-ECM-009` and the [cash credit guide](https://tutorial.gst.gov.in/userguide/inputtaxcredit/manual_tds_and_tcs_credit_received.htm) `D-ECM-010` for implementation. The historical counts below predate this check.
@@ -537,6 +533,8 @@ Corrections that changed a figure or status:
 - `S-ECM-021`: the 5% delivery-service entry and rule 14B are notified and in force from 1 November 2026, not merely recommended.
 - `S-ECM-022`: a Bill has passed the Lok Sabha; its relief is limited to free samples and legally required expiry write-offs.
 - Enrolled unregistered sellers suffer no TCS (`S-ECM-023`); this was missing.
+
+On 28 December 2026 the open points were taken up again. The November 2026 delivery notifications were read in official text. The base for the operator's income-tax deduction rests on a reproduction of CBDT Circular 20/2023, and journal 2 was recomputed on it.
 
 ## Sources
 

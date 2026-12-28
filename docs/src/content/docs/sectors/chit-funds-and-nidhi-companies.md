@@ -255,7 +255,7 @@ Any deduction the agreement allows from the defaulter is taken to income before 
 |---|---|---|
 | Foreman's commission | Taxable; residual financial-services entry, 9% CGST and 9% SGST | `S-CHT-033`, `S-CHT-034` |
 | Subscriptions, net chit amount, share of discount | Not the foreman's consideration; no tax on these flows. Design decision from the taxing of commission only | `S-CHT-036` |
-| Default interest and penalty | Held exempt as interest by the Kerala High Court (2024, interest) and the Andhra Pradesh High Court (2025, interest and penalty); elsewhere the treatment is a parameter | `S-CHT-036`, `S-CHT-085` |
+| Default interest and penalty | Held exempt as interest by the Kerala High Court (2024, interest) and the Andhra Pradesh High Court (2025, interest and penalty); no ruling elsewhere and no circular on chits was found. The parameter defaults to exempt in every State and marks the line as unsettled outside those two; a circular on loan instalments points the same way | `S-CHT-036`, `S-CHT-085`, `S-LGS-093` |
 | Nidhi loan interest | Exempt | `S-CHT-035` |
 | Other Nidhi charges (locker rent, appraisal or processing fees) | Treat as taxable unless the accountant records an exemption | Design decision |
 
@@ -266,13 +266,15 @@ Registration applies above ₹20 lakh aggregate turnover, or ₹10 lakh in Manip
 | Point | Rule | Basis |
 |---|---|---|
 | TDS on Nidhi deposit interest | Section 393(1), old 194A: above ₹10,000 a year from a payer that is not a bank, co-operative bank or post office | `02-037`, `02-249` |
-| Rate | 10% for resident ordinary interest | `02-023` |
+| Rate | 10% for resident ordinary interest. No exemption for Nidhi interest was found | `02-023` |
 | Declarations | Form 121 replaces 15G and 15H | `02-105`, `02-285` |
 | Without PAN | Higher rate | `02-113` |
 | Deposit and statement | Seven days after month end (March by 30 April); quarterly Form 140; certificate Form 131 | `02-096`, `02-090`, `02-095`, `02-100` |
 | Cash loans and deposits of ₹20,000 or more | Not accepted or repaid in cash (sections 185 and 188) | `02-138` |
 | Receipt of ₹2 lakh or more in cash from a person | Barred (section 186) | `02-137` |
 | Audit | Turnover limits as for other businesses | `02-130` |
+
+A subscriber's own tax: High Courts differ on whether a share of discount is income and whether a bidder's discount is a deductible loss, so this is unsettled. The member statement shows both figures for the year and gives no tax treatment; where the subscriber's own books are kept here for a business, the default is taxable income and deductible discount, marked for the adviser.
 
 Professional tax and local licences are not specific to these businesses.
 
@@ -289,8 +291,9 @@ Professional tax and local licences are not specific to these businesses.
 | Discount | 30% as enacted; 40% where the 2001 amendment is in force | `S-CHT-003`, `S-CHT-004` |
 | Security | As amended in 2001: 50% cash and 50% bank guarantee, or securities under section 20 | `S-CHT-014` |
 | Use of funds | Restricted | `S-CHT-010` |
-| Each draw | Two subscribers present, in person or by recorded video; certified minutes within 21 days; video attendees sign within two days | `S-CHT-011`, `S-CHT-012`, `S-CHT-086` |
+| Each draw | Two subscribers present, in person or by recorded video; certified minutes within 21 days; video attendees sign within two days | `S-CHT-011`, `S-CHT-012`, `S-CHT-086`, `S-CHT-092` |
 | Records | Registers, balance sheet, eight-year retention | `S-CHT-021`, `S-CHT-022`, `S-CHT-027` |
+| Reserve Bank and company deposits | A chit company is exempt from Reserve Bank registration, liquid asset and reserve fund sections, and chit subscriptions are outside the company deposit rules | `S-CHT-094`, `S-CHT-093` |
 
 The 2019 amendment applies from 1 January 2020 (`S-CHT-018`). It also gives a lien on a subscriber's credit balance in other chits (`S-CHT-017`). The 2001 commencement list does not name Kerala, so discount and security limits must be State parameters until the accountant confirms the position (`S-CHT-004`).
 
@@ -330,7 +333,7 @@ Deposit and loan terms:
 |---|---|---|
 | Fixed; recurring terms | 6 to 60 months; 12 to 60 months | `S-CHT-045` |
 | Savings | Interest only up to ₹1 lakh; at most 2% above nationalised banks' savings rate | `S-CHT-046` |
-| Fixed and recurring rates | Not above RBI ceiling for NBFC public deposits | `S-CHT-047` |
+| Fixed and recurring rates | Not above RBI ceiling for NBFC public deposits, 12.5% a year on 28 December 2026 | `S-CHT-047`, `S-LIT-061` |
 | Early repayment | None in 3 months; no interest up to 6 months; otherwise 2% less, except on death | `S-CHT-048`, `S-CHT-049` |
 | Per-member loan cap | ₹2 lakh to ₹15 lakh by deposit size; half without three years of profit; none after an earlier default | `S-CHT-051`, `S-CHT-052`, `S-CHT-091` |
 | Gold loans | One year; 80% loan-to-value; three-month recovery or renewal | `S-CHT-053`, `S-CHT-059`, `S-CHT-060` |
@@ -457,10 +460,10 @@ Added in audit as the reviewer's judgement; not researched.
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-CHT-R-036 | [India] GST must be charged on foreman commission at the dated rate, with a tax invoice or receipt per draw. | `S-CHT-034`, `01-064` |
-| SEC-CHT-R-037 | [India] Default interest GST must come from the dated, State-wise rule-pack parameter gst.chit_default_interest, with its authority recorded. | `S-CHT-036`, `S-CHT-085` |
+| SEC-CHT-R-037 | [India] Default interest GST must come from the dated, State-wise rule-pack parameter gst.chit_default_interest, with its authority recorded. The default is exempt; for a State with no ruling the entry shows at level inform that the point is unsettled, and the entity may set it to taxable. | `S-CHT-036`, `S-CHT-085` |
 | SEC-CHT-R-038 | [India] Exempt interest must be kept separate from taxable charges for turnover and credit. | `S-CHT-035` |
 | SEC-CHT-R-039 | [India] TDS must be computed per depositor per year above the threshold, with declarations honoured. | `02-037`, `02-285` |
-| SEC-CHT-R-040 | [India] A cash deposit, loan or repayment at or above the limit is a check at level warn that shows the consequence in law; so is a cash receipt at or above cash.receipt_limit. The entry saves if the user goes on. [decision SWEEP-SEC5-16] | `02-138`, `02-137` |
+| SEC-CHT-R-040 | [India] A cash deposit, loan or repayment at or above the limit is a check at level warn that shows the consequence in law; so is a cash receipt at or above cash.receipt_limit. The entry saves if the user goes on. [decision SWEEP-SEC5-16] Whether a chit subscription is a loan or deposit for the first limit is not settled, so cumulative cash subscriptions of one subscriber reaching ₹20,000 are a check at level warn that says so and suggests a banking mode. | `02-138`, `02-137` |
 | SEC-CHT-R-041 | [India] NDH-1, NDH-3 and NDH-4 data must be produced from the ledgers, with certification left to the professional. | `S-CHT-061`, `S-CHT-062`, `S-CHT-067` |
 | SEC-CHT-R-042 | [India] In this pack, setting up a product that takes deposits outside a sanctioned chit or a declared Nidhi is a check at level ask for a reason by default. The screen states in plain words that a deposit scheme that is not a regulated scheme is banned by law and that the money is the depositors'. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. Other regulated schemes exist in the law (for example deposits of co-operative societies and company deposits under the Companies Act); this pack does not model them. | `S-CHT-069`, `S-CHT-070` |
 | SEC-CHT-R-043 | A change to a posted draw or interest run must be made by reversal and re-posting, with reason. | Design decision: audit trail |
@@ -485,21 +488,16 @@ Added in audit as the reviewer's judgement; not researched.
 
 ## Not verified and open questions
 
-- Whether the 2001 amendment was later brought into force in Kerala, and the current Kerala discount and security limits.
-- The Act was read in government and High Court copies that predate the 2019 amendment, which was read separately; no single current official consolidation was opened.
-- How the 2019 changes to the aggregate chit limits read in a State where the 2001 amendment is not in force, because the 2019 wording replaces the 2001 figures.
-- The Puducherry copy gives twenty days for filing minutes and the High Court copy twenty-one; the latter is used.
-- Amendments to the Kerala Rules after 2012.
-- The Nidhi Rules of 2014 and the 2022 amendment were read as Gazette copies on third-party hosts, not on the MCA site. The 2019, 2020, 2023 and 2024 amendments were seen only in secondary copies. Searches found no amendment after July 2024.
-- The NBFC deposit interest ceiling figure, and whether any exemption from TDS applies to Nidhi interest.
-- GST on chit default interest outside Kerala and Andhra Pradesh, and whether either judgment has been appealed. Neither judgment text was opened; both rest on reports.
-- Reserve Bank directions for chit companies, and Companies Act deposit rules for chit subscriptions.
-- Income-tax treatment of a subscriber's discount or gain.
-- Whether chit subscriptions are "loans or deposits" for the cash limits.
+- The Kerala discount and security limits stay State parameters, because the commencement list read does not name Kerala and no later notification was found (State-specific).
+- How the 2019 aggregate chit limits read in a State where the 2001 amendment is not in force is not stated in either Act, so the limit is a State parameter (unsettled law).
+- Amendments to the Kerala chit rules after 2012 were not found, so forms and fees are State parameters (State-specific).
+- GST on chit default interest outside Kerala and Andhra Pradesh, and any appeal against those two rulings, which were read only in reports, is open (unsettled law).
+- How a subscriber is taxed on a share of discount or a bidding loss differs between High Courts (unsettled law).
+- Whether a chit subscription is a loan or deposit for the ₹20,000 cash limit has no ruling (needs adviser).
 
 ## Verification
 
-Checked on 27 December 2026. 81 statutory claims were re-opened: 80 confirmed, 1 corrected, 0 unconfirmed. The Act was read in government and High Court copies, and the Nidhi Rules in Gazette copies of 2014 and 2022 held on third-party hosts.
+Checked on 27 December 2026. 81 statutory claims were re-opened: 80 confirmed, 1 corrected, 0 unconfirmed. The Act was read in government and High Court copies that predate the 2019 amendment, which was read separately, and the Nidhi Rules in Gazette copies of 2014 and 2022 held on third-party hosts. The 2019, 2020, 2023 and 2024 Nidhi amendments were seen in secondary copies, and searches found none after July 2024.
 
 - Default interest and penalty: the Andhra Pradesh judgment holds them exempt as interest, not merely outside commission (`S-CHT-036`).
 

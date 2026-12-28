@@ -99,7 +99,7 @@ No verified time estimate for DMS re-entry, loss rate for claims, typical dishon
 ### Weekly, returns and supplier claims
 
 1. [module: trade] Clerk records one actual return against a retailer bill. W on unlinked batch or excess. [core] If supported, `J009` D returns 100 O 5 C AR 105. [module: inventory] `J010` D quarantine stock 50 C cost 50 on owned receipt. Mark expiry, preserve condition. No automatic supplier credit.
-2. [module: trade] Accountant chooses supplier-note route W. Ship after billing `J191` D return clearing 50 C stock 50. On supplier confirmation `J036` D AP 52.50 C return clearing 50 input reversal 2.50. Alternative fresh supply at approved value uses `J001` and `J150` like a sale. Destruction instead uses `J151` D loss 50 C stock 50 and `J049` D tax cost 2.50 C prior input 2.50 if applicable. SEC-WHL-R-030. The non-drug route needs review.
+2. [module: trade] Accountant chooses supplier-note route W. Ship after billing `J191` D return clearing 50 C stock 50. On supplier confirmation `J036` D AP 52.50 C return clearing 50 input reversal 2.50. Alternative fresh supply at approved value uses `J001` and `J150` like a sale. Destruction instead uses `J151` D loss 50 C stock 50 and `J049` D tax cost 2.50 C prior input 2.50 if applicable. SEC-WHL-R-030. The same routes apply to goods other than medicines (`S-LGS-071`).
 3. [module: trade] Manager freezes stock at a new price notice. For 40 eligible pieces and a ₹5 fall propose claim A 200. Add scheme claim B 120 from separate eligible lines. Check funding and deadline W, overlapping claim R. Tracking zero. Under evidenced accrual for unsold stock D claims 320 C charge clearing 320 (`J037.1` for S2-20), `J187` D charge clearing 320 C stock 320. Revalue sold shares through `J186`. SEC-WHL-R-027 and SEC-WHL-R-028.
 4. [core] Accountant allocates a financial note 300. Principal identifies only A 180 and B 100. W on unallocated 20. Assuming the entire note reduces AP, D AP 300 C claims 280 unapplied principal credits 20 (`J037.2`). Show claims outstanding A 20 and B 20. Under J037.3 identify the 20 as B, D unapplied 20 C claims 20. No second AP reduction. If A finally fails, R to reverse its remaining accrual by J037.4 D charge clearing 20 C claims 20 and `J187` D stock 20 C charge clearing 20 for goods still held. With tracking only, recognise confirmed discounts directly using `J037` and `J187`, no phantom receivable.
 5. [core] For a defined promotion service accountant checks classification W. `J002` D principal AR 1,050 C service 1,000 O 50. Keep separate from supplier rebate. SEC-WHL-R-029.
@@ -365,7 +365,7 @@ erDiagram
 | 22 | [module: trade] Late freight 200 with half sold | Net inventory +100 and cost +100, charge clearing zero |
 | 23 | [core] Offline invoice sync after year change, range exhausted | Provisional reference and task, intended date retained, posting under period rights, no invented IRN |
 | 24 | [core] Dry-run hand-in 970 then revoke collector | No custody change in preview. Commit denied, recover original capture with authorised attribution |
-| 25 | [core] ₹10,000 unpaid supplier, class mixed | Show classification review with acceptance and due evidence, no automatic assumption from Udyam |
+| 25 | [core] ₹10,000 unpaid supplier, class mixed | Treat as covered by default when any manufacturing or service activity is registered, warn, and show the classification review with acceptance and due evidence |
 | 26 | [pack] Capital 6,700 and margin 670, then zero capital in another agency | First period return 10%. Second shows undefined with amounts, no divide by zero |
 | 27 | [core] Dealer benefit fixture has ₹100 withholding on ₹1,000 | Net bank ₹900 and payable ₹100. Release still requires a person |
 | 28 | [core] Cash short 30 already reported in a shift feed arrives in a late route adjustment | Link to the original adjustment. No second loss or automatic staff charge |
@@ -390,7 +390,11 @@ erDiagram
 
 ## 14. Not verified and open questions
 
-- [pack] Obtain two actual DMS files, one note spanning principals or intermediaries, route slips and signed exit terms. Validate number reuse, shelf-life bands, takeover rights, price protection and claims clocks. No confirmed live DMS access.
-- [core] Retain the parent pack's unresolved treatment of mixed suppliers, discounts spanning rule changes, non-drug expiry returns, dishonour charges, state movement requirements, customs and mandi cases. Verify any employee recovery authority independently. The IMS guidance concerns the recipient's workflow.
-- [pack] No field interviews, reliable Quora India corroboration, market frequency, complete licence quotes, tested regional printouts or measured benchmarks. Check BUSY duration, Marg desktop dependencies and launch availability in a purchasing trial.
-- [module: trade] Confirm whether an operator needs actual navigation or carrier dispatch management. The proposed session only reconciles existing work.
+- [pack] Two real distributor system files, a credit note spanning principals, route slips and signed exit terms are still needed to test number reuse, shelf-life bands, takeover rights and claim clocks. (needs live access)
+- [core] Whether a supplier registered only as a trader is outside the late payment rules is not decided; the default leaves it out with a warning, and a supplier with any manufacturing or service activity is treated as covered. (unsettled law)
+- [core] How a discount credited after 1 November 2026 on an earlier supply is treated has no transition rule; the default follows the note date and warns. (needs adviser)
+- [core] Movement limits within a State and mandi fees are dated State settings. (State-specific)
+- [core] Whether a shortage may be recovered from an employee's wages depends on the wage law and the evidence, so recovery asks for a reason and nothing is deducted by itself. (needs adviser)
+- [pack] How common these problems are, and measured times and losses, need field interviews with distributors. (needs user research)
+- [pack] Current licence quotes, BUSY subscription length, Marg desktop needs, regional printouts and launch availability are to be checked in a purchasing trial. (needs live access)
+- [module: trade] Whether an operator needs navigation or carrier dispatch is to be asked in interviews; the session described here only reconciles existing work. (needs user research)

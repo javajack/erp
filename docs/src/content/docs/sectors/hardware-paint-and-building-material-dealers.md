@@ -7,7 +7,7 @@ sidebar:
 
 [pack] SEC-HBM requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. See [operation owners](#what-the-pack-contains) for [module: trade], [module: inventory]. Apply the [layer map](/product/layer-map/) across channels.
 
-This page specifies the sector pack for building-material dealers. A sector pack is configuration on the shared finance core: it never changes the kernel. The law is stated as on 27 December 2026. Statutory numbers are rule-pack parameters; the values shown are the current ones with their claim ids. It follows the [flexibility principle](/product/flexibility-principle/).
+This page specifies the sector pack for building-material dealers. A sector pack is configuration on the shared finance core: it never changes the kernel. The law is stated as on 28 December 2026. Statutory numbers are rule-pack parameters; the values shown are the current ones with their claim ids. It follows the [flexibility principle](/product/flexibility-principle/).
 
 Terms used on this page:
 
@@ -212,7 +212,7 @@ The stock entry for the same bill moves base ₹2,100 and colourant drawn ₹90 
 | Input SGST | | ₹108 |
 | **Total** | **₹1,416** | **₹1,416** |
 
-**J8. Sale of timber with tax collected at source** at 2% (`S-HBM-030`). Value ₹1,00,000, GST 18% assumed. The buyer does not also deduct tax on this purchase (`S-HBM-051`). The base for collection is taken as the amount debited including GST; confirm with the accountant.
+**J8. Sale of timber with tax collected at source** at 2% (`S-HBM-030`). Value ₹1,00,000, GST 18% assumed. The buyer does not also deduct tax on this purchase (`S-HBM-051`). The base for collection defaults to the amount debited including GST. The Act speaks of the amount payable by the buyer (`S-LIT-007`), but whether GST belongs in it is not settled, so the base is a setting that warns when changed.
 
 | Account | Debit | Credit |
 |---|---|---|
@@ -272,22 +272,23 @@ The rate comes from parameter `gst.rate` by HSN and date. Values in force on and
 | Marble, travertine and granite other than blocks | 2515, 2516 | 18% | `S-HBM-010` |
 | Marble, travertine and granite blocks | 2515, 2516 | 5% | `S-HBM-011` |
 | Sand lime bricks | 68 | 5% | `S-HBM-012` |
-| Building, fly ash and siliceous-earth bricks; earthen or roofing tiles | 6815, 6901, 6904, 6905 | 12% | `S-HBM-054` |
+| Building, fly ash and siliceous-earth bricks; earthen or roofing tiles | 6815, 6901, 6904, 6905 | 12% | `S-HBM-054`, `S-LGS-031` |
+| Power driven water pumps and their parts | 8413 | 18% (12% until 21 September 2025); hand pumps stay in the 5% schedule | `S-LGS-030` |
 
-Bricks and roofing tiles also have a lower-rate option without input tax credit and their own registration and composition conditions, which this page did not verify.
+Bricks and roofing tiles also have a lower-rate option of 6% without input tax credit. The pack holds it as a setting per registration, off by default, that asks for the declaration on file before it is used. Any heading not in this table, such as sand, aggregates, glass, pipes, wires, adhesives or hand tools, has no built-in rate: the item cannot take a guessed rate, and the pack asks for the rate table entry for its HSN.
 
 ### Supply, value and special points
 
-- Goods with tinting, cutting, loading or delivery charged by the dealer: [core] the tax engine treats them as one composite supply of the goods (`S-HBM-013`) with all such charges in value (`S-HBM-014`). Charges billed to the customer's own transporter or labourer by that person are not the dealer's supply. Whether tinting or cutting changes the classification is a question for the accountant.
+- Goods with tinting, cutting, loading or delivery charged by the dealer: [core] the tax engine treats them as one composite supply of the goods (`S-HBM-013`) with all such charges in value (`S-HBM-014`). Charges billed to the customer's own transporter or labourer by that person are not the dealer's supply. By default tinting, cutting to size and simple bending leave the same product, heading and trader status, because manufacture means a new product with a distinct name, character and use. The pack warns when a job changes the item's heading, as fabrication into frames can. This is a default for the accountant to confirm.
 - Composition: a dealer within the ceiling may opt (₹1.5 crore, ₹75 lakh in listed States, `01-012`), pays 0.5% central tax on taxable turnover plus the State's share (`01-014`), collects no tax and takes no credit, and may not sell inter-State (`01-015`). Dealers selling to builders often stay regular because contractors want credit.
 - Reverse charge: freight from a GTA that has not charged tax itself is paid by the recipient if it is a registered person, factory, society, body corporate, partnership firm or casual taxable person (`S-HBM-026`), at 5% (`S-HBM-053`). Metal scrap bought from an unregistered person is also under reverse charge (`01-381`).
-- GST tax deducted on metal scrap: registered buyers of metal scrap (Chapters 72 to 81) from registered suppliers deduct under section 51 (`S-HBM-021`), at 1% central tax plus State tax where the contract value exceeds ₹2,50,000, and not where the supplier and the place of supply are in a State other than that of the buyer's registration (`S-HBM-020`). From 1 November 2026 scrap suppliers lose the registration exemption meant for reverse-charge-only supplies (`S-HBM-022`).
+- GST tax deducted on metal scrap: registered buyers of metal scrap (Chapters 72 to 81) from registered suppliers deduct under section 51 (`S-HBM-021`), at 1% central tax plus State tax where the contract value exceeds ₹2,50,000, and not where the supplier and the place of supply are in a State other than that of the buyer's registration (`S-HBM-020`, `S-LGS-009`). From 1 November 2026 the list also covers plastic, tyre and electronic scrap and used cooking oil (`S-LGS-007`). From the same date scrap suppliers lose the registration exemption meant for reverse-charge-only supplies (`S-HBM-022`).
 - Input tax credit: none on goods lost, destroyed, written off or given free (`01-217`). Credit taken on broken stock is reversed when it is written off, and only once.
 - E-invoice: applies once turnover in any year from 2017-18 exceeded `einvoice.turnover` ₹5 crore (`S-HBM-027`), including reverse-charge self-invoices from 1 January 2027 (`01-309`).
 
 ### E-way bill for heavy, low-value loads
 
-Cement, steel, tiles and sand travel in loads that cross `ewb.threshold` of ₹50,000 quickly (`01-110`); a State may set its own intra-State value. Validity is one day up to 200 km and one more for each further 200 km or part (`S-HBM-023`, read from a 2021 copy of the rules; the engine takes the distance per day from `ewb.km_per_day`). Exempt goods named under rule 138(14)(e) need none (`S-HBM-024`).
+Cement, steel, tiles and sand travel in loads that cross `ewb.threshold` of ₹50,000 quickly (`01-110`); a State may set its own intra-State value. Delhi's is ₹1,00,000 (`S-LGS-062`); other States run at ₹50,000 until their own text is loaded. Validity is one day up to 200 km and one more for each further 200 km or part (`S-HBM-023`, `S-LGS-100`; the engine takes the distance per day from `ewb.km_per_day`). Exempt goods named under rule 138(14)(e) need none (`S-HBM-024`).
 
 ### Place of supply traps
 
@@ -298,7 +299,7 @@ A company that delivers straight to the site on the dealer's direction makes a b
 | Kind | Tax effect | Where reported |
 |---|---|---|
 | Discount on the invoice | Lower taxable value | GSTR-1 as invoiced |
-| Discount after supply with tax credit note | Value falls if the recipient reverses credit; no reduction if a registered recipient has not reversed it or, for others, if the tax has been passed on (`S-HBM-017`); no prior agreement needed from 1 November 2026 (`S-HBM-048`) | GSTR-1 credit notes; GSTR-3B liability net |
+| Discount after supply with tax credit note | Value falls if the recipient reverses credit; no reduction if a registered recipient has not reversed it or, for others, if the tax has been passed on (`S-HBM-017`, `S-LGS-002`). No text says what evidence is enough. The pack records the buyer's acceptance of the note on the portal or a written confirmation, and for an unregistered buyer the refund or credit given. The older accountant's certificate route has been withdrawn and is not asked for; no prior agreement needed from 1 November 2026 (`S-HBM-048`) | GSTR-1 credit notes; GSTR-3B liability net |
 | Financial credit note | No change to value or tax (`S-HBM-018`) | Books only |
 | Payment for promotion work named in an agreement with a defined consideration | A service by the dealer (`S-HBM-019`) | Dealer's invoice |
 | Maker agrees a special price with the end customer and credits the dealer | The credit is part of the consideration for the dealer's sale to that customer (`S-HBM-055`) | Dealer's invoice and GSTR-1 |
@@ -313,8 +314,8 @@ GSTR-1 carries invoices, credit notes, the HSN summary and the document summary.
 
 | Levy | Provision | Parameter and value |
 |---|---|---|
-| Collection at source on timber and forest produce | Section 394, row 3 (old 206C(1)) | `tcs.timber` 2% (`S-HBM-030`) |
-| Collection at source on scrap | Section 394, row 4 | `tcs.scrap` 2% (`S-HBM-031`); scrap means unusable waste from manufacture or mechanical working (`S-HBM-032`) |
+| Collection at source on timber and forest produce | Section 394, row 3 (old 206C(1)) | `tcs.timber` 2% (`S-HBM-030`). Tax collected in a month is paid within seven days of the month end, or by 30 April for March (`S-LIT-027`) |
+| Collection at source on scrap | Section 394, row 4 | `tcs.scrap` 2% (`S-HBM-031`); scrap means unusable waste from manufacture or mechanical working (`S-HBM-032`, `S-LIT-008`). A reusable offcut is ordinary stock; only a cutting that is definitely not usable is scrap. The user picks at the item |
 | Buyer declaration for manufacture | Section 394(2) | No collection (`S-HBM-033`); copy to the department by the 7th of the next month (`S-HBM-034`) |
 | Retail buyer for own use | Section 394(3) | No collection on a retail sale of timber or scrap bought for the buyer's personal consumption, nor from government and the other buyers the law excludes. Added in audit from the tax department's explainer on section 394; not in the claims file |
 | Who must collect | Section 402 | Individual or HUF only above `tcs.seller_turnover` ₹1 crore (`S-HBM-035`) |
@@ -325,9 +326,9 @@ GSTR-1 carries invoices, credit notes, the HSN summary and the document summary.
 | Cash received | Section 186 (old 269ST) | ₹2,00,000 or more barred (`S-HBM-040`) |
 | Cash paid as expense | Section 36(4) | Above ₹10,000 a day not deductible; ₹35,000 for goods carriages (`S-HBM-039`) |
 | Presumptive taxation | Section 58 | Turnover up to ₹2 crore, or ₹3 crore with cash receipts within 5%; 6% and 8% (`S-HBM-041`) |
-| Payments to micro and small suppliers | Section 37(2)(g) (old 43B(h)) | Allowed only on payment if beyond the MSMED limit (`S-HBM-038`) |
+| Payments to micro and small suppliers | Section 37(2)(g) (old 43B(h)) | Allowed only on payment if beyond the MSMED limit (`S-HBM-038`, `S-LIT-015`). Whether a supplier registered only as a trader is inside this rule is not settled: the pack leaves such suppliers out by default, warns, and lets the entity include them |
 
-The 45-day rule works like this. A buyer must pay a micro or small supplier by the agreed date, at most 45 days from acceptance, or within 15 days if nothing is agreed (`02-213`, `02-214`). Dealers buy from small makers of pipes, fittings, putty and hardware, so the pack ages those bills against this date. In the other direction, retail and wholesale traders may register on Udyam, but their benefits are restricted to priority sector lending (`S-HBM-043`), so the pack does not compute MSMED interest on a dealer's own trading receivables unless the accountant switches it on.
+The 45-day rule works like this. A buyer must pay a micro or small supplier by the agreed date, at most 45 days from acceptance, or within 15 days if nothing is agreed (`02-213`, `02-214`). Dealers buy from small makers of pipes, fittings, putty and hardware, so the pack ages those bills against this date. In the other direction, retail and wholesale traders may register on Udyam, but their benefits are restricted to priority sector lending (`S-HBM-043`), so the pack does not compute MSMED interest on a dealer's own trading receivables unless the accountant switches it on. The 2026 amendment, in force in stages from 15 October 2026 (`S-LIT-038`), did not change the time limit, interest or disclosure sections.
 
 Motor vehicles above ₹10 lakh carry 1% collection (`S-HBM-037`), relevant only when the dealer sells a vehicle. Professional tax, shop registration, trade licences and any local cess on construction material are State matters not verified here.
 
@@ -402,7 +403,7 @@ Every check below has a level (off, inform, warn, ask for a reason, ask for appr
 | SEC-HBM-R-004 | Tiles must be sellable by box, piece or area, with coverage per box held on the item and part boxes tracked as pieces. | `S-HBM-044` |
 | SEC-HBM-R-005 | Where shade lot is on, a sale mixing lots for one site must raise a check. | Design decision: shade mismatch leads to returns |
 | SEC-HBM-R-006 | Steel and timber must be sellable by weight, length or volume, with the measured weight or volume kept beside the theoretical one. | Design decision: weighbridge and theoretical weights differ |
-| SEC-HBM-R-007 | Cutting a sheet, length or coil must create the sold piece, the remaining cut piece with its own quantity, and any waste, keeping total cost unchanged apart from recorded waste. | Design decision: offcuts are stock |
+| SEC-HBM-R-007 | Cutting a sheet, length or coil must create the sold piece, the remaining cut piece with its own quantity, and any waste, keeping total cost unchanged apart from recorded waste. | `S-LIT-008`; Design decision: offcuts are stock |
 | SEC-HBM-R-008 | Breakage must be recorded with godown, reason and stage (transit, godown, delivery) and post the loss together with the reversal of the input credit taken, once only, since the law allows no credit on such goods; deferring the reversal must be at level ask for a reason. [India] | `01-217` |
 | SEC-HBM-R-009 | A sale that takes stock below zero must post with a check and an exception for count; it must never be silently held back. | Design decision: flexibility rule F6 |
 
@@ -434,7 +435,7 @@ Every check below has a level (off, inform, warn, ask for a reason, ask for appr
 |---|---|---|
 | SEC-HBM-R-022 | A scheme must hold the company or customer, period, qualifying items, slabs, base (value or quantity), and whether it settles by tax or financial credit note. | Design decision: both forms are lawful |
 | SEC-HBM-R-023 | A tax credit note received must reduce input credit in the same entry, and the same note seen again in a portal statement must not reduce it a second time; a financial one must not reduce it at all. [India] | `S-HBM-017`, `S-HBM-018` |
-| SEC-HBM-R-024 | A tax credit note, for a discount or a return, must record the registered recipient's reversal, or for others that the tax was not passed on. Without it the tax engine must not reduce output tax; a user who claims the reduction anyway must be asked for a reason and told the law permits none. [India] | `S-HBM-017` |
+| SEC-HBM-R-024 | A tax credit note, for a discount or a return, must record the registered recipient's reversal (acceptance on the portal or a written confirmation), or for others that the tax was not passed on (a refund or credit to that buyer). Without it the tax engine must not reduce output tax; a user who claims the reduction anyway must be asked for a reason and told the law permits none. [India] | `S-HBM-017`, `S-LGS-002` |
 | SEC-HBM-R-025 | The note type must be proposed from the scheme and confirmed by the user; the choice and reason must be kept. [India] | `S-HBM-018`, `S-HBM-048` |
 | SEC-HBM-R-026 | Earned but not credited discounts must be accruable by scheme, with the basis of the estimate kept and reversed on settlement. | Design decision: period profit |
 | SEC-HBM-R-027 | Benefits in kind from companies must be recorded at value, separate from discounts, with tax at source matched to the credit statement. [India] | `02-045` |
@@ -496,17 +497,15 @@ Every check below has a level (off, inform, warn, ask for a reason, ask for appr
 
 ## Not verified and open questions
 
-- The lower-rate option without credit for bricks and roofing tiles, its conditions, and the rates for sand, aggregates, glass, electrical goods, pipes, wires, adhesives and hand tools. Check each HSN in the rate notification before shipping the item library.
-- Whether tinting, cutting or bending changes classification or makes the dealer a manufacturer.
-- The evidence that satisfies recipient reversal, or shows that tax was not passed on to an unregistered contractor. No circular under the amended section 15(3)(b) was read.
-- Changes to the input-credit restrictions announced for the 2027 Finance Bill were not law on 27 December 2026 and are not assumed.
-- Whether the 2026 amendment of the MSMED Act changes anything for traders.
-- Base for collection at source on timber (with or without GST), payment and return due dates, and whether plywood or sawn wood counts as timber.
-- Whether a dealer's offcuts meet the income-tax definition of scrap.
-- Legal metrology: the Act text read is as enacted; later amendments other than the 2026 improvement-notice change were not checked, nor any State view on square foot quoting.
-- E-way rules were read in a 2021 copy; State intra-State thresholds were not checked.
-- State timber, weighbridge, shop, explosives and solvent licences; BIS quality control orders.
-- TDS on GST metal scrap and section 397 rates were read from a consolidated copy; confirm against the gazette.
+- Rates for headings not in the table, and the conditions of the 6% option for bricks and roofing tiles, must be loaded from the rate notifications before the item library is shipped (needs live access).
+- Whether a particular tinting, cutting or bending job makes a new product is judged on its facts (needs adviser).
+- What evidence shows that a buyer reversed credit, or that tax was not passed on to an unregistered buyer, is not stated in any circular found (needs adviser).
+- Whether tax collected at source on timber is worked on the amount including GST is not settled, and the pack defaults to including it (unsettled law).
+- Whether a supplier registered only as a trader falls under the MSMED payment limit and its income-tax disallowance is not settled, and the pack leaves such suppliers out by default (unsettled law).
+- Whether plywood, veneer or sawn wood counts as timber for collection at source turns on the product, and only items the user flags as timber are collected on (needs adviser).
+- Quoting only in square feet, and State enforcement of standard units, vary in practice, so the pack prints the standard unit and warns (State-specific).
+- State e-way bill limits other than Delhi's, and State timber, shop, explosives and solvent licences, are State parameters (State-specific).
+- BIS quality control orders for hardware change often and their start dates were not read in official texts, so they are dated entries (needs live access).
 
 ## Verification
 
@@ -520,12 +519,15 @@ Corrections that changed a figure, condition or rule:
 - Standard units (`S-HBM-028`, `S-HBM-029`): exports are excluded; the improvement notice covers only a first breach.
 - Records retention (`S-HBM-050`): longer where an appeal or investigation is pending.
 
+Reviewed on 28 December 2026: the official section 34, section 51, e-way bill rule and the 2025 rate notifications were read for the points now closed. The changes to blocked input credit are in a Bill that Parliament approved on 28 December 2026 with a proposed date of 1 April 2027; assent was not found and the pack applies none of it (`S-LGS-058`). The Legal Metrology Act was read as enacted, with the 2026 improvement-notice change from a report. The higher rates without a PAN were read in the Act (`S-LIT-013`).
+
 ## Sources
 
 Claim ids with exact locators are in the research claims files. Ids such as `01-064` come from the earlier research.
 
 ### Primary
 
+- [Notification 14/2025-Central Tax (Rate), official copy](https://taxinformation.cbic.gov.in/api/cbic-notification-msts/download/1010441/ENG)
 - [CGST Act, India Code copy](https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content)
 - [CGST Rules, 2017, Part A](https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf)
 - [Notification 9/2025-Central Tax (Rate)](https://a2ztaxcorp.net/wp-content/uploads/2025/09/CBIC-N-No.-9-2025-Central-Tax-Rate.pdf)

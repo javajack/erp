@@ -107,6 +107,8 @@ Amounts are illustrations. Rates are the current values of rule-pack parameters.
 
 No income and no tax line. A deposit receipt prints with the admission number. Cash is checked against the limit when the receipt is saved `02-137`; at or over it the system warns, shows the consequence and lets the user save. [decision SWEEP-SEC2-1]
 
+This entry is for a deposit against exempt care, or where the use is not yet known. If the deposit is clearly for a taxable service, such as a cosmetic procedure or a room above the limit, tax falls due on receipt because a service is taxed at the earlier of invoice and payment `S-LGS-104`. The system then issues a receipt voucher and posts output tax out of the amount received.
+
 **J2. Discharge bill of ₹1,80,000: insurer approves ₹1,60,000, deposit covers ₹20,000**
 
 | Account | Debit | Credit |
@@ -188,7 +190,7 @@ The hospital's ₹10,000 is exempt income including the share `S-HLT-005`. Deduc
 | Outsourced test charges | ₹700 |  |
 | Trade payables: reference laboratory |  | ₹700 |
 
-The patient bill (say ₹1,200) sits in diagnostic income. No GST applies where the outsourced test is itself healthcare; see Not verified for collection-only centres.
+The patient bill (say ₹1,200) sits in diagnostic income. No GST applies where the outsourced test is itself healthcare. Income tax is deducted once the yearly threshold is crossed: the default is professional fee, with a warning because contracts vary (see Not verified).
 
 **J10. PM-JAY package of ₹40,000 claimed on discharge**
 
@@ -228,7 +230,7 @@ Simplified illustration of D1 = E/F x C2 with no non-business use `01-228` `01-2
 | RCM CGST payable |  | ₹1,800 |
 | RCM SGST payable |  | ₹1,800 |
 
-The tax is paid in cash and becomes cost because no taxable supply uses the service `S-HLT-011`. The 18% is a rate parameter. The journal assumes the hospital holds a GST registration (for its pharmacy or taxable rooms, say). A hospital with only exempt supplies that is not liable to register is a separate question; see Not verified.
+The tax is paid in cash and becomes cost because no taxable supply uses the service `S-HLT-011`. The 18% is a rate parameter. The journal assumes the hospital holds a GST registration (for its pharmacy or taxable rooms, say). For an unregistered hospital with only exempt supplies the point is unsettled: by default no reverse charge is posted, and the amount at stake is shown (see Reverse charge below).
 
 ## GST
 
@@ -242,7 +244,7 @@ The tax is paid in cash and becomes cost because no taxable supply uses the serv
 | Food to in-patients on medical advice | Part of exempt healthcare | `S-HLT-006` |
 | Food to out-patients, attendants, visitors | Taxable | `S-HLT-006` |
 | Non-ICU room above ₹5,000 a day | 5% without input credit | `S-HLT-007` `S-HLT-008` |
-| Hair transplant, cosmetic or plastic surgery (not restorative) | Outside the healthcare definition, so not exempt | `S-HLT-002` |
+| Hair transplant, cosmetic or plastic surgery (not restorative) | Outside the healthcare definition, so taxed at 18%. Ask whether the procedure restores the body after defect, injury or trauma before exempting it | `S-HLT-002` `S-LGS-113` |
 | Out-patient, walk-in and take-home medicine | Taxable supply of goods | `S-HLT-009` `S-HLT-010` |
 | Canteen food to doctors and staff from the hospital's own canteen | May be taxable even if free; not taxed where it is a perquisite under the employment contract | `S-HLT-029` `S-HLT-041` |
 
@@ -256,16 +258,20 @@ The health care definition includes diagnosis, treatment, care and patient trans
 | Taxable room rate, no credit | 5% total | `S-HLT-008` |
 | General medicine rate (from 22 Sep 2025) | 5%, some drugs nil | `S-HLT-037` |
 | Medical apparatus and devices purchase rate | 5% for many items | `S-HLT-038` |
+| Cosmetic service, not restorative | 18% | `S-LGS-113` |
+| Canteen or restaurant food | 5%, no credit except input service in the same line of business from 1 November 2026 | `S-LGS-021` |
 
-Rates on cosmetic services, canteen food and other taxable services must be set from the current rate schedule; this page does not state them.
+The exemption entries for health care read the same after the notifications of September 2025 and October 2026 `S-LGS-089`. A franchise fee received is an ordinary taxable service at 18% (parameter).
 
 ### Registration and composition
 
-A person supplying only exempt or non-taxable goods or services is not liable to register `S-HLT-030`. Once there is pharmacy, taxable room or cosmetic turnover, the ordinary thresholds and compulsory-registration rules apply `01-003`. Composition is not assumed: the CA must test eligibility for the pharmacy or canteen (see Not verified).
+A person supplying only exempt or non-taxable goods or services is not liable to register `S-HLT-030`. Once there is pharmacy, taxable room or cosmetic turnover, the ordinary thresholds and compulsory-registration rules apply `01-003`. Composition is not the default. A supplier outside the ordinary scheme may pay 6% only if turnover is at most ₹50 lakh and it makes no inter-State supply and no supply through an operator that collects tax `S-LGS-103`. The system offers it only when these are met, and the accountant confirms it.
 
 ### Reverse charge
 
 For a registered hospital, exempt status does not remove reverse charge. Advocate, director, specified transport and other notified services are tested; the tax is paid in cash and credit is tested separately `S-HLT-011`.
+
+For an unregistered hospital with only exempt supplies the law points two ways. One section says such a person need not register `S-LGS-025` `S-HLT-030`. Another requires registration of anyone who must pay reverse charge, but overrides only the turnover section `S-LGS-026`. Rulings differ. Default: post no reverse charge, show the amount at stake for the year, warn that registration may be required, ask for the adviser's decision once and store it.
 
 ### Input tax credit
 
@@ -274,12 +280,13 @@ For a registered hospital, exempt status does not remove reverse charge. Advocat
 - Section 17(5) blocks items such as food, catering, health services, and life and health insurance, subject to stated exceptions `01-215`.
 - Where the hospital outsources canteen food, the caterer charges tax and the hospital gets no credit `S-HLT-029`.
 
-The 57th GST Council (8 October 2026) recommended removing some section 17(5) blocks. This is not law until notified, so [core] the tax engine keeps the current list (see Not verified).
+The 57th GST Council (8 October 2026) recommended removing some section 17(5) blocks. Parliament approved the bill on 28 December 2026 with a proposed start of 1 April 2027; assent was not found `S-LGS-058`. [core] The tax engine keeps the current list and holds the change as a dated pending entry.
 
 ### Special documents, place of supply and returns
 
 - Exempt sales use a bill of supply; advances on taxable supplies use a receipt voucher `01-065`.
-- Place of supply for hospital services, tele-consultation and home sample collection is not covered by this research; the CA must set it (see Not verified).
+- Health services are placed where they are performed; other services to an unregistered person follow the address on record `S-LGS-114`. Exempt care uses the clinic's State. For a taxable tele-service to an unregistered patient the system records the address and warns (see Not verified).
+- Health care stays exempt when an employer pays for its staff. Lodging, travel or wellness sold with it is taxed on its own terms.
 - GSTR-1 nil and exempt supplies go to Table 8 and map to GSTR-3B 3.1(c) `01-388`. Reversals under rules 38, 42, 43 and section 17(5) go to 4(B)(1) `01-154`.
 
 ## Income tax and other levies
@@ -302,7 +309,7 @@ Medicine is a listed profession for books `02-278`. The books rule lists a daily
 
 ### Trust-run hospitals
 
-Under the Income-tax Act, 2025, registered non-profit organisations are covered by sections 332 to 355, and at least 85% of regular income is to be applied or accumulated `S-HLT-026`. Anonymous donations above ₹1 lakh or 5% of total donations, whichever is higher, are taxed at 30% `S-HLT-027`. These rest on a secondary source; the CA must confirm. GST exemption for healthcare does not depend on the hospital being charitable `S-HLT-003`.
+Under the Income-tax Act, 2025, registered non-profit organisations are covered by sections 332 to 355, and at least 85% of regular income is to be applied or accumulated `S-HLT-026` `S-HLT-046`. A donation to another registered organisation counts as application at 85% of the amount `S-HLT-046`. Anonymous donations above ₹1 lakh or 5% of total donations, whichever is higher, are taxed at 30% `S-HLT-027` `S-LIT-021`. The taxed part is left out of the donations that must be applied and is listed apart in the audit report, Form 112 `S-LIT-022`. An existing registration under the old Act carries over `S-LIT-020`. GST exemption for healthcare does not depend on the hospital being charitable `S-HLT-003`.
 
 ### State and local levies
 
@@ -329,7 +336,7 @@ Referral commission: a physician may not give or take gifts or commission for re
 
 ## Branches, chains and franchises
 
-See /multi-entity/patterns/. Each branch has its own tariffs, licences, cash counters and stock. Registration is to be assessed State by State. Collection centres and franchise labs need a clear rule on who bills the patient, because that decides the exempt supply and the share payable. The GST treatment of franchise royalty and management fees is for the CA to set (not verified).
+See /multi-entity/patterns/. Each branch has its own tariffs, licences, cash counters and stock. Registration is to be assessed State by State. Collection centres and franchise labs need a clear rule on who bills the patient, because that decides the exempt supply and the share payable. A franchise royalty or management fee is taxed at 18% by default (`01-276`); the accountant classifies each agreement.
 
 ## Reports
 
@@ -411,7 +418,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-HLT-R-015 | Deposits must post to a liability per patient episode and reach income through a bill. Moving a deposit to income any other way is a check at level ask for a reason by default. The screen states in plain words that the deposit is the patient’s money until it is billed. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC2-61] | Design decision: unearned money is not revenue |
 | SEC-HLT-R-016 | The system must list unsettled deposits by age, and a discharged episode with a balance must appear on the list the same day. | Design decision: refunds are otherwise forgotten |
 | SEC-HLT-R-017 | [India] The system must check at level warn a cash receipt that takes receipts from one person in a day, on a single transaction, or for one admission or event to the cash limit parameter (currently ₹2,00,000 or more), counting all counters and branches of the entity. The warning shows the consequence in law. [decision SWEEP-SEC2-1] | `02-137` |
-| SEC-HLT-R-018 | [India] A cash deposit or refund at or above the cash loan and deposit limit parameter (currently ₹20,000) is a check at level warn. It posts as a patient deposit or its refund, and an exception asks the accountant to classify it. [decision SWEEP-SEC2-6] | `02-138` and Design decision: whether a patient deposit is a specified sum or advance needs a CA view |
+| SEC-HLT-R-018 | [India] A cash deposit or refund at or above the cash loan and deposit limit parameter (currently ₹20,000) is a check at level warn. It posts as a patient deposit or its refund, and an exception asks the accountant to classify it. [decision SWEEP-SEC2-6] | `02-138` and Design decision: a patient deposit is treated as an advance for care, neither a loan nor a specified sum; the accountant confirms |
 | SEC-HLT-R-019 | A refund must refer to the original receipt and print a voucher. Above an entity-set amount it is a check at level ask for a reason; approval by a second user is an option the entity may set. [decision SWEEP-SEC2-7] | Design decision: refunds are a common leak |
 | SEC-HLT-R-020 | Daily cash, card and UPI collections must be reconciled per counter and shift. Closing the day before that is a check at level warn and appears on the owner's daily exception list [decision OPUS-12]. From 28 December 2026 this replaces the default level ask for a reason of [decision SWEEP-SEC2-8]. | Design decision: standard cash control |
 | SEC-HLT-R-056 | A discount or concession on a bill, and a credit note or cancellation of a bill against which money was already received, is a check at level warn by default, with room for a reason code and the name of the person who authorised it, and appears on the owner's daily exception list [decision OPUS-12]. From 28 December 2026 this replaces the default level ask for a reason. Approval by a second user above an entity-set amount or percentage is an option the entity may set. A daily report must list discounts, cancellations, credit notes and refunds by user, counter and authoriser, next to the cash collected by that user. | Design decision: a bill discounted or cancelled after cash is taken is the usual way counter cash is stolen |
@@ -460,7 +467,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-HLT-R-041 | [India] The system must compute the monthly rule 42 and rule 43 reversal from tagged purchases and turnover, with a yearly true-up and a working paper the CA can read line by line. | `01-228` `01-229` `01-230` |
 | SEC-HLT-R-042 | [India] The system must treat credit on the items listed in section 17(5) as not available by default. Taking it without a recorded exception is a check at level warn. [decision SWEEP-SEC2-5] | `01-215` |
 | SEC-HLT-R-043 | [India] Exempt healthcare turnover must flow to the nil, exempt and non-GST table of GSTR-1 and to GSTR-3B 3.1(c); reversals to 4(B). | `01-388` `01-154` |
-| SEC-HLT-R-044 | [India] Reverse charge purchases must raise a self-invoice and payment voucher where required and pay the tax in cash. | `S-HLT-011` `01-058` `01-059` |
+| SEC-HLT-R-044 | [India] Reverse charge purchases must raise a self-invoice and payment voucher where required and pay the tax in cash. For an unregistered entity with only exempt supplies no reverse charge is posted by default; the system shows the year's amount at stake, warns, and stores the adviser's decision. | `S-HLT-011` `01-058` `01-059` `S-LGS-025` `S-LGS-026` |
 
 ### Licences, registers and records
 
@@ -504,20 +511,16 @@ The entity may raise any check named below. Overrides are recorded as described 
 
 ## Not verified and open questions
 
-- Current text of entry 74 of notification 12/2017 as consolidated after 22 September 2025; the room proviso was read from a copy of notification 4/2022 on a secondary host.
-- Whether later amendments changed circular 32/06/2018.
-- GST rates for cosmetic services, canteen and hospital restaurant supplies, and franchise fees.
-- Composition eligibility for hospital pharmacy or canteen.
-- Whether a hospital with only exempt supplies, which is not liable to register `S-HLT-030`, must register only to pay reverse charge. The compulsory registration rule for reverse charge and the exemption from registration for exempt-only suppliers point different ways, and views differ. J13 and SEC-HLT-R-044 apply to a registered hospital; for an unregistered one the system books the bill at cost with no reverse charge line and shows the question to the CA.
-- TDS on government scheme payments, and on payments to reference labs (professional fee or contract).
-- Whether patient deposits are "advances" or "specified sums" for the cash loan and deposit rules.
-- Trust provisions of the Income-tax Act, 2025 against official text.
-- AERB and PNDT details against the regulators' own current rules.
-- IRDAI circular text itself; PM-JAY timelines against NHA guidelines; State scheme timelines.
-- The 57th GST Council recommendations on section 17(5): notification awaited.
-- State clinical establishment laws, their registration validity and fees.
-- Place of supply for tele-consultation and home collection.
-- Health package sold to a corporate employer and medical tourism bundles.
+- Whether a hospital with only exempt supplies must register just to pay reverse charge is argued both ways, so nothing is posted by default and the amount at stake is shown (unsettled law).
+- Whether composition suits a hospital pharmacy or canteen depends on the whole business, so it is never the default (needs adviser).
+- Whether a government scheme or a hospital paying a reference laboratory deducts tax, and at which rate, is not stated in any official text found, so the payer's deduction is recorded and laboratory bills default to professional fee with a warning (needs adviser).
+- Patient deposits are treated as advances and not as loans or specified sums, which no ruling was found to confirm (needs adviser).
+- Radiation and pre-natal diagnostic registration details were not checked against the regulators' own current rules, so they only drive reminders (needs live access).
+- The IRDAI circular and the National Health Authority guidelines on claim times were not opened, so the hours and days are parameters (needs live access).
+- Claim times and deductions under State health schemes are parameters per scheme (State-specific).
+- Clinical establishment laws, their registration validity and fees are loaded per State and shown as not loaded where missing (State-specific).
+- The place of supply of a taxable tele-consultation or home collection for an unregistered patient follows the recorded address with a warning (needs adviser).
+- How a medical tourism or wellness bundle splits between exempt care and taxed travel or lodging is decided per package (needs adviser).
 
 ## Verification
 
@@ -530,6 +533,8 @@ Corrections and repairs:
 - The expired-batch requirement cited the doctor dispensing exemption; it now cites `S-HLT-045`.
 - Added: separate stent billing, knee implant ceiling prices to 15 January 2027, and the anticancer margin cap as it applies to hospitals.
 - The 2002 conduct regulations still apply because the 2023 regulations are in abeyance (`S-HLT-040`).
+
+Further check on 28 December 2026: the 2025 and 2026 GST exemption notifications do not change the health care entries (`S-LGS-089`). The room proviso was read from a hosted copy of notification 4/2022. No circular amending circular 32/06/2018 was found. The trust rules were read in the Income-tax Act, 2025 (`S-HLT-046`).
 
 ## Sources
 

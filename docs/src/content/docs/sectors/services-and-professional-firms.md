@@ -233,7 +233,7 @@ The deducted amount is taken from the client's advice, never computed as a balan
 | Foreign vendor | | ₹1,00,000 |
 | IGST payable on reverse charge | | ₹18,000 |
 
-Any income tax withholding on the foreign payment is a separate line; see open questions.
+Income tax withheld on the foreign payment is a separate line. The vendor master holds one of three answers: not taxable under a treaty with the evidence on file, royalty, or technical fee. The default is unresolved, which posts the bill and warns before payment (see [tax deducted](#tax-deducted-by-clients-and-by-the-firm)).
 
 **11. Staffing invoice: wages ₹10,00,000, employer contributions ₹1,30,000, fee ₹80,000**
 
@@ -246,7 +246,7 @@ The deployed workers are the agency's own employees, so the full amount is the v
 | Output CGST | | ₹1,08,900 |
 | Output SGST | | ₹1,08,900 |
 
-The client deducts 2% on ₹12,10,000 (base as shown in the client's advice):
+The client deducts 2% on ₹12,10,000, the value without the GST shown separately (`S-LIT-004`):
 
 | Account | Debit | Credit |
 |---|---|---|
@@ -313,7 +313,7 @@ The client deducts 2% on ₹12,10,000 (base as shown in the client's advice):
 | Registration threshold | Aggregate turnover above ₹20 lakh, over ₹10 lakh in the special-category states | `gst.registration.threshold` (`01-003`, `01-204`) |
 | Inter-state service suppliers | Relief from compulsory registration up to the same thresholds | `01-319` |
 | Rate for professional, technical and business services | 9% central tax, 18% in all | `gst.rate` by code and date (`S-SVC-020`, `S-SVC-021`) |
-| Support services not listed elsewhere | 9% central tax | `S-SVC-022` |
+| Support services not listed elsewhere (heading 9985) | 9% central tax, 18% in all; not changed by the 2025 and 2026 amendments read | `S-SVC-022`, `S-LGS-017`, `S-LGS-021` |
 | Composition | A conditional scheme for suppliers outside goods composition with prior turnover up to ₹50 lakh, 3% central component | `01-013` |
 | Return frequency | Quarterly returns with monthly payment are optional up to ₹5 crore | `01-016` |
 
@@ -330,13 +330,15 @@ Services are taxed at the earlier of payment, including an advance, or timely in
 | Training and appraisal | Registered recipient location, or place of performance for unregistered | `01-366` |
 | Events | Registered client location, otherwise event location | `01-367` |
 | One party outside India | Specific exceptions first, then recipient location | `01-041`, `01-372` |
-| Intermediary services | The separate supplier-location rule was omitted by the Finance Act, 2026 | `01-287` |
+| Intermediary services | The separate supplier-location rule was omitted by the Finance Act, 2026 from 30 March 2026 | `01-287`, `S-LGS-057` |
 
 Supply to or by an SEZ unit or developer is inter-state even within one state (`01-035`). Zero-rating covers authorised operations (`01-390`).
 
 ### Export of services
 
-A service is an export only when the supplier is in India, the recipient is outside India, the place of supply is outside India, payment is in convertible foreign exchange or permitted rupees, and the two are not merely establishments of the same person (`01-292`). Circular 263/09/2026 accepts repatriable rupee accounts and permitted set-off (`S-SVC-029`, `S-SVC-030`). The 57th Council recommended removing the establishment condition and changing one place-of-supply rule; both need amendments to the IGST Act. The IGST (Amendment) Bill, 2026 carrying them passed the Lok Sabha on 24 December 2026 and is **not** law on this date (`S-SVC-031`, `S-SVC-032`). The Bill is reported to propose 1 January 2027 as commencement (`S-SVC-036`), so the export tests must be effective-dated rule-pack data that can change without a release.
+A service is an export only when the supplier is in India, the recipient is outside India, the place of supply is outside India, payment is in convertible foreign exchange or permitted rupees, and the two are not merely establishments of the same person (`01-292`). Circular 263/09/2026 accepts repatriable rupee accounts and permitted set-off (`S-LGS-095`, `S-SVC-029`, `S-SVC-030`). Ask for bank evidence of the account type. The 57th Council recommended removing the establishment condition and changing one place-of-supply rule; both need amendments to the IGST Act. The IGST (Amendment) Bill, 2026 carrying them passed the Lok Sabha on 24 December 2026 (`S-SVC-031`, `S-SVC-032`) and was approved by Parliament on 28 December 2026, to apply from 1 January 2027 (`S-LGS-058`, `S-SVC-036`). Assent and gazette publication were not found, so it is **not** treated as law on this date. The export tests are effective-dated rule-pack data: the changes are held as pending and switched on only when the gazette text is loaded.
+
+A subscription sold to a consumer abroad follows the same tests: the place of supply is the recipient's location (`S-LGS-057`), so it is an export when the payment condition is met. Keep evidence of the buyer's country. Tax in that country is a separate setting.
 
 | Route | What the system tracks |
 |---|---|
@@ -374,7 +376,7 @@ Exclusion from value needs all of these: contractual appointment as agent (`11-0
 
 ### Input credit and special documents
 
-- Blocked items such as food, health and club costs need review (`01-215`). The 57th Council recommended relaxing several of these, which is not yet law; see open questions.
+- Blocked items such as food, health and club costs need review (`01-215`). The 57th Council recommended relaxing several of these. Parliament approved the bill on 28 December 2026 with a proposed start of 1 April 2027 (`S-LGS-058`); the current list stays until the gazette is loaded.
 - A buyer who has not paid a supplier within 180 days reverses the credit (`01-225`).
 - Government and other notified clients may deduct GST TDS: 2% in all, above the contract value limit (`01-182`, `01-268`). The deductee claims it in the cash ledger (`01-187`).
 - E-invoicing applies above the turnover test (`01-084`). From 1 January 2027 covered taxpayers also report reverse-charge receipts from unregistered persons and imports of services (`01-309`). Those with turnover of ₹10 crore or more have a 30-day reporting window (`01-103`).
@@ -394,6 +396,11 @@ The Income-tax Act, 2025 applies from 1 April 2026. Earlier periods keep old sec
 | Payments by individuals and HUFs outside the main duty (old 194M) | 2% above ₹50 lakh | `02-039` |
 | Firm to partner (old 194T) | 10% above ₹20,000 | `02-075` |
 | No valid PAN | Higher rate | `02-113` |
+| Royalty or technical fee to a non-resident | 20% plus surcharge and cess, or a treaty rate with evidence | `S-ITS-028`, `S-LIT-025` |
+
+The base leaves out GST where it is shown separately on the bill or in the contract; otherwise the whole amount is the base (`S-LIT-004`, `S-LIT-002`). Parameter `tds.base_excludes_gst`, default true for services to residents. A reimbursement is left out only when it is billed separately with proof of the actual cost.
+
+A treaty rate needs the vendor's residence certificate and Form No. 41 for the tax year (`S-LIT-025`); without them the system warns and uses the domestic rate.
 
 Parameters: `tds.rate` and `tds.threshold` by nature of payment and date. "Professional services" is a defined list (`S-SVC-002`). A manpower contract is "work" from 1 April 2026, so staffing bills must not default to the 10% professional rate (`S-SVC-001`).
 
@@ -423,13 +430,14 @@ Receipts of ₹2 lakh or more from a person in a day, a transaction or an event 
 
 ### State levies
 
-Professional tax on the firm's staff and on the professional depends on the state; rates are state-pack data.
+Professional tax on the firm's staff and on the professional depends on the state; rates are state-pack data. Final state rules under the labour codes also differ by state (`S-LIT-059`); a state with no gazette link shows as not loaded.
 
 ## Licences, registers and regulators
 
 | Item | What it changes in software | Basis |
 |---|---|---|
 | Client money account (advocates) | Ledger per client with receipts, expenses and fee debits, each marked fee or expense; client notified; no loans from client funds | `S-SVC-012` to `S-SVC-015` |
+| Client money account (chartered accountants) | Client money other than fees, or money to be spent shortly, is kept in a separate bank account and used within a reasonable time. The same client money ledger serves | `S-SVC-038` |
 | Contract-labour licence | Manpower supply contractors with 50 or more contract workers need one; store number and validity | `S-SVC-024`, `S-SVC-025` |
 | MSME payment limit | A registered micro or small supplier is paid by the agreed date, at most 45 days; late payment affects deduction | `02-214`, `02-134` |
 | LUT | Reference and financial year printed on export invoices | `01-406` |
@@ -551,11 +559,11 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-SVC-R-034 [India] | A receipt short by deduction must record the amount, section and certificate expectation, not write it off | `02-040` |
-| SEC-SVC-R-035 [India] | Expected deduction must be proposed from the nature of engagement: professional, technical, or work including manpower | `S-SVC-001`, `02-038`, `02-040` |
+| SEC-SVC-R-035 [India] | Expected deduction must be proposed from the nature of engagement: professional, technical, or work including manpower, on the value without separately shown GST. The amount in the client's advice is what posts; a difference is shown | `S-SVC-001`, `02-038`, `02-040`, `S-LIT-004` |
 | SEC-SVC-R-036 [India] | The annual statement import must match by deductor TAN, period, section and amount, and list unmatched items both ways | `S-SVC-007`, `S-SVC-035` |
 | SEC-SVC-R-037 [India] | Periods before tax year 2026-27 must use old form names and sections | `02-001`, `02-005` |
 | SEC-SVC-R-054 [India] | The receivables follow-up list and the client statement must show, for each open invoice, the gross amount, the deduction expected (income tax and, for notified clients, GST deduction) and the net cash due, with the engagement and partner in charge. A receipt that is short of the net due must be classified at posting as tax deducted, agreed fee reduction, dispute, bank charge or still due; an unclassified shortfall stays on the receivable and on the exception list. | `02-040`, `01-182`; Design decision: firms chase the wrong amount and old invoices stay open for small unexplained differences |
-| SEC-SVC-R-038 [India] | The firm's own deductions on contractors, professionals, rent and partners must be computed by the India pack with cumulative thresholds | `02-038`, `02-075` |
+| SEC-SVC-R-038 [India] | The firm's own deductions on contractors, professionals, rent and partners must be computed by the India pack with cumulative thresholds. A foreign vendor with no recorded tax position posts and warns before payment | `02-038`, `02-075`, `S-ITS-028`, `S-LIT-025` |
 
 ### Professions, partners and client money
 
@@ -598,7 +606,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | 4 | Deduction under old section for a March 2026 credit, paid in April | Old section and forms apply (`02-003`) |
 | 5 | Export invoice unpaid at one year | Warn; 15 days after that date post tax and interest payable (Dr recoverable or expense, Cr IGST payable) and keep the invoice open (`01-297`) |
 | 6 | Foreign client pays in rupees from an ordinary rupee account | Tax by default until the payment condition is confirmed; marking it zero-rated before then warns (`01-292`, `S-SVC-029`) [decision SWEEP-SEC5-66] |
-| 7 | Indian company with a foreign branch bills that branch | Not treated as export on this date; the amending Bill is not yet law (`S-SVC-031`) |
+| 7 | Indian company with a foreign branch bills that branch | Not treated as export on this date; the amending Bill is approved by Parliament but no gazette was found (`S-LGS-058`). From its start date the pending rule applies |
 | 8 | Architect in one state, client in another, building in a third | Place of supply is the building's state (`S-SVC-026`) |
 | 9 | Property in two states under one fee | Apportion by contract value (`S-SVC-026`) |
 | 10 | Credit note for disputed fees after the time limit | Offer a commercial credit note with no tax change by default; a tax credit note warns and shows the consequence before sending (`01-070`, `01-341`) [decision SWEEP-SEC5-24] |
@@ -611,18 +619,12 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 
 ## Not verified and open questions
 
-- Whether the tax deduction base excludes separately shown GST under the 2025 Act. The old circular was not re-checked, so the base is taken from the client's advice.
-- Treatment of reimbursements in the deduction base under the 2025 Act.
-- Withholding on payments to non-resident software and service vendors, including treaty positions.
-- How an authorised dealer records a deemed EDF against individual invoices.
-- Circular 263/09/2026 was read through a secondary report; the CBIC copy was not located.
-- Rajya Sabha passage, assent and commencement of the IGST (Amendment) Bill, 2026.
-- The Income-tax Act, 2025 was read in the ICAI publication hosted by a third party; the official copy could not be fetched.
-- Current text of Notification 11/2017 for heading 9985: the annotated copy read predates the September 2025 changes, which did not amend serial 23(iii).
-- The 57th Council recommendations on input credit, export definition, place of supply and late fee are not law until notified.
-- Rules for ICAI or architect client money, if any beyond engagement terms, were not researched.
-- State professional tax and shop-and-establishment rules.
-- OIDAR treatment for SaaS sold to consumers abroad.
+- When a reimbursement may be left out of the deduction base rests on separate billing and proof of cost, which no 2025 Act text states for every case (needs adviser).
+- Whether a payment for standard software or a cloud service to a foreign vendor is royalty depends on the treaty and the contract, so the vendor starts as unresolved and only warns (needs adviser).
+- How a bank records a deemed declaration against each invoice was found only in secondary reports, so the item closes on the receipt and the bank's record is matched later (needs live access).
+- Assent, gazette publication and start dates of the three GST amendment bills were not found on 28 December 2026, so the changes are held as pending (needs live access).
+- Whether architects have a client money rule beyond their engagement terms was not found, so the client money ledger is optional for them (needs adviser).
+- Professional tax, shop-and-establishment and labour code rules are state entries (State-specific).
 
 ## Verification
 
@@ -633,6 +635,13 @@ Corrections that changed a figure or status:
 - `S-SVC-031` and `S-SVC-032`: no longer only Council recommendations; the amending Bill passed the Lok Sabha on 24 December 2026 and is not yet law.
 - Unpaid export under LUT: tax and interest are payable within 15 days after the later date, not on it (`01-297`).
 - EDF: the deemed-submission rule of November 2026, earlier left open, is now stated (`S-SVC-037`).
+
+Further check on 28 December 2026:
+
+- Tax deduction base: without GST shown separately (`S-LIT-004`, read in a reproduction of the circular that the 2025 Act keeps alive under `S-LIT-002`).
+- Circular 263/09/2026 was read in the official copy (`S-LGS-095`).
+- The GST amendment bills were approved by Parliament on 28 December 2026; assent was not found (`S-LGS-058`).
+- Parts of the Income-tax Act, 2025 cited here were read in the ICAI publication hosted by a third party.
 
 ## Sources
 

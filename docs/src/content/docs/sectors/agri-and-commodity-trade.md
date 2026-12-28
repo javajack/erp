@@ -222,45 +222,52 @@ Rates and charges below are illustrative.
 | Pre-packaged and labelled cereals up to 25 kg | 5% | `S-AGR-003`, `S-AGR-007` |
 | Seed of seed quality (chapters 7, 9, 10 and 12) | Exempt | `S-AGR-005` |
 | Loose organic manure | Exempt | `S-AGR-006` |
-| Registered seaweed bio-stimulants (from 1 November 2026) | 5% | `S-AGR-047` |
+| Registered seaweed bio-stimulants (from 1 November 2026) | 5% | `S-AGR-047`, `S-AGR-049` |
 | Cotton | 5% | `S-AGR-008` |
 | Fertilisers (3102 to 3104, with exceptions) | 5% | `S-AGR-009` |
 | Bio-pesticides / other pesticides | 5% / 18% | `S-AGR-010` |
 | Commission agent and market committee services for produce | Exempt | `S-AGR-015`, `S-AGR-016` |
 | Interest on advances | Exempt | `S-AGR-017` |
 | Storage and warehousing of agricultural produce | Exempt | `S-AGR-044` |
-| Storage of seeds meant for sowing (from 1 November 2026) | Exempt | `S-AGR-045` |
-| Job work on food products | 5% on job charges | `S-AGR-042` |
+| Storage of seeds meant for sowing (from 1 November 2026) | Exempt | `S-AGR-045`, `S-AGR-049` |
+| Job work on food products that belong to a registered person | 5% on job charges | `S-AGR-042`, `S-LGS-032` |
+| The same work for an unregistered owner, such as grinding a farmer's wheat | 18%: it is not job work as the Act defines it | `S-LGS-033` |
+| Milling for the Central or State Government or a local authority, for public distribution | Exempt where goods are not above 25% of the composite value, otherwise 5% | `S-LGS-034` |
+| Milling for a State corporation or other government entity | 5%; such buyers are outside the exemption from 1 January 2022 | `S-LGS-110`, `S-LGS-032` |
 
 ### Reverse charge
 
 Unshelled cashew, tendu leaves and tobacco leaves from an agriculturist `S-AGR-011`, and raw cotton `S-AGR-012`, are taxed in the registered buyer's hands. Keep the self-invoice within 30 days `01-059` and pay the tax in cash; credit follows the normal rules.
 
-From 1 January 2027 covered taxpayers must e-invoice these self-invoices `S-AGR-046`. From 1 November 2026 scrap of used cooking oil, plastics, tyres and e-waste bought from unregistered persons is also under reverse charge `S-AGR-048`.
+From 1 January 2027 covered taxpayers must e-invoice these self-invoices `S-AGR-046`, `S-LGS-005`. From 1 November 2026 scrap of used cooking oil, plastics, tyres and e-waste bought from unregistered persons is also under reverse charge `S-AGR-048`, `S-LGS-011`.
 
 ### Commission agents and registration
 
-Whoever issues the buyer invoice matters: an agent who bills in its own name is a Schedule I agent `S-AGR-013`. Selling exempt produce for an agriculturist does not by itself force registration; reverse charge liability does `S-AGR-014`.
+Whoever issues the buyer invoice matters: an agent who bills in its own name is a Schedule I agent `S-AGR-013`. Selling exempt produce for an agriculturist does not by itself force registration `S-AGR-014`. For a person who makes only exempt supplies, whether a reverse charge purchase forces registration is unsettled: the exemption from registration for wholly exempt suppliers `S-LGS-025` is not overridden in words by the compulsory rule for reverse charge `S-LGS-026`, and published views differ. A trader with taxable sales tests its turnover and reverse charge as usual.
 
 ### Credit, documents and returns
 
-Credit is apportioned between exempt and taxable turnover (`01-228`). Edible oil refunds of inverted-duty credit are barred `S-AGR-041`. Exempt lines go on a bill of supply. In returns, exempt and nil supplies are shown separately from taxable ones and reverse charge inward supplies in GSTR-3B table 3.1(d) `01-239`. E-way bill exemptions for particular produce were not verified.
+Credit is apportioned between exempt and taxable turnover (`01-228`). Edible oil refunds of inverted-duty credit are barred `S-AGR-041`. Exempt lines go on a bill of supply. In returns, exempt and nil supplies are shown separately from taxable ones and reverse charge inward supplies in GSTR-3B table 3.1(d) `01-239`. Nil rated produce, such as loose grain, fresh vegetables, fresh milk and seed, moves without an e-way bill, except de-oiled cake; cotton, fertiliser and packs taxed at 5% follow the ordinary rule `S-DFP-060`.
 
-Composition scheme eligibility for traders and dairies was not researched.
+A trader or dairy may opt for composition with preceding-year turnover up to ₹1.5 crore, or ₹75 lakh in the listed States (`01-012`). The central rate is 0.5%, on taxable turnover for a trader and on turnover for a manufacturer, with a matching State levy (`01-014`). Reverse charge stays payable.
 
 ## Income tax and other levies
 
 | Matter | Rule | Old section | Source |
 |---|---|---|---|
-| Purchase of goods above ₹50 lakh from a seller, buyer turnover over ₹10 crore | 0.1% under section 393(1) | 194Q, not confirmed | `S-AGR-021`, `S-AGR-022` |
+| Purchase of goods above ₹50 lakh from a seller, buyer turnover over ₹10 crore | 0.1% under section 393(1) | 194Q `02-043` | `S-AGR-021`, `S-AGR-022` |
 | Commission or brokerage | 2% above ₹20,000 under section 393(1) | 194H `02-010` | `S-AGR-023` |
-| Cash withdrawal | 2% above ₹1 crore (₹3 crore co-operative) under section 393(3) | 194N, not confirmed | `S-AGR-024` |
-| Cash expense to a cultivator or producer | Exception to the ₹10,000 limit, Rules 2026 rule 26(1)(e) | rule 6DD, not confirmed | `S-AGR-025` |
-| Cash receipt of ₹2,00,000 or more | Barred, section 186 | 269ST, not confirmed | `S-AGR-026` |
-| Cash loans or deposits of ₹20,000 or more | Barred, except where both sides have agricultural income and neither has taxable income, section 185 | 269SS, not confirmed | `S-AGR-027` |
+| Cash withdrawal | 2% above ₹1 crore (₹3 crore co-operative) under section 393(3) | 194N `02-073` | `S-AGR-024` |
+| Cash expense to a cultivator or producer | Exception to the ₹10,000 limit, Rules 2026 rule 26(1)(e) | rule 6DD, now rule 26 `02-140` | `S-AGR-025` |
+| Cash receipt of ₹2,00,000 or more | Barred, section 186 | 269ST `02-137` | `S-AGR-026` |
+| Cash loans or deposits of ₹20,000 or more | Barred, except where both sides have agricultural income and neither has taxable income, section 185 | 269SS `02-138` | `S-AGR-027` |
 | Turnover of kachha arahtia | Gross commission only | Circular 452 | `S-AGR-028` |
 
-Purchases from a commission agent raise questions about whose sale it is for the deduction; confirm with a CA. Market fee, development cess and labour welfare levies are State parameters. Professional tax varies by State.
+Whose sale it is when goods come through a commission agent is not covered by any official text on the purchase deduction. By default the purchase counts against the agent, and the user may name the farmer as seller with a reason (SEC-AGR-R-019). Farm produce has no exemption; a seller exempt as a whole person is outside, one with only part of the income exempt is not `S-DFP-065`.
+
+Whether the cash withdrawal deduction falls on the whole amount or on the excess over the limit is unsettled `S-LIT-009`, `S-LIT-010`; the books follow the bank's certificate. An older notification freed commission agents and traders in regulated markets from this deduction for payments to farmers. It continues only where consistent with the new Act `S-LIT-002`, and a bank may ask for fresh authority, so the pack gives a checklist of the certificate the bank wants and assumes no exemption.
+
+A co-operative society may deduct profits on listed activities, such as marketing members' produce, unless it has opted for a concessional rate `S-DFP-017`, `S-DFP-055`. A producer company has no such deduction and is taxed as a company `S-DFP-016`. The [dairies and producer companies pack](/sectors/dairies-farmer-producer-companies-and-agro-mills/) holds the working. Market fee, development cess and labour welfare levies are State parameters. Professional tax varies by State.
 
 ## Licences, registers and regulators
 
@@ -269,11 +276,14 @@ Purchases from a commission agent raise questions about whose sale it is for the
 | Market licence and returns (State) | Licence number on vouchers; Form M return in Haryana | `S-AGR-019` |
 | Market fee payment | Due date and receipt register | `S-AGR-020` |
 | Fertiliser authorisation and records | A sale with no authorisation on file is a check at level warn that shows the consequence, and the entity may raise it; memo, stock board, Form N [decision SWEEP-SEC4-2] | `S-AGR-029` to `S-AGR-032` |
+| Fertiliser authorisation period | Five years from issue in a consolidated reproduction; the older official print shows three. The printed expiry is final | `S-LGS-050` |
+| Seed dealer licence period | Three years from issue; the printed expiry is final | `S-AGI-030` |
+| Weights and measures | Weights and beam scales every 24 months; other measures, including a weighbridge, every 12 | `S-RET-031`, `S-SCR-036` |
 | Seed dealer display | Daily stock and price list | `S-AGR-034` |
 | Insecticide digital registers | Insecticide-wise digital registers; monthly returns by makers and importers | `S-AGR-035` |
 | Warehouse registration | Needed for negotiable receipts | `S-AGR-036` |
 
-FSSAI licences for food business, weights and measures verification, spices and cotton registrations, and State cold-storage licences were not researched.
+FSSAI licences follow the food packs. Spice and cotton registrations and State cold-storage licences are held in the licence register with their printed expiry.
 
 ## Branches, chains and franchises
 
@@ -334,7 +344,7 @@ Checks named here are at the default level and the entity may raise them. When a
 |---|---|---|
 | SEC-AGR-R-006 | An agency sale must post gross produce value to the principal payable and only commission and agent charges to income. Moving any other amount from a principal payable to the agent's income, or writing a principal payable back, is a check at level ask for a reason by default. The screen states in plain words that the money belongs to the farmer until it is paid. The reason, the user and the time are recorded and shown on the exception list, and the entity may raise the check to ask for approval or stop. | `S-AGR-013`, `S-AGR-028` |
 | SEC-AGR-R-007 | The system must produce the buyer bill and the seller sale voucher from one auction record, with State-specific form numbers as rule-pack data (Haryana Forms I and J). | `S-AGR-018` |
-| SEC-AGR-R-008 | [India] For a principal who is an agriculturist and whose produce is exempt, the system must not treat the commission agent as compulsorily registrable on the agency alone; it must flag review when reverse charge applies. | `S-AGR-014` |
+| SEC-AGR-R-008 | [India] For a principal who is an agriculturist and whose produce is exempt, the system must not treat the commission agent as compulsorily registrable on the agency alone; it must flag review when reverse charge applies. For an unregistered business with only exempt supplies the default is not to post reverse charge, to show the year's amount at stake at level warn, and to ask once for the adviser's decision and keep it. | `S-AGR-014`, `S-LGS-025`, `S-LGS-026` |
 | SEC-AGR-R-009 | [India] Where the agent invoices the buyer in its own name for a taxable supply of a taxable principal, the system must route it as a Schedule I agency supply and tell the user that registration is required (level warn). The invoice still posts. [decision SWEEP-SEC4-3] | `S-AGR-013`, `S-AGR-014` |
 | SEC-AGR-R-010 | [India] Market fee and other market levies must be rule-pack parameters by State, market and commodity, with who bears them. A market-yard sale with no rate on file is still billed: it takes the latest earlier rate marked provisional or, where there is none, carries no fee line and is marked "market fee undetermined". An exception asks for the rate, and a person may enter the fee by hand with a reason. [decision SWEEP-SEC4-4] | Design decision: rates vary by State and were not verified beyond the form and due-date rule in `S-AGR-018`, `S-AGR-020`. |
 | SEC-AGR-R-011 | [India] Market fee payable must have a due date from the State parameter (seven days in Haryana) and a payment register. | `S-AGR-020` |
@@ -352,9 +362,9 @@ Checks named here are at the default level and the entity may raise them. When a
 | SEC-AGR-R-016 | [India] A cash payment above ₹10,000 in a day passes without a warning when the payee is the cultivator, grower or producer of listed produce or another listed exception applies, and the evidence is kept. Otherwise it is a check at level warn that shows the expense will be disallowed; a missing piece of evidence goes on the exception list. [decision SWEEP-SEC4-5] | `S-AGR-025` |
 | SEC-AGR-R-017 | [India] Cash receipt of ₹2,00,000 or more from one person in a day, for one transaction or event, must raise a check at level warn at entry that shows the Act bars the receipt, including receipts by a farmer on a sale recorded by the agent. A receipt the user goes on to record posts and stays on the exception list. [decision SWEEP-SEC4-5] | `S-AGR-026` |
 | SEC-AGR-R-018 | [India] A cash loan or deposit of ₹20,000 or more must raise a check at level warn that shows the bar, unless the recorded agricultural-income exception applies to both sides. [decision SWEEP-SEC4-5] | `S-AGR-027` |
-| SEC-AGR-R-019 | [India] Purchases from one seller above ₹50 lakh in a tax year must deduct 0.1% on the excess when the buyer turnover parameter (₹10 crore) is met; advances and credit must both count. | `S-AGR-021`, `S-AGR-022` |
+| SEC-AGR-R-019 | [India] Purchases from one seller above ₹50 lakh in a tax year must deduct 0.1% on the excess when the buyer turnover parameter (₹10 crore) is met; advances and credit must both count. The base leaves out GST shown separately when deducted at credit, and is the whole amount on an advance. A purchase through a commission agent counts against the agent by default; the farmer may be named as seller with a reason. | `S-AGR-021`, `S-AGR-022`, `S-LIT-005` |
 | SEC-AGR-R-020 | [India] Commission paid by a specified person must test 2% deduction above ₹20,000 a year. | `S-AGR-023` |
-| SEC-AGR-R-021 | [India] Cash withdrawals must be tracked against the bank-side limit (₹1 crore; ₹3 crore for a co-operative society) and the deduction posted as tax credit. | `S-AGR-024` |
+| SEC-AGR-R-021 | [India] Cash withdrawals must be tracked against the bank-side limit (₹1 crore; ₹3 crore for a co-operative society) and the deduction posted as tax credit at the amount the bank deducted. An estimate shows both readings, whole amount and excess. | `S-AGR-024`, `S-LIT-009`, `S-LIT-010` |
 
 ### GST
 
@@ -366,7 +376,7 @@ Checks named here are at the default level and the entity may raise them. When a
 | SEC-AGR-R-025 | [India] Fertilisers, bio-pesticides and other pesticides must use separate rate parameters (5%, 5%, 18%). | `S-AGR-009`, `S-AGR-010` |
 | SEC-AGR-R-026 | [India] Commission-agent, market committee, loading, packing and storage services for agricultural produce must be exempt only when the item meets the produce definition; processed goods must be sent for review. | `S-AGR-015`, `S-AGR-016` |
 | SEC-AGR-R-027 | [India] Interest on advances must be shown separately and treated as exempt interest. | `S-AGR-017` |
-| SEC-AGR-R-028 | [India] Job work on food products (milling) must charge tax on the job charge at the parameter rate (5%), not on the owner grain value. | `S-AGR-042` |
+| SEC-AGR-R-028 | [India] Job work on food products (milling) must charge tax on the job charge, not on the owner grain value. The parameter rate follows the owner: 5% for a registered owner, 18% for an unregistered one. A government milling contract must record the contracting party and the share of goods, which decide between exempt and 5%. | `S-AGR-042`, `S-LGS-033`, `S-LGS-034`, `S-LGS-110` |
 | SEC-AGR-R-029 | [India] Input credit must be apportioned between exempt and taxable supplies, and a refund working must leave out inverted-duty credit for edible oils by default and say that the refund is barred; adding it is a check at level warn, and the user is told before anything is sent. [decision SWEEP-SEC4-6] | `S-AGR-041`; Design decision: apportionment uses the core reversal method. |
 | SEC-AGR-R-030 | [India] Exempt-only dealers must print a bill of supply; mixed dealers must print the correct document per line. | Design decision: core document rules decide the form. |
 
@@ -415,20 +425,16 @@ The levels named here are defaults; the entity may raise them.
 
 ## Not verified and open questions
 
-- The 2026 changes dated 1 November 2026 and 1 January 2027 rest on an advisory note; the notifications were not opened.
-- Market fee, cess and commission rates in any State; Haryana is only the form and due-date example.
-- Whether the 5% job work rate applies to milling for government agencies under public distribution contracts.
-- Old section mappings for purchase deduction, cash withdrawal, cash-limit provisions.
-- Deduction interplay where goods are bought through a commission agent.
-- FSSAI, metrology, spice and cotton registrations, cold storage State licences.
-- E-way bill exemptions for produce; composition eligibility; FPO and co-operative income tax deductions.
-- Subsidy claim mechanics beyond PoS sale capture; current FCO amendments after the State copy used.
-- Seeds Control Order licence validity, read only through a reproduction of one clause.
-- Arhtiya lending rules under State moneylending laws.
+- Market fee, cess and commission rates are loaded by State, market and commodity; Haryana supplies only the form and due-date example (State-specific).
+- Who the seller is for the 0.1% purchase deduction when goods come through a commission agent, and whether the older market-yard relief from cash withdrawal tax still works, need confirming (needs adviser).
+- Spice and cotton registrations and State cold-storage licences are entered from the licence itself (State-specific).
+- Fertiliser subsidy claim steps beyond sale capture, and control order amendments after the State copy used, were not read in an official text (needs live access).
+- Limits on interest and registration of commission agents under State moneylending laws are State parameters (State-specific).
+- Whether a reverse charge purchase forces registration on a person who makes only exempt supplies is not decided by the text of the Act or a binding ruling (unsettled law).
 
 ## Verification
 
-Independently checked on 27 December 2026. 44 statutory claims were re-opened: 42 confirmed, 2 corrected, 0 unconfirmed. No claim was added. No figure changed.
+Independently checked on 27 December 2026. 44 statutory claims were re-opened: 42 confirmed, 2 corrected, 0 unconfirmed. No claim was added. No figure changed. The seed storage and seaweed entries of 1 November 2026 were read in an item-wise guide, not in the notification itself.
 
 - Seed exemption: the entries cover seed-quality goods of chapters 7, 9, 10 and 12, not every heading.
 - Agricultural produce: processing must keep the essential characteristics and only make the goods marketable for the primary market.

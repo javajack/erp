@@ -324,7 +324,7 @@ Reverse charge: this research found no rule special to the drug trade. The core 
 | Cash receipt | 186 (269ST) | ₹2,00,000 or more may not be taken in cash; the law puts the penalty on the receiver. The system warns and does not refuse (SEC-PHA-R-058) | `02-137` |
 | Cash expense | 36(4) (40A(3)) | Over ₹10,000 a payee a day disallowed | `02-139` |
 
-CBDT guidance under old section 194R: sales and cash discounts, rebates and free quantity need no deduction; free medicine samples to doctors are a benefit, and for a doctor employed by a hospital the benefit is treated as given to the hospital (`S-PHA-053`). The new-Act position on this guidance is not verified.
+CBDT guidance under old section 194R: sales and cash discounts, rebates and free quantity need no deduction; free medicine samples to doctors are a benefit, and for a doctor employed by a hospital the benefit is treated as given to the hospital (`S-PHA-053`). Guidance under the old Act continues under the new one where it is not inconsistent (`S-LIT-002`).
 
 Professional tax and State shop registration are State levies handled by the payroll module and the State content layer. Alcohol-based preparations under State excise are not covered.
 

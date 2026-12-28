@@ -262,13 +262,16 @@ Assume it is the only anonymous and total donation is ₹10,00,000. Exempt porti
 | Arts or culture coaching by an individual; sports coaching by a charitable entity registered under section 12AA or 12AB | Exempt | `S-EDU-055` |
 | Entrance examination conducted by an educational institution for an entrance fee | Exempt | `S-EDU-056` |
 | School board affiliation | Taxable, except central or state board affiliation of government schools | `S-EDU-057` |
-| Charitable activities (as defined) by an entity registered under section 12AA or 12AB | Exempt | `S-EDU-051` |
+| Charitable activities (as defined) by an entity registered under section 12AA or 12AB | Exempt. The notification still names the old sections. A registration under the 2025 Act (section 332) is read as covered (`S-LIT-020`, `S-LIT-048`), but no GST circular says so, so a trust first registered under section 332 sees a warning | `S-EDU-051` |
 | Transport, catering, security and cleaning bought by an institution | Exempt only for school-level institutions | `S-EDU-003` |
-| Hostel or accommodation up to ₹20,000 per person per month for at least 90 continuous days | Exempt. This entry matters for hostels run by coaching centres, by bodies outside the institution definition and by private operators. A hostel run by an institution for its own students is commonly treated under the institution exemption (`S-EDU-002`) instead; see open questions | `S-EDU-004` |
+| Hostel run by an institution within the definition for its own students | Exempt as a service to its students (entry 66), with no limit of value or stay. The same legal entity must run the institution and the hostel | `S-LGS-055`, `S-EDU-002` |
+| Other hostel or accommodation up to ₹20,000 per person per month for at least 90 continuous days | Exempt (entry 12A). This entry is for a separate trust, a coaching centre, an outside operator, or occupants who are not the institution's students | `S-EDU-004`, `S-LGS-056` |
 | Renting of precincts of a public religious place, owned or managed by a registered charitable or religious trust | Exempt below the room, hall and shop limits | `S-EDU-005` |
 | University affiliation of colleges | Taxable at 18% | `S-EDU-008` |
-| Skill and training | Only the listed approved bodies and courses; confirm the current entry | See open questions |
+| Skill and training | Exempt only for the listed approved bodies and their approved courses (entry 69). From 16 January 2025 a training partner approved by the National Skill Development Corporation is again covered. Ask for the approval document and its course list | `S-LGS-088` |
 | Royalty for brand or system | Licensing shown at 18%; classify each agreement | `01-276` |
+| Commercial letting of halls, rooms and shops | 18%, apart from the religious precinct limits above | `S-LGS-017` |
+| Sponsorship received | 18%. Charged by the organisation where it is a body corporate; otherwise the sponsor pays under reverse charge | `S-LGS-016` |
 
 Parameters: `gst.edu.hostel.limit`, `gst.edu.hostel.days`, `gst.rate`, `gst.religious.rent.limits`.
 
@@ -279,6 +282,7 @@ Parameters: `gst.edu.hostel.limit`, `gst.edu.hostel.days`, `gst.rate`, `gst.reli
 - Exempt supplies use a bill of supply (`01-065`).
 - Sale of books, uniforms and stationery is a supply of goods at its own rate; do not treat it as part of exempt tuition without review (design).
 - A grant or donation with no service in return is not a supply; a sponsorship with promotion in return is (common practice, not sourced).
+- The notifications of September 2025 and October 2026 did not change the education or charity entries (`S-LGS-089`).
 - E-invoicing applies to covered business-to-business supplies (`01-084`).
 - GSTR-1 and GSTR-3B report taxable and exempt turnover separately.
 
@@ -298,7 +302,7 @@ Parameters: `gst.edu.hostel.limit`, `gst.edu.hostel.days`, `gst.rate`, `gst.reli
 | Not application | Corpus donations to others, depreciation on assets already claimed; cash and non-deduction disallowances apply | `S-EDU-048` |
 | Registration validity | Three tax years before activities start, otherwise five; ten on renewal for small bodies (₹5 crore test) | `S-EDU-049` |
 | Passing accumulated money to another NPO | Not application | `S-EDU-021` |
-| Anonymous donations | Taxable above higher of ₹1,00,000 or 5%, except religious carve-outs; 30% | `S-EDU-023`, `S-EDU-024` |
+| Anonymous donations | Taxable above higher of ₹1,00,000 or 5%, except religious carve-outs; 30%. The taxed part is specified income, left out of the donations that must be applied, and listed apart in Form 112 | `S-EDU-023`, `S-EDU-024`, `S-LIT-021`, `S-LIT-022` |
 | Commercial activity | Incidental with separate books; general public utility capped at 20% of receipts | `S-EDU-025`, `S-EDU-026` |
 | Failure of books, audit or return | Regime lost for the year; limited expenditure allowed | `S-EDU-033` |
 | Conversion or ineligible merger | Tax on accreted income | `S-EDU-044` |
@@ -325,13 +329,14 @@ Contractor payments follow `02-038`; professional, technical and royalty payment
 | Coaching refunds | Pro rata within 10 days, including hostel and mess | `S-EDU-010` |
 | Coaching fee lock | No increase during an enrolled course | `S-EDU-011` |
 | Coaching material | Prospectus, notes and material carry no separate fee | `S-EDU-052` |
-| UGC refund policy | Full refund up to 30 September and, less at most ₹1,000, up to 31 October; slab refunds only for admission schedules running later; 15-day payment; caution money in full | `S-EDU-043`, `S-EDU-014`, `S-EDU-013` |
+| UGC refund policy | Full refund up to 30 September and, less at most ₹1,000, up to 31 October; slab refunds only for admission schedules running later; 15-day payment; caution money in full. The policy continues for 2026-27 until revised | `S-EDU-043`, `S-EDU-058`, `S-EDU-014`, `S-EDU-013` |
 | UGC advance fees | Only for the current semester or year | `S-EDU-053` |
 | FCRA account and limits | SBI New Delhi account, no onward transfer, 20% administrative cap | `S-EDU-034`, `S-EDU-035` |
 | FCRA scope | Registered purposes and States or union territories; use only in India for the purpose received | `S-EDU-054` |
-| FCRA return | FC-4 within nine months (31 December), nil return included; detailed activity report | `S-EDU-036`, `S-EDU-037` |
-| FCRA renewal and instalments | ₹10 lakh use in two years; FC-6F by June 2027; 75% utilisation before next instalment | `S-EDU-038`, `S-EDU-037` |
-| Books | Registered NPO: six years from the end of the tax year, longer if reopened; companies eight years | `S-EDU-027`, `S-EDU-050`, `02-152` |
+| FCRA return | FC-4 within nine months (31 December), nil return included; detailed activity report. For 2025-26 the date is 31 December 2026 and no extension was found; check the portal on the day | `S-EDU-036`, `S-EDU-037`, `S-NGO-056` |
+| Who is a foreign source | Citizenship decides, not residence or currency. A gift by an Indian citizen abroad from personal savings through a bank is not foreign contribution; one from a foreign citizen or an OCI holder is. Keep a passport copy or declaration | `S-LIT-055` |
+| FCRA renewal and instalments | ₹10 lakh use in two years; FC-6F within one year of the 22 June 2026 Rules, so by 21 June 2027 (raise the task early); 75% utilisation before next instalment | `S-EDU-038`, `S-EDU-037`, `S-LIT-056`, `S-LIT-057` |
+| Books | Registered NPO: six years from the end of the tax year, longer if reopened; companies eight years | `S-LIT-023`, `S-EDU-027`, `S-EDU-050`, `02-152` |
 
 State fee-regulation laws, board affiliation rules and state charity commissioner returns are state-pack data and were not verified.
 
@@ -387,7 +392,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-EDU-R-002 [India] | The system must warn before expiry of NPO registration, donor approval, FCRA and coaching registrations | `S-EDU-045`, `S-EDU-049`, `S-EDU-012` |
 | SEC-EDU-R-003 [India] | GST taxability must be set per fee head from the institution level, the service (including arts, sports and entrance-examination exemptions) and a dated rule pack, never from the entity type alone | `S-EDU-001`, `S-EDU-055`, `S-EDU-056` |
 | SEC-EDU-R-004 [India] | Purchased transport, catering, security and cleaning must take the exemption only for school-level institutions | `S-EDU-003` |
-| SEC-EDU-R-005 [India] | Hostel exemption must test both the dated monthly limit and the continuous minimum stay, and warn if either fails. A hostel run by an institution within the definition for its own students may instead take the institution exemption as a recorded tax position, and the limit test then does not apply to it | `S-EDU-004`, `S-EDU-002` |
+| SEC-EDU-R-005 [India] | A hostel fee charged by an institution within the definition to its own students, by the same legal entity, must default to exempt with no limit or stay test. Any other hostel must test both the dated monthly limit and the continuous minimum stay, and warn if either fails. From 28 December 2026 this replaces the recorded tax position used before | `S-LGS-055`, `S-EDU-002`, `S-EDU-004`, `S-LGS-056` |
 | SEC-EDU-R-006 [India] | Religious-precinct rent must be tested for the owner's registration and against the dated limits per unit; charitable-activity exemption must be set per service, not per entity | `S-EDU-005`, `S-EDU-051` |
 
 ### Fees, concessions and refunds
@@ -442,7 +447,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-EDU-R-037 [India] | A foreign receipt is expected in the designated FCRA account of a registered or permitted entity. Recording one in another account, or for an entity without registration or prior permission, is a check at level ask for a reason by default, with an FCRA exception. The screen states in plain words that foreign contribution is received only in the FCRA account of a permitted entity. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC2-24] | `S-EDU-034` |
+| SEC-EDU-R-037 [India] | A foreign receipt is expected in the designated FCRA account of a registered or permitted entity. Recording one in another account, or for an entity without registration or prior permission, is a check at level ask for a reason by default, with an FCRA exception. The screen states in plain words that foreign contribution is received only in the FCRA account of a permitted entity. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC2-24] | `S-EDU-034`, `S-LIT-055` |
 | SEC-EDU-R-038 [India] | Posting domestic money to FCRA accounts is a check at level ask for a reason by default. The screen states that these accounts are for foreign contribution and that domestic money in them muddles the return. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC2-24] | Design decision: keeps the return clean; follows `S-EDU-034` |
 | SEC-EDU-R-039 [India] | A transfer of foreign contribution to another organisation is a check at level ask for a reason by default. The screen states in plain words that the law forbids the transfer. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC2-24] | `S-EDU-034` |
 | SEC-EDU-R-040 [India] | Administrative expense must be measured against the dated cap with early warning | `S-EDU-035` |
@@ -482,7 +487,7 @@ The entity may raise any check named below. Overrides are recorded as described 
 | 7 | Anonymous cash in a religious trust | Apply the religious exception per profile; do not tax blindly (`S-EDU-023`) |
 | 8 | Foreign donor pays to the general account | Record the receipt; posting it to the general fund is a check at level ask for a reason by default, and the screen states that foreign contribution is received only in the FCRA account. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. Raise an FCRA exception [decision SWEEP-SEC2-24] |
 | 9 | Coaching run inside a school for outsiders | Treat as taxable coaching, not exempt school service (`S-EDU-006`) |
-| 10 | Hostel stay of 45 days at ₹8,000 a month | Fails the minimum stay; do not apply entry 12A without another exemption (`S-EDU-004`) |
+| 10 | Hostel stay of 45 days at ₹8,000 a month | Exempt if the institution houses its own student (`S-LGS-055`). For any other occupant or operator it fails the minimum stay, so entry 12A does not apply (`S-EDU-004`) |
 | 11 | Donor asks for certificate after statement filed with wrong number | File a correction and reissue (`S-EDU-032`) |
 | 12 | Trust sells goods regularly to the public | Separate books; test incidental condition and cap (`S-EDU-025`, `S-EDU-026`) |
 | 13 | Payment made on 31 March by cheque cleared in April | Record the date rule chosen by the accountant; flag for application review |
@@ -490,16 +495,12 @@ The entity may raise any check named below. Overrides are recorded as described 
 
 ## Not verified and open questions
 
-- The current wording of skill and vocational exemption entries after recent amendments.
-- Whether a hostel fee charged by an institution to its own students above the monthly limit, or for a stay under 90 days, is covered by the institution exemption (entry 66) or must meet the accommodation entry (entry 12A). Secondary sources differ, so the pack holds it as a recorded tax position.
-- Whether the September 2025 notifications altered any education or charity entry; the notification copy used is an annotated consolidation up to 2024.
-- The official gazette text of the FCRA Amendment Rules, 2026 and the FCRA Act sections (read through secondary summaries).
-- The Income-tax Rules, 2026 were read through third-party reproductions.
-- The FCRA (Amendment) Bill, 2026 is with a Joint Parliamentary Committee and is not law.
-- Whether UGC has set different cut-off dates for the 2026-27 session; the 30 September and 31 October dates are those of the continuing policy.
-- State adoption of the coaching guidelines, state fee-regulation laws and consumer protection advertising rules for coaching.
-- School board affiliation norms and state charity commissioner filings.
-- GST treatment of particular franchise agreements and sponsorships.
+- The gazette text of the FCRA Amendment Rules, 2026 and the current FCRA sections were read only through professional notes, so dates and limits are parameters that show their source (needs live access).
+- Whether the FC-4 date for 2025-26 is extended is checked on the portal on the day (needs live access).
+- Coaching centre rules, school fee-regulation laws and coaching advertising rules are entered per state (State-specific).
+- Board affiliation norms and charity commissioner returns are entered per state and board (State-specific).
+- Whether a franchise agreement is a royalty, a joint supply or a fee share is classified agreement by agreement (needs adviser).
+- Whether the GST charity exemption, which names the old sections, covers a trust first registered under the 2025 Act is not stated in any circular, so it continues with a warning (needs adviser).
 
 ## Verification
 
@@ -509,6 +510,14 @@ Corrections that changed a figure:
 
 - `S-EDU-043`: higher-education refunds are full up to 30 September and, less at most ₹1,000, up to 31 October; the 100/90/80/50/0 slabs apply only to later admission schedules.
 - `S-EDU-028`: the Form 112 date is settled at one month before the return due date.
+
+Further check on 28 December 2026:
+
+- A hostel run by an institution for its own students is exempt without the ₹20,000 and ninety-day limits (`S-LGS-055`).
+- The skill entry was updated from 16 January 2025 (`S-LGS-088`).
+- The refund dates for 2026-27 were read in a State university order that cites the UGC letter (`S-EDU-058`).
+- The retention and audit-form rules were read in the notified Income-tax Rules, 2026 (`S-LIT-022`, `S-LIT-023`); other rule references here come from third-party reproductions.
+- The FCRA (Amendment) Bill, 2026 is before a Joint Committee and is not law (`S-NGO-063`). It is on the watch list only.
 
 ## Sources
 

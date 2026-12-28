@@ -223,3 +223,12 @@ Pattern: Codex's accounting and statutory facts held (every journal recomputed b
 My own work: fixed two cross-lane items by hand (core/external-subledgers control-total refusal restored; manufacturing deep dive proposal acceptance is by a person). All 69 changed pages pass check_page; sector journals balance by script; build 507 pages, 0 broken links.
 
 **Left open:** event names for the same operation differ across deep dives and need one catalogue in ai/api-design; about 40 MCP tools in deep dives are proposals not yet on an owner page (now marked so); four sector demand scores break the rubric (disclosed on the page, scores unchanged); 35 recorded problems not fixed, mostly low. Reviewers confirmed late-2026 law from secondary sources only.
+
+
+## 72. Opus round: all recorded open problems addressed (28 December 2026)
+
+Eight Opus subagents. O1: one operation and event catalogue (185 operations, 139 tools, 32 events) with check_operations.py. O2: 20 decisions on the unfixed review records, four demand scores redone (wholesale now first). L1 and L2: 255 distinct legal questions. S1 to S4: 534 sector items triaged, 216 settled, 300 still listed with a label.
+
+My checks: found the cash-withdrawal answer stated as settled when the Act and the department table conflict; corrected in the answer file and on the withholding page. Corrected L1-106 (hotel slab) and downgraded L2-033 and L1-049; flagged 18 answers with weak citations. check_page.py did not validate D- claim ids; fixed, and all deep dives pass. 97 changed pages pass; sector journals balance; operations check OK; build 509 pages, 0 broken links; diagrams render.
+
+**Not checked by me:** the other settled answers one by one; recomputed journals beyond debit equals credit; core pages' remaining review questions were not relabelled.

@@ -7,7 +7,7 @@ sidebar:
 
 [pack] SEC-AUT requirements configure names, fields, tolerances, templates and reports. [core] [Documents](/core/documents/), [posting rules](/core/posting-rule-catalogue/) and [tax](/core/tax-engine/) own the financial steps. Local journal numbers label examples. See [operation owners](#what-the-pack-contains) for [module: trade], [module: inventory]. Apply the [layer map](/product/layer-map/) across channels.
 
-This page specifies configuration over the core books; the [posting engine](/core/posting-engine/) does not change. Law is as at 27 December 2026. Rates and limits are [rule-pack parameters](/adaptability/rule-packs/).
+This page specifies configuration over the core books; the [posting engine](/core/posting-engine/) does not change. Law is as at 28 December 2026. Rates and limits are [rule-pack parameters](/adaptability/rule-packs/).
 
 Terms used here. OEM means the vehicle manufacturer. Floor-plan finance is a lender's funding of dealer stock. A pure agent pays a cost for the customer and recovers only that cost. A margin scheme taxes the dealer's margin on a used vehicle.
 
@@ -125,7 +125,7 @@ Amounts and rates are illustrative.
 | Vehicle cost | 8,00,000 | |
 | New vehicle stock | | 8,00,000 |
 
-J3 charges GST without including the tax collected at source `S-AUT-037`. It assumes the base for collection includes GST, which is not verified; on ₹9,00,000 alone nothing would be collected.
+J3 charges GST without including the tax collected at source `S-AUT-037`. The base for collection includes GST by default, because the Act speaks of the amount payable by the buyer `S-LIT-007`. That reading is not settled law. Without GST the value is ₹9,00,000 and nothing would be collected, so the base is a setting that warns when changed.
 
 **J4. Pay registration and insurer.**
 
@@ -173,7 +173,7 @@ J3 charges GST without including the tax collected at source `S-AUT-037`. It ass
 | Warranty parts cost | 4,000 | |
 | Spare parts stock | | 4,000 |
 
-**J9. Paid job card**, parts ₹3,000 and labour ₹1,500 at an illustrative 18%.
+**J9. Paid job card**, parts ₹3,000 and labour ₹1,500 at 18%, the rate for repair services.
 
 | Account | Dr ₹ | Cr ₹ |
 |---|---|---|
@@ -229,7 +229,10 @@ J3 charges GST without including the tax collected at source `S-AUT-037`. It ass
 | Motorcycles up to 350 cc, goods vehicles, parts | 18% | `S-AUT-003` |
 | Electric vehicles | 5% | `S-AUT-004` |
 | Compensation cess on vehicles | Nil | `S-AUT-005`, `S-AUT-034` |
-| Used vehicles | 18% on the margin, no credit on that vehicle | `S-AUT-010`, `S-AUT-011`, `S-AUT-012` |
+| Used vehicles | 18% on the margin for every listed class since 16 January 2025, no credit on that vehicle; a negative margin is ignored | `S-AUT-010`, `S-AUT-011`, `S-LGS-067`, `S-LGS-068` |
+| Paid servicing and repair labour | 18% | `gst.rate` by service code |
+| Booking amount forfeited or a true penalty | No tax, as it is not payment for a supply. A charge that pays for a service, such as holding or delivery, is taxed at that service's rate | `S-LGS-070` |
+| Insurance commission | Paid to an insurance agent, the insurer pays the tax under reverse charge; a dealership that is not such an agent charges 18% itself. The type is held on the insurer record | `S-LGS-012` |
 | Free warranty replacement | No further tax | `S-AUT-016` |
 | Claim invoiced by dealer to OEM | Taxable | `S-AUT-017` |
 | Extended warranty sold later | Separate taxable service | `S-AUT-018` |
@@ -237,16 +240,16 @@ J3 charges GST without including the tax collected at source `S-AUT-037`. It ass
 | Scrap tyres from unregistered persons | Reverse charge from 1 November 2026 | `S-AUT-029` |
 | Electrical and electronic waste, including spent batteries classed there, from unregistered persons | Reverse charge from 1 November 2026 | `S-AUT-041` |
 | Metal scrap from unregistered persons | Reverse charge since 10 October 2024 | `01-381` |
-| These scraps and metal scrap bought from registered suppliers | GST tax deducted at source by the registered recipient: metal scrap since 10 October 2024, tyre and electronic scrap from 1 November 2026 | `01-183`, `S-AUT-041` |
+| These scraps and metal scrap bought from registered suppliers | GST tax deducted at source by the registered recipient: metal scrap since 10 October 2024, tyre and electronic scrap from 1 November 2026. The rate is 1% central plus 1% State tax, where the contract value without GST exceeds ₹2,50,000 | `01-183`, `S-AUT-041`, `S-LGS-007`, `S-LGS-009` |
 | Income-tax collected at source on a vehicle | Not part of the GST value | `S-AUT-037` |
 
 ### Input credit
 
-Passenger vehicles of up to thirteen seats are blocked except for listed uses, including further supply `01-214`. Demo vehicles are not blocked `S-AUT-014`, including agency-model dealers since the 2026 withdrawal `S-AUT-015`. A used-vehicle dealer on the margin scheme may still take credit on other inputs and services `S-AUT-013`.
+Passenger vehicles of up to thirteen seats are blocked except for listed uses, including further supply `01-214`. Demo vehicles are not blocked `S-AUT-014`, including agency-model dealers since the 2026 withdrawal `S-AUT-015`. A used-vehicle dealer on the margin scheme may still take credit on other inputs and services `S-AUT-013`, `S-LGS-069`.
 
 ### Discounts and schemes
 
-A financial credit note needs no credit reversal `S-AUT-019`. Sale of a capitalised demo vehicle on which credit was taken is subject to the capital-goods rule of section 18(6) and rule 44(6), not only tax on the price `S-AUT-038`. From 1 November 2026 a section 34 credit note with reversal can reduce value without a prior agreement `S-AUT-021`. Promotion done for a defined fee is a separate supply `S-AUT-020`.
+A cash discount shown on the invoice lowers the value. A financial credit note needs no credit reversal `S-AUT-019`. Sale of a capitalised demo vehicle on which credit was taken is subject to the capital-goods rule of section 18(6) and rule 44(6), not only tax on the price `S-AUT-038`. From 1 November 2026 a section 34 credit note with reversal can reduce value without a prior agreement `S-AUT-021`. Promotion done for a defined fee is a separate supply `S-AUT-020`.
 
 ### Documents and returns
 
@@ -254,16 +257,17 @@ Covered dealers follow core e-invoice and e-way bill rules. From 1 January 2027 
 
 ### Place of supply
 
-Common practice, not sourced: a vehicle delivered to a buyer from another State at the showroom raises the question of intra-State or inter-State tax; hold this for CA confirmation.
+For an unregistered buyer the address on the invoice decides, and recording only the State's name is enough `S-LGS-065`. A walk-in buyer who gives an address in another State therefore pays integrated tax, and one who gives none is taxed at the showroom's State. For a registered buyer who takes delivery at the showroom, the place is where the movement ends for delivery to that buyer. The screen shows the tax type and the reason before saving, and staff write a State only when the buyer gives it.
 
 ## Income tax and other levies
 
 | Matter | Rule | Old section | Source |
 |---|---|---|---|
-| Vehicle sale above ₹10 lakh | 1% collected under section 394(1); not from governments, embassies, local authorities or public sector passenger transport companies `S-AUT-039` | 206C(1F), not confirmed | `S-AUT-006` |
-| Benefit or perquisite from business | 10% above ₹20,000, deducted by a specified person, under section 393(1) | 194R, not confirmed | `S-AUT-008` |
-| Commission and brokerage | 2% or rates in force above ₹20,000 under section 393(1) | 194H `02-010`, 194D `02-010` | `S-AUT-009` |
-| Cash receipt of ₹2,00,000 or more | Barred under section 186 | 269ST, not confirmed | `S-AUT-032` |
+| Vehicle sale above ₹10 lakh | 1% collected under section 394(1); not from governments, embassies, local authorities or public sector passenger transport companies `S-AUT-039`. No collection by default on a sale to a dealer for resale: a 2016 circular said so `S-AUT-040` and continues under the 2025 Act so far as it is not inconsistent `S-LIT-002`. Tax collected is paid within seven days of the month end, 30 April for March `S-LIT-027` | 206C(1F) `02-081` | `S-AUT-006` |
+| Benefit or perquisite from business | 10% above ₹20,000, deducted by a specified person, under section 393(1) | 194R `02-045` | `S-AUT-008` |
+| Commission and brokerage | 2%, or for insurance commission the rates in force, above ₹20,000 under section 393(1). The rate in force for insurance commission is 2%, or 10% for a domestic company `02-023`. Proposed caps on distributor pay-outs are only a consultation and are not applied `S-AUT-033` | 194H `02-010`, 194D `02-010` | `S-AUT-009` |
+| Cash receipt of ₹2,00,000 or more | Barred under section 186 | 269ST `11-093` | `S-AUT-032` |
+| PAN on a sale of goods or services above ₹2,00,000 | Quoted by the buyer; a vehicle sale has its own limit in the same rule | not confirmed | `S-LIT-028` |
 
 State road tax and registration fees vary by State and vehicle; they are parameters of a State pack and are not asserted here.
 
@@ -350,12 +354,12 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-AUT-R-012 | [India] A collection may be excluded from taxable value only with customer authorisation, separate invoice line, pass-through at actual and no margin; otherwise it is taxed by default. A person may override the computed figure with a reason, as the [tax engine](/core/tax-engine/#stored-once-never-recomputed) allows. [decision SWEEP-SEC3-4] | `S-AUT-028`; Design decision: the margin test protects the exclusion. |
 | SEC-AUT-R-013 | [India] Handling, logistics and documentation charges must be taxed as own supply. | Design decision: they are the dealer supply. |
 | SEC-AUT-R-014 | [India] Vehicle rates must come from parameters: small cars and two-wheelers up to 350 cc 18%, larger cars and motorcycles 40%, goods vehicles and parts 18%, electric vehicles 5%, cess nil. | `S-AUT-001`, `S-AUT-002`, `S-AUT-003`, `S-AUT-004`, `S-AUT-005` |
-| SEC-AUT-R-015 | [India] Tax must be collected at 1% when a vehicle sale consideration exceeds ₹10 lakh, on the earlier of debit or receipt, and printed on the invoice; buyers excluded by the rule pack are not collected from, and the collected tax is left out of the GST value. | `S-AUT-006`, `S-AUT-007`, `S-AUT-035`, `S-AUT-037`, `S-AUT-039` |
+| SEC-AUT-R-015 | [India] Tax must be collected at 1% when a vehicle sale consideration exceeds ₹10 lakh, on the earlier of debit or receipt, and printed on the invoice; buyers excluded by the rule pack are not collected from, and the collected tax is left out of the GST value. A covered booking advance is collected on when received and carried into the invoice. A sale to a dealer for resale defaults to no collection. | `S-LIT-007`, `S-AUT-006`, `S-AUT-007`, `S-AUT-040`, `S-AUT-035`, `S-AUT-037`, `S-AUT-039` |
 | SEC-AUT-R-016 | [India] Cash of ₹2,00,000 or more from one buyer in a day, for one transaction or one event, must be a check at level warn that shows the statutory bar and its consequence. Cash already received is still recorded. [decision SWEEP-SEC3-5] | `S-AUT-032` |
 | SEC-AUT-R-017 | [India] Marking a vehicle delivered without temporary or permanent registration recorded must be a check at level warn that shows the statutory consequence. [decision SWEEP-SEC3-1] | `S-AUT-022` |
 | SEC-AUT-R-018 | [India] The sale certificate (Form 21) and roadworthiness certificate (Form 22) data must be captured, with a Form 20 due date of seven days from delivery. | `S-AUT-023`, `S-AUT-024` |
 | SEC-AUT-R-019 | [India] An exchange must record the old vehicle as a purchase at agreed value and the new vehicle at full value; netting must not reduce taxable value. | Design decision: the two supplies are separate. |
-| SEC-AUT-R-020 | Booking advances must be held as liability by customer and vehicle, with refund and forfeiture reasons. | Design decision. |
+| SEC-AUT-R-020 | Booking advances must be held as liability by customer and vehicle, with refund and forfeiture reasons. A forfeiture posts to income without GST by default, and a charge for a service takes that service's rate. | `S-LGS-070`; Design decision. |
 | SEC-AUT-R-043 | Registration, road tax and insurance money collected as pure agent must be held per customer and vehicle and cleared only by the payment to the authority or insurer, a refund to the customer, or a transfer the user makes. The system must list, per vehicle, the amount collected, the amount paid out and the difference, with its age. Because the money is held for the customer, moving an unspent balance to income is a check at level ask for a reason; the screen says that the amount kept is no longer a pure-agent collection and that GST is proposed on it (SEC-AUT-R-012). | `S-AUT-028`; Design decision: money held for an outside person, flexibility rule F10 |
 | SEC-AUT-R-046 | Where a sale is financed, the loan amount on the financier's delivery order must be a receivable from that financier, per vehicle, separate from the customer's own balance. The system must list vehicles delivered with the disbursal not yet received, by financier and age, and match each disbursal in the bank to its delivery order, showing any amount the financier held back. The payout or commission due from the financier on that loan is accrued against the same vehicle and matched to SEC-AUT-R-036 when paid. | Design decision: disbursals arrive days after delivery, often short, and are the largest receivable a dealer carries; common practice, not sourced |
 
@@ -409,7 +413,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 2. **Buyer pays ₹2,50,000 cash towards one sale.** Warn that the law bars the receipt `S-AUT-032` and offer another mode. Cash already taken is recorded and listed. [decision SWEEP-SEC3-5]
 3. **Customer wants delivery before registration.** Warn unless temporary registration is recorded `S-AUT-022`; the user may go on. [decision SWEEP-SEC3-1]
 4. **Insurance premium billed with a dealer margin.** Not pure agent; tax the line `S-AUT-028`.
-5. **Booking cancelled.** Dr Booking advance 25,000, Cr Bank 24,000, Cr Cancellation income 1,000 only if the contract allows; tax on the charge needs CA review.
+5. **Booking cancelled.** Dr Booking advance 25,000, Cr Bank 24,000, Cr Cancellation income 1,000 only if the contract allows. As a forfeited part of the booking money it carries no GST `S-LGS-070`; if the contract makes it a fee for a service, tax it.
 6. **Used vehicle bought with input credit taken.** The margin scheme is not applied by default; tax is charged on full value `S-AUT-011`. A person may override the computed figure with a reason, as the [tax engine](/core/tax-engine/#stored-once-never-recomputed) allows. [decision SWEEP-SEC3-4]
 7. **Used vehicle margin negative.** No tax and no set-off `S-AUT-010`.
 8. **Free service within contract.** No customer invoice; cost goes to warranty or free-service cost.
@@ -421,16 +425,9 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 
 ## Not verified and open questions
 
-- Whether tax collected at source is computed on value including GST.
-- Whether manufacturer-to-dealer and dealer-to-dealer vehicle sales are outside the collection under the 2025 Act. A 2016 circular excluded manufacturer-to-dealer sales under the old law `S-AUT-040`; the definition of buyer in the new Act does not itself name dealers `S-AUT-039`.
-- The GST TDS rate and value limit on scrap were not opened.
-- Old section numbers for collection at source, benefit deduction and the cash receipt bar.
-- Official text of 8/2018 amendments of 2025; used-vehicle rate relies on a report.
-- Cash discount, cancellation charge and booking forfeiture GST treatment.
-- State road tax, registration fee, temporary registration rules, hypothecation and RTO forms after 2022; the rules copy used is older.
-- GST rate for servicing and repair labour from the current services notification.
-- Insurance commission deduction rate in force and IRDAI outcome.
-- Place of supply for walk-in buyers from another State.
+- Whether the base for tax collected at source includes GST is not settled, and the pack defaults to including it (unsettled law).
+- State road tax, registration fee, temporary registration, hypothecation entry and RTO forms after 2022 are State parameters, and the central rules copy used is older (State-specific).
+- What a particular cancellation charge pays for decides whether it is taxed, so the reason is recorded on each one (needs adviser).
 
 ## Verification
 
@@ -440,10 +437,14 @@ Independently checked on 27 December 2026. 33 statutory claims were re-opened: 3
 - Benefit deduction at 10%: applies where the provider is a specified person.
 - Added: extended warranty sold with the vehicle, demo vehicle sale under section 18(6), excluded buyers for collection, TCS outside GST value, and the 2026 scrap rules.
 
+Reviewed on 28 December 2026: the used-vehicle rate, scrap deduction rate, place of supply rule and forfeiture circular were read in official copies. The exclusion of sales to dealers rests on the saved 2016 circular, read in a reproduction; the 2025 Act's list of excluded buyers does not name dealers. The 18% on repair labour follows the general services entry, which the 2025 and 2026 amendments did not change.
+
 ## Sources
 
 ### Primary
 
+- [Notification 4/2025-Central Tax (Rate), official copy](https://taxinformation.cbic.gov.in/api/cbic-notification-msts/download/1010261/ENG)
+- [Integrated GST Act, section 10, official copy](https://taxinformation.cbic.gov.in/content/pdf/tax_repository/gst/acts/2017_IGST_Act/active/chapterv/section10_v1.00.html)
 - [Notification 9/2025-Central Tax (Rate), 17 Sep 2025 (gazette copy)](https://a2ztaxcorp.net/wp-content/uploads/2025/09/CBIC-N-No.-9-2025-Central-Tax-Rate.pdf)
 - [Income-tax Act, 2025 as amended by Finance Act, 2026 (departmental booklet, hosted copy)](https://a2ztaxcorp.net/wp-content/uploads/2026/04/IT_Act_2025_with_index.pdf)
 - [Central Motor Vehicles Rules, 1989 (State transport department copy)](https://cgtransport.gov.in/Notification/CMVR_1989.pdf)
