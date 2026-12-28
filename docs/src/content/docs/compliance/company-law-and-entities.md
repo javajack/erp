@@ -17,7 +17,7 @@ Entity type is the first configuration choice and it changes more than labels: t
 | Hindu undivided family | Family capital and member loans as configured | Confirm applicable tax method | Non-corporate guidance (`04-150`) | Verify signing authority by form (Karta example `12-029`) |
 | Partnership firm | Capital and current account per partner (fixed or fluctuating) | As above | Non-corporate format with partner schedules | Deed terms drive remuneration, interest on capital and profit share; defaults apply where the deed is silent |
 | Limited liability partnership | Contribution (agreed and received) and current account per partner | Cash or accrual, double entry | Statement of account and solvency; LLP format | Annual return and statement filings; audit above limits |
-| Private limited company | Share capital by class, securities premium, reserves, retained earnings | Accrual and double entry only | Schedule III, Division I, II or III according to framework and class [review S4-83] | Audit trail; daily India backup; financial-year retention; registrar filings; small-company and start-up reliefs |
+| Private limited company | Share capital by class, securities premium, reserves, retained earnings | Accrual and double entry only | Schedule III, Division I, II or III according to framework and class [review S4-83] | Audit trail; daily India backup; retention for eight financial years; registrar filings; small-company and start-up reliefs |
 | One person company | As company | Accrual | Schedule III; cash-flow statement may be omitted | Company rules with reliefs |
 | Public company | As company, with instrument types set by the user | Accrual | Schedule III | Additional filings |
 | Section 8 company | Company capital, optional restriction tracking | Accrual (`02-151`) | Confirm applicable fund disclosures | No dividends to members (`12-016`) |
@@ -32,7 +32,7 @@ The entity profile selects: the equity section of the chart, the owner or partne
 | Requirement | Model |
 |---|---|
 | Deed as data | Versioned agreement: profit ratio, remuneration terms, interest on capital and on drawings, effective dates |
-| Appropriation | Split at dated deed changes. Calculate each entitlement, subtract interim amounts already booked and apportion the residual once. Reconcile rounding by partner ID. If ratios are incomplete warn and leave the difference in unallocated result. Send actual partner credit and payment events to withholding when they occur [review S4-27] |
+| Appropriation | Year-end rule: remuneration and interest per deed, then the residual by ratio, posted to current accounts. Split at dated deed changes. Calculate each entitlement, subtract interim amounts already booked and apportion the residual once. Reconcile rounding by partner ID. If ratios are incomplete warn and leave the difference in unallocated result. Send actual partner credit and payment events to withholding when they occur [review S4-27] |
 | Tax limits | The deductible limit for partners' remuneration and interest is computed separately from what the deed pays; the excess is a tax add-back, not a change to the books |
 | Withholding on partner credits | Handled by the [withholding pack](/compliance/withholding-tax/) |
 | Movement schedule | Opening, introduced, remuneration, interest, share of profit, withdrawals, closing; per partner; reconciles to the ledger |
@@ -80,6 +80,8 @@ The classification tests for "small company", "small and medium company" for acc
 Late payment by buyers and the 45-day rule are among the best-evidenced pains on both sides of the ledger ([pain points](/evidence/pain-points/)).
 
 Show buyer and supplier views by bill with agreed terms, dispute attachments, part payments, interest, ageing and next action. Allocate a payment once under a bill revision check. A returned transfer restores the open slice by a linked entry. Surface disputed classification and missing registration evidence for review. [review S4-33]
+
+## Restricted funds
 
 For restricted funds show each grant's balance, restrictions, application target, forecast gap and voucher evidence. Default departures to ask for a reason. Split shared spending by amount with a stable rounding remainder. The same spend cannot be attributed twice. Show unallocated amounts and reconcile each funder export to the book allocation. [review S4-33]
 

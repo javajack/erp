@@ -260,7 +260,7 @@ Each row owns every named parameter. Settings are versioned, dated and audited. 
 
 ## 11. Volumes and performance
 
-Design load per entity, to measure in pilots. Three locations, 20 named users, 40 shipments/month with 100 items and eight cost papers each. Plan for 48,000 shipment lines/year, 480 × 12 attachments at 1 MB each (5.76 GB/year) plus 300 sales/day over 300 days. Stress ten concurrent receivers, 20 scans/second and one 10,000-row portal upload. Retain a shift of 2,000 scans and 200 photos offline per gate plus drafts, prints and receipts.
+Design load per entity, to measure in pilots. Three locations, 20 named users, 40 shipments/month with 100 items and eight cost papers each. Plan for 48,000 shipment lines/year and 12 attachments per shipment, the eight cost papers included. That is 480 a month × 12 at 1 MB each (5.76 GB/year) plus 300 sales/day over 300 days. Stress ten concurrent receivers, 20 scans/second and one 10,000-row portal upload. Retain a shift of 2,000 scans and 200 photos offline per gate plus drafts, prints and receipts.
 
 [core] Target under 100 ms local scan feedback, p95 below 300 ms for a ten-line preview or commit, under two seconds for shipment drill and 1,000 bulk documents/minute per tenant. Large replay returns a job within two seconds. Mark pending valuation and as-of position until complete. Compare control totals before switching to refreshed reports.
 

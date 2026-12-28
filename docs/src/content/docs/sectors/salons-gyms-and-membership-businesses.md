@@ -409,7 +409,7 @@ See [organisation patterns](/multi-entity/patterns/).
 | Franchisor operates, investor owns (managed) | Operator collects; settlement to owner by contract |
 | Chain-wide membership or card | Selling outlet holds the liability; the serving outlet earns it on redemption through an inter-outlet settlement |
 
-Where the selling and serving outlets are different legal persons, a brand-wide gift card pays for a third party's service. The closed system test (`S-MEM-028`) may then not be met. [core] The tax engine must flag this; enabling it with no legal view recorded is a check at level warn, and the entity may raise it. [decision SWEEP-SEC4-36]
+Where the selling and serving outlets are different legal persons, a brand-wide gift card pays for a third party's service. The closed system test (`S-MEM-028`) may then not be met. [core] The compliance check on the voucher programme must flag this; enabling it with no legal view recorded is a check at level warn, and the entity may raise it. [decision SWEEP-SEC4-36]
 
 ## Reports owners and accountants expect
 

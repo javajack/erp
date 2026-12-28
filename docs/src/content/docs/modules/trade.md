@@ -328,7 +328,7 @@ A drop shipment confirmed to the customer before the supplier bill arrives is ac
 
 ## Distributor records and commitments
 
-[module: trade] Extend MOD-TRD-R-013, MOD-TRD-R-018 and MOD-TRD-R-022 under [C1 to C10](/modules/module-contract/) for wholesale, pharmacy, farm inputs, equipment, projects and mobile retail. Warn on missing ties and inconsistent quantities. Ask for a reason on overlapping claims, customer money and exit differences.
+[module: trade] Extend MOD-TRD-R-013, MOD-TRD-R-018 and MOD-TRD-R-022 under [C1 to C10](/modules/module-contract/) for wholesale, pharmacy, farm inputs, equipment, projects and mobile retail. Warn on missing ties and inconsistent quantities. Ask for a reason on overlapping claims, customer money and exit differences. The names in the tables of this section and of the two sections after it are MCP tool names of registered operations. Each one that writes has a preview and a commit under MOD-CTR-R-021, like the operations listed above.
 
 | [module: trade] Operation | Inputs and effect |
 |---|---|

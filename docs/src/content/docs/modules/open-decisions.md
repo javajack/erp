@@ -48,7 +48,7 @@ Each decision can be changed later. A changed decision is a new row here with it
 | [Point of sale](/modules/point-of-sale/#decisions-taken) 2 | Is offline billing in the first release | In the product from the first release. | Scope |
 | [Point of sale](/modules/point-of-sale/#decisions-taken) 3 | May offline billing require negative stock to be allowed at the counter's location | No special requirement. With negative stock at warn, an offline bill always syncs and posts in one commit; any shortfall shows as an exception. | Guide |
 | [Point of sale](/modules/point-of-sale/#decisions-taken) 4 | A synced bill whose tax differs from the platform's check: accept as printed, or hold | Accept as printed and raise an exception. | Guide |
-| [Point of sale](/modules/point-of-sale/#decisions-taken) 5 | A late bill for a locked period: post on the first open date, or reopen | Apply K5. Ordinary sync uses the first open date with a note. Authorised backdating uses the intended date. Reopening the period stays available to those allowed. The tax return period follows the pack. | Guide |
+| [Point of sale](/modules/point-of-sale/#decisions-taken) 5 | A late bill for a locked period: post on the first open date, or reopen | Post on the first open date, linked to the bill date, with a note; no approval by default. Reopening the period stays available to those allowed. The tax return period follows the pack. | Guide |
 | [Point of sale](/modules/point-of-sale/#decisions-taken) 6 | Cash refund without the original bill | Allowed with a reason. An entity may limit it to a voucher or ask for approval. | Guide |
 | [Point of sale](/modules/point-of-sale/#decisions-taken) 7 | Do loyalty points apply to core invoices outside the counter | Yes. Loyalty rules belong to the core and work with or without the counter. | Option |
 | [Point of sale](/modules/point-of-sale/#decisions-taken) 8 | Cancel a bill within an open shift, or returns only | Allowed with a reason; approval only if the entity asks for it. | Guide |
@@ -109,7 +109,7 @@ After the decisions were applied, four independent reviews read the pages in ful
 | SWEEP-R1-6 | Enabling or disabling a module only at a period boundary and only with conditions met | Allowed on any date at level "ask for a reason". Open documents stay readable and are finished or cancelled in the core; balances move by the cut-over entry on that date. | F1 |
 | SWEEP-R1-7 | A stock-to-ledger difference blocks the lock | Check at level "ask for a reason". | F2 |
 | SWEEP-R1-8 | Billing above the ceiling, and billing a quantity a second time | Check at level warn; the entity may raise it. | F2 |
-| SWEEP-R1-9 | Shift close waits until every bill has reached the platform | The shift can close with a warning. A late bill enters a supplement under K5 on its intended date when authorised, otherwise on the first open date linked to the bill date. | F1 |
+| SWEEP-R1-9 | Shift close waits until every bill has reached the platform | The shift can close with a warning. A bill that arrives later posts on the first open date, linked to its bill date. | F1 |
 | SWEEP-R1-10 | Offline counter: no credit sales, no redemption of points, vouchers or limited coupons, no return of a bill the device does not hold | Entity setting, allowed with a warning by default. They are accepted offline and checked at sync; a shortfall (points, voucher value, credit limit) shows as an exception. A return of a bill the device does not hold is handled as a refund without the original bill. | F1, F4 |
 | SWEEP-R1-11 | A duplicate device series or number, or the same idempotency key with different content | KEPT. Two different documents cannot share one identity; the caller gets the first document back or picks a new number. | firm: history |
 | SWEEP-R1-12 | Cash short or over above a set amount needs a second person | Default level "ask for a reason". Approval by a second person is an option the entity may set. | F2 |
@@ -131,8 +131,9 @@ After the decisions were applied, four independent reviews read the pages in ful
 
 | Earlier decision | Current interpretation |
 |---|---|
-| SWEEP-R1-5, SWEEP-R1-8, SWEEP-R2-9 [review S2-36] | Accept distinct evidence and route it to the business-date owner. Preserve source identity across a handover. Over-billing warns on a separate commercial claim. Never reuse an already consumed movement, clear one accrual twice or post a second copy of a feed session. A replacement summary reverses or adjusts only the prior effect. |
+| SWEEP-R1-5, SWEEP-R1-8, SWEEP-R2-9 [review S2-36] | Evidence that arrives through the channel that does not own the stream is accepted and kept, and is not posted through that channel. An event the owner does not hold is proposed to the owner with its origin key. SWEEP-R1-5 stays a kept refusal for a second posting of the same fact. Preserve source identity across a handover. Over-billing warns on a separate commercial claim. Never reuse an already consumed movement, clear one accrual twice or post a second copy of a feed session. A replacement summary reverses or adjusts only the prior effect. |
 | Negative rates and SWEEP-R2-7 [review S2-36] | Negative commercial prices can warn. An exchange rate used in a calculation is always positive. Preserve original currency pending a usable rate. Balance residuals within the rounding bound or by the user's choice of unassigned posting, including a recorded standing choice. Otherwise keep the draft. |
+| POS-5 and SWEEP-R1-9 [review S2-36] | Read "first open date" with invariant K5. A late bill whose date is still open posts on its bill date. For a locked date, an ordinary sync posts on the first open date, linked to the bill date, with a note. An actor with the right to post in the locked period may post on the bill date. In summary mode the late bill enters a linked supplement. No approval is needed by default. |
 | POS-1 and POS-3 [review S2-36] | In summary mode sync records the issued bill and pending effects once. Post its stock and journal together as part of the sealed summary. Late bills are supplements. Offline stock shortages never discard a sale. |
 
 ## Posting rules accepted into the catalogue
@@ -150,7 +151,7 @@ All 49 are accepted and are listed in the [posting-rule catalogue](/core/posting
 | Inventory | Count difference | Inventory (surplus), or stock adjustment (shortage) | Stock adjustment (surplus), or inventory (shortage) |
 | Inventory | Stock valuation adjustment | Debit role of original for a cost increase, credit role for a decrease [review S2-37] | Opposite role, with method changes against stock adjustment |
 | Inventory (raised also by selling and buying) | Added cost on stock | Inventory | Charge clearing |
-| Inventory | Debit note that moves stock under `J036` | Payable plus signed price difference | Inventory and applicable reversed input. For a prior J191 movement use supplier return clearing |
+| Inventory | Debit note that moves stock, with price difference (changes `J036`) | Payable plus signed price difference | Inventory and applicable reversed input. For a prior J191 movement use supplier return clearing |
 | Inventory | Standard cost revaluation | Inventory, or revaluation | Revaluation, or inventory |
 | Inventory | Opening stock | Inventory | Opening difference |
 | Inventory | Source cut-over from a feed | Inventory; stock adjustment for a shortfall | Inventory held for the feed plus stock adjustment for a surplus under [J190](/core/posting-rule-catalogue/) |

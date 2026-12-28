@@ -184,7 +184,7 @@ These 228 base patterns are design proposals reviewed here for double-entry cons
 | Excess supplier advance returned | Bank | Supplier advance |
 | Cashier hands in a collection under J065.1 | Main cash or deposit in transit | Collector cash |
 
-Default electronic payments to confirmed posting with an outstanding reservation. A timeout leaves the reservation open. On a bank return after debit, reverse the paid share to AP against bank and reconcile confirmed charges separately. An issued-cheque book entry under J076 already credits bank.
+A row without an ID is an occurrence of its parent event, J054 for supplier payments and J055 for customer money. Under PRC-04 it is keyed by the parent rule and the row's event kind. Default electronic payments to confirmed posting with an outstanding reservation. A timeout leaves the reservation open. On a bank return after debit, reverse the paid share to AP against bank and reconcile confirmed charges separately. An issued-cheque book entry under J076 already credits bank.
 
 ### Borrowing and interest
 
@@ -511,12 +511,13 @@ All amounts below are synthetic INR test inputs. Tax values are supplied by the 
 | J031 | 20+88 | 100+8 | Deposit 22 includes prior tax 2 |
 | J038, J106, J130, J135, J182, J209, J216, J222, J226 | 100 | 90+10 | Two credit components |
 | J047 | 10+1 | 10+1 | Reversal with interest |
-| J055, J063, J092, J102, J166, J176, J215 | 90+10 | 100 | Two debit components |
+| J055, J063, J092, J102, J166, J215 | 90+10 | 100 | Two debit components |
 | J080, J144 | 80+20 | 98+2 | New withholding |
 | J090 | 55+60 | 100+5+10 | Disposal gain |
 | J091 | 33+60+10 | 100+3 | Disposal loss |
 | J104 | 100 | 85+8+4+3 | Before salary withholding |
 | J105 | 8+4 | 8+4 | Employer dues |
+| J176 | 9+1 | 9+1 | Interest and fees accrued |
 | J107 | 8+4+3 | 15 | Dues paid |
 | J109 | 100+10 | 40+70 | Advance applied |
 | J114 | 110 | 100+10 | Realised gain |
@@ -656,15 +657,16 @@ When the bill differs from the receipt, `J034` adds these lines. [gap GD-A-038]
 | Stock-updating bill or return whose expected value differs from the value the stock system reports | Stock variance |
 | Both price and exchange rate differ | The price difference first, at the receipt rate: quantity × (bill price − receipt price) × receipt rate, posted as in the price rows above. What remains is the exchange difference: quantity × bill price × (receipt rate − bill rate) to exchange gain (positive) or loss (negative) [decision CORE-9] |
 
-[review S1-121] One unit received at 10 × 80 and billed at 11 × 82 before tax gives debit accrual 800, price variance or added cost 80 and FX loss 22 against AP 902. Reconcile actual rounded layer shares. After billing a return at cost 100 for agreed net credit 95 debits supplier return clearing 95 and variance 5 against inventory 100. That clearing can be a distinct debit subaccount of the receipt accrual control. J036 clears only this share with the note.
 In this table, the stock system is the [inventory module](/modules/inventory/) or the external system that sends the [feed](/core/external-subledgers/).
+
+[review S1-121] One unit received at 10 × 80 and billed at 11 × 82 before tax gives debit accrual 800, price variance or added cost 80 and FX loss 22 against AP 902. Reconcile actual rounded layer shares. After billing a return at cost 100 for agreed net credit 95 debits supplier return clearing 95 and variance 5 against inventory 100. That clearing can be a distinct debit subaccount of the receipt accrual control. J036 clears only this share with the note.
 
 ### Deferral proration
 
 For `J018` and `J098`, an entity setting chooses the basis: days (default) or months. A holder of the permission [change accounting configuration](/multi-entity/access-and-approvals/#change-accounting-configuration) may change it; the change is dated and audited [decision CORE-7]. Warn on missing or inverted dates and hold unscheduled amounts deferred. Cap release at service end. [gap GL-A-085] [review S1-60]
 
 - **Days:** period amount = net × days in the period ÷ days of service, both counted including the first and last day. [gap GL-C-054]
-- **Months** Sum inclusive service days in each calendar month divided by actual days in that month. Allocate net by each period's share of those weights without intermediate rounding. A single day in February has weight 1/28 or 1/29. [gap GL-C-054] Keep errors local to the affected schedule line. [gap GP-C-022] [review S1-60]
+- **Months:** Sum inclusive service days in each calendar month divided by actual days in that month. Allocate net by each period's share of those weights without intermediate rounding. A single day in February has weight 1/28 or 1/29. [gap GL-C-054] Keep errors local to the affected schedule line. [gap GP-C-022] [review S1-60]
 - [review S1-60] Each period receives rounded cumulative entitlement less previous releases, calculated to the currency precision, separately for transaction and functional currency. The final period takes exactly what remains, even if negative, so the schedule totals the net. [gap GL-A-085]
 - A stop date earlier than the service end must not release the whole balance. The period that reaches it recognises only the part up to and including the stop date, on the chosen basis, and the rest stays deferred until a credit note, refund or explicit forfeiture entry clears it. The rule that the final period takes what remains applies only to the period reaching the service end. [gap GP-C-021]
 

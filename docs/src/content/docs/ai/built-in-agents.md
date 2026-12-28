@@ -19,7 +19,7 @@ Each built-in agent owns one job, uses a declared set of operations, and launche
 | Supplier compliance | Protect input credit | Portal statements of supplier filings, purchase register | Match states, mismatch tasks, messages to suppliers | 3 for matching, 2 for messages | Credit at risk, time to resolve |
 | Tax preparer | Prepare returns and statutory payments | Stored tax lines, withholding ledger, portal data | Return drafts, challan drafts, reconciliation notes | 2 (never files) | Differences found before filing, late filings |
 | Close | Run the period-close checklist | Authorised close inputs only [review S5-19] | Checklist progress, proposed accruals and provisions, variance commentary | 3 for checks, 2 for journals | Days to close, post-close adjustments |
-| Controller | Watch for errors and fraud signals | Journals, masters, approvals | Alerts, pause of unattended action pending review [decision SWEEP-PLT-12]. Human business check at warn [review S5-19] | 3 (hold and alert) | Precision of alerts, losses prevented |
+| Controller | Watch for errors and fraud signals | Journals, masters, approvals | Alerts, holds on suspicious items pending review by an authorised person, who may release them [decision SWEEP-PLT-12] [review S5-19] | 3 (hold and alert) | Precision of alerts, losses prevented |
 | Analyst | Answer questions and build reports | Semantic layer under the asker's scope | Saved report definitions | 1 to 2 | Answer correctness on the evaluation set |
 | Onboarding | Migrate from the previous system and set up | Exports from prior software, uploaded statements | Proposed masters, opening balances, mappings | 2 | Trial-balance tie-out, open items tie-out |
 | Regulatory watcher | Notice changes in law and draft pack updates | Official sources | Draft change notes and pack diffs for expert review | 2 (platform-side) | Time from notification to reviewed release |
@@ -86,7 +86,7 @@ People can ask the Concierge in the app, on messaging channels the tenant enable
 | They say | What happens |
 |---|---|
 | "How much does Sharma Traders owe us?" | Analyst answers with open items and a statement link |
-| "Bill ₹18,000 plus tax to Apex for November retainer" | A draft invoice is previewed in the chat; authenticated review confirms the exact version and posts within rights [review S5-19] |
+| "Bill ₹18,000 plus tax to Apex for November retainer" | A draft invoice is previewed in the chat; the user confirms the exact version on the verified channel or in authenticated review, and it posts within rights [review S5-19] |
 | "Why is profit down this month?" | Analyst drills into variances and cites documents |
 | "Pay the electricity bill" | A payment is prepared and sent to the releaser; the chat says who must approve |
 | "What do I need to file this week?" | Compliance calendar for the user's scope |

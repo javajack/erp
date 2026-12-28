@@ -212,3 +212,14 @@ Twelve Codex jobs, sequenced by a background script: demand research (top ten se
 My checks, all mechanical: every changed page (124) passes check_page with its claims files; no generated or protected file was touched; every sector worked journal still balances by script; site builds (507 pages) with 0 broken links; the ten deep-dive diagrams render: true.
 
 **Not checked by me:** any finding, correction, statutory fact, ranking or design decision in this round. Codex rated most of its own findings high, which reads as severity inflation. One model family wrote and checked everything in this round.
+
+
+## 71. Fable review of Codex's commit f4d3c33 (28 December 2026)
+
+Seven runs of the most capable model read about 1,321 changes (diffs of the five swept parts; the ten deep dives, sector priorities and layer map in full). 141 problems recorded (3 high, 41 medium, 97 low), 106 fixed on the pages. By verdict: regression 40, inconsistent 35, good-but-incomplete 19, overclaim 14, firm-point 12, layering 12, rigid 5, unsupported 3, wrong-fact 1. Records: research/review/fable-review-R1..R7.jsonl.
+
+Pattern: Codex's accounting and statutory facts held (every journal recomputed balances; one minor wrong citation). Its recurring fault was reversing or rewriting decided behaviour under the old decision tag, in both directions (softening kept refusals, and hardening decided warnings).
+
+My own work: fixed two cross-lane items by hand (core/external-subledgers control-total refusal restored; manufacturing deep dive proposal acceptance is by a person). All 69 changed pages pass check_page; sector journals balance by script; build 507 pages, 0 broken links.
+
+**Left open:** event names for the same operation differ across deep dives and need one catalogue in ai/api-design; about 40 MCP tools in deep dives are proposals not yet on an owner page (now marked so); four sector demand scores break the rubric (disclosed on the page, scores unchanged); 35 recorded problems not fixed, mostly low. Reviewers confirmed late-2026 law from secondary sources only.

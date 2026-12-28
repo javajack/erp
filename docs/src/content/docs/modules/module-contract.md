@@ -370,7 +370,7 @@ Each module page names its accounts exactly. [review S2-70] Under perpetual acco
 Rules:
 
 1. The platform records, per entity, value stream and branch, the source and the date from which it applies [decision SWEEP-R1-6]. One source for the whole entity is the default. A branch may have a different one, and each source is then reconciled for its own branches. [decision MC-4]
-2. Accept evidence from either channel. Route a distinct event through the dated owner or keep it in the unmatched inbox pending mapping. [review S2-2] [decision MC-4] Only a second posting of the same fact is refused. The entity changes the source by a cut-over, which is always available. [decision SWEEP-R1-5]
+2. Only the source that owns a stream, branch and business date posts it. [decision MC-4] A message or document that arrives through the other channel is accepted and kept as evidence. It is not posted through that channel. Where it shows an event the owner does not hold, it stays in the unmatched inbox and an exception proposes that the owner record it, carrying the original origin key, so the same fact cannot post a second time. [review S2-2] A second posting of the same fact stays refused, because it would count the same stock twice. The entity changes the source by a cut-over, which is always available. [decision SWEEP-R1-5]
 3. A source changes by a cut-over on any date. A date other than a period boundary, or an outgoing source not yet reconciled to its control accounts up to that date, is a check at level ask for a reason. [decision SWEEP-R1-6]
 4. The incoming source starts with an opening balance that agrees with the control accounts. A difference is posted as an approved adjustment, never absorbed.
 5. Use half-open business date intervals. Serialize cut-over against posting per branch and stream, pin the outgoing watermark and carry open references and origin keys forward. For a late pre-cut item compare with that closing manifest, including summary members. Post only the uncovered delta through the new owner on an open date with the original date and source link. Reconcile overlapping summaries by replacement delta, never add both. Unresolved coverage stays visible for attribution. [review S2-2] [decision SWEEP-R1-6]
@@ -414,10 +414,10 @@ A stock transfer may run between a branch that runs the module and a branch on a
 | MOD-CTR-R-016 | Module documents use the core lifecycle, numbering, lineage, approval and attachment services | C6 |
 | MOD-CTR-R-017 | Modules compute no tax | C7 |
 | MOD-CTR-R-018 | Enabling checks dependencies, takes effect on the chosen date and completes a tie-out. A date inside a period, or an unmet condition for enabling or disabling, is a check at level ask for a reason [decision SWEEP-R1-6] | C8 |
-| MOD-CTR-R-019 | One source per entity, value stream, branch and business date is enforced by the inbox and by the module [decision MC-4]. Route evidence to the owner and prevent duplicate effects. A cut-over changes the source [review S2-2] [decision SWEEP-R1-5] [decision SWEEP-R1-6] | C8 |
+| MOD-CTR-R-019 | One source per entity, value stream, branch and business date is enforced by the inbox and by the module [decision MC-4]. Evidence from the other channel is kept and never posted by it; a second posting of the same fact stays refused. A cut-over changes the source [review S2-2] [decision SWEEP-R1-5] [decision SWEEP-R1-6] | C8 |
 | MOD-CTR-R-020 | Disabling a module deletes no data | C8, C2 |
 | MOD-CTR-R-021 | Every module action is in the operation registry with preview, structured errors and a side-effect class | C9 |
-| MOD-CTR-R-022 | Pass dated facts to [core] [tax determination](/core/tax-engine/). Select statutory content at the applicable trigger, including supply, invoice or payment date | C10 |
+| MOD-CTR-R-022 | Statutory values are read from the [core] rule pack version in force on the date the rule names as its trigger, such as the supply, invoice, payment or pay period date. Tax facts are passed dated to [tax determination](/core/tax-engine/) | C10 |
 | MOD-CTR-R-023 | Sector packs use only published operations, events and extension points | C1, [rule packs](/adaptability/rule-packs/) |
 
 ## Decisions taken

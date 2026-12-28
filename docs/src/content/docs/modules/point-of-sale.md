@@ -16,7 +16,7 @@ The module lets a cashier bill, collect and hand over goods quickly, account for
 | Inside the module | Left elsewhere |
 |---|---|
 | Counter profile, cashier assignment, billing device | Invoices, credit notes, later collections, open items: core |
-| Shift: opening float, till movements, tender-wise closing, cash short and over | Basic item price and party defaults are [core]. Price lists, orders, price rules, schemes and coupons use [selling and buying](/modules/trade/), when it is on [decision MC-5] |
+| Shift: opening float, till movements, tender-wise closing, cash short and over | Price lists: [core]. Orders, price rules, schemes and coupons: [selling and buying](/modules/trade/), when it is on [decision MC-5] |
 | Counter bill, counter return and exchange | Tax, including price-inclusive back-calculation: [tax engine](/core/tax-engine/) |
 | Offline billing and synchronisation | Stock, batches and serials: [inventory](/modules/inventory/) and the kernel |
 | Loyalty points at the counter, and gift vouchers | Payment gateway settlement and bank matching: core |
@@ -99,7 +99,7 @@ All documents follow the [core lifecycle](/core/documents/#lifecycle). A counter
 - A return without the original bill is allowed with a reason, and may be refunded in cash. This is a check at level ask for a reason. An entity may limit such a refund to a voucher, or raise the level to ask for approval. The override is recorded (who, when, what the check said, the reason) and shown on the exception list [decision POS-6].
 - At an offline counter, a return of a bill the device does not hold is handled as a refund without the original bill. [decision SWEEP-R1-10]
 - For such a return the price defaults to the current price-list price and may be changed with a reason. The returned stock is valued at the item's current value at that location. [decision POS-6]
-- An exchange is a return and a new bill committed together. The return value pays part of the new bill through an exchange clearing account that ends at zero. Where the new bill is smaller than the return, the remainder is refunded by default. Offer customer credit. If unnamed, warn and hold it by unique receipt reference under unassigned customer credit until identified [review S2-24] ([exchange remainder](/core/posting-rule-catalogue/#exchange-remainder)). [decision POS-6]
+- An exchange is a return and a new bill committed together. The return value pays part of the new bill through an exchange clearing account that ends at zero. Where the new bill is smaller than the return, the remainder is refunded by default. It may be kept as customer credit when the bill names a customer. Where none is named, offer a refund or a voucher, which holds the value as voucher liability against the voucher's own reference [review S2-24] ([exchange remainder](/core/posting-rule-catalogue/#exchange-remainder)). [decision POS-6]
 
 ## Events sent to the posting engine
 
@@ -303,12 +303,12 @@ The ranges below are rule ids of the sales invoice package, not requirement ids.
 
 ## Working beside an external feed
 
-The stream here is counter sales. For each entity and business date its source is either this module or the [daily sales summary](/core/external-subledgers/#daily-sales-summary), never both at one branch (C8) [decision SWEEP-R1-6]. Accept comparison evidence from either channel. [review S2-26] The entity changes the source by a cut-over, which is always available [decision SWEEP-R1-5]. The source is chosen per entity, stream and branch; per entity is the default [decision MC-4].
+The stream here is counter sales. For each entity and business date its source is either this module or the [daily sales summary](/core/external-subledgers/#daily-sales-summary), never both at one branch (C8) [decision SWEEP-R1-6]. A summary that arrives for a branch whose source is the module is kept as comparison evidence and is not posted, so the same sales are not counted twice. [review S2-26] The entity changes the source by a cut-over, which is always available [decision SWEEP-R1-5]. The source is chosen per entity, stream and branch; per entity is the default [decision MC-4].
 
 | Situation | Behaviour |
 |---|---|
 | Outside till | The module stays off, or the branch keeps the feed as its source [decision MC-4]. The feed posts one journal per summary to clearing accounts, lists documents to registered buyers, and reports cash over or short |
-| Module on | Compare received summaries against module bills after cut-over [decision MC-4]. Route uncovered sales to the owner and suppress duplicates [review S2-26] [decision SWEEP-R1-5] |
+| Module on | A summary received after cut-over for a branch whose source is the module is compared with the module's bills and is not posted [decision MC-4]. A sale it shows that the module does not hold raises an exception, and the sale is recorded through the module as a late bill with the summary as evidence [review S2-26]. A second posting of the same sales stays refused [decision SWEEP-R1-5] |
 | Outside till, inventory on | The till sends item quantities as stock issue requests; its sales feed carries no stock value |
 | Moving from feed to module | On any date (inside a period: a check at level ask for a reason) [decision SWEEP-R1-6]: reconcile tender clearing and voucher and loyalty liabilities to the outside system, bring voucher and point balances as opening ledger entries, start new number series |
 | Moving from module to feed | On any date. Close and synchronise every shift, hand over liability balances, then accept the feed. A shift or balance left over is a check at level ask for a reason; its documents stay readable and are finished or cancelled in the core [decision SWEEP-R1-6] |
@@ -318,6 +318,8 @@ The stream here is counter sales. For each entity and business date its source i
 [module: point of sale] MOD-POS-R-002 and MOD-POS-R-010 extend [DOC-05](/core/documents/#numbering) for restaurants, bakeries and service counters. A ticket records station, order origin, parent line, split quantity, device sequence, revision, print attempt and outcome. Route, acknowledge, fulfil, void and reprint by line. A reprint references the same ticket. Split or merged bills consume fulfilled shares once.
 
 [module: point of sale] Reconcile offline and manual rescue orders to later channel aliases before sealing. Link late supplements to their shift. Send paid-out receipt, cashier, beneficiary and proof to [core] [cash custody](/core/open-items/#cash-and-field-custody) under J054.1, J068 or J108.1. Exclude those effects from J003. Warn on missing tickets or unknown print status. Ask for a reason on disputed cash.
+
+[module: point of sale] A ticket posts nothing to either ledger. Each ticket action is a registered operation with preview and structured errors (MOD-POS-R-019).
 
 [pack] Set station names, routing table values, ticket layout and delay thresholds.
 

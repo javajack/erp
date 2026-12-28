@@ -17,7 +17,7 @@ A **tenant** is one customer security boundary. It may hold many legal entities,
 |---|---|---|---|
 | Shared schema with row-level security | Logical; every table, key and unique index carries the tenant id; database policies deny by default | Lowest; one upgrade for all | **Default pool** for small and mid-size tenants |
 | Dedicated database | Physical; own backups, keys and restore | Higher | Large chains, contractual or regulatory isolation, customer-managed keys |
-| Sharded pools | Tenants routed to a pool by an versioned directory [review S5-30] | Medium | Growth beyond one database |
+| Sharded pools | Tenants routed to a pool by a versioned directory [review S5-30] | Medium | Growth beyond one database |
 
 A tenant can be **moved** from the pool to a dedicated database without a change in behaviour: freeze writes briefly or replay the change log, then compare counts, hashes, open items and trial balances before switching.
 

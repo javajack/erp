@@ -173,7 +173,7 @@ For each purchase order or contract the platform must keep a derived advance bal
 
 ### Holds on bills and suppliers
 
-A posted bill may be held from payment. A hold changes no journal. Ask for a reason on bill and supplier holds by default. Let the entity raise the check to approval. [review S3-107] Offer an authorised one-payment exception with reason and audit or release by a hold manager. Keep held documents in the due and delay lists [review S3-20] [gap GD-A-002]
+A posted bill may be held from payment. A hold changes no journal. Ask for a reason on bill and supplier holds by default. The entity may raise or lower the check. [review S3-107] Offer an authorised one-payment exception with reason and audit or release by a hold manager. Keep held documents in the due and delay lists [review S3-20] [gap GD-A-002]
 
 | Aspect | Rule |
 |---|---|
@@ -219,6 +219,7 @@ Bank charges, tax and deductions on a payment follow [tax and charge lines](/wor
 | Prioritise small suppliers and review overdue balances | [P18](/workflows/purchase-scenarios/#p18-micro-and-small-enterprise-bills), [P40](/workflows/purchase-scenarios/#p40-supplier-confirmations-and-payable-ageing) |
 | Release payments, resolve failures and settle tax | [P33](/workflows/purchase-scenarios/#p33-foreign-currency-supplier-bills), [P37](/workflows/purchase-scenarios/#p37-payment-runs-netting-and-failure), [P38](/workflows/purchase-scenarios/#p38-gst-ledgers-and-set-off) |
 | Reconcile accruals, input credit and supplier confirmations | [P39](/workflows/purchase-scenarios/#p39-accruals-cut-off-and-input-reconciliation), [P40](/workflows/purchase-scenarios/#p40-supplier-confirmations-and-payable-ageing) |
+| Work through further month-end cases | [P41](/workflows/purchase-scenarios/#p41-foreign-subscription-on-a-card) to [P51](/workflows/purchase-scenarios/#p51-wrong-recipient-or-tax-head) |
 | Review agent suggestions for matching, fraud checks and payment runs | [P13](/workflows/purchase-scenarios/#p13-invoice-management-system-actions), [P32](/workflows/purchase-scenarios/#p32-duplicate-bills-and-bank-change-fraud), [P37](/workflows/purchase-scenarios/#p37-payment-runs-netting-and-failure) |
 
 [core] [Purchase bill capture](/core/documents/#purchase-bill-capture) owns intake and evidence. [module: trade] Match orders and receipt shares through [MOD-TRD-R-022](/modules/trade/).

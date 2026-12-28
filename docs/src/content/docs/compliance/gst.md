@@ -212,7 +212,7 @@ The top-ranked user pains this pack answers: visibility of supplier-filing statu
 | GST-09 | Reverse charge with self-invoice, cash liability and later credit | P0 |
 | GST-10 | Tax ledgers per registration and head; set-off by statutory order; portal reconciliation | P0 |
 | GST-11 | Outward and summary returns from stored lines; three-way diff; amendment-first order shown in the close checklist [decision SWEEP-CMP-7] | P0 |
-| GST-12 | Tax-level period lock after filing; a later change is recorded and routed to an available remedy [decision SWEEP-CMP-8] | P0 [review S4-52] |
+| GST-12 | Tax-level period lock after filing; a later change is never refused, is recorded and is routed to an available remedy [decision SWEEP-CMP-8] | P0 [review S4-52] |
 | GST-13 | Tax versus commercial credit notes as distinct sub-types | P0 |
 | GST-14 | Input service distributor pool and distribution | P1 |
 | GST-15 | Common-credit apportionment and capital-goods rules | P1 |
@@ -224,4 +224,4 @@ The top-ranked user pains this pack answers: visibility of supplier-filing statu
 
 ## Open questions from review
 
-[review S4-55] Which current state movement exemptions and limits have primary texts, especially Delhi and Tamil Nadu? Which production endpoints accept the longer e-way identifiers and Metro, and which 3B cells remain editable by period? How will each IRP handle January recipient reporting and transactions straddling commencement? Confirm product-level cess mapping and any additional ISD transition before automation.
+[review S4-55] Which current state movement exemptions and limits have primary texts, especially Delhi and Tamil Nadu? Which production endpoints accept the longer e-way identifiers and Metro, and which 3B cells remain editable by period? How will each IRP handle January recipient reporting and transactions straddling commencement? Confirm product-level cess mapping and any additional ISD transition before automation. Which version of the post-supply discount rule governs a supply made before 1 November 2026 whose discount is given after it? No transitional provision was found, so until it is clarified show both treatments and send the line to review.

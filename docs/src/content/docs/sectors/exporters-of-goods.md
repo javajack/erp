@@ -279,7 +279,7 @@ Rule 96(10), which closed the IGST route to users of certain concessional procur
 
 ### Reconciliation: shipping bill, GSTR-1 and customs
 
-GSTR-1 Table 6A carries each export invoice with shipping bill number, date and port, and GSTR-3B shows zero-rated supply in 3.1(b) (`01-388`). Customs matches the two. Show an invoice summary over the line allocations in SEC-EXP-R-010. Track registration, manifest, return version, transmission, validation, scroll, receipt and any hold independently. A filer saw different validation results by month while still awaiting a scroll `D-EXP-001`. At warn, compare both records and offer a linked amendment on the side with the error.
+GSTR-1 Table 6A carries each export invoice with shipping bill number, date and port, and GSTR-3B shows zero-rated supply in 3.1(b) (`01-388`). Customs matches the two. Show an invoice summary over the line allocations in SEC-EXP-R-010. Track registration, manifest, return version, transmission, validation, scroll, receipt and any hold independently. A filer saw different validation results by month while still awaiting a scroll `D-EXP-001`. At warn, compare both records and offer a linked amendment on the side with the error. The customs record is the outside fact, so where the shipping bill cannot be changed the amendment is to GSTR-1 (Design decision).
 
 ### Special supplies
 

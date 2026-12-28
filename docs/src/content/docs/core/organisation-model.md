@@ -65,7 +65,7 @@ Each registration has its own lifecycle (applied, active, suspended, cancelled),
 
 A branch is **covered by** registrations through dated links:
 
-- [review S1-95] Distinguish no registration, pending and registered. Keep dated candidates by purpose, including regular and distributor roles at one office. Two branches in the same state normally share one GSTIN; a qualifying place of business may register separately in that state (`05-066`, `05-119`). Resolve one registration per applicable tax line [decision SWEEP-CMP-30].
+- [review S1-95] Distinguish no registration, pending and registered. A branch is covered by at most one GSTIN of each kind at any time. The kinds are the regular registration for its supplies, an input service distributor registration and a tax deductor registration, so one office may hold a regular and a distributor registration together. Two branches in the same state normally share one GSTIN; a qualifying place of business may register separately in that state (`05-066`, `05-119`). A second GSTIN of the same kind for the same branch and dates stays refused, because each tax line needs one registration to be worked out [decision SWEEP-CMP-30].
 - A branch may be covered by separate links by deductor, establishment and employer or employee purpose and any number of licences. [review S1-95]
 - Links carry `valid_from` and `valid_to`. When a company takes a new GSTIN for a new state on 1 July, branches there switch on that date and earlier documents keep the old treatment.
 

@@ -118,7 +118,7 @@ A proposal is what makes agent work reviewable in seconds.
 | Side-by-side | Evidence on the left, document on the right, differing fields highlighted |
 | Batch | Review a frozen list of ids, versions, evidence digests, totals and exceptions after sampling. Recheck per item and return changed items for fresh review [review S5-13] |
 | Teach | A correction offers to create or adjust a visible rule |
-| Mobile and chat | Open authenticated item review from a message. Plain replies are suggestions [review S5-13] |
+| Mobile and chat | Simple proposals can be approved from a message on a verified channel bound to a named user, for the exact version shown. Sensitive items open authenticated item review. Any other plain reply is a suggestion [review S5-13] |
 
 [review S5-13] A correction proposes a scoped, dated rule with a replay diff. Only an authorised person activates or retires it. Keep prior versions. Measure corrections on distinct reviewed effects by capability and version, separating sampled reviews from targeted exceptions. Suggested starting policy is 100 shadow reviews before human promotion, then step down on more than two corrections in the last 100 sampled reviews. Show insufficient samples. A scope incident suspends the grant for review. Use tenant examples in evaluation only within authorised purpose.
 

@@ -146,7 +146,7 @@ Drop loss percentages, theft prevalence, alleged credit loss and assumed recipe 
 | [core] Statement and component | account ID, statementRef T, revision T, predecessor ID?, from Z, to Z, declaredNet M, components[externalRef T?, orderLine ID?, campaign ID?, kind K sale/refund/coupon/fee/tax/ad/penalty/TDS/TCS/reserve/release/adjustment, signed M, serviceStart Z?, serviceEnd Z?, feeInvoice ID?] | A, received → staged → reconciled or disputed → adjusted. U account + ref + revision, lock predecessor and coverage |
 | [core] Bank evidence | providerAccount ID, transactionRef T, valueDate D, net M, fee M?, batch T?, callbackRef T?, status K pending/confirmed/failed/reversed | A, U providerAccount + transactionRef for payment, separate U providerAccount + callbackRef when supplied. Lock bank residual |
 | [core] Settlement share | component ID, target ID, bankLine ID?, tender ID?, amount M, reserve ID?, effect ID?, releases ID? | A, open → partial → matched → released by link. U component + target + occurrence. Lock both residuals |
-| [core] Dispute | component ID[], contract ID, amount M, reason K, owner ID, due Z?, proof ID[], caseRef T?, resolution ID? | L, drafted → sent by person → acknowledged → credited/denied/part settled. U originating claim intent, lock remaining contested units |
+| [core] Dispute, held as the core Claim (DOC-04) | component ID[], contract ID, amount M, reason K, owner ID, due Z?, proof ID[], caseRef T?, resolution ID? | L, drafted → sent by person → acknowledged → credited/denied/part settled. U originating claim intent, lock remaining contested units |
 | [module: inventory] Ingredient and kit | item ID, stockUnit ID, purchaseUnit ID, conversion N?, yieldFraction N?, shelfDays N?, kitVersion ID?, inputs[item ID, unit ID, netQty N], portions N | V per item + unit + effective date. Resolve at sale and pin. Unknown conversion W |
 | [module: manufacturing] Recipe and batch | BOM ID, outputItem ID, effective D, outputQty N, components[item ID, qty N, subBOM ID?], workOrder ID?, outputLot ID?, actualQty N? | V recipe, L batch planned → issued → received → closed. U order + output occurrence. Lock batch cost |
 | [module: inventory] Movement and count extensions | item ID, lot ID?, location ID, owner ID, unit ID, qty N, shift ID?, sourcePortion ID?, path K kit/batch/direct, reason K sale/waste/meal/count/transfer, countAt Z?, transfer ID? | A, U origin + component + effect. Lock portion source choice and lot, preserve count through late adjustment |
@@ -193,37 +193,39 @@ erDiagram
 
 | Layer, relative path and MCP tool | Purpose, input → result | Grant and key anchor | Specific failure or check, committed event |
 |---|---|---|---|
-| [module: point of sale] `shifts:open` / `post.open_shift` | Counter, assignment, float → shift ID and range | P, device opening | W second shift, `shift.opened` |
+| [module: point of sale] `shifts:open` / `pos.shift.open.commit` | Counter, assignment, float → shift ID and range | P, device opening | W second shift, `shift.opened` |
 | [module: point of sale] `tickets` / `draft.prepare_ticket` | Order alias, portions, table → unsent ticket | D, local order | W missing external ID, `ticket.created` |
 | [module: point of sale] `tickets/{id}:route` / `post.route_ticket` | Station action, expected portions, destinations → slips, outstanding units | P plus service grant, action sequence | 412 competing split, R void, `ticket.routed` |
-| [module: point of sale] `counter-bills` / `post.bill_counter` | Portions, price snapshot, tenders, tip → bill, stock, print ID | P, device bill origin | W missing FSSAI, `bill.issued` |
+| [module: point of sale] `counter-bills` / `pos.bill.commit` | Portions, price snapshot, tenders, tip → bill, stock, print ID | P, device bill origin | W missing FSSAI, `bill.issued` |
 | [module: point of sale] `counter-bills/{id}:copy` / `post.log_copy` | Printer, reason → marked print job | P plus copy, attempt | R settled copy, `bill.copy_requested` |
-| [module: point of sale] `counter-returns` / `post.return_counter` | Bill or fallback, shares, tender → return and refund due | P plus refund, return occurrence | R missing bill, `return.recorded` |
-| [module: point of sale] `till-movements` / `post.record_till_movement` | Paid-out or bag fields → voucher and shift link | P, voucher origin | W missing photo, `till.moved` |
-| [module: point of sale] `shifts/{id}:close` / `post.close_shift` | Cutoff, blind counts, sequence ranges → count receipt, gated variance | P plus close, cutoff | R cash variance, `shift.closed` |
-| [module: point of sale] `devices/{id}:sync` / `feeds.sync_counter` | Signed assignment, ordered events, manifest → per-origin results, gaps and cursor | `feeds.counter` plus underlying grants, manifest and origin | 409 conflicting number, `counter.synced` |
+| [module: point of sale] `counter-returns` / `pos.return.commit` | Bill or fallback, shares, tender → return and refund due | P plus refund, return occurrence | R missing bill, `return.recorded` |
+| [module: point of sale] `till-movements` / `pos.till_movement.commit` | Paid-out or bag fields → voucher and shift link | P, voucher origin | W missing photo, `till.moved` |
+| [module: point of sale] `shifts/{id}:close` / `pos.shift.close.commit` | Cutoff, blind counts, sequence ranges → count receipt, gated variance | P plus close, cutoff | R cash variance, `shift.closed` |
+| [module: point of sale] `devices/{id}:sync` / `pos.sync.commit` | Signed assignment, ordered events, manifest → per-origin results, gaps and cursor | `feeds.counter` plus underlying grants, manifest and origin | 409 conflicting number, `counter.synced` |
 | [core] `daily-sales` / `feeds.submit_daily_sales` | EXT-02 session, orders, taxes, tenders → coverage and journals | `feeds.sales`, source session | W overlapping evidence, `sales.received` |
 | [core] `contracts` / `draft.prepare_contract` | Store terms or campaign action and proof → proposed timeline | D plus contract grant, version intent | W overlapping terms, `contract.proposed` |
-| [core] `settlements` / `feeds.submit_settlement` | Statement, coverage, components, allocations → differences, effects and transit | `feeds.settlement` plus P for posting, account session and line occurrence | 409 changed bytes same version, W imbalance, `settlement.received` |
+| [core] `feeds/settlements` / `feeds.submit_settlement` | Statement, coverage, components, allocations → differences, effects and transit | `feeds.settlement` plus P for posting, account session and line occurrence | 409 changed bytes same version, W imbalance, `settlement.received` |
 | [core] `bank-lines/{id}:match` / `post.match_bank_line` | Shares, batch, evidence → matched, residual and cash effects | P, line and match intent | W excess, `bank_line.matched` |
-| [core] `disputes` / `draft.prepare_dispute` | Component IDs, proof, owner, deadline → proposal, timeline and attached schedule | D, dispute occurrence | W no consent proof, `dispute.proposed` |
-| [core] `custody-shares` / `draft.prepare_custody` | Tip tenders, beneficiaries, weights → proposal and remaining pool | D plus staff grant, pool run | R diversion, `custody.proposed` |
-| [core] `disputes/{id}:observe` / `draft.record_dispute_reply` | Proof, case ID, amount, reply time → observed status and proposed adjustment | D, provider response origin | W unsupported disposition, `dispute.reply_recorded` |
+| [core] `claims` / `draft.prepare_claim` | Component IDs, proof, owner, deadline → proposal, timeline and attached schedule | D, dispute occurrence | W no consent proof, `claim.proposed` |
+| [core] `custody-vouchers` / `draft.prepare_custody` | Tip tenders, beneficiaries, weights → proposal and remaining pool | D plus staff grant, pool run | R diversion, `custody.proposed` |
+| [core] `claims/{id}:record` / `post.record_claim_event` | Proof, case ID, amount, reply time → observed status and proposed adjustment | P plus claims grant, provider response origin | W unsupported disposition, `claim.changed` |
 | [core] `purchase-bills` / `draft.prepare_purchase_bill` | Supplier, proof and lines → invoice and credit trace | D, intake origin | R similar bill, `bill.drafted` |
-| [module: inventory] `stock-movements` / `post.move_stock` | Movement or transfer, lot and owner → stock legs and value | P, occurrence | W custody mismatch, `stock.moved` |
-| [module: inventory] `counts` / `post.count_stock` | Location, time, observed quantities → differences | P plus count, snapshot | R difference, `count.posted` |
-| [module: manufacturing] `recipes` / `draft.prepare_bom` | Dated inputs and yield → proposed BOM, cost and warning paths | D plus BOM edit, recipe version | W unresolved yield, `bom.proposed` |
-| [module: manufacturing] `production-issues` / `post.issue_material` | Order and inputs → batch cost and WIP | P, issue origin | W missing conversion, `production.issued` |
-| [module: manufacturing] `production-receipts` / `post.receive_output` | Batch, output lot, losses → cost per portion | P, output origin | R excess loss, `production.received` |
-| [module: trade] `orders` / `draft.prepare_order` | Booking and attendance → price and order | D, session occurrence | W conflicting count, `order.drafted` |
+| [module: inventory] `stock/movements` / `stock.movement.commit` | Movement or transfer, lot and owner → stock legs and value | P, occurrence | W custody mismatch, `stock.moved` |
+| [module: inventory] `stock/counts` / `stock.count.commit` | Location, time, observed quantities → differences | P plus count, snapshot | R difference, `stock.counted` |
+| [module: manufacturing] `boms` / `bom.commit` | Dated inputs and yield → proposed BOM, cost and warning paths | D plus BOM edit, recipe version | W unresolved yield, `bom.proposed` |
+| [module: manufacturing] `production-issues` / `production.issue.commit` | Order and inputs → batch cost and WIP | P, issue origin | W missing conversion, `production.issued` |
+| [module: manufacturing] `production-receipts` / `production.receive.commit` | Batch, output lot, losses → cost per portion | P, output origin | R excess loss, `production.received` |
+| [module: trade] `orders:commit` / `order.commit` | Booking and attendance → price and order | D, session occurrence | W conflicting count, `order.recorded` |
 | [module: trade] `contract-statements` / `draft.prepare_royalty` | Agreement, period, credits → royalty and adjustments | D, agreement run | W missing basis, `royalty.proposed` |
 | [module: payroll and HR] `register-recoveries` / `draft.prepare_recovery` | Register line, staff and advance IDs, amount → proposed recovery on payroll | D plus payroll scope, register share | R disputed recovery, `recovery.proposed` |
 | [core] `receipts` / `draft.prepare_receipt` | Event, gross and bank proof → deposit draft | D, receipt origin | W missing place, `receipt.proposed` |
 | [core] `sales-invoices` / `draft.prepare_sales_invoice` | Event or fee, units, advances → bill with tax reconciliation | D, billing occurrence | W unmatched deposit, `invoice.drafted` |
 | [core] `documents/{id}:post` / `post.post_document` | Reviewed proposal and preview → posting receipt or confirmed links | P plus underlying rights, document action | 409 stale, `document.posted` |
-| [core] `documents/{id}:cancel` / `post.reverse_document` | Original shares, reason → compensating effects | P plus reversal, correction origin | 409 consumed reversal, `document.reversed` |
+| [core] `documents/{id}:cancel` / `post.reverse_document` | Original shares, reason → compensating effects | P plus reversal, correction origin | 409 consumed reversal, `document.cancelled` |
 | [core] `returns` / `comply.prepare_return` | Period, registration, map → table rows and missing sources | C, working version | W unknown operator, `return.prepared` |
 | [core] GET `reports/{template}` / `analyse.run_report` | Close, disputes, margin, waste or tax, dates and outlet → authorised rows and position | B, none | 403 blind totals before count, 410 expired cursor, none |
+
+[core] Module rows use the names in the module operation tables. `draft.prepare_ticket`, `post.route_ticket`, `post.log_copy`, `draft.prepare_contract`, `draft.prepare_royalty` and `draft.prepare_recovery` are proposed additions to the owners in section 13. They are not registered until the owner page lists them under MOD-CTR-R-021. A dispute uses the [core] [claim desk](/core/documents/#principal-and-supplier-claims) routes.
 
 [module: point of sale] Interpret POS `:route` as a local station operation. The person initiates print from the authorised device. A tool cannot dispatch outside messages. Proposals for financial documents use `documents/{id}:post` after review. Configuration proposals use `configuration-changes` / `setup.propose_configuration_change` [core], `admin.config`, keyed by host and version intent. Input proposed terms, start date and basis. Return version diff, affected items and review link. W on overlapping dates. Emit `configuration.proposed` on save. A human activates, including a proposed BOM.
 

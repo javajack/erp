@@ -357,9 +357,9 @@ Internal figures (trial balance, control accounts, open bills, stock) have no to
 | Origin | Imported history, on every imported document, journal and open item; it cannot be edited or removed |
 | Lineage | Source product and release, company identifier, batch, file hash, source identifier, voucher type, number and date |
 | Filed-through marker | Per registration and return, and per deductor and statement: the last period filed outside the platform |
-| Reporting state | Only matched evidence of inclusion marks a document reported outside. A filed-through date alone is insufficient [review S5-51]; see [statutory sub-states](/core/documents/#statutory-sub-states) |
+| Reporting state | A document in a period up to the filed-through marker is marked reported, filed outside, with its period, and shows the marker as the basis. Matched evidence of inclusion upgrades it to verified. A person may mark a missed item as not reported, and it then enters a return or correction once [review S5-51]; see [statutory sub-states](/core/documents/#statutory-sub-states) |
 | Portal identifiers | Keep source references as reported, verify against issuer evidence and reuse confirmed references [review S5-51] |
-| Exclusion | Suppress verified prior effects. Include missed or unfiled items once in the chosen return or correction route, including omissions before the marker [review S5-51] |
+| Exclusion | Return preparation, e-invoice, e-way bill and withholding statements skip imported documents marked reported outside, by origin and not by date alone, so nothing filed from the old system is filed again. A missed or unfiled item that a person marks enters the chosen return or correction route once, including an omission before the marker [review S5-51] |
 | Unfiled period | [review S5-98] Include outstanding documents in preview. Default to the source before cut-over and this platform afterwards. A missing choice warns. Record the authorised filing route per obligation and retain one intent across route changes |
 | Corrections | A credit note, debit note or amendment made here is a new document, reported normally, quoting the original number and date |
 | Side effects | Import sends no invoice, reminder or payment, and raises no recurring bill |
@@ -450,7 +450,7 @@ Export is the mirror of import: the full authorised dataset in an open format pl
 | MIG-R-020 | Voucher classes missing from a source export, such as receipts from a billing app, are stated before the load starts | `M-MIG-050` |
 | MIG-R-021 | Trial balance, control accounts, open bills and stock accounts are compared to the paisa before commit. A difference puts the commit at level ask for a reason by default with an exception. Balance only the net opening residual as above [review S5-49] [decision SWEEP-R4-15] | Tie-outs |
 | MIG-R-022 | GST and TDS balances are compared with returns, statements and challans by registration and section | Tie-outs |
-| MIG-R-023 | Imported records carry a permanent origin mark and exclude only effects already reported from resubmission [review S5-51] | No double reporting |
+| MIG-R-023 | Imported records carry a permanent origin mark and are excluded from portal submission of history. A person may mark a missed item as not reported, and it is then submitted once [review S5-51] | No double reporting |
 | MIG-R-024 | Allow preparation with provisional coverage and a warning. Record approved markers and unresolved items separately [review S5-51] | No double reporting |
 | MIG-R-025 | New number series cannot repeat a number used in the source in the same financial year | `M-MIG-055` |
 | MIG-R-026 | Import triggers no message, payment, reminder or recurring bill | Side effects |

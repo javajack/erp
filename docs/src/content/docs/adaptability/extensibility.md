@@ -36,7 +36,7 @@ flowchart TB
 | Double-entry balance and immutability of posted journals | Kernel |
 | Period locks and freeze levels | Control. Customisation cannot bypass them. A posting for a locked date is never refused: an actor with the right to post there posts on the date, and for anyone else it posts in the first open period, linked to the intended date, with a note [decision SWEEP-CMP-8] |
 | The audit trail, including for custom objects and agent actions | Statute for companies; policy for all |
-| Statutory checks and statutory settings | Preserve source definitions and recorded history. An authorised entity can change every business level in either direction, including off. Default to warn or ask for a reason where others are protected. Show the consequence [decision SWEEP-CMP-26] [review S4-76] |
+| Statutory checks and statutory settings | Customisation cannot remove the check, its source definition or its record. The check is at level warn by default, or ask for a reason where others are protected. It shows the consequence and lets the user go on. The entity sets the level for itself under the [shared checks](/compliance/pack-architecture/#shared-checks) [decision SWEEP-CMP-26] [review S4-76] |
 | Tenant and entity isolation | Security |
 | Number series | Gaps warn with a missing and voided number report. A series gap cannot be repaired by sharing an identity or reusing a voided number [review S4-76] |
 

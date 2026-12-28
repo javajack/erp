@@ -309,7 +309,7 @@ Two different documents come from the same ledger.
 | Standing | Law | Professional guidance |
 | When | Prepared within six months of year end and signed by designated partners (`R-FS-066`); filed within 30 days after those six months, that is by 30 October (`R-FS-102`) | With the accounts; phasing as for non-corporate entities (`R-FS-052`, `R-FS-065`) |
 | Format | Form 8 (`R-FS-069`, `R-FS-070`) | ICAI LLP Guidance Note (`R-FS-063`) |
-| Audit | Record the audit determination under the rule (`R-FS-068`) separately from form certification [review S2-47] | Use the same recorded determination |
+| Audit | Not required if turnover does not exceed ₹40 lakh or contribution does not exceed ₹25 lakh (`R-FS-068`). Record the determination separately from the form's certification test [review S2-47] | Follows the same audit |
 | Books | Cash or accrual, double entry (`R-FS-067`) | Accounting Standards as applicable |
 | Purpose | Declare solvency and give the registrar a summary of accounts | Show position and performance to partners and lenders |
 | Source | Statement mapping keys, regrouped to Form 8 heads | Statement mapping keys; partner owner accounts |
@@ -566,7 +566,7 @@ rows: account_tree(mapping: familiar_groups, section: trading | pnl | appropriat
 columns: [debit_side, credit_side]
 measures: [closing_balance, net_movement]
 options: { layout: horizontal | vertical, order: permanence | liquidity, loss_side: assets | liabilities, partner_items: expense | appropriation, grouped_view: true }
-filters: { entity: param, layers: [statutory], management_overlay: optional }  # [review S2-46]
+filters: { entity: param, layers: [statutory] }  # management layer only as a separate, labelled overlay run [review S2-46]
 drill: journal_lines
 ---
 report: llp_form8_part_b
@@ -595,7 +595,7 @@ report: income_tax_extracts
 rows: statutory_mapping(format: itr | form_3cd | form_26)
 columns: [current, previous]
 measures: [closing_balance, net_movement]
-filters: { entity: param, layers: [statutory], separate_reconciliation: tax }  # [review S2-50]
+filters: { entity: param, layers: [statutory] }  # the tax layer is reported in a separate reconciliation [review S2-50]
 drill: accounts -> journal_lines
 ~~~
 

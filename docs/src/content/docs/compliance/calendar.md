@@ -29,7 +29,7 @@ The table is a design illustration for an ordinary business; the pack generates 
 
 | Rhythm | Obligation | Who has it |
 |---|---|---|
-| Monthly or special route | Ordinary non-government TDS and TCS within seven days after month end, March by 30 April. Government office without challan same day, with challan within seven days after month end. Apply approved quarterly exceptions separately | Check the Form 141 route first. Covered deductions use one payment and statement within 30 days after deduction month end (`R-CMP-002`, `R-CMP-003`) [review S4-9] |
+| Monthly or special route | Ordinary non-government TDS and TCS within seven days after month end, March by 30 April. Government office without challan same day, with challan within seven days after month end. Apply approved quarterly exceptions separately | Deductors and collectors. Check the Form 141 route first. Covered deductions use one payment and statement within 30 days after deduction month end (`R-CMP-002`, `R-CMP-003`) [review S4-9] |
 | Monthly, by the 11th | Outward supplies return | Monthly GST filers |
 | Monthly, by the 13th | Invoice-furnishing facility (optional) | Quarterly GST filers, first two months of a quarter |
 | Monthly, by the 13th | Input service distributor return | Distributor registrations |
@@ -38,7 +38,7 @@ The table is a design illustration for an ordinary business; the pack generates 
 | Monthly, by the 25th | Tax payment challan | Quarterly GST filers, first two months |
 | By jurisdiction | Professional tax, monthly in MP and half-yearly locally in Tamil Nadu (`03-258`, `03-275`) | Employers in levying states |
 | Quarterly | Ordinarily GSTR-1 by the 13th after quarter end. GSTR-3B by the 22nd or 24th of that month by state or UT (`R-CMP-046`, `R-CMP-047`) [review S4-82] | Quarterly GST filers |
-| Quarterly | Under the 2026 Rules, June, September, December and March quarters due 31 July, 31 October, 31 January and following 31 May respectively (`R-CMP-004`). Generate certificate deadlines independently | Quarterly deductors and collectors. Keep the earlier Act's timetable for earlier periods (`02-297`) [review S4-10] |
+| Quarterly | Withholding and collection statements. Under the 2026 Rules, June, September, December and March quarters due 31 July, 31 October, 31 January and following 31 May respectively (`R-CMP-004`). Generate certificate deadlines independently | Quarterly deductors and collectors. Keep the earlier Act's timetable for earlier periods (`02-297`) [review S4-10] |
 | Normally quarterly | Advance tax instalments (15 June, 15 September, 15 December, 15 March) | Liable businesses. §58(2) rows 1 and 3 pay in full by 15 March (`02-124`) |
 | Quarterly | Composition payment statement | Composition dealers |
 | Half-yearly | Return of dues to micro and small suppliers | Specified companies with covered payments pending over 45 days from acceptance or deemed acceptance (`R-CMP-009`) [review S4-11] |
@@ -87,7 +87,7 @@ Index by subject and next action. Recompute affected keys on a fact or extension
 
 ## Daily cash view
 
-[review S4-15] Show opening available cash plus dated expected collections less wages, tax, supplier payments and other commitments. Separate confirmed flows from estimates and replace estimates with linked actuals once. Highlight the first shortfall, its amount and the invoices behind it. Let the owner move an expected receipt in a scenario without changing a legal date. Show the accountant an ageing queue by owner, site, registration, amount at risk, missing evidence and next action, with a phone summary for the owner. Mask payroll detail.
+[review S4-15] The [daily cash calendar](/workflows/budgets-and-forecasts/#daily-cash-calendar) owns the forecast: available cash, expected receipts, the first shortfall and scenarios. This calendar supplies it with each duty's legal date, estimated amount and status, counted once. Moving an expected receipt in a scenario never changes a legal date. Show the accountant an ageing queue of duties by owner, site, registration, amount at risk, missing evidence and next action, with a phone summary for the owner. Mask payroll detail.
 
 ## Requirements
 

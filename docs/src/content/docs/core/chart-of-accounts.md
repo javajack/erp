@@ -515,7 +515,7 @@ The library below is a **proposed starter set** produced in the research: one ro
 
 | [core] Control | Reconcile against |
 |---|---|
-| Collector cash, carrier due, prepaid wallet and payout transit | Holder, merchant or provider, session and confirmed bank movements |
+| Collector cash, carrier due, prepaid wallet, payout transit and outgoing payments clearing | Holder, merchant or provider, session, payment instruction and confirmed bank movements |
 | Claims and dispute assets, unapplied principal credits | Recognised rights by debtor, unused note balances separately on the credit side |
 | Refundable deposits, margin, levy prepayments and seller-funded tax | Instrument, issuer or assessment, dated releases and remaining supported shares |
 | Return clearing, estimated charges, contract and conversion WIP | Billed return awaiting note, cost coverage, contract or unfinished order respectively |
@@ -532,7 +532,7 @@ An account is active, frozen or deactivated. The state is set per entity by a us
 | State | New postings | Reversals, corrections and the engine's own balancing lines |
 |---|---|---|
 | Active | Allowed | Always post |
-| Frozen | Ask for approval by default. At entity stop allow a holder of the entity's override role or of the permission [change accounting configuration](/multi-entity/access-and-approvals/#change-accounting-configuration), so the account is never locked for everyone [decision SWEEP-R3-5] [review S1-85] | Always post [decision SWEEP-R3-5] |
+| Frozen | Ask for approval by default, given by a holder of the override role or permission named here. At entity stop allow a holder of the entity's override role or of the permission [change accounting configuration](/multi-entity/access-and-approvals/#change-accounting-configuration), so the account is never locked for everyone [decision SWEEP-R3-5] [review S1-85] | Always post [decision SWEEP-R3-5] |
 | Deactivated | Check at level ask for a reason by default [decision SWEEP-R3-5] | Always post [decision SWEEP-R3-5] |
 
 A posting to a frozen account by such a holder, and a new posting to a deactivated account, are recorded as overrides (who, when, what the check said, the reason) and shown on the exception list. The message for a deactivated account lists each such account once. [decision SWEEP-R3-5]
@@ -597,7 +597,7 @@ A file import previews these replacement checks: [gap GL-A-049] [review S1-86]
 - An entity whose chart is controlled by a group chart has "independent accounts" on.
 - The whole file has passed validation: columns and tree.
 
-[review S1-86] Apply a versioned diff with the [command contract](/core/posting-engine/#command-contract). Preserve referenced IDs, system accounts and mappings. Remap dependencies atomically with a before-and-after report. Stage unresolved rows with exceptions. A local import cannot remove another entity's accounts or change shared definitions without rights.
+[review S1-86] Apply a versioned diff with the [command contract](/core/posting-engine/#command-contract). Preserve referenced IDs, system accounts and mappings. Remap dependencies atomically with a before-and-after report. Stage unresolved rows with exceptions. A local import cannot remove another entity's accounts or change shared definitions without rights. Two of the checks above are not open to override. The rights check is an access right. An account with a posted line is never removed, because posted history is not edited: where the file leaves it out, the import keeps it and offers to deactivate it.
 
 ## How competitors structure charts
 

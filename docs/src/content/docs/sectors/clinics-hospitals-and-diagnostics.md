@@ -306,7 +306,7 @@ Under the Income-tax Act, 2025, registered non-profit organisations are covered 
 
 ### State and local levies
 
-Trade licence, professional tax and similar levies vary by State and municipality. [core] The tax engine takes them as State parameters (not verified).
+Trade licence, professional tax and similar levies vary by State and municipality. [core] Rule packs carry them as State parameters (not verified).
 
 ## Licences, registers and regulators
 

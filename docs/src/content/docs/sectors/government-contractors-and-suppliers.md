@@ -113,7 +113,7 @@ The pack enables the Construction overlay in [chart of accounts](/core/chart-of-
 | Income tax deducted at source receivable | Tax assets | By deductor and tax year |
 | Royalty deposit recoverable | Other assets | Recovered against a clearance certificate |
 | Unbilled contract revenue | Current assets | Work done, not yet billable |
-| Output GST on advances | Tax liability | Track the advance share for application under `J013` and `J014` |
+| Output GST on advances | Tax liability | Part of output GST, with no separate balance. Track the advance share for application under `J013` and `J014` |
 | Mobilisation and secured advances | Liabilities | By contract |
 | Sub-contractor retention payable | Liabilities | Money the contractor holds back in turn |
 | Contract, supply and service revenue; price variation | Income | By contract |

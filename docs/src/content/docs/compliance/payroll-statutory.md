@@ -52,7 +52,7 @@ For the half test show the Ministry interpretation separately. Include overtime,
 | Pension scheme | No | Part of employer share, capped | With provident fund | Same file | Verified |
 | Deposit-linked insurance and administration charge | No | Yes | With provident fund | Same file | Verified |
 | State insurance | Yes | Yes | Contributions within 15 days of calendar month end or permanent closure | Form 2 within 15 days of month end for direct and contractor staff with contributions due. All monthly returns within 45 days of contribution period end, or 15 days of permanent closure | Gazette `R-CMP-014` supersedes the evidence caveat (`03-199`, `03-200`, `03-202`) [review S4-37] |
-| ESI benefit return | Separate from contributions | Employer portal | At least monthly | Form 8B for insured workers certified unable to work or with covered benefits claimed or paid. Include a nil return when none qualify. Restrict medical evidence to authorised reviewers | `R-CMP-043` [review S4-80] |
+| ESI benefit return (separate from contributions) | No | No | At least monthly, on the employer portal | Form 8B for insured workers certified unable to work or with covered benefits claimed or paid. Include a nil return when none qualify. Restrict medical evidence to authorised reviewers | `R-CMP-043` [review S4-80] |
 | Salary withholding | Yes | No | Use the payer's [deposit route](/compliance/calendar/) (`R-CMP-002`) | Quarterly statement; annual certificate | Verified under the new Act [review S4-38] |
 | Professional tax | Yes (and employer's own in some states) | State-specific | State-specific | State-specific | Mixed |
 | Labour welfare fund | Yes | Yes | Half-yearly or yearly by state | State-specific | Mixed |

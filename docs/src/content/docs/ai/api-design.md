@@ -124,7 +124,7 @@ Responses never reveal data outside the caller's scope, including in error text.
 | Bulk read | Export jobs to files for large extracts |
 | Long operations | Any call that may exceed a few seconds returns a job handle; polling a job never repeats its effect |
 
-[review S5-88] Job responses include `job_id`, `status_url`, state, submitted and completed counts, failures, checkpoint and result expiry. Expose queued, running, awaiting review, completed, partial, failed and cancelled states. Authorise poll, resume, download and cancel separately. Defaults for pilots are 100 rows per page, maximum 500, and 10,000 rows or 20 MiB per upload, whichever comes first. Offer chunked continuation under the same manifest beyond either bound.
+[review S5-88] Job responses include `job_id`, `status_url`, state, submitted and completed counts, failures, checkpoint and result expiry. Expose queued, running, awaiting review, completed, partial, failed and cancelled states. Authorise poll, resume, download and cancel separately. Defaults for pilots are 100 rows per page, maximum 500, and 10,000 rows or 20 MiB per upload, whichever comes first. Offer chunked continuation under the same manifest beyond either bound. The figures on this page for key retention, retry and replay windows, page and upload sizes and version support are starting defaults to confirm at build time, not measured values or commitments.
 
 ## Events and webhooks
 

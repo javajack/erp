@@ -18,7 +18,7 @@ Start with the situation and document. Letters distinguish cases that need diffe
 - **Law and portal practice.** Each cited proposition links a claim to its source. The evidence row lists the claims for that case. A portal instruction describes filing behaviour within its stated scope.
 - **Accounting.** Journal identifiers describe the book event. Use the applicable recognition policy and post only the legs supported by the facts.
 - **Design.** Field capture, routing, review holds, suggested reconciliations and checks are product choices. “None” describes the assumed transaction. Resolve flagged gaps before automating the affected decision.
-- **Check levels.** [review S3-55] Apply the [workflow contract](/workflows/finance-routines/#workflow-contract) to every case. Default to warn unless stated, ask for a reason for outside interests and let the entity raise or lower the level. Preview each scenario as linked events with stable source and line IDs, journal totals, tax trace, filing period and evidence. Alternative legs are exclusive for the same amount. Stock entries assume perpetual books. In periodic books use purchases and the period-end adjustment without a second movement journal. An override is recorded (who, when, what the check said, the reason) and shown on the exception list.
+- **Check levels.** [review S3-55] Apply the [workflow contract](/workflows/finance-routines/#workflow-contract) to every case. Default to warn unless stated, ask for a reason for outside interests and let the entity raise or lower the level. Preview each scenario as linked events with stable source and line IDs, journal totals, tax trace, filing period and evidence. Alternative legs are exclusive for the same amount. Stock and cost of sales entries assume perpetual books. In periodic books post no cost of sales movement journal. The period-end stock entry carries it. An override is recorded (who, when, what the check said, the reason) and shown on the exception list.
 
 GST means goods and services tax. CGST, SGST and IGST denote central, state and integrated tax respectively. GSTIN means GST identification number, ITC means input tax credit and IMS means Invoice Management System. GSTR denotes a GST return or statement. TDS and TCS mean tax deducted and collected at source respectively. PAN means permanent account number and HUF means Hindu undivided family. Business-to-business (B2B) and business-to-consumer (B2C) identify sales channels. HSN means Harmonised System of Nomenclature and SAC means services accounting code. SEZ means special economic zone, MRP means maximum retail price, IRN means invoice reference number and QR means quick response. EWB, CMP and RFD denote e-way bill, composition and refund forms.
 
@@ -108,16 +108,16 @@ Each identifier (ID) links to its scenario. Frequency is a design estimate for a
 | S38 | Second-hand margin and pure agent costs | occasional | Special valuation | [Open](#s38-second-hand-margin-and-pure-agent-costs) |
 | S39 | Turnover cut-off and unbilled revenue | monthly | Books to returns | [Open](#s39-turnover-cut-off-and-unbilled-revenue) |
 | S40 | Customer confirmations and ageing | monthly | Receivable disclosures | [Open](#s40-customer-confirmations-and-ageing) |
-| S41 | Combined government deductions | as needed | GST and withholding | [Open](#s41-combined-government-deductions) |
-| S42 | Mixed tenders and cash returns | as needed | GST and withholding | [Open](#s42-mixed-tenders-and-cash-returns) |
-| S43 | Delivery failure and cash on delivery | as needed | GST and withholding | [Open](#s43-delivery-failure-and-cash-on-delivery) |
-| S44 | Customer and supplier setoff | as needed | GST and withholding | [Open](#s44-customer-and-supplier-setoff) |
-| S45 | Foreign payout with deductions | as needed | GST and withholding | [Open](#s45-foreign-payout-with-deductions) |
-| S46 | Credit sale financed by a lender | as needed | GST and withholding | [Open](#s46-credit-sale-financed-by-a-lender) |
-| S47 | Replacement and warranty | as needed | GST and withholding | [Open](#s47-replacement-and-warranty) |
-| S48 | Progress invoice and late proof | as needed | GST and withholding | [Open](#s48-progress-invoice-and-late-proof) |
-| S49 | Late chargeback and reversal | as needed | GST and withholding | [Open](#s49-late-chargeback-and-reversal) |
-| S50 | Renewal cancelled after partial service | as needed | GST and withholding | [Open](#s50-renewal-cancelled-after-partial-service) |
+| S41 | Combined government deductions | as needed | GST deduction, income-tax withholding and retention | [Open](#s41-combined-government-deductions) |
+| S42 | Mixed tenders and cash returns | as needed | Tender split and output relief on return | [Open](#s42-mixed-tenders-and-cash-returns) |
+| S43 | Delivery failure and cash on delivery | as needed | Revenue timing and operator deductions | [Open](#s43-delivery-failure-and-cash-on-delivery) |
+| S44 | Customer and supplier setoff | as needed | Gross supplies and settlement by set-off | [Open](#s44-customer-and-supplier-setoff) |
+| S45 | Foreign payout with deductions | as needed | Export proof, bank fees and foreign tax | [Open](#s45-foreign-payout-with-deductions) |
+| S46 | Credit sale financed by a lender | as needed | Assignment and lender charges | [Open](#s46-credit-sale-financed-by-a-lender) |
+| S47 | Replacement and warranty | as needed | Free replacement and recharge | [Open](#s47-replacement-and-warranty) |
+| S48 | Progress invoice and late proof | as needed | Service tax point before billing | [Open](#s48-progress-invoice-and-late-proof) |
+| S49 | Late chargeback and reversal | as needed | Dispute loss and fee input | [Open](#s49-late-chargeback-and-reversal) |
+| S50 | Renewal cancelled after partial service | as needed | Credit note for unused service | [Open](#s50-renewal-cancelled-after-partial-service) |
 | S51 | Wrong GST head | as needed | Tax paid under wrong heads | [Open](#s51-wrong-gst-head) |
 
 ## Everyday invoices
@@ -518,7 +518,7 @@ From 1 February 2026 test both description and tariff under Rule 31D. For covere
 | Accounting entry | `J167` debit bank ₹2,000, credit voucher liability. At redemption debit liability ₹1,500, credit retail sales and applicable output totalling ₹1,500. On approved expiry debit liability ₹500, credit voucher breakage income. |
 | Return and statement effect | Reconcile card movements separately. Route taxable domestic redemption sales to GSTR-1 and GSTR-3B 3.1(a) (`01-388`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm)). |
 | Deadlines and limits | Use the underlying goods invoice clock (`01-060`, [Maharashtra GST](https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf)) or service test (`01-044`, [Maharashtra GST](https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf)). Track contractual expiry separately. |
-| What the platform checks | The same redemption is never posted twice. [review S3-63] Ask for a reason on an uncovered redemption or premature expiry. Record the exception. Fund excess as Dr promotion expense, Cr customer or tender clearing. Never consume expired or used liability again. [decision SWEEP-WF-18] |
+| What the platform checks | The same redemption is never posted twice. [review S3-63] An uncovered redemption is a check at level warn and shows on the exception list. An early release of unexpired value takes money held for the holder, so it asks for a reason. Fund excess as Dr promotion expense, Cr customer or tender clearing. Never consume expired or used liability again. [decision SWEEP-WF-18] |
 | Evidence | `01-044`, `01-060`, `01-388`, `02-021`, `02-025`, `11-056`, `11-057`, `11-058`, `11-059` |
 
 ### S28 Composition seller
@@ -717,7 +717,7 @@ Use the linked scenarios for return fields and due dates. All numbers here are i
 
 [review S3-81] A certified bill has 1,000 open and no earlier retention split. Confirm GST deduction by contract under S23, income withholding under S22 or S35, and release conditions under S34. Neither deduction changes output GST.
 
-Dr bank 820, Dr income TDS 50, Dr GST TDS receivable 20, Dr unconditional retention 100, Cr customer 990. Leave 10 disputed. Match GST cash and income certificate separately. If bank was already booked debit unidentified receipts instead. Never split retention twice.
+Dr bank 850, Dr income TDS 20, Dr GST TDS receivable 20, Dr unconditional retention 100, Cr customer 990. Leave 10 disputed. Match GST cash and income certificate separately. If bank was already booked debit unidentified receipts instead. Never split retention twice.
 
 ### S42 Mixed tenders and cash returns
 
@@ -747,7 +747,7 @@ For receivable carried at 1,000 and gross settlement 980, Dr bank 940, Dr fees 1
 
 [review S3-86] Track financed slice, delivery order, disbursement, recourse and reserve. Invoice the full sale under S03. Test S22 or S24 for the sale and P02 for lender charges. Fees require separate input evidence. Ask for a reason on conflicting assignments.
 
-If the lender assumes the buyer obligation unconditionally, Dr lender receivable 100, Cr customer 100. Dr bank 94, Dr fee 5, Dr eligible input 1, Cr lender receivable 100 on settlement. Otherwise keep customer exposure and use the [financing workflow](/workflows/loans-and-capital/#financing-an-invoice) for borrowings.
+If the lender assumes the buyer obligation unconditionally, Dr lender receivable 100, Cr customer 100. Dr bank 94.10, Dr fee 5, Dr eligible input 0.90, Cr lender receivable 100 on settlement. Otherwise keep customer exposure and use the [financing workflow](/workflows/loans-and-capital/#financing-an-invoice) for borrowings.
 
 ### S47 Replacement and warranty
 
@@ -771,7 +771,7 @@ Dr disputed receivable 100, Cr bank 100 when debited after settlement. If succes
 
 [review S3-90] Link the agreement revision, original service period, earned units and cancellation date. Test S09 and S11 for GST relief and match any S22 certificate change. Assume an accepted tax note for the unused period.
 
-Of 120 deferred, 50 is earned. Cancel 40 of future service with supported GST reduction 4. Dr deferred revenue 40, Dr output 4, Cr customer 44. Release only 30 more. For refund Dr customer 44, Cr bank 44. Supersede pending releases and keep the original posted 50.
+Of 120 deferred, 50 is earned. Cancel 40 of future service with supported GST reduction 7.20 at an assumed 18%. Dr deferred revenue 40, Dr output 7.20, Cr customer 47.20. Release only 30 more. For refund Dr customer 47.20, Cr bank 47.20. Supersede pending releases and keep the original posted 50.
 
 ### S51 Wrong GST head
 
@@ -807,7 +807,7 @@ A worked invoice cannot establish the classification of a particular product, cu
 
 ## Open questions from review
 
-[review S3-54] These questions stay open for the indicated scenarios.
+[review S3-54] Not verified: confirm from the notified text. These questions stay open for the indicated scenarios.
 
 | Scenario | Open question |
 |---|---|

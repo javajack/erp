@@ -186,7 +186,7 @@ erDiagram
 | [core] POST `documents/{id}:cancel` | `post.reverse_document` undo source | revision, reason, intended date → reversals, dependent links | cancellation ID, P + reverse | stale, registered R → `document.cancelled` |
 | [core] POST `bank-lines/{id}:match` | `post.match_bank_line` prove bank cash | shares, balance versions → matched and open amounts | match ID, P | stale, ambiguous W → `bank_line.matched` on applied shares |
 | [core] POST `returns` | `comply.prepare_return` assemble working | period, form, comparison IDs → proposal and differences | working revision, C | input, gaps W → `return.proposed` |
-| [module: trade] POST `captures` | `draft.capture_bill` via `trade.capture` | capture, evidence, order and receipt refs → bill draft, line differences | capture intent, D | identity, similarity asks for reason → `bill.drafted` |
+| [core] POST `purchase-bills` | `draft.prepare_purchase_bill`, with [module: trade] `trade.capture` cross-references when trade is on | capture, evidence, order and receipt refs → bill draft, line differences | capture intent, D | identity, similarity asks for reason → `bill.drafted` |
 | [module: inventory] GET `stock/balances` | `stock.balance` inspect availability | item, locations, lot?, date → qty, value, position | none, R + stock | expired snapshot 410 → none |
 | [core] GET `jobs/{id}` | `find.get_job` inspect results | job ID, cursor? → checkpoint, failures, receipts | none, job read plus original grant | expired cursor 410 → none |
 | [core] POST `evidence` | `draft.attach_evidence` bind proof | restricted file handle, digest, parent ID, region? → evidence ID and provenance | attachment intent, D + evidence | version, input → `evidence.attached` |
@@ -212,6 +212,8 @@ erDiagram
 | [core] POST `service-tickets` | `draft.prepare_ticket` record customer issue | reference, order, timestamps → ticket and deadlines | ticket event, D | version, late R → `ticket.recorded` |
 | [core] POST `tax-comparisons` | `comply.reconcile_supplier_filings` compare statements | period, registration, kind, evidence → match IDs and differences | snapshot digest + scope, C | input, difference W → `tax.compared` |
 | [core] GET `reports/{name}` | `analyse.run_report` contribution or annual bridge | name, dates, account, item? → totals, residuals and drill IDs | none, R | unknown report 404 → none |
+
+[core] Module rows use the names in the module operation tables. `feeds.submit_bank_statement`, `draft.prepare_adjustment`, `draft.record_review`, `draft.prepare_note`, `draft.prepare_return_case` and `draft.prepare_ticket` are proposed additions to the owners in section 13. They are not registered until the owner page lists them under MOD-CTR-R-021.
 
 [core] Require both the row's grant and object rights. Resolve `:preview` against the same registered command as the row's commit. A tool ending in `.commit` still honours simulation. A proposal is a draft effect even if labelled commit by a module. For reviews, a disposition changes task status only. Corrections use separate commands. Polling never submits a job again. For all writes include `checks[]` with path, level, observed value, consequence and choices. On replay return only currently authorised fields.
 

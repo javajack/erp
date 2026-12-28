@@ -226,7 +226,7 @@ The full lists are in the payroll and HR domain specifications. Settings that ch
 
 Where a component or state has no verified pack yet, the statutory amount is entered by hand, with a note. [decision PAY-2]
 
-A rule labelled unverified never drives an automatic deduction; show an editable provisional amount and an exception for confirmation while continuing the run [review S2-31] ([payroll statutory](/compliance/payroll-statutory/#state-content)).
+A rule labelled unverified never drives an automatic deduction; the run goes on, shows the suggested amount as editable and raises an exception, and the amount is deducted only when a person confirms it or enters one by hand [review S2-31] [decision SWEEP-CMP-11] ([payroll statutory](/compliance/payroll-statutory/#state-content)).
 
 ### Statutory acceptance cases
 
@@ -235,7 +235,7 @@ A rule labelled unverified never drives an automatic deduction; show an editable
 | Check | Inputs and expected result |
 |---|---|
 | Wage base | Map every component by statute and effective date. For Code on Wages section 2(y), include overtime in the specified exclusions test. Add back the excess of (a) to (i) over 50% of remuneration. With included 40 and tested exclusions 60 out of 100, add 10. Show each component and denominator. `R-SW-010` |
-| Provident fund | Screen establishment and membership history before applying the wage ceiling. Compare Social Security Code wages against ₹15,000 before 17 September 2026 and ₹25,000 from that date for ordinary mandatory coverage. Recheck previously excluded workers at ₹20,000. Show both September segments, higher-wage options, pension eligibility, employee share, employer split and ancillary charges separately. Reconcile member totals to ECR and payment. `R-SW-012` `R-SW-013` |
+| Provident fund | Screen establishment and membership history before applying the wage ceiling. Compare Social Security Code wages against ₹15,000 before 17 September 2026 and ₹25,000 from that date for ordinary mandatory coverage. Recheck workers who were excluded because they earned above the old ceiling, with a test case at ₹20,000. Show both September segments, higher-wage options, pension eligibility, employee share, employer split and ancillary charges separately. Reconcile member totals to ECR and payment. `R-SW-012` `R-SW-013` |
 | ESI | [review S2-69] From 21 November 2026 test monthly entry at and just above ₹21,000 generally and ₹25,000 for the disability category specified in S.O. 6339(E). Restrict supporting evidence to authorised reviewers. `R-SW-047` A rise above the ceiling after a contribution period starts retains coverage for the remainder. Calculate on the applicable wage base independently of the coverage test. Reassess next period. `R-SW-011` |
 | Pay and exit | [review S2-28] Code on Wages sections 1 to 41 took effect on 21 November 2025 (`R-SW-044`). Under section 17 flag monthly wages unpaid by the seventh of the following month. Test resignation, removal, dismissal and retrenchment wages against two working days, subject to applicable government variations and other law. Schedule each other exit benefit separately. Distinguish direct fixed-term service of one year for gratuity from contractor staff. `R-SW-014` `R-SW-015` |
 | Salary tax | Reset at 1 April 2026. For ordinary salary under Income-tax Act 2025 section 392(1) apply the average rate on estimated salary for the payment tax year at payment. Pass prior employment, regime, projected taxable components, proofs, perquisites, arrears, prior tax and remaining payments. Reconcile actual deductions by employee, quarter and challan to statement 138 and certificate 130. Keep legacy 24Q and 16 for earlier periods. `R-SW-005` `R-SW-008` `R-SW-009` |
@@ -282,7 +282,7 @@ A rule labelled unverified never drives an automatic deduction; show an editable
 | Situation | Behaviour |
 |---|---|
 | Payroll run outside | Module off, or HR records only with no pay calculation. The [payroll register feed](/core/external-subledgers/#payroll-register) posts. HR records may be used in this case [decision PAY-6] |
-| Module on and calculating pay | Route payroll evidence through the owner from the cut-over date [review S2-29] [decision PAY-6] for the branches whose source is the module [decision MC-4] |
+| Module on and calculating pay | A payroll register feed that arrives from the cut-over date [decision PAY-6] for the branches whose source is the module [decision MC-4] is kept as evidence and is not posted by the feed. A difference from the module's register raises an exception [review S2-29] |
 | HR records in the module, pay outside | Allowed: leave and attendance are exported; the outside system sends the register |
 | Claims and advances | Stay core documents in both cases. A feed register may clear them by reference |
 | Feed to module | On any date; a date other than a month start is a check at level ask for a reason [decision SWEEP-R1-6]. On that date: reconcile payables, advances, loans and provisions to the feed, load year-to-date pay and tax and leave balances, confirm the tie |

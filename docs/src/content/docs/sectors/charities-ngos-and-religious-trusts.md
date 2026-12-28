@@ -347,7 +347,7 @@ State laws on public trusts and religious endowments differ. For example, a Guja
 - It is used for the purpose received, not for speculation `S-NGO-055`, and only for activities in India `S-NGO-074`.
 - Shares and mutual funds count as speculative for foreign contribution, even where the income-tax law permits mutual fund units; debt-based secure investments do not `S-NGO-073`.
 - Registration is now purpose and State specific `S-NGO-059`; a holder must have used at least ₹10 lakh in two years to show reasonable activity `S-NGO-060`; later instalments under prior permission need 75% use of the earlier one and a field inquiry `S-NGO-061`.
-- A further amendment Bill is before a Joint Parliamentary Committee `S-NGO-063`. It is not law and [core] the agent must not act on it.
+- A further amendment Bill is before a Joint Parliamentary Committee `S-NGO-063`. It is not law and [core] the rule pack must not apply it.
 
 ### CSR grants
 

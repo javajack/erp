@@ -85,7 +85,7 @@ Filter dues by salesman, beat, broker, town, traveller, site and season. Split c
 |---|---|
 | Forward to book | A bill photo or PDF sent to the business's number or mailbox becomes a proposal |
 | Ask | Balances, dues, sales, "why" questions, answered with links to proof |
-| Approve | A reply can request review. Bind the verified channel to a named user and tenant. Open the trusted page for the exact version, with step-up for sensitive actions. Shared numbers receive only a generic notice [review S5-24] |
+| Approve | Simple, reversible approvals by reply, on a verified channel bound to a named user and tenant, for the exact version shown. The entity may turn this off. Anything sensitive (payments, filings, bank details, sends outside the business) opens the trusted page for the exact version, with step-up. Shared numbers receive only a generic notice [review S5-24] |
 | Nudge | Reminders the user chose: dues, deadlines, low balance, unusual transactions |
 | Languages | Interface and chat in English, Hindi and major regional languages; documents in the language the customer needs |
 | Voice | Dictated entries become drafts for confirmation |
@@ -139,7 +139,7 @@ Liked behaviours to preserve (command search, spreadsheet import, simplicity, re
 | HUX-01 | Command search and complete keyboard operation of every form | P0 |
 | HUX-02 | Paste, import, export and round trip with spreadsheets on every list | P0 |
 | HUX-03 | Simple mode for owners on web and mobile | P0 |
-| HUX-04 | Chat intake, questions and authenticated approval links in app and messages [review S5-24] | P0 |
+| HUX-04 | Chat intake, questions, simple approvals by reply and authenticated approval links for sensitive actions, in app and on messaging channels [review S5-24] | P0 |
 | HUX-05 | Journal and tax preview on every document form | P0 |
 | HUX-06 | Offline counter with visible sync state | P0 |
 | HUX-07 | Progressive disclosure by capability and detected need | P0 |

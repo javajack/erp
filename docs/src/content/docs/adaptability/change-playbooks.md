@@ -7,7 +7,7 @@ sidebar:
 
 [core] Rule infrastructure and jurisdiction content. [pack] Industry settings use published extension points.
 
-Replay dated examples and synthetic failure cases under a controlled clock. Pin engine, adapters, bundle, facts and tenant settings. Run on both sides of each boundary and compare expected dates, clause IDs, balanced journals, forms, warnings, obligations and outbound intents. Dry runs send nothing. Record which changes passed by content alone. A regression asks for a reason with affected cases visible. Publisher authority and artifact integrity remain firm. [review S4-68]
+Replay dated examples and synthetic failure cases under a controlled clock. Pin engine, adapters, bundle, facts and tenant settings. Run on both sides of each boundary and compare expected dates, clause IDs, balanced journals, forms, warnings, obligations and outbound intents. Dry runs send nothing. Record which changes passed by content alone. A pack release that breaks a past playbook does not ship as it stands. The publisher either fixes it or, where the law itself changed the expected result, a compliance expert updates the expectation with a recorded reason and the affected cases stay visible. This is the publisher's own release control, not a check on a user. Publisher authority and artifact integrity remain firm. [review S4-68]
 
 ## Playbook 1: a rate change on a date
 

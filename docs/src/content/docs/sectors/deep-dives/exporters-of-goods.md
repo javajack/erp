@@ -170,11 +170,11 @@ erDiagram
 
 | Layer, relative path and MCP tool | Purpose, inputs → result | Grant and key anchor | Specific failure or check, committed event |
 |---|---|---|---|
-| [module: trade] `orders` / `draft.prepare_order` | Order lines, terms → order, proforma preview | D, buyer order occurrence | W credit, `order.drafted` |
-| [module: trade] `deliveries` / `post.confirm_delivery` | Order shares, lot and packing IDs → delivered, remaining, issue | P, delivery origin | W excess, `delivery.confirmed` |
-| [module: inventory] `stock-movements` / `post.move_stock` | Packing lines, locations, kind → stock effects | P, movement | W short lot, `stock.moved` |
-| [module: manufacturing] `production-issues` / `post.issue_material` | Batch, input shares, obligation ID → work cost and use links | P, input occurrence | W missing proof, `production.issued` |
-| [module: manufacturing] `production-receipts` / `post.receive_output` | Batch ID, output lot and quantity → receipt and cost | P, output occurrence | R excess loss, `production.received` |
+| [module: trade] `orders:commit` / `order.commit` | Order lines, terms → order, proforma preview | D, buyer order occurrence | W credit, `order.recorded` |
+| [module: trade] `deliveries` / `delivery.commit` | Order shares, lot and packing IDs → delivered, remaining, issue | P, delivery origin | W excess, `delivery.recorded` |
+| [module: inventory] `stock/movements` / `stock.movement.commit` | Packing lines, locations, kind → stock effects | P, movement | W short lot, `stock.moved` |
+| [module: manufacturing] `production-issues` / `production.issue.commit` | Batch, input shares, obligation ID → work cost and use links | P, input occurrence | W missing proof, `production.issued` |
+| [module: manufacturing] `production-receipts` / `production.receive.commit` | Batch ID, output lot and quantity → receipt and cost | P, output occurrence | R excess loss, `production.received` |
 | [core] `sales-invoices` / `draft.prepare_sales_invoice` | Buyer, lines, route, rates, advances → draft, taxable values | D, invoice intent | W stale LUT, `invoice.drafted` |
 | [core] `purchase-bills` / `draft.prepare_purchase_bill` | Supplier, cost lines, proof → bill, tax split | D, supplier capture | R likeness, `bill.drafted` |
 | [core] `evidence-batches` / `feeds.import_evidence` | Map version, file ID, manifest, observations → row results and unmatched IDs | `feeds.evidence`, manifest + row origin | 422 unreadable schema, W unknown columns, `evidence.received` |
@@ -189,9 +189,11 @@ erDiagram
 | [core] `payments` / `pay.prepare_payment` | Obligation, beneficiary version, amount, proof → proposed payment and review link | `payments.prepare`, payment intent | R lender mismatch, `payment.proposed` |
 | [core] `bank-lines/{id}:match` / `post.match_bank_line` | Voucher or holding references and shares → residual and links | P, match occurrence | W unexplained amount, `bank_line.matched` |
 | [core] `documents/{id}:post` / `post.post_document` | Reviewed document or proposal, preview → effects, journal IDs if any | P plus underlying grant, document + action | 409 stale review, `document.posted` |
-| [core] `documents/{id}:cancel` / `post.reverse_document` | Original effect, reason, units → compensations, reopened links | P, correction occurrence | 409 duplicate reversal, `document.reversed` |
+| [core] `documents/{id}:cancel` / `post.reverse_document` | Original effect, reason, units → compensations, reopened links | P, correction occurrence | 409 duplicate reversal, `document.cancelled` |
 | [core] `returns` / `comply.prepare_return` | Registration, period, selected links → table totals, amendments | C, return version | W transmission gaps, `return.prepared` |
 | [core] GET `reports/{template}` / `analyse.run_report` | Shipment, bank request, claim ageing, obligations or margin template, filters → rows, as-of position and proof | B, none | 410 expired cursor, none |
+
+[core] Module rows use the names in the module operation tables. `feeds.import_evidence`, `draft.link_evidence`, `post.attribute_application`, `comply.prepare_claim`, `draft.prepare_claim_movement` and `draft.prepare_instrument` are proposed additions to the owners in section 13. They are not registered until the owner page lists them under MOD-CTR-R-021.
 
 [core] Proposal resources use `documents/{id}:post` for human-confirmed business effects including non-financial links. Approval alone never marks a claim filed or a payment sent. A provider response arrives through evidence intake. Preserve the immutable file, schema, mappings and component ID even if a renamed file uses a new manifest.
 

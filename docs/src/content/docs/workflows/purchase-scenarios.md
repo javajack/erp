@@ -104,16 +104,16 @@ Each identifier (ID) links to its scenario. Frequency is a design estimate for a
 | P38 | GST ledgers and set-off | monthly | Cash and credit utilisation | [Open](#p38-gst-ledgers-and-set-off) |
 | P39 | Accruals, cut-off and input reconciliation | monthly | Books to GSTR-2B and GSTR-3B | [Open](#p39-accruals-cut-off-and-input-reconciliation) |
 | P40 | Supplier confirmations and payable ageing | monthly | Disputes and MSME disclosure | [Open](#p40-supplier-confirmations-and-payable-ageing) |
-| P41 | Foreign subscription on a card | as needed | GST and withholding | [Open](#p41-foreign-subscription-on-a-card) |
-| P42 | Registered scrap and waste purchase | as needed | GST and withholding | [Open](#p42-registered-scrap-and-waste-purchase) |
-| P43 | Hire advance and delivery balance | as needed | GST and withholding | [Open](#p43-hire-advance-and-delivery-balance) |
-| P44 | Expired stock and replacement | as needed | GST and withholding | [Open](#p44-expired-stock-and-replacement) |
-| P45 | Landed cost after sale | as needed | GST and withholding | [Open](#p45-landed-cost-after-sale) |
-| P46 | Returned advance and missing certificate | as needed | GST and withholding | [Open](#p46-returned-advance-and-missing-certificate) |
-| P47 | Partial bank failure and retry | as needed | GST and withholding | [Open](#p47-partial-bank-failure-and-retry) |
-| P48 | Vendor refund after payment | as needed | GST and withholding | [Open](#p48-vendor-refund-after-payment) |
-| P49 | Monthly accrual with prior withholding | as needed | GST and withholding | [Open](#p49-monthly-accrual-with-prior-withholding) |
-| P50 | Supplier credit after distribution | as needed | GST and withholding | [Open](#p50-supplier-credit-after-distribution) |
+| P41 | Foreign subscription on a card | as needed | Import reverse charge and non-resident withholding | [Open](#p41-foreign-subscription-on-a-card) |
+| P42 | Registered scrap and waste purchase | as needed | GST deduction and scrap collection at source | [Open](#p42-registered-scrap-and-waste-purchase) |
+| P43 | Hire advance and delivery balance | as needed | Freight reverse charge and carrier withholding | [Open](#p43-hire-advance-and-delivery-balance) |
+| P44 | Expired stock and replacement | as needed | Input reversal on returns | [Open](#p44-expired-stock-and-replacement) |
+| P45 | Landed cost after sale | as needed | Late cost allocation | [Open](#p45-landed-cost-after-sale) |
+| P46 | Returned advance and missing certificate | as needed | Withholding on a refunded advance | [Open](#p46-returned-advance-and-missing-certificate) |
+| P47 | Partial bank failure and retry | as needed | Payment status and payment-linked credit | [Open](#p47-partial-bank-failure-and-retry) |
+| P48 | Vendor refund after payment | as needed | Credit note after settlement | [Open](#p48-vendor-refund-after-payment) |
+| P49 | Monthly accrual with prior withholding | as needed | Withholding at accrual, credit on invoice | [Open](#p49-monthly-accrual-with-prior-withholding) |
+| P50 | Supplier credit after distribution | as needed | Distributed credit reversal | [Open](#p50-supplier-credit-after-distribution) |
 | P51 | Wrong recipient or tax head | as needed | Corrected input | [Open](#p51-wrong-recipient-or-tax-head) |
 
 ## Supplier bills
@@ -170,9 +170,9 @@ Each identifier (ID) links to its scenario. Frequency is a design estimate for a
 | Income-tax withholding or collection | For a resident seller, check section 393(1) item 8(ii) (194Q). Subject to exceptions, prior buyer business turnover above ₹10 crore brings 0.1% on the excess above ₹50 lakh, excluding other deductible or collectible cases (`02-043`, [Gazette](https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718)). |
 | Accounting entry | `J032` debit stock at full bill value, credit supplier. For consumed supplies `J035` debit expense, credit supplier. |
 | Return and statement effect | Reconcile the composition purchase register to GSTR-3B Table 5 (`11-126`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/Create_and_Submit_GSTR3B.htm)). Separate intra-state and inter-state totals for these and exempt, nil and non-GST inward supplies (`11-127`, [GST portal](https://tutorial.gst.gov.in/userguide/returns/Create_and_Submit_GSTR3B.htm)). |
-| Deadlines and limits | Verify status on supply date. Apply the ordinary payment calendar agreed with the vendor and test P18 separately (`R-WF-012`, `02-214`). [review S3-69] For passenger vehicle restrictions see P09 (`01-214`). |
+| Deadlines and limits | Verify status on supply date. Apply the ordinary payment calendar agreed with the vendor and test P18 separately (`R-WF-012`, `02-214`). [review S3-69] |
 | What the platform checks | A separate input amount is a check at level warn that shows the consequence. [decision SWEEP-WF-12] Conflicting tax invoice and composition evidence is a check at level warn: it raises an exception, and the bill can still post. [decision SWEEP-WF-13] |
-| Evidence | `01-015`, `01-065`, `01-066`, `01-214`, `01-217`, `02-043`, `11-126`, `11-127` |
+| Evidence | `01-015`, `01-065`, `01-066`, `01-217`, `02-043`, `02-214`, `11-126`, `11-127` |
 
 ## Reverse charge and imports
 
@@ -652,7 +652,7 @@ Each identifier (ID) links to its scenario. Frequency is a design estimate for a
 | Return and statement effect | Match remittance to bank and Form 140 (`02-090`, [Tax department](https://www.incometax.gov.in/iec/foportal/newformpage/forms/form140-um?mobile-app=1)). Reassess any payment-based reclaim (`01-225`, [GST Council](https://gstcouncil.gov.in/sites/default/files/2024-05/19-2022-ct-eng_1.pdf)). |
 | Deadlines and limits | Ordinary non-government deposit within seven days after month-end, March by 30 April, subject to approved exceptions (`02-096`, [Tax department](https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf)). [review S3-69] Recheck supplier acceptance deadlines under P18 (`02-214`, `R-WF-012`) and unpaid invoice exposure (`01-225`, [GST Council](https://gstcouncil.gov.in/sites/default/files/2024-05/19-2022-ct-eng_1.pdf)) after failure. |
 | What the platform checks | Lock selected open amounts. Issue advice only on confirmed release, reopen only failed lines and prevent resubmission with a live bank reference. |
-| Evidence | Vehicle credit only `01-214` (P09). Payment `02-214`, `01-225`, `01-226`, `01-261`, `02-020`, `02-090`, `02-096`, `02-112` |
+| Evidence | `01-225`, `01-226`, `01-261`, `02-020`, `02-090`, `02-096`, `02-112`, `02-214` |
 
 ### P38 GST ledgers and set-off
 
@@ -716,13 +716,13 @@ Dr purchases or stock 100 and Dr eligible input 18, Cr supplier 118. For illustr
 
 [review S3-93] Track truck, carrier, broker, trip, advance, freight payer, proof of delivery and fee separately. Screen P05 GTA status and election and P02 carrier declaration, aggregate and commission tests. Hold any eligible GST pending P11 evidence.
 
-For gross hire 100, advance 80 and assumed advance withholding 2, Dr carrier advance 80, Cr bank 78 and Cr TDS 2. On service Dr freight 100, Cr carrier 100. Dr carrier 80, Cr advance 80. Settle remaining 20 net of incremental withholding. Dr brokerage, Cr broker net and Cr any separate TDS for a distinct fee.
+For gross hire 100, advance 80 and assumed advance withholding of 2% (1.60), Dr carrier advance 80, Cr bank 78.40 and Cr TDS 1.60. On service Dr freight 100, Cr carrier 100. Dr carrier 80, Cr advance 80. Settle remaining 20 net of incremental withholding. Dr brokerage, Cr broker net and Cr any separate TDS for a distinct fee.
 
 ### P44 Expired stock and replacement
 
 [review S3-94] Record lot, expiry, return quantity and election between replacement, commercial settlement and supplier tax note. Test input reversal under P09 or P14 and purchase withholding adjustment under P14. Do not infer destruction from a return slip.
 
-On dispatch of cost 60 Dr return clearing 60, Cr inventory 60. On replacement Dr inventory 60, Cr clearing 60. Alternatively for accepted tax note Dr supplier 66, Cr clearing 60 and Cr input 6 if previously claimed. If prior reversal exists clear its matching balance instead. Age unresolved consignments.
+On dispatch of cost 60 Dr return clearing 60, Cr inventory 60. On replacement Dr inventory 60, Cr clearing 60. Alternatively for an accepted tax note at an assumed 18% Dr supplier 70.80, Cr clearing 60 and Cr input 10.80 if previously claimed. If prior reversal exists clear its matching balance instead. Age unresolved consignments.
 
 ### P45 Landed cost after sale
 
@@ -758,7 +758,7 @@ Dr expense 100, Cr accrual 90 and Cr withholding payable 10. If still live Dr ac
 
 [review S3-100] Match service note, distributor document and recipient versions. Under P27 split the reduction across original beneficiaries, distinguishing held and claimed credit. P20 withholding belongs to the original vendor transaction only.
 
-For supplier reduction 100 and input 10 previously distributed 6 and 4, Dr supplier 110, Cr expense 100 and Cr distributable tax 10. Dr distributable tax 10, Cr branch receivables 6 and 4. Recipients Dr due to office 6 and 4 respectively, Cr the matching input or pending balances. Preserve linked corrections and reconcile GSTR-6 to both branches.
+For supplier reduction 100 and input 18 previously distributed 10.80 and 7.20, Dr supplier 118, Cr expense 100 and Cr distributable tax 18. Dr distributable tax 18, Cr branch receivables 10.80 and 7.20. Recipients Dr due to office 10.80 and 7.20 respectively, Cr the matching input or pending balances. Preserve linked corrections and reconcile GSTR-6 to both branches.
 
 ### P51 Wrong recipient or tax head
 
@@ -790,7 +790,7 @@ Neither a portal match nor a proposed journal establishes credit eligibility for
 
 ## Open questions from review
 
-[review S3-67] These questions stay open for the indicated scenarios.
+[review S3-67] Not verified: confirm from the notified text. These questions stay open for the indicated scenarios.
 
 | Scenario | Open question |
 |---|---|

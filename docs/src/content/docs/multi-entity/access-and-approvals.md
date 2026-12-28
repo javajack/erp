@@ -39,7 +39,7 @@ flowchart LR
 
 | Role | Typical scope | Can | Cannot |
 |---|---|---|---|
-| Owner | Tenant | Tenant administration, users and subscription within grants and separation of duties [review S1-104] | |
+| Owner | Tenant | Everything, including users and subscription, subject to the separation-of-duties rules the entity has set to enforced [review S1-104] | |
 | Group finance head | Group | All finance operations, period locks, configuration, consolidation | Change subscription |
 | Finance administrator | Entity | Change accounting configuration [decision CORE-7] | |
 | Entity accountant | Entity | Create and post documents, reconcile, prepare returns | Release payments above limit, change roles |
@@ -71,12 +71,12 @@ Rules stated once and checked on every grant and every action:
 | Rule | Check |
 |---|---|
 | Maker is not checker | The approver of a document cannot be its creator, human or agent |
-| Create supplier, then pay supplier | Keep destination maker separate from verifier and payment releaser, including delegated identities [review S1-106] |
+| Create supplier, then pay supplier | Keep destination maker separate from verifier and payment releaser, including delegated identities. Where the entity has set this rule to flag only, the release goes through and is flagged [review S1-106] |
 | Post and reconcile | Warn when the same principal posts bank entries and signs the reconciliation |
 | Configure and operate | Changing an approval rule and then approving under the new rule within a short window is flagged |
 | Agent supervision | An agent's supervising human cannot be bypassed by another agent |
 
-[review S1-106] Access and separation of duties are firm, including for owners and emergencies. Check actual actor, maker, beneficiary, delegators and supervising humans across channels. A claimant cannot approve their own reimbursement. A maker cannot approve their own payment or bank change through another role or agent. Offer routing to a different authorised person. Advisory monitoring checks such as post-and-reconcile use the [shared levels](/core/configuration-model/#layered-resolution).
+[review S1-106] Separation of duties is an access right, so the entity sets it and a business-check override does not lift it. Small businesses cannot always separate duties among few people. Each rule above is therefore **enforced** or **flag only** by entity setting. A holder of grant authority changes the setting, and the change is dated and audited. While a rule is enforced nobody passes it by giving a reason, including the owner and the emergency override role. The system offers routing to a different authorised person. Where a rule is flag only, as where the owner is the only user, the action goes through, is labelled single-person and is listed for the owner's periodic review. This matches the [claim approval rule](/workflows/expenses-and-reimbursements/), which the entity may lower where the owner is the only user (SWEEP-WF-9). Check actual actor, maker, beneficiary, delegators and supervising humans across channels. A person cannot approve through another role or an agent what they could not approve directly, and an agent never approves its own proposal. Payment release and filing stay with a person under the [agent model](/ai/agent-model/). Advisory monitoring checks such as post-and-reconcile use the [shared levels](/core/configuration-model/#layered-resolution).
 
 ## Approval matrices across the group
 
@@ -118,7 +118,7 @@ An accounting practice manages many clients. The practice tenant holds its staff
 
 ### Frozen accounts
 
-- Freezing or unfreezing an [account](/core/chart-of-accounts/#account-states) needs chart configuration rights. A freeze defaults to ask for approval. At entity stop an override needs the entity's override role, which the owner or group finance head names, or the permission [change accounting configuration](#change-accounting-configuration). A holder of that permission can always override, with or without a named role, so an account is never locked for everyone. Reversals, corrections and the engine's own balancing lines always post. An override is recorded (who, when, what the check said, the reason) and shown on the exception list. Freezing, unfreezing and naming the role are dated and audited. [gap GL-C-021] [decision SWEEP-R3-5] [review S1-107]
+- Freezing or unfreezing an [account](/core/chart-of-accounts/#account-states) needs chart configuration rights. A freeze defaults to ask for approval, given by a holder of the override role or permission named here. At entity stop an override needs the entity's override role, which the owner or group finance head names, or the permission [change accounting configuration](#change-accounting-configuration). A holder of that permission can always override, with or without a named role, so an account is never locked for everyone. Reversals, corrections and the engine's own balancing lines always post. An override is recorded (who, when, what the check said, the reason) and shown on the exception list. Freezing, unfreezing and naming the role are dated and audited. [gap GL-C-021] [decision SWEEP-R3-5] [review S1-107]
 
 ## Requirements
 
@@ -128,7 +128,7 @@ An accounting practice manages many clients. The practice tenant holds its staff
 | ACC-02 | Scope by organisation tree and alternate hierarchies, applied to every query | P0 |
 | ACC-03 | Standard roles in templates; tenant-defined roles | P0 |
 | ACC-04 | Field masking, account and party restrictions, export permission | P1 |
-| ACC-05 | Firm segregation of duties with separately configurable monitoring [review S1-106] | P0 |
+| ACC-05 | Segregation-of-duties rules, enforced or flag only by entity setting and never lifted by a business-check override, with separately configurable monitoring [review S1-106] | P0 |
 | ACC-06 | Practice-access links with cross-client worklist and instant revocation | P0 |
 | ACC-07 | Step-up authentication on sensitive actions | P0 |
 | ACC-08 | Time-bound auditor access with sampling requests | P1 |

@@ -10,7 +10,7 @@ sidebar:
 | Area | Included |
 |---|---|
 | Books | Chart of accounts, journals, ledgers, open items, dimensions, multiple books, period close, year-end |
-| Money in | Invoice entry directly or from a trade module or external quote [review S5-59], credit and debit notes, receipts, payment links and QR, reminders, advances, deferred and milestone revenue schedules |
+| Money in | Quotations and proformas with no accounting effect, invoices entered directly or raised from a trade module order or an external quote [review S5-59], credit and debit notes, receipts, payment links and QR, reminders, advances, deferred and milestone revenue schedules |
 | Money out | Supplier bills, expense claims, payment proposals and release, advances, small-supplier payment tracking |
 | Cash | Bank and cash accounts, statement import and feeds, reconciliation, clearing accounts for cards, wallets, gateways and marketplaces, cash forecast |
 | Assets and capital | Asset balances and depreciation journals from the optional register or an external source [review S5-59], loans, owner and partner capital, share capital |

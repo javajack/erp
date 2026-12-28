@@ -35,7 +35,7 @@ A format prescribed by a regulator or a special statute overrides all profession
 |---|---|---|
 | Financial year | 1 April to 31 March for companies. The first year of a company formed on or after 1 January ends on the following 31 March | `R-FS-003` |
 | Comparatives | Previous year beside every amount, in the face and the notes; not in the first statements | `R-FS-014`, `R-FS-060` |
-| Layers | Statutory layer only; consolidated statements add adjustments from the separate group book | [Dimensions and books](/core/dimensions-and-books/) |
+| Layers | Statutory layer only; consolidated statements add the elimination layer of the consolidation run | [Dimensions and books](/core/dimensions-and-books/) |
 | Unit and rounding | Below ₹100 crore total income: hundreds, thousands, lakhs or millions, or decimals of them; ₹100 crore or more: lakhs, millions or crores, or decimals. One unit throughout. A company must round (Schedule III says "shall"); the ICAI non-corporate and LLP formats permit rounding | `R-FS-013`, `R-FS-060` |
 | Digit grouping | Indian grouping (1,23,45,678) by default. The column heading states the unit, for example "₹ in lakhs" | Design decision |
 | Negative figures | In brackets in statutory statements. A debit balance in surplus is shown as a negative figure within reserves | `R-FS-020`; brackets are a design decision |
@@ -108,7 +108,7 @@ The [chart of accounts](/core/chart-of-accounts/) names a Schedule III line for 
 
 Schedule III as amended in 2021 lists security deposits under other non-current assets (`R-FS-103`). The chart maps rental, utility and tender deposits (A038 to A040) there; it mapped them to long-term loans and advances until 27 December 2026.
 
-[review S2-39] Eliminate only matched reciprocal internal balances (A316, A317, L318) within the reporting perimeter. Reconcile transfers in transit and show residuals. Classify genuine customer and supplier advances separately from trade items even for one party. Keep allowances and accumulated depreciation against their assets. Test overdrafts, deposits, current tax and deferred tax for classification and permitted offset by counterparty, jurisdiction and framework. Never move a contra balance solely because of its sign.
+[review S2-39] Eliminate only matched reciprocal internal balances (A316, A317, L318) within the reporting perimeter. Reconcile transfers in transit and show residuals. Classify genuine customer and supplier advances separately from trade items even for one party. Keep allowances and accumulated depreciation against their assets. Test overdrafts, deposits, current tax and deferred tax for classification and permitted offset by counterparty, jurisdiction and framework. Never move a contra balance solely because of its sign. By default a party or bank balance on the wrong side is reclassified at the reporting date: a debtor in credit to advances from customers, a creditor in debit to advances to suppliers, an overdrawn bank account to short-term borrowings (design decision). A person may change the classification of a line, and the change is recorded.
 
 [review S2-39] Recast X319 to X322 by nature. Bridge opening raw material plus net additions less closing to consumption, traded purchases to purchases, and opening less closing finished, work-in-progress and trading stock to inventory change. Exclude transfers and separate losses, capitalised issues and write-downs. Preserve gross wages and factory expenses. Unwind absorbed recoveries and cost of sales in the bridge so total expense still equals the ledger. Test a trader with opening 100, purchases 300, closing 120. Show purchases 300 and change (20), with no second 280 expense.
 
@@ -445,7 +445,7 @@ report: balance_sheet_schedule_iii_div1
 rows: statutory_mapping(format: sch3_div1, section: balance_sheet)
 columns: [note_no, closing(current_year_end), closing(previous_year_end)]
 measures: [closing_balance]
-classification: { current_split: operating_cycle_and_terms, wrong_side: review_by_substance }  # [review S2-39]
+classification: { current_split: operating_cycle_and_terms, wrong_side: reclassify_party_and_bank }  # [review S2-39]
 rounding: { unit: param, rule: total_income }
 checks: [assets_equal_equity_and_liabilities, ageing_equals_face, unmapped_accounts_nil]
 filters: { entity: param, layers: [statutory] }
@@ -602,6 +602,7 @@ Independent check on 27 December 2026. Claims for this page and its companion (`
 - The ICAI Division I guidance read is the January 2022 revision; a later revision was not found, and none is ruled out.
 - Whether medium enterprise dues belong in the payables ageing "MSME" row, given that the face line and the MSME note differ in wording.
 - Signature and attestation wording for auditors, including any identifier ICAI requires, was not researched.
+- Consolidated statements are not specified here beyond the next point.
 - [core] Reconcile each consolidated note to the same [group run and elimination bridge](/multi-entity/consolidation/#reporting-on-the-result). Show member amount, policy and currency adjustments, elimination IDs and remaining group figure by period. Warn on unmapped differences. Specialist disclosures still need review. [review S2-43]
 - Chart gaps to close: no role for money received against share warrants; no tag for exceptional, extraordinary or discontinuing items; no mapping column for non-corporate, LLP or T-form formats.
 - TallyPrime's exact screen labels for opening stock in the trial balance were not confirmed from its help pages.

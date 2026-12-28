@@ -25,7 +25,7 @@ flowchart TD
   REST & MCP & UI & CLI --> CORE[Same validations, same rules, same audit]
 ~~~
 
-[review S5-7] Each definition names allowed channels, principals and downstream effects. Generate only permitted projections. Human release stays on trusted pages. A tool, job or extension cannot grant a stronger effect than its caller holds. Run identical input, scope and pack fixtures across all exposed channels and compare checks, journal, audit and errors.
+Consequences: no agent path skips a check a person would face, and any feature a person can use can be granted to an agent, except the human release of payments and filings. [review S5-7] Each definition names allowed channels, principals and downstream effects. Generate only permitted projections. Human release stays on trusted pages. A tool, job or extension cannot grant a stronger effect than its caller holds. Run identical input, scope and pack fixtures across all exposed channels and compare checks, journal, audit and errors.
 
 ### 2. Deterministic core, probabilistic edge
 
@@ -55,8 +55,8 @@ Every write operation accepts `dry_run`. The response is exactly what would happ
 | Read | No change | Reports, explain, search | Allowed within scope |
 | Draft | Creates or edits something not yet in the books | Create proposal, edit draft, attach evidence | Allowed |
 | Reversible post | Changes the books; can be reversed inside the platform | Post invoice, post bill, match bank line, reverse journal | Allowed within limits set per agent and entity |
-| External reversible | Leaves the platform; can be undone for a while | Cancel a scheduled message before dispatch where supported | Verify provider state first [review S5-8] |
-| External irreversible | Cannot be undone | Release payment, file a return, send a message or request registration (cancellation is a separate attempt) | Human release for payments and filing. Other sends need a person or a recorded, bounded standing grant [review S5-8] |
+| External reversible | Leaves the platform; can be undone for a while | Register an invoice inside its cancellation window; schedule a message that can still be withdrawn | Prepared by default. A person or a recorded, bounded standing grant sends it. Verify provider state before relying on the undo [review S5-8] |
+| External irreversible | Cannot be undone | Release payment, file a return, send a message, register a statutory document beyond its cancellation window. A cancellation is a separate attempt and may fail | Human release for payments and filing. Other sends need a person or a recorded, bounded standing grant [review S5-8] |
 | Administrative | Changes who can do what or how rules work | Roles, configuration, rule overrides, period reopen | Human only by default |
 
 ### 6. Agents are principals

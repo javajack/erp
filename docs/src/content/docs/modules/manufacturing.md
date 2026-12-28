@@ -148,9 +148,9 @@ Actual operation cost that arrives after all output is received is taken as a pr
 
 Standard cost production is in the product, together with standard cost in inventory. [decision MFG-3]
 
-Applied overhead uses workstation rates by default. A normal-capacity calculation is an option. Under-absorption is reported at period end.
+Applied overhead uses workstation rates by default. A normal-capacity calculation is an option. Under-absorption is reported at period end. [decision MFG-4]
 
-[review S2-12] For AS 2 compare fixed production overhead against normal capacity and reduce the rate at abnormally high output. Unallocated overhead including idle capacity stays in period expense. Warn on a different treatment and quantify the overstatement. At normal capacity 100, actual output 60 and fixed overhead 1,000, propose absorption of 600 and expense of 400. At output 125 absorb 1,000 in total. `R-SW-002` [decision MFG-4]
+[review S2-12] For AS 2 compare fixed production overhead against normal capacity and reduce the rate at abnormally high output. Unallocated overhead including idle capacity stays in period expense. Warn on a different treatment and quantify the overstatement. At normal capacity 100, actual output 60 and fixed overhead 1,000, propose absorption of 600 and expense of 400. At output 125 absorb 1,000 in total. `R-SW-002`
 
 ### Additions to the posting catalogue
 
@@ -296,7 +296,7 @@ Every check runs on the server, so people, API callers and agents get the same a
 |---|---|
 | Production run outside, stock outside | Module off. The [stock valuation movement feed](/core/external-subledgers/#stock-valuation-movement) sends consumption, output and work in progress values |
 | Production run outside, inventory module on | The outside system sends issue and receipt requests with its source keys; inventory values them. Conversion cost arrives as a feed into the production cost stream; with the module off there is no order cost sub-ledger |
-| Module on | Route evidence to the dated owner and suppress duplicate costs [review S2-15] [decision MC-4] |
+| Module on | A production cost feed that arrives from the cut-over date for a branch whose source is the module is kept as evidence and is not posted by the feed. A cost it shows that the module does not hold is proposed to the module with its origin key [review S2-15] [decision MC-4] |
 | Moving from feed to module | On any date; a date other than a period start is a check at level ask for a reason [decision SWEEP-R1-6]. On that date, open work orders with their cost, bring floor and job worker stock in as opening entries, and tie the total to the feed's work in progress balance. A difference is an approved adjustment |
 | Moving from module to feed | Close or short-close orders, reconcile, pass closing values to the feed. History stays. Orders may be left open or balances not handed over: that is allowed with a reason, open orders are finished or cancelled in the core, and balances move by the cut-over entry [decision SWEEP-R2-11] |
 

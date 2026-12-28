@@ -271,7 +271,7 @@ A sale under the existing rule `J090`, for reference: cost 90,000, depreciation 
 | Situation | Behaviour |
 |---|---|
 | Assets kept outside | Module off. The outside system sends depreciation and disposal values as feed events or [journals](/workflows/journals-and-adjustments/) |
-| Module on | Route feed evidence to the asset module from the cut-over date [review S2-35] for the branches whose source is the module [decision MC-4] |
+| Module on | A feed for the asset stream that arrives from the cut-over date for the branches whose source is the module [decision MC-4] is kept as evidence and is not posted by the feed. A value it shows that the register does not hold is proposed to the module [review S2-35] |
 | Project or time tool outside | It sends the [billable time feed](/core/external-subledgers/#detailed-rules); the project stays a core dimension |
 | Feed to module | On any date; a date other than a period start is a check at level ask for a reason [decision SWEEP-R1-6]. On that date, load the register with cost, depreciation and remaining life per layer and the tax blocks; tie to control accounts. No history is reposted |
 | Module to feed | Run depreciation to the boundary, reconcile, export the register, switch the stream. History stays. A switch with documents still open is allowed with a reason: they are finished or cancelled in the core, and balances move by the cut-over entry [decision SWEEP-R2-11] |

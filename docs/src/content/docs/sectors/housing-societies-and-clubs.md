@@ -306,7 +306,7 @@ The Maharashtra Co-operative Societies (Amendment) Rules, 2026 were notified on 
 | Education and training fund | ₹10 per member per month | `S-SOC-018` |
 | Entrance and transfer receipts | Reserve fund | `S-SOC-019` |
 
-The 2014 model bye-laws allow 21% interest (`S-SOC-021`). A society's registered bye-laws may still say so. [core] The tax engine applies the lower cap by default from the commencement date the adviser confirms, and a higher rate is a check at level warn. [decision SWEEP-SEC1-43]
+The 2014 model bye-laws allow 21% interest (`S-SOC-021`). A society's registered bye-laws may still say so. [core] The [overdue interest rule](/core/open-items/) reads the cap from the dated State rule pack and applies the lower cap by default from the commencement date the adviser confirms, and a higher rate is a check at level warn. [decision SWEEP-SEC1-43]
 
 ### Transfer premium
 

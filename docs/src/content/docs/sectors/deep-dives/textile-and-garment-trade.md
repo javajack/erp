@@ -85,8 +85,8 @@ The retailer, component supplier and factory are distinct settings. No verified 
 
 ### Daily collection and cash handover
 
-1. [core] Collector opens independent invoice T for 10,500 (base 10,000, tax 500), sees terms and takes 8,400 cash. W cash aggregation, R missing custody evidence. `J055` plain collection D collector cash / C buyer 8,400. Record promised return 1,050, disputed rate 630 and ordinary unpaid 420. Total still due 2,100. No assumed discount.
-2. [core] Manager signs handover of 8,300. `J055` handover variant D main cash / C collector cash 8,300. R short count. Keep 100 against collector pending investigation and match a later deposit to that balance. No extra buyer receipt.
+1. [core] Collector opens independent invoice T for 10,500 (base 10,000, tax 500), sees terms and takes 8,400 cash. W cash aggregation, R missing custody evidence. `J055.1` collection D collector cash / C buyer 8,400. Record promised return 1,050, disputed rate 630 and ordinary unpaid 420. Total still due 2,100. No assumed discount.
+2. [core] Manager signs handover of 8,300. `J055.1` remittance D main cash / C collector cash 8,300. R short count. Keep 100 against collector pending investigation and match a later deposit to that balance. No extra buyer receipt.
 3. [core] Alternative cheque path for 8,400. Clerk logs post-dated instrument `J074` zero, presents `J075` D cheque collection / C buyer 8,400. W unpaid return `J073` D buyer / C cheque collection 8,400. If cleared, `J072` D bank / C cheque collection 8,400. A later bounce restores the buyer against bank.
 
 ### Weekly returns, settlement and reminders

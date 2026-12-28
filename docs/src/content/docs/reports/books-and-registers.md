@@ -74,10 +74,10 @@ A company that is also registered under GST follows all the rows that apply to i
 
 [review S2-52] Test specified professions separately. Also check lower profit claims in the circumstances listed in section 62(2)(c) even below turnover limits. Show each trigger and evidence. Use professional review for unresolved thresholds. `R-SW-041`
 
-| Person | Income from business or profession over | Turnover over [review S2-52] | Test |
+| Person | Income from business or profession over | Or turnover over | Test |
 |---|---:|---:|---|
-| Individual or HUF (non-specified) | 2,50,000 | 25,00,000 | Show both tests for any of three prior years or likely figures for new business. Warn on a single crossing and disclose the interpretation question below (`R-BK-009`, `R-SW-042`) [review S2-52] |
-| Others (non-specified) | See source discrepancy below | 10,00,000 | Compare income and turnover independently for the same periods. Flag the disputed income band for review [review S2-52] |
+| Individual or HUF (non-specified) | 2,50,000 | 25,00,000 | Either limit, in any one of three preceding tax years; likely figure if newly set up. Show both tests and their evidence. The reading that both must be crossed is listed in the open questions (`R-BK-009`, `R-SW-042`) [review S2-52] |
+| Others (non-specified) | 1,20,000 | 10,00,000 | Same. The Gazette and the department's section extract give ₹1,20,000 (`R-SW-040`, `R-SW-042`). One searchable copy of the amended Act displays 12,00,000, which is above the turnover limit and is read here as a transcription error; see the open questions [review S2-52] |
 | Specified professions | No limit in the Act | No limit | Rule 46 gives a ₹1,50,000 receipts exception for its named list (`02-317`) |
 
 The list in rule 46(2) is not the same as the specified professions of section 62(4). It names authorised representatives and film artists, and does not name information technology or company secretaries (`R-BK-010`, `R-BK-012`). A medical practitioner on the list also keeps a daily case register and an inventory of drugs and consumables (`R-BK-083`).
@@ -533,7 +533,7 @@ drill: settlements
 | Balances | All, debit only, credit only (`R-BK-066`) |
 | Method | Bill by bill (default), or on the running ledger balance |
 
-[review S2-55] For actual/365 use principal × annual rate as a fraction × days ÷ 365. Split on dated rate changes, settlements and grace expiry. For actual/actual split calendar years and use 365 or 366. For monthly calculation use the annual fraction divided by 12 and prorate partial months by the selected actual or 30-day convention. Record basis and rounding. The example totals rounded slices. Count the days after the due date. A receipt date counts on the old principal; the reduced principal starts the next day. Design decision: one fixed convention so that results repeat.
+[review S2-55] For actual/365 use principal × annual rate as a fraction × days ÷ 365. Split on dated rate changes, settlements and grace expiry. For actual/actual split calendar years and use 365 or 366. For monthly calculation use the annual fraction divided by 12 and prorate partial months by the selected actual or 30-day convention. Record basis and rounding. The example totals rounded slices. Count the days after the due date. A receipt date counts on the old principal; the reduced principal starts the next day. Design decision: actual/365 is the default, and the convention used is recorded on each run so that results repeat.
 
 ~~~text
 Interest on Bharat Retail, ST/25-26/0874, 18% p.a., 365-day year, up to 30-Apr-2026
@@ -559,7 +559,7 @@ drill: settlements
 
 **Purpose.** Watch the 45-day limit, prepare disclosures and find the tax effect. **Who.** Every buyer must pay in time; audited buyers disclose; specified companies file Form MSME I (`02-221`). **Source.** All eligible supplier bills and settlements, including paid items and balances outside L122 and L123, by evidenced status at supply. [review S2-56]
 
-The appointed day follows 15 days from acceptance (`R-BK-029`). A written agreed date cannot exceed 45 days from acceptance or deemed acceptance (`R-BK-030`). The Micro, Small and Medium Enterprises Development (Amendment) Act, 2026 did not amend sections 15, 16, 22 or 23 (`R-BK-034`). [review S2-66] Warn if the provision-specific commencement record is missing and show the enacted exposure separately. Under the replacement penalty text a buyer who does not make the section 22 disclosure is warned the first time, then pays a penalty of ₹10,000 to ₹50,000, and from the third time a fine of ₹50,000 to ₹1,00,000 (`R-BK-079`).
+The appointed day follows 15 days from acceptance (`R-BK-029`). A written agreed date cannot exceed 45 days from acceptance or deemed acceptance (`R-BK-030`). The Micro, Small and Medium Enterprises Development (Amendment) Act, 2026, partly in force from 15 October 2026, did not amend sections 15, 16, 22 or 23 (`R-BK-034`). [review S2-66] The pack records the commencement date of each provision and warns where that record is missing. It replaced the penalty section: a buyer who does not make the section 22 disclosure is warned the first time, then pays a penalty of ₹10,000 to ₹50,000, and from the third time a fine of ₹50,000 to ₹1,00,000 (`R-BK-079`).
 
 [review S2-56] Start with delivery or service evidence. A written objection within fifteen days moves acceptance to its removal by the supplier. Record both dates and age unresolved objections separately. Without such objection use deemed acceptance. Without written terms show the last day before the appointed day. With written terms take the earlier of the agreed date and day 45. Separate principal by part-payment, dated bank rate and monthly rest. Warn on missing evidence. `R-SW-031`
 
@@ -850,9 +850,9 @@ Each claim id on this page is recorded with its source and locator in the resear
 
 ## Open questions from review
 
-[review S2-60] Section 62(2)(a) shows ₹1,20,000 in the Gazette and department extract but ₹12,00,000 in the searchable amended Act. Is the extra zero a transcription error? Confirm against the operative text and resolve the individual and HUF single-limit question before certifying coverage. `R-SW-040` `R-SW-041` `R-SW-042`
+[review S2-60] Section 62(2)(a) shows ₹1,20,000 in the Gazette and department extract but ₹12,00,000 in the searchable amended Act. The table above uses ₹1,20,000 and reads the extra zero as a transcription error. Confirm against the operative text and resolve the individual and HUF single-limit question before certifying coverage. `R-SW-040` `R-SW-041` `R-SW-042`
 
-[review S2-60] Confirm the current GST portal validation severity, complete 2026 rate and corrigendum chain, annual form utility fields, which MSMED provisions took effect on 15 October 2026 or later, monthly interest rest convention and transitional deductions. The register examples are test data.
+[review S2-60] Confirm the current GST portal validation severity, complete 2026 rate and corrigendum chain, annual form utility fields, the section-by-section commencement of the MSMED Amendment Act (secondary reports give 15 October 2026 for the penalty and disclosure provisions, 15 December 2026 for the council provision, and no date yet for mediation and recovery), monthly interest rest convention and transitional deductions. The register examples are test data.
 
 ### Not verified and open questions
 
@@ -862,7 +862,7 @@ Each claim id on this page is recorded with its source and locator in the resear
 - Companies (Accounts) Rules rule 3 rests on secondary-source claims already recorded. No later amendment was found, but the official text was not opened in this session.
 - The section 37(2)(g) effect needs a tax professional's check for bills that straddle 1 April 2026.
 - Some sections of the MSMED Amendment Act, 2026 (mediation, recovery and pre-deposit) were reported as not yet in force.
-- Section 62(2)(d) raises the limits for individuals and HUFs. The interaction between its wording and the alternatives in (a) and (b) needs confirmation. [review S2-52]
+- Section 62(2)(d) raises the limits for individuals and HUFs. This page reads it as keeping the "either limit" test; some commentary reads that both must be crossed. The interaction between its wording and the alternatives in (a) and (b) needs confirmation. [review S2-52]
 - Day book columns rest on a training explainer. Tally prints its footer balances under the debit and credit columns as far as the help text goes; column positions were not confirmed. The exact screen layouts of Tally, BUSY and Zoho Books were not seen; their help text rarely lists columns. Marg documentation was not reached.
 - "To" and "By", "(as per details)" and "(C)" are familiar usage adopted as design, not sourced.
 - Whether on-account money should be netted against the same party's receivable in the Schedule III ageing, or shown as an advance, needs an accountant's decision.

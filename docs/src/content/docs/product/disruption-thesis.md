@@ -46,7 +46,7 @@ A new entrant does not win by matching fifty table-stakes features and waiting. 
 | Wedge | Entry user | First value | Expands to |
 |---|---|---|---|
 | **CA practice co-pilot** | CA firms | Cross-client supplier-filing reconciliation, withholding checks and return preparation on top of clients' existing Tally data through sync | Clients move their books to the platform; the firm standardises on it |
-| **Bank-first books** | Owners of service businesses | Connect the bank; agents draft the books from statements and forwarded bills; owner opens authenticated review from chat [review S5-65] | Invoicing, tax, payroll booking |
+| **Bank-first books** | Owners of service businesses | Connect the bank; agents draft the books from statements and forwarded bills; owner approves in chat, with authenticated review for sensitive items [review S5-65] | Invoicing, tax, payroll booking |
 | **Finance layer for vertical software** | POS, PMS, pharmacy and clinic software vendors | An embedded ledger and compliance engine through feeds and API | Their customers' full books and returns |
 | **Multi-outlet control tower** | Chains and franchisors | Daily sales and settlement reconciliation across outlets; royalty; branch results | Inter-company, consolidation, budgets |
 

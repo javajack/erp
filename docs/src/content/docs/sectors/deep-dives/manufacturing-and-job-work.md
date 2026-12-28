@@ -202,7 +202,7 @@ erDiagram
 | [core] Q `documents/{id}/allowed-actions` / `list_allowed_actions` | Document ID → visible next actions and grants, hidden 404 | none, none |
 | [core] Q `documents/{id}/explain` / `explain_journal` | Document ID and revision → rule versions, links and journal lines, I if provisional | none, none |
 | [core] D `documents/{id}:preview` / `preview_posting` | Revision, intended action and overrides → simulation only, STALE_PREVIEW on drift | revision, action and simulation ID, no business event |
-| [core] D `documents/{id}:accept` / `accept_proposal` | Proposed revision and reviewer edits → new Draft, 412 on competing review | proposal and decision, document.drafted |
+| [core] D `documents/{id}:accept` / `accept_proposal` | Proposed revision and reviewer edits → new Draft, 412 on competing review. Acceptance is by a person; an agent cannot accept its own proposal | proposal and decision, document.drafted |
 | [core] D `documents/{id}:reject` / `reject_proposal` | Proposed revision and review note → Rejected, 412 on concurrent acceptance | proposal and decision, proposal.rejected |
 | [core] D `documents/{id}:submit` / `submit_for_review` | Draft revision and preview → review handle, 202 while awaiting human approval | revision and submission, approval.requested |
 | [core] Human review `documents/{id}:approve`, no MCP | Dedicated approval grant, revision and preview digest → signed decision, dry run checks effects only, 403 for maker conflict | revision, policy step and reviewer, document.approved |

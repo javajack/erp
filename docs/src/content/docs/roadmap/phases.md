@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-[review S5-77] Build shared dependencies first. Test the foundation before the first business pilot. Include the daily work most likely to influence a switch in that pilot.
+The order follows three rules: build what everything depends on first; ship something a real business can run on at the end of every phase; put the differentiators in early, because they are properties of the core and cannot be bolted on. [review S5-77] Test the foundation before the first business pilot. Include the daily work most likely to influence a switch in that pilot.
 
 ~~~mermaid
 gantt
@@ -75,6 +75,8 @@ Durations depend on team size and are placeholders, not estimates.
 
 ## Phase 2: Compliance expansion
 
+**Goal:** returns prepared from the platform for the pilot profiles; the top-ranked pains demonstrably solved.
+
 [review S5-79] Expand verified return preparation for the pilot profiles. Publish coverage by registration, scheme, state and period. Surface unsupported duties at warn with an owner, due date and manual route. Track externally prepared returns and acknowledgements.
 
 | Deliver |
@@ -121,6 +123,8 @@ Durations depend on team size and are placeholders, not estimates.
 | Expand processor and jurisdiction coverage on the phase 0 privacy controls [review S5-77] |
 
 [review S5-79] Phase 4 broadens the same modules begun earlier. Use pilot results to order the remaining packs. Include processor custody confirmation, cycle count, provisional versus final margin and a site evidence pack in the first relevant trials.
+
+The order between the modules and the sector packs is for the product owner to decide. The small counter in phase 1 and the optional asset register in phase 2 start the point-of-sale and fixed-assets modules early, so the owner also decides whether any other module starts earlier.
 
 **Exit test** [review S5-97] For each module, switch one branch from a feed, process a late correction and switch back. Tie the ledger, open items, stock and exception history without double posting.
 
